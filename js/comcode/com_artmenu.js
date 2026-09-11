@@ -62,9 +62,9 @@ var artmenu = [
     {number:3,type:"art",class:"art",subtype:"normal",links:"../articles/000003.html",time:"2022-01-22",author:"阿兰-彭加姆",name:"阿兰-彭加姆:无政府主义共产主义者",headpic:"https://i.postimg.cc/x1wbChfq/AnaCom1.jpg",detail:""},
     {number:2,type:"art",class:"book",subtype:"essay",links:"../articles/000002.html",time:"2021-05-06",author:"Faschiung",name:"论信息化资本主义",headpic:"https://img.soyorin.work/article-img/book.jpg",detail:"自20世纪40至50年代起，电子计算——即后来的计算机的兴起促使社会生产力大幅提高。90年代后互联网在全球普及，美国的苹果、微软等公司腾飞；"},
     {number:1,type:"art",class:"book",subtype:"essay",links:"../articles/000001.html",time:"2021-03-13",author:"Faschiung",name:"中产阶级扩大论",headpic:"https://img.soyorin.work/article-img/book.jpg",detail:"中产阶级，即小资产阶级实际上是无产阶级中的特殊组成部分，占有少部分的生产资料，但不属于大资产阶级。既可以单独作为社会阶级之一，也可以划分进无产阶级之内。"},
-    {type:"arc",subtype:"normal",links:"./archive.html",time:"2022-09-30",author:"马克思，恩格斯，列宁，斯大林，毛泽东",name:"文件备案 历史资料 马恩列斯毛著作文选/全集和各时期著作[PDF]",headpic:"",detail:""},
-    {type:"arc",subtype:"normal",links:"./archive.html",time:"2022-09-30",author:"《红旗》",name:"文件备案 历史资料 《红旗》1958-1976 汇总[PDF]",headpic:"",detail:""},
-    {type:"arc",subtype:"normal",links:"./archive.html",time:"2022-09-30",author:"未知",name:"文件备案 历史资料 千禧年后社会调研分析报告[PDF]",headpic:"",detail:""},
+    {type:"arc",subtype:"normal",links:"https://www.aliyundrive.com/s/QXuNy5c7sQz",time:"2022-09-30",author:"马克思，恩格斯，列宁，斯大林，毛泽东",name:"文件备案 历史资料 马恩列斯毛著作文选/全集和各时期著作[PDF]",headpic:"",detail:""},
+    {type:"arc",subtype:"normal",links:"https://www.aliyundrive.com/s/4LuDRBQxLT8",time:"2022-09-30",author:"《红旗》",name:"文件备案 历史资料 《红旗》1958-1976 汇总[PDF]",headpic:"",detail:""},
+    {type:"arc",subtype:"normal",links:"https://www.aliyundrive.com/s/aJvXeStg1wK",time:"2022-09-30",author:"未知",name:"文件备案 历史资料 千禧年后社会调研分析报告[PDF]",headpic:"",detail:""},
 ]
 
 var specialartmenu = [
