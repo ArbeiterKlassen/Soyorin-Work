@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="2005–2012 童年回忆：红庙北里的红福娃、姥姥的前半生、糖厂一楼老钟与热牛奶、天津话与厂区旧亲">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="往事拾遗（一）：北京与糖厂">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>往事拾遗（一）：北京与糖厂</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">往事拾遗（一）：北京与糖厂</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">2005–2012 · 从红庙北里到包头糖厂一楼</p>
+
+<h2 style="text-indent:0;">一、北京的零星底片</h2>
+
+<p style="text-indent:2em;">我最早的记忆起于北京，却散得像几张没贴进相册的底片。两三岁时家里常搬家，最早住在良乡，后来搬去红庙北里的一楼。那间屋子具体是什么格局，如今已经全无印象，只零星留着几件物件：进门墙上横挂着一幅嵌在匾里的刺绣，是奶奶当年身体还硬朗时亲手绣的字；我睡觉那间屋的窗台上排着五只福娃，里头我最偏爱红色的那一只。白天没事，我就坐在学步车里，在红庙北里的院子里东冲西撞。</p>
+
+<p style="text-indent:2em;">住良乡那阵子，爸妈在中关村上班，早出晚归，一周也见不了几面。良乡留在我脑子里的画面极少，唯有一晚记得很牢：天已经黑透，我跑到小区门口去迎妈妈下班，她手里拎着一盒乐高递给我。那盒积木究竟拼出了什么，早记不清了，长大后也不怎么碰积木，可门口等她的那点亮光，隔了十几年还在。</p>
+
+<p style="text-indent:2em;">至于最早的幼儿园，满打满算只记得两件小事。一是午睡时实在淘气，把一块橡皮吸进了鼻孔，后来大人们怎么弄出来的毫无印象；二是园门口总站着几位抖空竹的老大爷，红红绿绿的空竹嗡嗡作响，我看得入迷，却终究也没学过。2008 年奥运会那年，妈妈抱着我在鸟巢前的广场上拍过一张合影——当年抱在怀里的小孩，如今已经长成一米九的大个子了。也是那一年，我学会了人生第一首能独立唱完的歌：《北京欢迎你》。许多年后上了大学，我自己买了把电吉他，摸索着学会的第一首曲子是《小星星》，第二首便是《北京欢迎你》。如今偶尔闲下来还会拿出来拨几下，往往懒得插电。</p>
+
+<p style="text-indent:2em;">回头翻检，关于北京的记忆实在不多，想起这座城市时甚至有些陌生。也许北京本来就是这样一座城：你来便来，走也便走，北京的人不在乎，北京这座城也不在乎。后来我回了包头，爸妈继续留在北京打拼，奶奶搬去银地花园跟着二叔一家过，大舅一家则常年在建国门外 CBD 奔忙。我真正完整、连贯的童年，是在包头糖厂开始的。</p>
+
+<h2 style="text-indent:0;">二、姥姥的前半生</h2>
+
+<p style="text-indent:2em;">姥姥是 1947 年生人，原籍天津。建国前太姥姥家境殷实，到五十年代仍算小资人家，一家子里兄弟姊妹共六个，姥姥排行老大。她打小念书拔尖，一路考进天津最好的初中和市五所高中，数学好到连现在的我都忍不住羡慕。1965 年读高二时，按她的成绩，原本是有望考进南开或天大的。</p>
+
+<p style="text-indent:2em;">可惜太姥姥重男轻女，一向不待见她，逼着她辍学进厂挣钱；后来老人家精神又出了些状况，时常无端指责姥姥偷家里的钱。姥姥脾气倔，高三那年偏巧赶上文革、高考中断，她索性背井离乡，响应三线建设一路北上来了包头。刚到包头那几年，她在包钢和糖厂两头跑，每天骑着自行车来回蹬几十公里。后来凭着扎实的底子，她进了糖厂隔壁的包头铝厂附中当初中老师，主教数学，兼带物理和政治，从初一带到初三，外语学的是俄语，算得上全科王。厂里那会儿组织活动，她给天津家里寄信，兴起用俄语写了一整篇，信寄到家没一个人看得懂，家里人只好专门请了位先生来认。</p>
+
+<p style="text-indent:2em;">十年动荡里，她也没少吃苦，挨过批斗，相册和些许贵重物件都被收走了。可她心里明镜似的，分得清前因后果，晚年依然念着毛主席。千禧年前后，妈妈去了北京中关村工作，2002 年在那里认识了爸爸；又过了几年，快五岁的我被送回包头糖厂，和姥姥相依为命地住了几年，爸妈每年春节才回来一趟。</p>
+
+<p style="text-indent:2em;">姥姥的高中同学里有一位，至今还在南开大学图书馆做管理员。偶尔聊起过去，我会觉得，我很羡慕当年那个才华横溢的她，而她也很羡慕如今的我——仿佛我替她圆了当年没能迈进大学校门的梦。她说很想明年四月来武汉看樱花，我也只盼她一直健健康康的。我爱她，她也深爱着我。</p>
+
+<h2 style="text-indent:0;">三、糖厂一楼的烟火与旧物</h2>
+
+<p style="text-indent:2em;">糖厂那间屋子在一楼，我至今记得清清楚楚：推门进来是大厅，左手边摆着两张课桌，旁边一间小仓库堆杂物；左前方是卧室，立着木头衣柜，拉着粉色窗帘，铺着红色被褥，衣柜的大落地镜上贴满了我随手糊上去的贴纸。正前方是厨房，通向阳台；右前方是厕所，蹲坑上扣着一只掏空的木头椅子当马桶，地面垫高了一截，底下竟然藏过一窝老鼠，后来被我和姥姥联手和水泥封死，来了一次“一锅端”。右手边的客厅里放着绿色玻璃茶几、一张大炕、饭桌、电视，还有柜子上那只老式挂钟——那只钟一到晚上八点就会“吱呀”作响，每次响起来我都吓得一溜烟躲进卧室。</p>
+
+<p style="text-indent:2em;">那几年我在糖厂念幼儿园和学前班。园舍是两层小楼，外头有个带滑滑梯的小操场。每天大清早，姥姥会把刚买回来的散牛奶煮开，盛在小瓷碗里，奶面上浮着一层微微发黄的奶皮——如今我有点乳糖不耐，喝牛奶会闹肚子，却怎么也忘不了那碗奶皮的味道。有时候她还兴致勃勃地做紫菜包饭，滴上几滴酱油或麻油，说这是寿司；在我当时眼里，那就是顶好的寿司。吃过早饭，她站在阳台的窗前，目送我背着书包一路小跑奔向幼儿园。回头想想，那是多安稳的日子。</p>
+
+<p style="text-indent:2em;">姥姥其实挺新潮。妈妈给她买过一台没有联网的笔记本电脑，她照样把连连看和消消乐玩成了高手；下午常约糖厂、铝厂的几个老同事凑一桌麻将。屋里最早那台电视是 TCL 的“数字窗”大屁股彩电，大概全中国现在也没几个人记得这牌子了，顶上常年盖着一块防尘布。有一晚它突然烧坏，后盖一掀开浓烟滚滚，修是修不好了，家里才换了液晶电视。晚上坐在饭桌前，喝着她熬的绿豆粥、小米粥或大米粥，就着腌黄瓜、榨菜，外加一盘烩酸菜或者土豆茄子烩菜——我其实不爱吃茄子和西红柿，但端上来也照样吃得干干净净。我们一老一小边吃边看电视，我看喜羊羊的几部动画电影，陪她看抗日剧，后来还买了碟片用 DVD 一起追《甄嬛传》，九点准时上床。她总爱看我吃饭，我一磨叽，她便顺手端起碗喂两口。也就是那时候，我养成了至今未改的爱喝粥的习惯。</p>
+
+<p style="text-indent:2em;">退休后的姥姥常在大厅那两张课桌前给附近的初中生补课。我闲着无聊，一半时间低头玩妈妈买的老款 iPad 2（这块平板一直用到我上初中才摔坏屏幕），一半时间支着耳朵蹭课。蹭着蹭着，还没上小学就把二元一次方程听明白了，当时甚至敢偷偷笑话那些初中生数学还不如我。补课的初中生那阵子迷上了悠悠球和陀螺，奥迪双钻正火，我也跟着着了魔，三天两头拽着姥姥往糖厂、铝厂初中门口的小卖铺跑，前前后后买过七八个悠悠球、三四个陀螺，如今早不知散落到哪儿去了。</p>
+
+<p style="text-indent:2em;">大约六岁那年，铝厂开了家永盛城超市。去逛超市成了大事：大果粒酸奶、原味乐事薯片、奥利奥，后来又添上百奇（Pocky）——这几样零食直到今天我还在买，只是后来又多加了上好佳虾片。姥姥在永盛城学会了买速溶袋装咖啡，偏爱蓝山和拿铁；每天下午三四点，我便跟着她端起一只蓝釉茶缸泡咖啡喝。糖厂菜市场每天上午还有推车卖的现切熏豆腐，外皮棕色、里头米黄，配上卷小葱的干豆腐皮，带着老厂区东北与京津冀工人的混杂风味，姥姥常买给我解馋。有一年春天，幼儿园围墙外的藤蔓结满蓝色的小花骨朵，我误当成蓝莓摘了一大把带回家，结果被隔壁单元的大爷骂了个够——那是他辛辛苦苦种的花，最后还是姥姥笑眯眯地替我打的圆场。</p>
+
+<h2 style="text-indent:0;">四、疤痕、方言与厂区旧亲</h2>
+
+<p style="text-indent:2em;">童年当然不止糖果和热粥。刚来包头三岁左右，我还没什么清晰印象，有天在学步车里横冲直撞，一头磕在冰箱上，顶上放着的啤酒瓶滚落摔炸，飞溅的玻璃片直直扎在右眉处。姥姥和妈妈慌忙抱着我跑去诊所处理，总算保住了眼睛，只在右眉留下一小道断痕，不凑近看几乎发现不了。后来去铝厂找人，进门有道极陡的大坡，我撒开腿往下跑没刹住，半坡狠狠摔下去差点折了腿，又是姥姥和二姨姥合力把我抬进诊所。</p>
+
+<p style="text-indent:2em;">说起我这一口方言，算是一段有趣的家史。长大后有人以为我自带血缘里的天津味儿，其实不然——这口老派的市内六区天津话，全是在糖厂跟姥姥朝夕聊天聊出来的，以至于上小学前我的普通话反倒不怎么标准。后来回天津探亲，当地人压根没把我当外地孩子，只纳闷一个小娃哪来这么老派的口音。看亲戚的次数虽不多，天津的吃食却记得极牢：天津人叫“大豆”的蚕豆、铁真老味儿刨冰、嘎巴菜、绿豆面配薄脆的南楼煎饼、馄饨配油条、咸盐炒瓜子，还有必须带壳的蒜香花生。我的阅读启蒙也来自姥姥的卧室：先是翻旧报纸，后来摸出她床后堆着的一摞《故事会》，翻得爱不释手。</p>
+
+<p style="text-indent:2em;">妈妈这一大家子，大舅姥爷和五姨姥留在天津，三位姨姥都在包头。小姨姥在包头轻工学院当老师，从小最爱给我塞零食；三姨姥原先住东河区，小时候我常去她家借宿，淘气时还扯坏过她一件毛衣，她老伴前些年先失明后失聪，今年年初走了，她如今跟着儿子搬去了上海。最叫人心里不是滋味的，是住在糖厂主路尽头丁字路口那栋楼里的二姨姥。小时候我总去她家串门，她见了我永远笑呵呵的。这两年她患了阿尔茨海默病，渐渐不能自理，家人却不愿面对现实，劝了几回带去北京看看病、开些药延缓病情，终究没成，也不肯搬离糖厂老屋。写到这里，也只能默默祈愿她往后的日子少受些苦，安安稳稳地走完。</p>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">DeepSeek记录，Gemini整理</p>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000086.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（十三）：同步原理</a></div>
+      <div><a href="../articles/000088.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">往事拾遗（二）：昆区九年 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <p id="lv-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载评论组件...</p>
+          <script type="text/javascript">
+            (function(d, s) {
+              var loaded = false;
+              function loadLivere() {
+                if (loaded || typeof LivereTower === 'function') return;
+                loaded = true;
+                var tip = d.getElementById('lv-loading-tip');
+                if (tip) tip.textContent = '评论加载中...';
+                var j = d.createElement(s);
+                j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+                j.async = true;
+                j.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                var e = d.getElementsByTagName(s)[0];
+                e.parentNode.insertBefore(j, e);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('lv-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadLivere();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadLivere);
+              }
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

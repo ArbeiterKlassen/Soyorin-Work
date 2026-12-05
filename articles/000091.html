@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="不抄网帖的武大周边亲测觅食记录：信部南二门、银泰群光、工学部大盘鸡、本部食堂判词与马湖呼市烧麦">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="武汉三年吃喝图鉴：从信部南二门到马湖烧麦">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>武汉三年吃喝图鉴：从信部南二门到马湖烧麦</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">武汉三年吃喝图鉴：从信部南二门到马湖烧麦</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">2024–2026 · 一份不抄网帖、全靠嘴和腿走出来的武大周边觅食记录</p>
+
+<p style="text-indent:2em;">在武汉大学待了快三年，网上那些动辄“必吃榜”的网红攻略基本没怎么信过。下面这份图鉴纯属个人腿着走出来、用胃投票留下的记录——按片区排开，有天天续命的工作餐，有偶尔改善的馆子，有实打实的踩雷黑榜，最后压轴的，是一家让我一个北方人吃得差点落泪的呼市烧麦。</p>
+
+<p style="text-indent:2em;">提前说明一句我的评判标准：不看绝对贵贱，只看值不值。十七块钱肉比饭多的烧鸭双拼叫值，成本四块卖十七的生脆土豆丝盖饭就纯属抢钱。</p>
+
+<h2 style="text-indent:0;">一、信部南侧：日常续命大本营</h2>
+
+<p style="text-indent:2em;">住在信息学部，出门最近的补给线自然是南二门和马路对面的银泰、群光。</p>
+
+<h3>南二门边上</h3>
+
+<table>
+<thead>
+<tr><th>店铺</th><th>参考价格</th><th>个人评价</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>烧鸭叉烧盖饭</strong></td><td>17 元（双拼）</td><td>日常绝对主力。实打实的<strong>肉比饭多</strong>，店里还有<strong>免费自助小可乐</strong>，性价比拉满。</td></tr>
+<tr><td><strong>黄蜀郎鸡公煲</strong></td><td>28 元（中份）</td><td>加菜 4 元一份，<strong>米饭免费无限续</strong>，干饭人的稳妥选项。</td></tr>
+</tbody>
+</table>
+
+<h3>银泰创意城与群光广场</h3>
+
+<ul>
+<li><strong>银泰负一楼</strong>：<strong>米国煲仔饭</strong>、<strong>大碗长安</strong>都稳妥，还有一家面包店出品不错；嘴馋回转寿司时顺路去趟<strong>寿司郎</strong>也方便。</li>
+<li><strong>银泰 7–9 楼</strong>：有几家不错的日料和一家烤鱼，适合和朋友改善伙食。</li>
+<li><strong>小江溪江西小炒</strong>：不贵且下饭，属于吃不腻的那类馆子。</li>
+<li><strong>新开的云南小炒</strong>：最近刚开张，<strong>见手青炒饭</strong>炒得很香。</li>
+<li><strong>群光广场</strong>：里面有家日式烤肉水准在线；<strong>云海肴</strong>的云南菜味道不错，唯一缺点就是偏贵，不适合高频光顾。</li>
+</ul>
+
+<h2 style="text-indent:0;">二、信部东、西、北三面与校内</h2>
+
+<p style="text-indent:2em;">出了南二门再往四周散开，吃食立马接地气不少，甚至顺手能解决理发这类杂事。</p>
+
+<table>
+<thead>
+<tr><th>方位</th><th>店铺 / 去处</th><th>价格与备注</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>信部西侧</strong>（珞珈门往西南）</td><td>两家东北菜</td><td>一贯的便宜、量大，北方胃救急必备。</td></tr>
+<tr><td><strong>信部西侧</strong></td><td>山西刀削面</td><td><strong>25 元套餐</strong>＝一碗刀削面＋一个肉夹馍＋一瓶汽水，碳水满足感极强。</td></tr>
+<tr><td><strong>信部西侧</strong></td><td>又一家鸡公煲</td><td>和南二门那家大同小异，就近吃即可。</td></tr>
+<tr><td><strong>信部西侧</strong>（附赠生活项）</td><td>街边理发馆</td><td>54 元一次，手艺还行。2026 年 11 月去剪过一回，也是我在武汉唯一一次理发。</td></tr>
+<tr><td><strong>小北门右侧</strong>（八一路隧道上方家属区）</td><td>山西刀削面 / 油泼面</td><td>其实各种面食都有，<strong>炸酱面</strong>尤其不错。</td></tr>
+<tr><td><strong>信部东侧</strong>（广埠屯路口往北）</td><td>典型武汉早市</td><td>环境确实脏乱差，但三鲜豆皮、粿条、热干面味道很正——可惜我大多起不来，偶尔早起才赶得上一口。</td></tr>
+<tr><td><strong>信部东侧</strong>（踩雷档案）</td><td><del>公安鱼杂锅</del></td><td>2024 年 7 月底和妈妈吃过一次，过于死辣，只能拿茶水涮着勉强咽，最后扔了半锅。如今已倒闭。</td></tr>
+<tr><td><strong>信部东北角</strong></td><td>左拐八一路隧道口炸鸡 / 右拐往东「在莲野」</td><td>隧道口那家炸鸡很香；「在莲野」的湖北菜也值得一试。</td></tr>
+<tr><td><strong>信部校内</strong>（2 舍底下 CBD）</td><td>KFC</td><td>25.9 元四件套，赶 ddl 时的省心标配。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">说到信部校内，顺便给信部食堂留一段实话：宿舍对面的<strong>信四食堂</strong>厨师长显然创作欲远超厨艺，先后端出过椰蓉裹橙子、杨枝甘露馅菠萝蜜夹馍、油得发腻的鱼肉意面，以及摆盘极其劝退的巧克力香蕉；<strong>信二食堂</strong>的 17 元盖饭更是令人叹为观止——素炒圆白菜配不加油的生脆土豆丝，外加一元一包的红油咸菜直接扣在米饭上，成本四块卖十七；连原本尚可的瓦香鸡，肉也越换越碎、菜越来越素。劣币驱逐良币，真不是我的错觉。</p>
+
+<h2 style="text-indent:0;">三、往北走：未来城、马房山与阜华大厦</h2>
+
+<ul>
+<li><strong>未来城商场附近</strong>：有一家<strong>新疆烧烤</strong>味道很赞，唯一门槛是离宿舍偏远；至于未来城商场里头，我倒没怎么细逛过。</li>
+<li><strong>马房山</strong>：有一家自称“假湖北菜”的馆子其实挺好吃，2026 年 9 月跟着张老师课题组聚餐在那儿吃过一回。</li>
+<li><strong>阜华大厦 22 楼</strong>：藏着一家<strong>土耳其餐厅</strong>，出品很正，半夜去吃时会发现满屋子没几个中国人，氛围挺奇妙。</li>
+<li><strong>阜华大厦 30 楼（非餐饮彩蛋）</strong>：2026 年 9 月新开的音游窝，15 元一小时、80 元封顶之后免费，配了舞萌（maimai）和中二节奏（CHUNITHM）的日框，吃饱喝足正好顺路消食。</li>
+</ul>
+
+<h2 style="text-indent:0;">四、工学部与大盘鸡横向测评</h2>
+
+<h3>西区（田园）与东区（松园）</h3>
+
+<ul>
+<li><strong>家属区「大志小厨」</strong>：炒菜、烤鱼、烧烤都在水准线上，<strong>番茄牛腩</strong>尤其出色。</li>
+<li><strong>田园菜市场门口炒酸奶</strong>：<strong>蓝莓炒酸奶</strong>与<strong>巧克力碧根果炒酸奶</strong>特别好吃，同摊的鸡蛋仔冰淇淋也推荐。</li>
+<li><strong>西区零散档口</strong>：一家水饺和一家沙县小吃偶尔换换口味；至于西区北门出去的中科院水生所食堂，基本没什么可吃的。</li>
+<li><strong>东区松园 CBD</strong>：必胜客、麦当劳、吉野家、赛百味一应俱全；另有一家<strong>「饱嗝食集」</strong>，偏西式盒饭快餐，不算惊艳但胜在量大管饱。</li>
+</ul>
+
+<h3>周边大盘鸡三处对比</h3>
+
+<p style="text-indent:2em;">在武汉嘴馋新疆大盘鸡，我前后吃过三处：<strong>工学部三食堂（回民食堂）</strong>的水准已经不错；<strong>广埠屯北侧路口巷子里</strong>那家的大盘鸡炒菜也香；不过真要排第一，还是<strong>未来城附近那家新疆菜</strong>最过瘾。</p>
+
+<h2 style="text-indent:0;">五、文理学部（本部）与校园边角</h2>
+
+<p style="text-indent:2em;">本部的各大食堂，按这三年亲口吃下来的印象直接给判词：</p>
+
+<table>
+<thead>
+<tr><th>食堂</th><th>实话判词</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>桂园食堂（一、二楼）</strong></td><td>难吃程度堪比信四，真心不如去罗森买盒预制菜拿到院楼找微波炉热一下。</td></tr>
+<tr><td><strong>梅园食堂 / 梅园教工食堂</strong></td><td>中规中矩，一般般。</td></tr>
+<tr><td><strong>湖滨食堂</strong></td><td>难吃得要死，顶多比桂园强上一星半点。</td></tr>
+<tr><td><strong>枫园食堂</strong></td><td>饭菜同样一言难尽；但秋天卖的<strong>「解乏醒脑菊花茶」</strong>和<strong>「梨汤」</strong>确实好喝，单买饮品不亏。</td></tr>
+<tr><td><strong>樱园</strong></td><td>待了快三年，我至今不知道樱园到底有没有食堂。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">好在本部的商业区救了不少急：</p>
+
+<ul>
+<li><strong>梅园 CBD</strong>：<strong>「氧气层」</strong>的西餐和泰式盖饭不错；<strong>「小肆川」</strong>的川菜靠谱；此外还有饱嗝食集分店、KFC、小贵所以不常去的 Tim Hortons，以及武大校内<strong>唯一一家还卖「多力多滋」玉米薯片的 7-11</strong>。</li>
+<li><strong>枫园 CBD</strong>：一楼几家炖菜锅还行，原先的<strong>樱顶煎饺</strong>也搬到了这里，味道照旧不错，旁边配了家麦当劳。</li>
+<li><strong>咖啡与汉堡</strong>：<strong>WHU1893 咖啡厅</strong>平时定价偏贵，不过桂园雷军科技楼一楼右侧最里面的分店偶尔搞活动会便宜些。梅园南路往东走到<strong>小观园餐厅</strong>，新开的食堂里进了家<strong>汉堡王</strong>，80 块 7 件套直接给七个大皇堡——真照这吃法，怕不是真能把我吃成“良子”。</li>
+<li><strong>东南角「堕落街」（三环九区、珞珈山宾馆附近）</strong>：犄角旮旯里藏着家<strong>铜锅涮肉</strong>。老实说算不上正宗，但在武汉这地方吃不上正经内蒙羊肉，能涮上一口热腾腾的铜锅，已经很知足了。</li>
+</ul>
+
+<h2 style="text-indent:0;">六、值得专门坐地铁跑一趟的校外馆子</h2>
+
+<h3>压轴重心：马湖商业街「呼市烧麦」</h3>
+
+<p style="text-indent:2em;">整张图鉴里，如果只能留一家店，我会毫不犹豫把位置给它。交通虽然折腾，却完全值得：从南二门出去进街道口地铁站，坐八号线到<strong>马湖站</strong>，出站步行七百米进<strong>马湖商业街</strong>，往里再走两百米就到了。</p>
+
+<table>
+<thead>
+<tr><th>菜品</th><th>参考价格</th><th>备注</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>羊肉烧麦</strong></td><td>25 元 / 一两（8 个）</td><td>呼市规矩是一两 8 个，包头是一两 6 个，区别不大，端上来咬第一口我就<strong>真感动哭了</strong>——全图唯一一家配得上这句评价的店。</td></tr>
+<tr><td><strong>羊杂碎</strong></td><td>24 元 / 碗</td><td>配烧麦正好，解腻暖胃。</td></tr>
+<tr><td><strong>焖面</strong></td><td>50 元 / 一大锅（四人份）</td><td>和老板已经混熟，想吃可以提前微信找他单独订一锅。</td></tr>
+</tbody>
+</table>
+
+<h3>另一家值得跑的烤肉：西塔老太太</h3>
+
+<p style="text-indent:2em;">从街道口坐地铁二号线到<strong>宝通寺</strong>出站，进<strong>武商梦时代七楼</strong>，就是<strong>西塔老太太泥炉烤肉</strong>。价格确实小贵，但肉香扎实，偶尔犒劳自己一顿绝不踩雷。至于更远的华科和光谷——华科实在懒得折腾过去，光谷逛过几回也没留下什么特别想复购的记忆点，便先留白在这里吧。</p>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">DeepSeek记录，Gemini整理</p>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000090.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 往事拾遗（四）：珞珈山下与那六十小时</a></div>
+      <div></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <p id="lv-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载评论组件...</p>
+          <script type="text/javascript">
+            (function(d, s) {
+              var loaded = false;
+              function loadLivere() {
+                if (loaded || typeof LivereTower === 'function') return;
+                loaded = true;
+                var tip = d.getElementById('lv-loading-tip');
+                if (tip) tip.textContent = '评论加载中...';
+                var j = d.createElement(s);
+                j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+                j.async = true;
+                j.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                var e = d.getElementsByTagName(s)[0];
+                e.parentNode.insertBefore(j, e);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('lv-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadLivere();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadLivere);
+              }
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
