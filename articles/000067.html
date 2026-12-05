@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="六种寻址方式、数据传送/算术/逻辑/控制转移/位操作五大类111条指令及典型汇编程序段">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="微处理器与系统设计学习笔记（三）：指令系统与寻址方式">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>微处理器与系统设计学习笔记（三）：指令系统与寻址方式</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（三）：指令系统与寻址方式</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第三章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解指令与指令系统的概念，掌握二进制、十六进制、助记符三种表示形式的对应关系；</li>
+<li>记住 111 条指令按字节数、执行周期和功能三种分类的结果；</li>
+<li>掌握六种寻址方式各自的含义、书写形式和寻址空间；</li>
+<li>掌握数据传送类、算术运算类、逻辑运算类三类指令的助记符、功能与标志位影响；</li>
+<li>掌握控制转移类指令的转移范围，区分 SJMP、AJMP、LJMP 和 JMP @A+DPTR；</li>
+<li>掌握位操作类指令和位地址的四种表示方法；</li>
+<li>能读懂并仿写查表、散转、循环、BCD 调整和位运算的典型程序段。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">指令系统概述</h2>
+
+<h3 style="text-indent:0;">指令与指令系统</h3>
+
+<p style="text-indent:2em;">指令是 CPU 能够识别并执行某种操作的代码。指令系统是一台机器全部指令的集合，又叫指令集。指令系统由硬件结构决定，不同系列的单片机指令系统互不兼容。</p>
+
+<p style="text-indent:2em;">一条指令要表达四件事：做什么操作、操作数从哪里来、结果送到哪里去、下一条指令在哪里。前两件由操作码和操作数地址给出，后两件由指令的执行规则和程序计数器 PC 决定。</p>
+
+<h3 style="text-indent:0;">指令的四种表示形式</h3>
+
+<table>
+<thead>
+<tr><th><b>形式</b></th><th><b>示例</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>二进制</td><td><code>01110100 00001010</code></td><td>CPU 直接执行的形式，可读性差</td></tr>
+<tr><td>十六进制</td><td><code>74 0AH</code></td><td>阅读和书写，与二进制一一对应</td></tr>
+<tr><td>助记符（汇编）</td><td><code>MOV A,\#0AH</code></td><td>编写程序，与机器码一一对应</td></tr>
+<tr><td>高级语言</td><td><code>a = 10;</code></td><td>C 语言等，需编译或解释</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">对应关系可以写成</p>
+
+$$
+\underbrace{\texttt{01110100}\ \texttt{00001010}}_{\text{机器码}}
+\;\Longleftrightarrow\;
+\underbrace{\texttt{74H}\ \texttt{0AH}}_{\text{十六进制}}
+\;\Longleftrightarrow\;
+\underbrace{\texttt{MOV A,\#0AH}}_{\text{助记符}},
+$$
+
+<p style="text-indent:2em;">另一例是 <code>10000000 11111110B</code>，十六进制为 <code>80H FEH</code>，助记符为 <code>SJMP <span class="tex2jax_ignore">$</span></code>。</p>
+
+<h3 style="text-indent:0;">111 条指令的三种分类</h3>
+
+<p style="text-indent:2em;">MCS-51 指令系统用 42 种操作码助记符描述 33 种操作功能，共 111 条指令。分类结果如表 2。</p>
+
+<table>
+<thead>
+<tr><th><b>分类依据</b></th><th><b>结果</b></th></tr>
+</thead>
+<tbody>
+<tr><td>按字节数</td><td>单字节 49 条，双字节 46 条，三字节 16 条</td></tr>
+<tr><td>按执行周期</td><td>单周期 64 条，双周期 45 条，四周期 2 条</td></tr>
+<tr><td>按功能</td><td>数据传送 28 条，算术运算 24 条，逻辑运算及移位 25 条，控制转移 22 条，位操作 12 条</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三点值得记住。第一，111 条指令的机器码长度分布很分散，单字节指令正好占 49 条，接近一半。第二，只有两条指令需要 4 个机器周期，就是乘法和除法指令。第三，按功能分类时，位操作类 12 条是不含位控制转移指令的口径；把 5 条位控制转移指令算进来就是 17 条。</p>
+
+<p style="text-indent:2em;">关于逻辑运算类的条数需要说明一下。教材把逻辑运算及移位类记为 25 条，构成为</p>
+
+$$
+\underbrace{18}_{\text{ANL/ORL/XRL}}
++\underbrace{2}_{\text{CLR A,\ CPL A}}
++\underbrace{4}_{\text{RL,\ RLC,\ RR,\ RRC}}
++\underbrace{1}_{\text{SWAP A}}
+=25.
+$$
+
+<p style="text-indent:2em;">课件把 <code>SWAP A</code> 放在数据交换指令里讲，此时逻辑运算类按 24 条计，总数不变。</p>
+
+<h3 style="text-indent:0;">指令格式与助记符符号</h3>
+
+<p style="text-indent:2em;">汇编指令的完整格式为</p>
+
+$$
+[\text{标号:}]\ \text{操作码}\ [\text{目的操作数}][,\text{源操作数}][;\text{注释}],
+$$
+
+<p style="text-indent:2em;">方括号表示可选项。标号代表指令所在地址，由 1 到 8 个字母或数字组成，后面跟冒号。操作码是指令功能的助记符。注释以分号开头。</p>
+
+<table>
+<thead>
+<tr><th><b>符号</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>Rn</code></td><td><code>R0</code> 到 <code>R7</code> 中的一个工作寄存器</td></tr>
+<tr><td><code>\#data</code></td><td>8 位立即数或 16 位立即数</td></tr>
+<tr><td><code>direct</code></td><td>8 位直接地址</td></tr>
+<tr><td><code>@Ri</code></td><td><code>R0</code> 或 <code>R1</code>，用作间接寻址</td></tr>
+<tr><td><code>@DPTR</code></td><td>以 <code>DPTR</code> 中的地址对外部存储器寻址</td></tr>
+<tr><td><code>bit</code></td><td>8 位位地址</td></tr>
+<tr><td><code>Addr11</code></td><td>11 位目标地址</td></tr>
+<tr><td><code>Addr16</code></td><td>16 位目标地址</td></tr>
+<tr><td><code>rel</code></td><td>8 位地址偏移量</td></tr>
+<tr><td><code><span class="tex2jax_ignore">$</span></code></td><td>当前指令的地址</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">51 单片机的寻址方式</h2>
+
+<h3 style="text-indent:0;">寻址方式的含义</h3>
+
+<p style="text-indent:2em;">寻址方式是指令中寻找参与运算的操作数或操作数地址的方法。同一个操作数可以放在工作寄存器里、可以直接给出地址、可以放在寄存器指向的单元里，也可以由手册约定隐含给出。MCS-51 共有六种寻址方式，它们是理解全部 111 条指令的基础。</p>
+
+<ol>
+<li>寄存器寻址</li>
+<li>直接寻址</li>
+<li>立即寻址</li>
+<li>寄存器间接寻址</li>
+<li>变址寻址，也叫基址寄存器加变址寄存器间接寻址</li>
+<li>相对寻址</li>
+</ol>
+
+<h3 style="text-indent:0;">寄存器寻址</h3>
+
+<p style="text-indent:2em;">指令中寄存器的内容就是实际操作数。</p>
+
+<div class="code-holder"><code><span class="code-line">INC R0          ; (R0) + 1 -&gt; (R0)，操作数是 R0 的内容</span>
+<span class="code-line">MOV A, R0       ; (R0) -&gt; (A)</span></code></div>
+
+<p style="text-indent:2em;">寻址范围包括四组工作寄存器 <code>R0</code> 到 <code>R7</code>，具体是哪一组由 <code>PSW</code> 中的 <code>RS1</code>、<code>RS0</code> 选定；此外还有累加器 <code>A</code>、寄存器 <code>B</code>、位累加器 <code>CY</code> 和数据指针 <code>DPTR</code>。</p>
+
+<h3 style="text-indent:0;">直接寻址</h3>
+
+<p style="text-indent:2em;">指令中直接给出操作数所在单元的地址。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, 3AH      ; 片内 RAM 地址 3AH 单元的内容送 A</span></code></div>
+
+<p style="text-indent:2em;">直接寻址的寻址范围有三块。第一块是片内 RAM 的低 128 字节，8052 可到 256 字节。第二块是特殊功能寄存器 SFR。第三块是位地址空间。</p>
+
+<p style="text-indent:2em;">当直接地址落在 SFR 上时，可以用寄存器名称代替地址，两种写法等价。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, TH0      ; 与下一条等价</span>
+<span class="code-line">MOV A, 8CH      ; TH0 的地址就是 8CH</span></code></div>
+
+<p style="text-indent:2em;">位寻址是直接寻址的特例，操作数是一位而不是一个字节。同一条指令写 <code>20H</code>，落在字节地址上还是位地址上，结果完全不同。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, 20H      ; 把片内 20H 单元整个字节送 A</span>
+<span class="code-line">MOV C, 20H      ; 把 20H 这一位送位累加器 C</span></code></div>
+
+<p style="text-indent:2em;">位地址的表示方法有四种，详见 位操作类指令 节。</p>
+
+<h3 style="text-indent:0;">立即寻址</h3>
+
+<p style="text-indent:2em;">指令中直接给出操作数本身，这个数叫立即数，用 <code>\#</code> 开头。立即数可以是 8 位也可以是 16 位。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, #30H     ; A &lt;- 30H，30H 是数据</span>
+<span class="code-line">MOV DPTR, #8000H ; DPTR &lt;- 8000H</span></code></div>
+
+<p style="text-indent:2em;">立即寻址与直接寻址只差一个 <code>\#</code>，含义完全不同。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, #30H     ; 数据 30H 送 A</span>
+<span class="code-line">MOV A, 30H      ; 片内 RAM 地址 30H 单元的内容送 A</span></code></div>
+
+<h3 style="text-indent:0;">寄存器间接寻址</h3>
+
+<p style="text-indent:2em;">指令中给出的寄存器内容是操作数的地址而不是操作数本身，从该地址取出的才是操作数，所以这是一次二次寻址。<code>@</code> 是区别寄存器间接寻址与寄存器寻址的标记。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, @R0      ; A &lt;- ((R0))</span>
+<span class="code-line">MOVX A, @DPTR   ; A &lt;- ((DPTR))</span>
+<span class="code-line">MOV @R0, #30H   ; ((R0)) &lt;- 30H</span></code></div>
+
+<p style="text-indent:2em;">两组对比有助于分清寻址方式。设 <code>(R0) = 30H</code>，<code>(30H) = 0FFH</code>，则</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, R0       ; A = 30H，取 R0 的内容</span>
+<span class="code-line">MOV A, @R0      ; A = 0FFH，取 R0 指向单元的内容</span></code></div>
+
+<p style="text-indent:2em;">寄存器间接寻址的寻址范围分四块。</p>
+
+<table>
+<thead>
+<tr><th><b>寻址对象</b></th><th><b>间址寄存器</b></th><th><b>示例</b></th></tr>
+</thead>
+<tbody>
+<tr><td>片内 RAM 低 128 单元</td><td><code>@Ri</code>（$i=0,1$）</td><td><code>MOV A,@R0</code></td></tr>
+<tr><td>片外 RAM 64 KB</td><td><code>@DPTR</code></td><td><code>MOVX A,@DPTR</code></td></tr>
+<tr><td>片外 RAM 低 256 单元</td><td><code>@Ri</code> 或 <code>@DPTR</code></td><td><code>MOVX A,@R0</code></td></tr>
+<tr><td>堆栈区</td><td><code>@SP</code></td><td><code>PUSH direct</code>、<code>POP direct</code></td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">第四块容易被忽略。堆栈操作指令 <code>PUSH</code> 和 <code>POP</code> 的操作数写成直接地址，但实际寻址由堆栈指针 <code>SP</code> 完成，因此它们属于寄存器间接寻址。</p>
+
+<h3 style="text-indent:0;">变址寻址</h3>
+
+<p style="text-indent:2em;">以 <code>DPTR</code> 或 <code>PC</code> 作基址寄存器，以累加器 <code>A</code> 作变址寄存器，两者内容相加得到 16 位程序存储器地址，该地址中的内容就是操作数。变址寻址又叫基址寄存器加变址寄存器间接寻址。</p>
+
+<div class="code-holder"><code><span class="code-line">MOVC A, @A+DPTR ; 以 (A)+(DPTR) 为地址，从程序存储器取数送 A</span></code></div>
+
+<p style="text-indent:2em;">设指令执行前 <code>(A) = 54H</code>，<code>(DPTR) = 1256H</code>，则访问的程序存储器地址为</p>
+
+$$
+(\text{A})+(\text{DPTR})=\text{54H}+\text{1256H}=\text{12AAH}.
+$$
+
+<p style="text-indent:2em;">变址寻址有四个特点。</p>
+
+<ul>
+<li>只能对程序存储器寻址，是专门针对程序存储器的寻址方式；</li>
+<li>变址寻址指令只有三条，即 <code>MOVC A,@A+DPTR</code>、<code>MOVC A,@A+PC</code> 和 <code>JMP @A+DPTR</code>；</li>
+<li>三条指令都是单字节指令；</li>
+<li>用途是查表操作和散转操作。</li>
+</ul>
+
+<h3 style="text-indent:0;">相对寻址</h3>
+
+<p style="text-indent:2em;">指令中给出的操作数是程序转移的偏移量，记作 <code>rel</code>。<code>rel</code> 是带符号的 8 位二进制补码数，表示范围是 $-128$ 到 $+127$。转移目标地址为</p>
+
+$$
+\text{目标地址}=(\text{PC})_{\text{当前值}}+\text{rel},
+\qquad
+(\text{PC})_{\text{当前值}}=\text{指令地址}+\text{指令字节数}.
+$$
+
+<div class="code-holder"><code><span class="code-line">JC 75H          ; 双字节指令，若 CY=1 则 PC &lt;- PC+2+75H</span></code></div>
+
+<h3 style="text-indent:0;">六种寻址方式小结</h3>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>利用的变量</b></th><th><b>寻址空间</b></th></tr>
+</thead>
+<tbody>
+<tr><td>寄存器寻址</td><td><code>R7</code> 到 <code>R0</code>、<code>A</code>、<code>B</code>、<code>CY</code>、<code>DPTR</code></td><td>片内若干单元</td></tr>
+<tr><td>直接寻址</td><td><code>direct</code> 或 <code>bit</code></td><td>片内 128 B 加 SFR 加位地址</td></tr>
+<tr><td>立即寻址</td><td><code>\#data</code></td><td>操作数在指令中，不占寻址空间</td></tr>
+<tr><td>寄存器间接寻址</td><td><code>@R0</code>、<code>@R1</code></td><td>片内 RAM</td></tr>
+<tr><td>寄存器间接寻址</td><td><code>@DPTR</code>、<code>@SP</code></td><td>片外 RAM 与 I/O 口</td></tr>
+<tr><td>变址寻址</td><td><code>@A+PC</code>、<code>@A+DPTR</code></td><td>程序存储器</td></tr>
+<tr><td>相对寻址</td><td><code>PC+rel</code></td><td>程序存储器</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">两个课堂思考题</h3>
+
+<p style="text-indent:2em;"><b>思考一：寻找操作数既可以立即给出，也可以直接给出单元地址，为什么还需要寄存器寻址？</b></p>
+
+<p style="text-indent:2em;">答案在指令长度和执行时间上。比较两条功能相同的指令：</p>
+
+<div class="code-holder"><code><span class="code-line">MOV A, 00H      ; 直接寻址，机器码 E5H 00H，双字节双周期</span>
+<span class="code-line">MOV A, R0       ; 寄存器寻址，机器码 E8H，单字节单周期</span></code></div>
+
+<p style="text-indent:2em;">当 <code>R0</code> 的内容恰好是 <code>00H</code> 时，两条指令搬运的数据相同，但寄存器寻址少占一个字节程序空间，并且执行时间减半。程序中的循环体内频繁使用的变量放在工作寄存器里，可以同时节省存储空间和运行时间。</p>
+
+<p style="text-indent:2em;"><b>思考二：为什么需要寄存器间接寻址？</b></p>
+
+<p style="text-indent:2em;">因为地址需要在程序运行中改变。下面这段程序统计片内 RAM 从 <code>30H</code> 开始的 20 个单元中 0 的个数。</p>
+
+<div class="code-holder"><code><span class="code-line">        MOV  R7, #14H       ; 循环计数器，20 次</span>
+<span class="code-line">        MOV  R0, #30H       ; 数据块首地址</span>
+<span class="code-line">        MOV  R6, #00H       ; 计数初值</span>
+<span class="code-line">LOOP:   CJNE @R0, #00H, NEXT; 与 0 比较，不等则跳过计数</span>
+<span class="code-line">        INC  R6             ; 相等则计数加一</span>
+<span class="code-line">NEXT:   INC  R0             ; 指针指向下一个单元</span>
+<span class="code-line">        DJNZ R7, LOOP       ; 计数减一，不为零则继续</span></code></div>
+
+<p style="text-indent:2em;">如果用直接寻址，指令中的地址是写死的，无法在循环中自动指向下一个单元；用 <code>@R0</code> 只需 <code>INC R0</code> 一句就能推进指针。</p>
+
+<h2 style="text-indent:0;">数据传送类指令</h2>
+
+<p style="text-indent:2em;">数据传送类指令共 28 条，助记符有 <code>MOV</code>、<code>MOVX</code>、<code>MOVC</code>、<code>XCH</code>、<code>XCHD</code>、<code>PUSH</code>、<code>POP</code> 等。操作方向统一写作</p>
+
+$$
+\text{目的操作数}\ \leftarrow\ \text{源操作数}.
+$$
+
+<p style="text-indent:2em;">按传送对象可以分为内部八位数据传送、十六位数据传送、外部数据传送、程序存储器数据传送、数据交换和堆栈操作五组。除奇偶标志位 <code>P</code> 之外，传送类指令不影响 <code>PSW</code>。</p>
+
+<h3 style="text-indent:0;">内部八位数据传送指令</h3>
+
+<p style="text-indent:2em;">通用格式为 <code>MOV &lt;目的字节&gt;，&lt;源字节&gt;</code>。四类目的操作数是累加器 <code>A</code>、工作寄存器 <code>Rn</code>、直接地址 <code>direct</code> 和间址寄存器 <code>@Ri</code>；五类源操作数在此基础上多一个立即数 <code>\#data</code>。</p>
+
+<h4 style="text-indent:0;">以累加器 A 为目的操作数</h4>
+
+<table>
+<thead>
+<tr><th><b>指令</b></th><th><b>功能</b></th><th><b>寻址范围</b></th><th><b>机器码</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>MOV A, Rn</code></td><td><code>(A) &lt;- (Rn)</code></td><td><code>R0</code> 到 <code>R7</code></td><td><code>11101rrr</code>（<code>E8</code>–<code>EFH</code>）</td></tr>
+<tr><td><code>MOV A, direct</code></td><td><code>(A) &lt;- (direct)</code></td><td><code>00</code>–<code>FFH</code></td><td><code>11100101</code> <code>direct</code></td></tr>
+<tr><td><code>MOV A, @Ri</code></td><td><code>(A) &lt;- ((Ri))</code></td><td><code>00</code>–<code>FFH</code></td><td><code>1110011r</code>（<code>E6</code>、<code>E7H</code>）</td></tr>
+<tr><td><code>MOV A, \#data</code></td><td><code>(A) &lt;- \#data</code></td><td><code>\#00</code>–<code>\#FFH</code></td><td><code>01110100</code> <code>data</code></td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">其中 <code>MOV A,Rn</code> 用 3 位 rrr 编码 8 个寄存器，所以 8 种机器码共用一条助记符；同理 <code>MOV A,@Ri</code> 有 2 种机器码。</p>
+
+<h4 style="text-indent:0;">以工作寄存器 Rn 为目的操作数</h4>
+
+<div class="code-holder"><code><span class="code-line">MOV Rn, A       ; (Rn) &lt;- (A)</span>
+<span class="code-line">MOV Rn, direct  ; (Rn) &lt;- (direct)</span>
+<span class="code-line">MOV Rn, #data   ; (Rn) &lt;- #data</span></code></div>
+
+<h4 style="text-indent:0;">以直接地址 direct 为目的操作数</h4>
+
+<div class="code-holder"><code><span class="code-line">MOV direct, A       ; (direct) &lt;- (A)</span>
+<span class="code-line">MOV direct, Rn      ; (direct) &lt;- (Rn)</span>
+<span class="code-line">MOV direct, direct  ; 把源 direct 单元的内容复制到目的 direct 单元</span>
+<span class="code-line">MOV direct, @Ri     ; (direct) &lt;- ((Ri))</span>
+<span class="code-line">MOV direct, #data   ; (direct) &lt;- #data</span></code></div>
+
+<h4 style="text-indent:0;">以间址寄存器 Ri 为目的操作数</h4>
+
+<div class="code-holder"><code><span class="code-line">MOV @Ri, A          ; ((Ri)) &lt;- (A)</span>
+<span class="code-line">MOV @Ri, direct     ; ((Ri)) &lt;- (direct)</span>
+<span class="code-line">MOV @Ri, #data      ; ((Ri)) &lt;- #data</span></code></div>
+
+<p style="text-indent:2em;">把四组指令合起来看，转送关系可以画成一张图。</p>
+
+$$
+\begin{array}{ccccc}
+ & & \text{A} & & \\
+ & \swarrow & \downarrow & \searrow & \\
+\text{Rn} & \longleftarrow & \text{direct} & \longrightarrow & \text{@Ri}
+\end{array}
+$$
+
+<p style="text-indent:2em;">图中任意两个方框之间都可以单向或双向传送，但有限制：两个间址单元之间、两个工作寄存器之间、两个立即数之间以及 <code>\#data</code> 与 <code>Rn</code> 作为目的的组合都不存在对应指令。判断一条 <code>MOV</code> 指令是否合法，只需检查目的操作数是否属于 <code>A</code>、<code>Rn</code>、<code>direct</code>、<code>@Ri</code> 四类，源操作数是否属于 <code>A</code>、<code>Rn</code>、<code>direct</code>、<code>@Ri</code>、<code>\#data</code> 五类。</p>
+
+<h3 style="text-indent:0;">十六位数据传送指令</h3>
+
+<p style="text-indent:2em;">十六位传送只有一条，专用于设置地址指针。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV DPTR, #data16   ; (DPTR) &lt;- #data16</span>
+<span class="code-line">MOV DPTR, #1234H    ; 执行后 (DPH)=12H，(DPL)=34H</span></code></div>
+
+<p style="text-indent:2em;">这条指令把 16 位立即数的高 8 位送入 <code>DPH</code>，低 8 位送入 <code>DPL</code>。它在指令中占用 3 个字节，是程序中唯一直接给 <code>DPTR</code> 赋值的指令。</p>
+
+<h3 style="text-indent:0;">外部数据传送指令</h3>
+
+<p style="text-indent:2em;">外部数据传送在累加器 <code>A</code> 与片外数据存储器或 I/O 口之间进行，共 4 条，助记符是 <code>MOVX</code>，其中 X 表示 eXternal。</p>
+
+<div class="code-holder"><code><span class="code-line">MOVX A, @Ri     ; A &lt;- ((Ri))，读片外</span>
+<span class="code-line">MOVX A, @DPTR   ; A &lt;- ((DPTR))，读片外</span>
+<span class="code-line">MOVX @Ri, A     ; ((Ri)) &lt;- A，写片外</span>
+<span class="code-line">MOVX @DPTR, A   ; ((DPTR)) &lt;- A，写片外</span></code></div>
+
+<p style="text-indent:2em;">用 <code>@DPTR</code> 可以访问 64 KB 片外空间，用 <code>@Ri</code> 只能访问片外低 256 字节。片外数据传送必须经过累加器 <code>A</code> 中转，片外单元之间不能直接传送。</p>
+
+<p style="text-indent:2em;"><b>例 1.</b> 设 <code>(R0)=12H</code>，<code>(R1)=34H</code>，片外 RAM 的 <code>34H</code> 单元内容为 <code>56H</code>。</p>
+
+<div class="code-holder"><code><span class="code-line">MOVX A, @R1     ; A = 56H</span>
+<span class="code-line">MOVX @R0, A     ; 片外 12H 单元 = 56H</span></code></div>
+
+<p style="text-indent:2em;"><b>例 2.</b> 某系统外扩 8 KB RAM，把片内 RAM 的 <code>20H</code> 单元送到片外 RAM 的 <code>200H</code> 单元。</p>
+
+<div class="code-holder"><code><span class="code-line">MOV DPTR, #200H ; 外部数据存储器地址指针</span>
+<span class="code-line">MOV R0, #20H    ; 内部数据存储器地址指针</span>
+<span class="code-line">MOV A, @R0      ; 取出片内 20H 单元的内容</span>
+<span class="code-line">MOVX @DPTR, A   ; 送到片外 200H 单元</span></code></div>
+
+<h3 style="text-indent:0;">程序存储器数据传送指令</h3>
+
+<p style="text-indent:2em;">程序存储器数据传送又叫查表指令，功能是从程序存储器中读取数据，共 2 条。</p>
+
+<div class="code-holder"><code><span class="code-line">MOVC A, @A+PC   ; 近程查表，表格与指令在同一 256 字节页内</span>
+<span class="code-line">MOVC A, @A+DPTR ; 远程查表，表格可以放在 64 KB 范围内任意位置</span></code></div>
+
+<p style="text-indent:2em;">助记符中的 C 表示 Code。两条指令都用变址寻址，而且都是单字节指令。</p>
+
+<p style="text-indent:2em;"><b>例 3，远程查表。</b> 求累加器 A 中数据的平方数。</p>
+
+<div class="code-holder"><code><span class="code-line">        MOV  DPTR, #TABLE   ; 指向表首地址</span>
+<span class="code-line">        MOVC A, @A+DPTR     ; 查表得到平方数</span>
+<span class="code-line">        MOV  20H, A         ; 存平方数</span>
+<span class="code-line">HERE:   SJMP HERE</span>
+<span class="code-line">TABLE:  DB 00H,01H,04H,09H</span>
+<span class="code-line">        DB 16H,25H,36H</span>
+<span class="code-line">        DB 49H,64H,81H      ; 0^2 到 9^2 的平方表</span></code></div>
+
+<p style="text-indent:2em;"><b>例 4，近程查表。</b> 同样的功能，表格紧跟指令之后。</p>
+
+<div class="code-holder"><code><span class="code-line">        ADD  A, #rel        ; 修正偏移量</span>
+<span class="code-line">        MOVC A, @A+PC       ; 查表得到平方数</span>
+<span class="code-line">        MOV  20H, A</span>
+<span class="code-line">HERE:   SJMP HERE</span>
+<span class="code-line">TABLE:  DB 00H,01H,04H,09H,16H</span>
+<span class="code-line">        DB 25H,36H,49H,64H,81H</span></code></div>
+
+<p style="text-indent:2em;">偏移量按表首地址减去查表指令的下一条指令地址计算</p>
+
+$$
+\text{rel}=\text{TABLE}-(\text{查表指令地址}+1).
+$$
+
+<p style="text-indent:2em;">这里减 1 而不是减 2，是因为 <code>MOVC A,@A+PC</code> 是单字节指令，执行时 <code>PC</code> 已经指向下一条指令，而 <code>ADD A,\#rel</code> 是双字节指令，两者相差一条指令的长度。</p>
+
+<h3 style="text-indent:0;">数据交换指令</h3>
+
+<p style="text-indent:2em;">交换指令把两个单元的内容互相调换，共 4 条。</p>
+
+<div class="code-holder"><code><span class="code-line">XCH  A, Rn      ; (A) 与 (Rn) 交换</span>
+<span class="code-line">XCH  A, direct  ; (A) 与 (direct) 交换</span>
+<span class="code-line">XCH  A, @Ri     ; (A) 与 ((Ri)) 交换</span>
+<span class="code-line">XCHD A, @Ri     ; 只交换低 4 位，高 4 位不变</span>
+<span class="code-line">SWAP A          ; 累加器 A 的高 4 位与低 4 位交换</span></code></div>
+
+<p style="text-indent:2em;"><b>例 5.</b> 设 <code>(R0)=30H</code>，<code>(A)=3FH</code>，片内 <code>(30H)=0BBH</code>。执行 <code>XCH A,@R0</code> 后，<code>(A)=0BBH</code>，<code>(30H)=3FH</code>。</p>
+
+<p style="text-indent:2em;"><b>例 6.</b> 设 <code>(R0)=20H</code>，<code>(A)=36H</code>，片内 <code>(20H)=75H</code>。执行 <code>XCHD A,@R0</code> 后，两者只有低 4 位互换</p>
+
+$$
+(\text{A})=\text{35H},\qquad (\text{20H})=\text{76H}.
+$$
+
+<p style="text-indent:2em;"><b>例 7.</b> 设 <code>(A)=36H</code>，执行 <code>SWAP A</code> 后 <code>(A)=63H</code>。<code>SWAP A</code> 常与 <code>XCHD</code> 配合使用，处理压缩 BCD 码的高低半字节。</p>
+
+<h3 style="text-indent:0;">堆栈操作指令</h3>
+
+<p style="text-indent:2em;">堆栈操作共 2 条，分别用于保护现场和恢复现场。</p>
+
+<div class="code-holder"><code><span class="code-line">PUSH direct     ; (SP)+1 -&gt; (SP)，(direct) -&gt; ((SP))</span>
+<span class="code-line">POP  direct     ; ((SP)) -&gt; (direct)，(SP)-1 -&gt; (SP)</span></code></div>
+
+<p style="text-indent:2em;">堆栈有三个特点。</p>
+
+<ul>
+<li>堆栈中的数据按后进先出方式存取，栈顶地址由 <code>SP</code> 自动跟踪；</li>
+<li>MCS-51 的堆栈采用向上生长方式，栈底占用较低地址，栈顶占用较高地址，且 <code>SP</code> 始终指向栈顶；</li>
+<li>指令中写的是直接地址，实际寻址方式是以 <code>SP</code> 为间址寄存器的寄存器间接寻址。</li>
+</ul>
+
+<p style="text-indent:2em;"><b>例 8.</b> 设 <code>(30H)=X</code>，<code>(31H)=Y</code>，用堆栈实现两个单元的数据交换。</p>
+
+<div class="code-holder"><code><span class="code-line">        MOV  SP, #60H   ; 设栈底地址为 60H</span>
+<span class="code-line">        PUSH 30H        ; X -&gt; 61H</span>
+<span class="code-line">        PUSH 31H        ; Y -&gt; 62H</span>
+<span class="code-line">        POP  30H        ; Y -&gt; 30H</span>
+<span class="code-line">        POP  31H        ; X -&gt; 31H</span></code></div>
+
+<p style="text-indent:2em;">入栈顺序与出栈顺序相反，这就是后进先出的直接体现。</p>
+
+<p style="text-indent:2em;">堆栈指令的操作数只能写成直接地址，下面三种写法都是错的，箭头右侧是正确写法。</p>
+
+<div class="code-holder"><code><span class="code-line">PUSH A          -&gt;  PUSH ACC</span>
+<span class="code-line">POP  A          -&gt;  POP  0E0H</span>
+<span class="code-line">PUSH R0         -&gt;  PUSH 00H</span>
+<span class="code-line">POP  R0         -&gt;  POP  00H</span></code></div>
+
+<p style="text-indent:2em;">原因是 <code>A</code> 和 <code>R0</code> 属于寄存器寻址，而 <code>PUSH</code>/<code>POP</code> 只接受直接地址；<code>ACC</code> 是 <code>A</code> 的 SFR 名称，<code>00H</code> 是 <code>R0</code> 的字节地址，换成它们就满足要求了。</p>
+
+<h2 style="text-indent:0;">算术运算类指令</h2>
+
+<p style="text-indent:2em;">算术运算类指令共 24 条，完成加、减、乘、除运算和加一、减一及十进制调整。这类指令支持 8 位无符号数操作，借助溢出标志也可以对符号数做补码运算。算术运算类指令的执行结果会影响 <code>PSW</code>。</p>
+
+<table>
+<thead>
+<tr><th><b>分组</b></th><th><b>条数</b></th></tr>
+</thead>
+<tbody>
+<tr><td>不带进位加法指令</td><td>4</td></tr>
+<tr><td>带进位加法指令</td><td>4</td></tr>
+<tr><td>带借位减法指令</td><td>4</td></tr>
+<tr><td>加一、减一指令</td><td>9</td></tr>
+<tr><td>乘法和除法指令</td><td>2</td></tr>
+<tr><td>十进制调整指令</td><td>1</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">不带进位的加法指令</h3>
+
+<div class="code-holder"><code><span class="code-line">ADD A, #data    ; (A) + data -&gt; (A)，双字节</span>
+<span class="code-line">ADD A, direct   ; (A) + (direct) -&gt; (A)，双字节</span>
+<span class="code-line">ADD A, Rn       ; (A) + (Rn) -&gt; (A)，单字节</span>
+<span class="code-line">ADD A, @Ri      ; (A) + ((Ri)) -&gt; (A)，单字节</span></code></div>
+
+<p style="text-indent:2em;">使用时注意三点。第一，两个操作数和结果都是 8 位二进制数，其中一个操作数必须在 <code>A</code> 中，结果也放在 <code>A</code> 中，所以加法的被加数会被覆盖。第二，指令对 <code>PSW</code> 中所有标志位都产生影响。第三，同一串二进制数既可以看作无符号数，也可以看作符号数的补码，关键在于程序怎么解释。</p>
+
+<p style="text-indent:2em;">判断结果是否超出范围的方法分两种情况。无符号数看进位标志 <code>CY</code>，<code>CY=1</code> 表示和大于 255。符号数看溢出标志 <code>OV</code>，</p>
+
+$$
+\text{OV}=C_8\oplus C_7,
+$$
+
+<p style="text-indent:2em;">即最高位进位与次高位进位不同时溢出。<code>OV=1</code> 表示结果无效，<code>OV=0</code> 表示结果有效。</p>
+
+<p style="text-indent:2em;"><b>例 9.</b> 设 <code>(A)=0B3H</code>，<code>(R1)=56H</code>，执行 <code>ADD A,R1</code>。</p>
+
+$$
+\begin{array}{r}
+\texttt{10110011}\ (\text{0B3H})\\
++\ \texttt{01010110}\ (\text{56H})\\
+\hline
+\texttt{1}\ \texttt{00001001}\ (\text{109H})
+\end{array}
+$$
+
+<p style="text-indent:2em;">结果 <code>CY=1</code>，<code>OV=0</code>，<code>AC=0</code>。作为无符号数解释时，$179+86=265$，即 <code>CY</code> 与 <code>(A)</code> 合起来是 <code>109H</code>。作为符号数补码解释时，<code>0B3H</code> 是 $-77$ 的补码，$-77+86=9$，结果为 <code>09H</code>，与 <code>(A)</code> 一致，<code>OV=0</code> 说明没有溢出。</p>
+
+<h3 style="text-indent:0;">带进位的加法指令</h3>
+
+<div class="code-holder"><code><span class="code-line">ADDC A, #data   ; (A) + data + (CY) -&gt; (A)</span>
+<span class="code-line">ADDC A, direct  ; (A) + (direct) + (CY) -&gt; (A)</span>
+<span class="code-line">ADDC A, Rn      ; (A) + (Rn) + (CY) -&gt; (A)</span>
+<span class="code-line">ADDC A, @Ri     ; (A) + ((Ri)) + (CY) -&gt; (A)</span></code></div>
+
+<p style="text-indent:2em;">这类指令常用于多字节加法。低字节相加产生的进位留在 <code>CY</code> 中，高字节用 <code>ADDC</code> 相加时自动计入。使用前应当先用 <code>CLR C</code> 把 <code>CY</code> 清零，否则会把上一次运算的进位带进来。</p>
+
+<h3 style="text-indent:0;">带借位的减法指令</h3>
+
+<div class="code-holder"><code><span class="code-line">SUBB A, #data   ; (A) - data - (CY) -&gt; (A)</span>
+<span class="code-line">SUBB A, direct  ; (A) - (direct) - (CY) -&gt; (A)</span>
+<span class="code-line">SUBB A, Rn      ; (A) - (Rn) - (CY) -&gt; (A)</span>
+<span class="code-line">SUBB A, @Ri     ; (A) - ((Ri)) - (CY) -&gt; (A)</span></code></div>
+
+<p style="text-indent:2em;">四点说明。第一，两个操作数和结果必须是 8 位二进制数，其中一个在 <code>A</code> 中，结果也在 <code>A</code> 中，指令影响 <code>PSW</code> 的全部标志位。第二，加法中 <code>CY</code> 和 <code>AC</code> 表示进位，减法中它们表示借位。第三，无符号数减法只有借位问题，没有溢出问题；符号数减法有溢出问题，由 <code>OV</code> 判断。第四，MCS-51 没有不带借位的减法指令 <code>SUB</code>，如果不想考虑上一次的借位，就在减法指令前执行 <code>CLR C</code>。</p>
+
+<h3 style="text-indent:0;">加一与减一指令</h3>
+
+<div class="code-holder"><code><span class="code-line">INC A       ; (A)+1 -&gt; (A)</span>
+<span class="code-line">INC Rn      ; (Rn)+1 -&gt; (Rn)</span>
+<span class="code-line">INC @Ri     ; ((Ri))+1 -&gt; ((Ri))</span>
+<span class="code-line">INC DPTR    ; (DPTR)+1 -&gt; (DPTR)</span>
+<span class="code-line">INC direct  ; (direct)+1 -&gt; (direct)</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">DEC A       ; (A)-1 -&gt; (A)</span>
+<span class="code-line">DEC Rn      ; (Rn)-1 -&gt; (Rn)</span>
+<span class="code-line">DEC @Ri     ; ((Ri))-1 -&gt; ((Ri))</span>
+<span class="code-line">DEC direct  ; (direct)-1 -&gt; (direct)</span></code></div>
+
+<p style="text-indent:2em;">两条注意点。第一，只有 <code>INC A</code> 和 <code>DEC A</code> 会通过累加器影响 <code>PSW</code> 的 <code>P</code> 位，其余指令不影响任何标志位，包括 <code>CY</code>。第二，<code>INC DPTR</code> 是 MCS-51 全部指令中唯一一条 16 位算术运算指令；相应地没有 <code>DEC DPTR</code> 指令，需要时用 <code>DEC DPH</code> 和 <code>DEC DPL</code> 两句实现。</p>
+
+<h3 style="text-indent:0;">十进制调整指令</h3>
+
+<p style="text-indent:2em;">二进制加法规则不能直接用于十进制数加法。三个对比例子说明了问题。</p>
+
+$$
+\begin{array}{lll}
+3+6=9, & \texttt{0011}+\texttt{0110}=\texttt{1001}, & \text{结果正确}\\
+7+8=15, & \texttt{0111}+\texttt{1000}=\texttt{1111}, & \text{结果不正确}\\
+9+8=17, & \texttt{1001}+\texttt{1000}=\texttt{1}\ \texttt{0001}, & \text{结果不正确}
+\end{array}
+$$
+
+<p style="text-indent:2em;">第二例中 <code>1111</code> 不是合法 BCD 码，第三例中低 4 位 <code>0001</code> 与实际的个位 7 不符。对 BCD 码加法结果按条件修正，就是十进制调整。</p>
+
+<div class="code-holder"><code><span class="code-line">DA A</span></code></div>
+
+<p style="text-indent:2em;">调整规则是</p>
+
+$$
+\begin{cases}
+(\text{A})+06\text{H}\to(\text{A}), & \text{AC}=1\ \text{或}\ (\text{A})_{3\sim0}&gt;9,\\[2pt]
+(\text{A})+60\text{H}\to(\text{A}), & \text{CY}=1\ \text{或}\ (\text{A})_{7\sim4}&gt;9.
+\end{cases}
+$$
+
+<p style="text-indent:2em;">两条规则可以同时生效，此时相当于加上 <code>66H</code>。</p>
+
+<p style="text-indent:2em;">四点注意。第一，<code>DA A</code> 应紧跟在 <code>ADD</code> 或 <code>ADDC</code> 之后使用。第二，不能用 <code>DA</code> 直接调整 BCD 码减法。第三，<code>DA A</code> 不影响 <code>OV</code>。第四，借助 <code>CY</code> 标志可以实现多位 BCD 码加法结果的调整。</p>
+
+<p style="text-indent:2em;"><b>例 10.</b> 编写程序完成 $87+95$，并分析调整过程。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0100H</span>
+<span class="code-line">        MOV  A, #87H    ; 87 的压缩 BCD 码</span>
+<span class="code-line">        ADD  A, #95H    ; 二进制相加</span>
+<span class="code-line">        DA   A          ; 十进制调整</span>
+<span class="code-line">        SJMP $</span></code></div>
+
+<p style="text-indent:2em;">相加过程为</p>
+
+$$
+\begin{array}{r}
+\texttt{1000 0111}\ (87)\\
++\ \texttt{1001 0101}\ (95)\\
+\hline
+\texttt{1}\ \texttt{0001 1100}\\
++\ \ \ \ \ \texttt{0110 0110}\ (\text{DA 调整})\\
+\hline
+\texttt{1}\ \texttt{1000 0010}\ (182)
+\end{array}
+$$
+
+<p style="text-indent:2em;">相加结果低 4 位为 <code>1100</code>，大于 9，触发加 <code>06H</code>；高 4 位为 <code>0001</code> 加上进位的 <code>1</code> 后为 <code>10</code>，大于 9，触发加 <code>60H</code>。最终 <code>CY=1</code>，<code>(A)=82H</code>，合起来表示十进制数 182。</p>
+
+<p style="text-indent:2em;"><b>例 11，BCD 码减法。</b> 两个 BCD 数相减，结果仍是 BCD 数，可以采用 BCD 补码的方法：先求减数的 BCD 补码，用 <code>9AH</code> 减去减数；再做加法；最后用 <code>DA A</code> 调整。对累加器 <code>A</code> 中的压缩 BCD 码减 1 只要两句</p>
+
+<div class="code-holder"><code><span class="code-line">ADD A, #99H     ; 99H 是 01H 的 BCD 补码</span>
+<span class="code-line">DA  A</span></code></div>
+
+<h3 style="text-indent:0;">乘法和除法指令</h3>
+
+<div class="code-holder"><code><span class="code-line">MUL AB      ; (A) x (B) -&gt; (B)(A)</span>
+<span class="code-line">DIV AB      ; (A) / (B) -&gt; (A) 商，(B) 余数</span></code></div>
+
+<p style="text-indent:2em;"><code>MUL AB</code> 把累加器 <code>A</code> 和寄存器 <code>B</code> 中的两个 8 位无符号数相乘，乘积的高 8 位存入 <code>B</code>，低 8 位存入 <code>A</code>。标志位的变化是 <code>CY=0</code>，<code>P</code> 为累加器 <code>A</code> 的奇偶校验位，当乘积大于 255 也就是 <code>B</code> 的内容不为 0 时 <code>OV=1</code>，否则 <code>OV=0</code>。</p>
+
+<p style="text-indent:2em;"><code>DIV AB</code> 把 <code>A</code> 中的 8 位无符号数除以 <code>B</code> 中的 8 位无符号数，商存入 <code>A</code>，余数存入 <code>B</code>。标志位的变化是 <code>CY=0</code>，<code>P</code> 为 <code>A</code> 的奇偶校验位，当除数为 0 时除法无意义，此时 <code>OV=1</code>，否则 <code>OV=0</code>。</p>
+
+<p style="text-indent:2em;">两条指令的共同点是操作数只能是 8 位无符号数，<code>A</code> 和 <code>B</code> 只能采用寄存器寻址，执行都需要 4 个机器周期。除法还要额外保证除数不为 0，并注意结果的存放位置。</p>
+
+<h2 style="text-indent:0;">逻辑运算类指令</h2>
+
+<p style="text-indent:2em;">逻辑运算类指令完成与、或、异或、清除、取反和移位操作，助记符有 <code>ANL</code>、<code>ORL</code>、<code>XRL</code>、<code>CLR</code>、<code>CPL</code>、<code>RL</code>、<code>RLC</code>、<code>RR</code>、<code>RRC</code> 共九种。指令按位进行逻辑运算，除目标寄存器是 <code>A</code> 的指令外，结果不影响标志位。</p>
+
+<h3 style="text-indent:0;">与、或、异或指令</h3>
+
+<div class="code-holder"><code><span class="code-line">ANL A, Rn       ; (A) &amp; (Rn) -&gt; (A)，单字节</span>
+<span class="code-line">ANL A, @Ri      ; 单字节</span>
+<span class="code-line">ANL A, direct   ; 双字节</span>
+<span class="code-line">ANL A, #data    ; 双字节</span>
+<span class="code-line">ANL direct, A   ; 双字节</span>
+<span class="code-line">ANL direct, #data ; 三字节</span></code></div>
+
+<p style="text-indent:2em;"><code>ORL</code> 和 <code>XRL</code> 的格式与 <code>ANL</code> 完全相同，各有 6 条，三者合计 18 条。</p>
+
+<p style="text-indent:2em;">三种运算在程序中的典型用途是</p>
+
+<table>
+<thead>
+<tr><th><b>运算</b></th><th><b>用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>与 <code>ANL</code></td><td>屏蔽某些位或提取某些位，与 <code>0</code> 相与清零，与 <code>1</code> 相与保留</td></tr>
+<tr><td>或 <code>ORL</code></td><td>将某些位置 1，与 <code>1</code> 相或置位，与 <code>0</code> 相或保留</td></tr>
+<tr><td>异或 <code>XRL</code></td><td>将某些位清零、取反或比较两数是否相等</td></tr>
+</tbody>
+</table>
+
+<div class="code-holder"><code><span class="code-line">MOV A, #5AH</span>
+<span class="code-line">ANL A, #0FH     ; 屏蔽高 4 位，A = 0AH</span>
+<span class="code-line">MOV A, #5AH</span>
+<span class="code-line">ORL A, #0FH     ; 低 4 位置 1，A = 5FH</span>
+<span class="code-line">MOV A, #5AH</span>
+<span class="code-line">XRL A, #5AH     ; 判断是否相等，A = 00H 表示相等</span></code></div>
+
+<p style="text-indent:2em;"><b>例 12.</b> 对片外 RAM 的 <code>1000H</code> 单元，把高 4 位取反、低 4 位保持不变。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG   0100H</span>
+<span class="code-line">        MOV   DPTR, #1000H</span>
+<span class="code-line">        MOVX  A, @DPTR</span>
+<span class="code-line">        XRL   A, #0F0H      ; 与 1 异或取反，与 0 异或不变</span>
+<span class="code-line">        MOVX  @DPTR, A</span>
+<span class="code-line">        SJMP  $</span></code></div>
+
+<h3 style="text-indent:0;">清零与取反指令</h3>
+
+<div class="code-holder"><code><span class="code-line">CLR A       ; 0 -&gt; (A)</span>
+<span class="code-line">CPL A       ; /(A) -&gt; (A)</span></code></div>
+
+<p style="text-indent:2em;">两条指令都是单字节，操作对象只能是累加器 <code>A</code>，都不影响 <code>PSW</code> 中的标志位。</p>
+
+<h3 style="text-indent:0;">移位指令</h3>
+
+<div class="code-holder"><code><span class="code-line">RL  A       ; A 的内容左环移</span>
+<span class="code-line">RR  A       ; A 的内容右环移</span>
+<span class="code-line">RLC A       ; A 的内容连同 CY 左环移</span>
+<span class="code-line">RRC A       ; A 的内容连同 CY 右环移</span></code></div>
+
+<p style="text-indent:2em;">环移与带进位环移的区别在于 <code>CY</code> 是否参与。<code>RL A</code> 把最高位移回最低位，<code>RLC A</code> 把最高位移入 <code>CY</code>，同时把原 <code>CY</code> 移入最低位。四条指令都是单字节，只有 <code>RLC</code> 和 <code>RRC</code> 会改变 <code>CY</code>。</p>
+
+<h2 style="text-indent:0;">控制转移类指令</h2>
+
+<p style="text-indent:2em;">控制转移类指令共 22 条，功能是改变 <code>PC</code> 的值以控制程序流向，有效区间是程序存储器，指令的执行一般不影响标志位。助记符有 <code>AJMP</code>、<code>LJMP</code>、<code>SJMP</code>、<code>JMP</code>、<code>JZ</code>、<code>JNZ</code>、<code>CJNE</code>、<code>DJNZ</code>、<code>ACALL</code>、<code>LCALL</code>、<code>RET</code>、<code>RETI</code>、<code>NOP</code> 共十三种。</p>
+
+<table>
+<thead>
+<tr><th><b>分组</b></th><th><b>条数</b></th></tr>
+</thead>
+<tbody>
+<tr><td>无条件转移指令</td><td>4</td></tr>
+<tr><td>条件转移指令</td><td>8</td></tr>
+<tr><td>位控制转移指令</td><td>5</td></tr>
+<tr><td>子程序调用和返回指令</td><td>4</td></tr>
+<tr><td>空操作指令</td><td>1</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">无条件转移指令</h3>
+
+<p style="text-indent:2em;">四条指令的区别在于目标地址的形成方式和转移范围。</p>
+
+<table>
+<thead>
+<tr><th><b>指令</b></th><th><b>目标地址</b></th><th><b>转移范围</b></th><th><b>字节数与周期</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>SJMP rel</code></td><td>源地址 $+2+\text{rel}$</td><td>$-128$ 到 $+127$</td><td>双字节双周期</td></tr>
+<tr><td><code>AJMP addr11</code></td><td><code>PC</code> 高 5 位拼 <code>addr11</code></td><td>2 KB 页面内</td><td>双字节双周期</td></tr>
+<tr><td><code>LJMP addr16</code></td><td><code>addr16</code> 直接送 <code>PC</code></td><td>64 KB</td><td>三字节双周期</td></tr>
+<tr><td><code>JMP @A+DPTR</code></td><td>$(\text{A})+(\text{DPTR})$</td><td>64 KB</td><td>单字节双周期</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;"><b>例 13，SJMP。</b> 设当前指令地址为 <code>1000H</code>，执行 <code>SJMP 0F9H</code>。</p>
+
+$$
+(\text{PC})=\text{1000H}+2+\text{0F9H}=\text{1002H}+\text{FFF9H}=\text{0FFBH}.
+$$
+
+<p style="text-indent:2em;"><code>SJMP <span class="tex2jax_ignore">$</span></code> 的目标地址就是自己，程序在此处循环，常写作暂停指令，但它并不是真正的停机。</p>
+
+<p style="text-indent:2em;"><b>例 14，AJMP。</b> 设当前指令地址为 <code>07FFH</code>，执行 <code>AJMP 2ABH</code>。先算下一条指令的地址</p>
+
+$$
+(\text{PC})_{\text{当前值}}=\text{07FFH}+2=\text{0801H},
+$$
+
+<p style="text-indent:2em;">取它的高 5 位 <code>00001</code> 作为目标地址的高 5 位，与指令给出的 11 位地址 <code>2ABH</code> 拼接</p>
+
+$$
+\text{目标地址}=\texttt{00001}\ \texttt{010 1010 1011B}=\text{0AABH}.
+$$
+
+<p style="text-indent:2em;">所以 <code>AJMP</code> 要求目标地址与下一条指令地址的高 5 位相同，只能在同一个 2 KB 页面内转移。</p>
+
+<p style="text-indent:2em;"><b>例 15，散转。</b> <code>JMP @A+DPTR</code> 的目标地址在运行时才确定，用于多分支程序。</p>
+
+<div class="code-holder"><code><span class="code-line">        MOV  R1, A          ; 保存 A</span>
+<span class="code-line">        RL   A              ; A x 2</span>
+<span class="code-line">        ADD  A, R1          ; A x 3，每个分支占 3 字节</span>
+<span class="code-line">        MOV  DPTR, #TABLE   ; 散转表首地址</span>
+<span class="code-line">        JMP  @A+DPTR</span>
+<span class="code-line">        ...</span>
+<span class="code-line">TABLE:  LJMP PM0            ; 转程序 PM0</span>
+<span class="code-line">        LJMP PM1            ; 转程序 PM1</span>
+<span class="code-line">        ...</span>
+<span class="code-line">PM0:    ...</span>
+<span class="code-line">PM1:    ...</span></code></div>
+
+<p style="text-indent:2em;">程序中先把 <code>A</code> 乘以 3，是因为每个分支用一条三字节的 <code>LJMP</code> 占位，序号 $n$ 的分支表项地址正好是表首地址加 $3n$。</p>
+
+<h3 style="text-indent:0;">条件转移指令</h3>
+
+<p style="text-indent:2em;">条件转移指令共 8 条，都是相对转移指令，满足条件则转移，否则顺序执行。</p>
+
+<div class="code-holder"><code><span class="code-line">JZ  rel         ; A = 0 时转移</span>
+<span class="code-line">JNZ rel         ; A 不等于 0 时转移</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">CJNE A, direct, rel ; 不等则转移</span>
+<span class="code-line">CJNE A, #data, rel</span>
+<span class="code-line">CJNE Rn, #data, rel</span>
+<span class="code-line">CJNE @Ri, #data, rel</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">DJNZ Rn, rel        ; (Rn)-1，不为 0 则转移</span>
+<span class="code-line">DJNZ direct, rel    ; (direct)-1，不为 0 则转移</span></code></div>
+
+<p style="text-indent:2em;"><code>JZ</code> 和 <code>JNZ</code> 隐含以 <code>A</code> 为判断对象，都是双字节指令，<code>rel</code> 是 8 位带符号数。</p>
+
+<p style="text-indent:2em;"><code>CJNE</code> 是比较转移指令，都是三字节。执行时先做减法但不保存差，只形成 <code>CY</code> 标志。当两个操作数是无符号数时，可以直接根据 <code>CY</code> 判断大小：目的操作数小于源操作数则 <code>CY=1</code>，否则 <code>CY=0</code>。当两个操作数是符号数补码时，仅凭 <code>CY</code> 无法判断大小，还需要结合 <code>OV</code> 判断。</p>
+
+<p style="text-indent:2em;"><code>DJNZ</code> 是减一与零比较指令，每执行一次目的操作数减一，结果送回目的操作数，再判断是否为零，不为零则转移。如果目的操作数原值为 <code>00H</code>，减一后下溢为 <code>FFH</code>，不影响任何标志位。</p>
+
+<p style="text-indent:2em;"><b>例 16.</b> 从 <code>P1.7</code> 引脚输出 5 个方波。</p>
+
+<div class="code-holder"><code><span class="code-line">        MOV  R2, #10        ; 5 个方波共 10 个半周期</span>
+<span class="code-line">LOOP:   CPL  P1.7           ; P1.7 状态取反</span>
+<span class="code-line">        DJNZ R2, LOOP       ; R2 减一，不为零则继续</span></code></div>
+
+<p style="text-indent:2em;"><b>例 17.</b> 把片内 RAM 从 <code>30H</code> 开始的连续 10 个无符号数送到片外以 <code>1000H</code> 为起始地址的单元中。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0100H</span>
+<span class="code-line">        MOV  DPTR, #1000H   ; DPTR 指向片外 1000H</span>
+<span class="code-line">        MOV  R0, #30H       ; 数据块源地址送 R0</span>
+<span class="code-line">        MOV  R7, #0AH       ; 数据块长度送 R7</span>
+<span class="code-line">LOOP:   MOV  A, @R0         ; 取一个数</span>
+<span class="code-line">        MOVX @DPTR, A       ; 写入片外</span>
+<span class="code-line">        INC  R0             ; 修改源地址指针</span>
+<span class="code-line">        INC  DPTR           ; 修改目的地址指针</span>
+<span class="code-line">        DJNZ R7, LOOP       ; R7 减一不为零则继续</span></code></div>
+
+<p style="text-indent:2em;">这段程序同时修改两个指针，是数据块搬移的标准写法。</p>
+
+<p style="text-indent:2em;"><b>思考.</b> 条件转移指令都是相对转移，<code>rel</code> 只有 8 位，转移范围有限。若要实现 64 KB 范围内的条件转移，可以先让条件转移指令跳到附近的一条 <code>LJMP</code>，由 <code>LJMP</code> 完成远距离跳转；也可以先判断条件并修改 <code>A</code> 的值，再用 <code>JMP @A+DPTR</code> 实现远距离的多分支跳转。</p>
+
+<h3 style="text-indent:0;">位控制转移指令</h3>
+
+<p style="text-indent:2em;">位控制转移指令共 5 条，也属于条件转移，判断对象是位累加器 <code>C</code> 或某一位地址。</p>
+
+<div class="code-holder"><code><span class="code-line">JC  rel         ; CY = 1 则转移</span>
+<span class="code-line">JNC rel         ; CY = 0 则转移</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">JB  bit, rel    ; (bit) = 1 则转移</span>
+<span class="code-line">JNB bit, rel    ; (bit) = 0 则转移</span>
+<span class="code-line">JBC bit, rel    ; (bit) = 1 则转移，同时把该位清零</span></code></div>
+
+<p style="text-indent:2em;"><code>JC</code> 和 <code>JNC</code> 是双字节指令，通常与 <code>CJNE</code> 连用：先用 <code>CJNE</code> 比较并产生 <code>CY</code>，再用 <code>JC</code> 或 <code>JNC</code> 分流。<code>JB</code>、<code>JNB</code> 和 <code>JBC</code> 是三字节指令，<code>JBC</code> 与 <code>JB</code> 的判定规则相同，区别在于 <code>JBC</code> 转移之后要把该位清 0。</p>
+
+<p style="text-indent:2em;"><b>例 18.</b> 片内 RAM 的 <code>50H</code> 和 <code>51H</code> 两个单元各存一个无符号数，比较大小，把较大者存入 <code>51H</code>，较小者存入 <code>52H</code>。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  1000H</span>
+<span class="code-line">        MOV  R0, #50H</span>
+<span class="code-line">        MOV  R1, #51H</span>
+<span class="code-line">        MOV  A, @R0</span>
+<span class="code-line">        CJNE A, 51H, LOOP1  ; 比较，不等则转到 LOOP1</span>
+<span class="code-line">LOOP:   SJMP PROC           ; 相等，无需交换</span>
+<span class="code-line">LOOP1:  JNC  LOOP2          ; CY=0 表示 A 不小于 51H，不交换</span>
+<span class="code-line">        SJMP PROC</span>
+<span class="code-line">LOOP2:  XCH  A, @R1         ; 交换 A 与 51H 的内容</span>
+<span class="code-line">        MOV  @R0, A</span>
+<span class="code-line">PROC:   INC  R1</span>
+<span class="code-line">        MOV  @R1, A         ; 较大者存入 52H</span>
+<span class="code-line">        SJMP $</span></code></div>
+
+<h3 style="text-indent:0;">子程序调用和返回指令</h3>
+
+<p style="text-indent:2em;">使用子程序可以减少编程工作量，减少程序占用的 ROM 空间，提高编程效率。子程序执行完毕后通过返回指令自动回到调用指令的下一条指令继续执行，调用指令与返回指令成对使用，子程序还可以嵌套。</p>
+
+<div class="code-holder"><code><span class="code-line">LCALL addr16    ; 长调用，三字节，64 KB 范围</span>
+<span class="code-line">ACALL addr11    ; 短调用，双字节，2 KB 范围</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">RET             ; 子程序返回</span>
+<span class="code-line">RETI            ; 中断返回</span></code></div>
+
+<p style="text-indent:2em;">两条调用指令的执行过程相同，都是先把断点地址压栈保护，再把目标地址送入 <code>PC</code>。区别在于断点长度：<code>LCALL</code> 是三字节指令，返回地址为 <code>PC+3</code>；<code>ACALL</code> 是双字节指令，返回地址为 <code>PC+2</code>，目标地址由 11 位地址与 <code>PC</code> 高 5 位拼接而成，形成方式与 <code>AJMP</code> 相同。</p>
+
+<p style="text-indent:2em;">两条返回指令都从堆栈中弹出断点地址送 <code>PC</code>，但有两点不同。<code>RET</code> 只能位于子程序末尾，<code>RETI</code> 只能位于中断服务程序末尾。<code>RETI</code> 除返回断点外，还要清除对应的中断优先级状态、开放较低级中断并恢复中断逻辑，而 <code>RET</code> 没有这些动作。在中断服务程序里误用 <code>RET</code>，中断系统不会恢复，后续同级中断将被屏蔽。</p>
+
+<h3 style="text-indent:0;">空操作指令</h3>
+
+<div class="code-holder"><code><span class="code-line">NOP         ; (PC)+1 -&gt; (PC)</span></code></div>
+
+<p style="text-indent:2em;">空操作是单字节单周期指令，除程序计数器加 1 并消耗一个机器周期外不执行任何操作。用途是程序等待、精确延时和软件陷阱。</p>
+
+<h2 style="text-indent:0;">位操作类指令</h2>
+
+<p style="text-indent:2em;">位操作类指令共 12 条，另有 5 条位控制转移指令归入控制转移类。操作数是字节中的某一位，每位取值只能是 0 或 1，所以又叫布尔操作指令。</p>
+
+<p style="text-indent:2em;">位操作的对象有两块。一块是片内 RAM 的位寻址区 <code>20H</code> 到 <code>2FH</code>，共 128 位；另一块是 SFR 中可位寻址的 11 个寄存器，共 83 位。两块合计 211 位。布尔处理器的位累加器 <code>CY</code> 在指令中简写成 <code>C</code>。</p>
+
+<p style="text-indent:2em;">位地址有四种表示方式。</p>
+
+<table>
+<thead>
+<tr><th><b>表示方式</b></th><th><b>示例</b></th></tr>
+</thead>
+<tbody>
+<tr><td>直接位地址</td><td><code>20H</code>、<code>37H</code></td></tr>
+<tr><td>点操作符</td><td><code>24H.0</code>、<code>26H.7</code></td></tr>
+<tr><td>位名称</td><td><code>RS0</code>、<code>RS1</code>、<code>EA</code></td></tr>
+<tr><td>伪指令定义的符号</td><td><code>FLGB \ BIT \ 00H</code>，定义后可用 <code>FLGB</code> 代替 <code>00H</code></td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">位传送指令</h3>
+
+<div class="code-holder"><code><span class="code-line">MOV C, bit      ; (bit) -&gt; (CY)</span>
+<span class="code-line">MOV bit, C      ; (CY) -&gt; (bit)</span></code></div>
+
+<p style="text-indent:2em;">位传送的两个操作数中，一个必须是位累加器 <code>C</code>，另一个是位地址，不能两个都是位地址。</p>
+
+<h3 style="text-indent:0;">位变量修改指令</h3>
+
+<div class="code-holder"><code><span class="code-line">CLR  C          ; 0 -&gt; (CY)</span>
+<span class="code-line">SETB C          ; 1 -&gt; (CY)</span>
+<span class="code-line">CPL  C          ; /(CY) -&gt; (CY)</span>
+<span class="code-line">CLR  bit        ; 0 -&gt; (bit)</span>
+<span class="code-line">SETB bit        ; 1 -&gt; (bit)</span>
+<span class="code-line">CPL  bit        ; /(bit) -&gt; (bit)</span></code></div>
+
+<p style="text-indent:2em;">这六条指令分别完成位清零、位置位和位取反。除 <code>C</code> 本身之外，执行结果不影响其它标志位。</p>
+
+<h3 style="text-indent:0;">位逻辑运算指令</h3>
+
+<div class="code-holder"><code><span class="code-line">ANL C, bit      ; (CY) &amp; (bit) -&gt; (CY)</span>
+<span class="code-line">ANL C, /bit     ; (CY) &amp; /(bit) -&gt; (CY)</span>
+<span class="code-line">ORL C, bit      ; (CY) | (bit) -&gt; (CY)</span>
+<span class="code-line">ORL C, /bit     ; (CY) | /(bit) -&gt; (CY)</span></code></div>
+
+<p style="text-indent:2em;">四条指令都是双字节。位指令中没有异或指令，需要时按</p>
+
+$$
+M\oplus N=(\overline{M}\wedge N)\vee(M\wedge\overline{N})
+$$
+
+<p style="text-indent:2em;">用与、或和非组合实现。</p>
+
+<p style="text-indent:2em;"><b>例 19.</b> <code>M</code>、<code>N</code>、<code>W</code> 都代表位地址，编程完成 <code>M</code> 与 <code>N</code> 的异或，结果存入 <code>W</code>。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0100H</span>
+<span class="code-line">        MOV  C, N</span>
+<span class="code-line">        ANL  C, /M      ; C = N 与 (非 M)</span>
+<span class="code-line">        MOV  W, C       ; 暂存到 W</span>
+<span class="code-line">        MOV  C, M</span>
+<span class="code-line">        ANL  C, /N      ; C = M 与 (非 N)</span>
+<span class="code-line">        ORL  C, W       ; C = 两项之或</span>
+<span class="code-line">        MOV  W, C       ; 结果存入 W</span></code></div>
+
+<h2 style="text-indent:0;">课堂记录补充</h2>
+
+<ul>
+<li>指令是 CPU 能识别和执行的代码，指令系统是指令的集合或全体，因机器而异。</li>
+<li>同一条指令有四种写法：二进制 <code>01110100 00001010</code>、十六进制 <code>74 0AH</code>、助记符 <code>MOV A,\#0AH</code>，以及 C 等高级语言的写法。</li>
+<li>111 条指令按字节数分为 49、46、16 条，按周期分为 64、45、2 条，按功能分为 28、24、25、22、12 条。</li>
+<li>42 种操作码助记符描述 33 种操作功能，功能数少于助记符数是因为有些助记符覆盖多种寻址方式。</li>
+<li>指令格式为 <code>[标号:] 操作码 [目的操作数][,源操作数][;注释]</code>，方括号内为可选项。</li>
+<li>常用符号有 <code>Rn</code>、<code>\#data</code>、<code>direct</code>、<code>@Ri</code>、<code>@DPTR</code>、<code>bit</code>、<code>Addr11</code>、<code>Addr16</code>、<code>rel</code> 和表示当前指令地址的 <code><span class="tex2jax_ignore">$</span></code>。</li>
+<li>六种寻址方式是寄存器、直接、立即、寄存器间接、变址和相对。课件把 <code>SWAP A</code> 归入数据交换指令，教材把它归入逻辑运算类，两者只影响分类口径，不影响指令本身。</li>
+<li>直接寻址的地址落在 SFR 上时可以写寄存器名称，<code>MOV A,TH0</code> 与 <code>MOV A,8CH</code> 等价。位寻址与字节寻址的区别在于操作数是一位还是一个字节，<code>MOV A,20H</code> 与 <code>MOV C,20H</code> 完全不同。</li>
+<li>变址寻址只有三条指令，全部针对程序存储器，都是单字节，用于查表和散转。</li>
+<li>相对寻址的 <code>rel</code> 是 8 位补码，范围 $-128$ 到 $+127$，目标地址等于下一条指令地址加 <code>rel</code>。</li>
+<li>寄存器寻址与直接寻址都能取到同一个数据时，寄存器寻址省一半字节和时间，这是工作寄存器区存在的原因。</li>
+<li>寄存器间接寻址解决的是地址在运行中变化的场合，例如数据块搬移和循环统计。</li>
+<li>数据传送类指令不影响 <code>PSW</code>，唯一的例外是 <code>P</code> 位。</li>
+<li>十六位传送只有 <code>MOV DPTR,\#data16</code> 一条，高 8 位送 <code>DPH</code>，低 8 位送 <code>DPL</code>。</li>
+<li>片外数据传送必须经过 <code>A</code> 中转，<code>MOVX</code> 用 <code>@DPTR</code> 访问 64 KB，用 <code>@Ri</code> 只能访问低 256 字节。</li>
+<li>堆栈操作写的是直接地址，实际是以 <code>SP</code> 为间址寄存器的间接寻址；<code>PUSH A</code>、<code>POP A</code>、<code>PUSH R0</code> 都是错误写法，要写成 <code>PUSH ACC</code>、<code>POP 0E0H</code>、<code>PUSH 00H</code>。</li>
+<li>算术运算类指令影响 <code>PSW</code>。无符号数看 <code>CY</code> 判断超出范围，符号数看 <code>OV</code>，且 $\text{OV}=C_8\oplus C_7$。</li>
+<li>没有不带借位的减法指令，做减法前若不想考虑上次借位要先 <code>CLR C</code>。</li>
+<li><code>INC A</code> 与 <code>DEC A</code> 之外的加一减一指令不影响标志位；<code>INC DPTR</code> 是唯一的 16 位算术运算指令，没有 <code>DEC DPTR</code>。</li>
+<li><code>DA A</code> 只能跟在 <code>ADD</code> 或 <code>ADDC</code> 之后，不能直接调整 BCD 减法，也不影响 <code>OV</code>。</li>
+<li>乘法和除法都是 4 个机器周期，<code>A</code> 和 <code>B</code> 只能寄存器寻址。乘积大于 255 时 <code>MUL</code> 令 <code>OV=1</code>，除数为 0 时 <code>DIV</code> 令 <code>OV=1</code>。</li>
+<li>逻辑运算中与用于屏蔽和提取，或用于置位，异或用于清零、比较和取反。</li>
+<li>四条移位指令中只有 <code>RLC</code> 和 <code>RRC</code> 会改变 <code>CY</code>。</li>
+<li>无条件转移指令的转移范围依次是 $-128$ 到 $+127$、2 KB 页面、64 KB、64 KB。<code>AJMP</code> 要求目标地址与下一条指令地址的高 5 位相同。</li>
+<li>条件转移指令都是相对转移，范围只有 8 位；要实现 64 KB 条件转移，可以借一条 <code>LJMP</code> 中转。</li>
+<li><code>CJNE</code> 是比较转移指令，只形成 <code>CY</code> 不保存差；无符号数可直接用 <code>CY</code> 判断大小，符号数补码不能只看 <code>CY</code>。</li>
+<li><code>DJNZ</code> 是先减一再判零，常用作循环计数，目的操作数原值为 <code>00H</code> 时下溢为 <code>FFH</code> 且不影响标志位。</li>
+<li><code>JBC</code> 与 <code>JB</code> 判定规则相同，区别是 <code>JBC</code> 转移后把该位清零。</li>
+<li><code>RET</code> 与 <code>RETI</code> 都从堆栈取断点，但 <code>RETI</code> 还要清除中断优先级状态并恢复中断逻辑。</li>
+<li>位操作对象为片内 RAM 的 <code>20H</code> 到 <code>2FH</code> 共 128 位，以及 SFR 中可位寻址的 11 个寄存器共 83 位，合计 211 位。</li>
+<li>位指令没有异或，需要时用 $M\oplus N=(\overline{M}\wedge N)\vee(M\wedge\overline{N})$ 展开成与、或、非三条指令的组合。</li>
+</ul>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000066.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 微处理器与系统设计学习笔记（二）：MCS-51 单片机硬件结构</a></div>
+      <div><a href="../articles/000068.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">微处理器与系统设计学习笔记（四）：单片机程序设计 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

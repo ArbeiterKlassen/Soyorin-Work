@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="AM/DSB/SSB/VSB线性调制及相干/包络解调、FM非线性调制卡森带宽与抗噪增益、门限效应与FDM">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（五）：模拟调制系统">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（五）：模拟调制系统</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（五）：模拟调制系统</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第五章</p>
+
+<h2 style="text-indent:0;">调制的作用与分类</h2>
+
+<p style="text-indent:2em;">调制是把消息变换成适合信道传输形式的过程。未调制的信号频率很低，如果直接辐射电磁波，天线尺寸需要与波长相比拟，工程上无法实现；同一条信道也只能传送一路信号。调制要解决四个问题。</p>
+
+<ul>
+<li>进行频谱搬移，把信号频谱搬到适合信道传输的频段，同时减小天线尺寸；</li>
+<li>实现多路复用，提高信道利用率；</li>
+<li>改善系统性能，兼顾有效性与可靠性；</li>
+<li>实现频率分配。</li>
+</ul>
+
+<p style="text-indent:2em;">调制过程涉及三种信号，分别是调制信号 $m(t)$、载波 $c(t)$ 和已调信号 $s_m(t)$，其中载波是运载工具。</p>
+
+<p style="text-indent:2em;">调制可以从不同角度分类。按调制信号是模拟量还是数字量分为模拟调制与数字调制；按载波是正弦波还是脉冲串分为连续波调制与脉冲调制；按已调信号的频谱是否为原频谱的简单搬移分为线性调制与非线性调制。线性调制的已调频谱只是原频谱的搬移与加权，不产生新的频率分量；非线性调制会产生新的频率分量。本章研究以正弦信号</p>
+
+$$
+c(t)=A\cos(\omega_c t+\varphi_0)
+$$
+
+<p style="text-indent:2em;">为载波的模拟调制。</p>
+
+<h2 style="text-indent:0;">幅度调制（线性调制）的原理</h2>
+
+<p style="text-indent:2em;">幅度调制的共同模型是相乘器串联一个边带滤波器</p>
+
+$$
+s_m(t)=\left[m(t)\cos\omega_c t\right]*h(t),
+$$
+
+<p style="text-indent:2em;">其中 $h(t)$ 是边带滤波器的冲激响应。取不同的 $h(t)$ 就得到 AM、DSB、SSB 和 VSB 四种方式。</p>
+
+<h3 style="text-indent:0;">常规调幅（AM）</h3>
+
+<p style="text-indent:2em;">AM 的表达式为</p>
+
+$$
+s_{AM}(t)=\left[A_0+m(t)\right]\cos\omega_c t,
+$$
+
+<p style="text-indent:2em;">其中 $A_0$ 是直流分量，$\cos\omega_c t$ 是载波。成立条件是 $m(t)$ 均值为零且</p>
+
+$$
+\left|m(t)\right|_{\max}\le A_0.
+$$
+
+<p style="text-indent:2em;">这个条件保证 $A_0+m(t)\ge 0$，包络不与零轴相交，因此可以用包络检波器解调。</p>
+
+<p style="text-indent:2em;">设 $m(t)$ 的频谱为 $M(\omega)$，由 $\cos\omega_c t$ 的频谱 $\pi[\delta(\omega-\omega_c)+\delta(\omega+\omega_c)]$ 与频域卷积定理，AM 的频谱为</p>
+
+$$
+S_{AM}(\omega)=\frac{1}{2}\left[M(\omega-\omega_c)+M(\omega+\omega_c)\right]
+    +\pi A_0\left[\delta(\omega-\omega_c)+\delta(\omega+\omega_c)\right].
+$$
+
+<p style="text-indent:2em;">频谱由载频分量、上边带和下边带三部分组成，两个边带关于载频对称，各自都含有完整的 $M(\omega)$。传输带宽等于调制信号带宽的两倍</p>
+
+$$
+B_{AM}=2f_H.
+$$
+
+<p style="text-indent:2em;">AM 信号的平均功率为</p>
+
+$$
+P_{AM}=\overline{s_{AM}^2(t)}=\frac{A_0^2}{2}+\frac{\overline{m^2(t)}}{2}=P_c+P_s,
+$$
+
+<p style="text-indent:2em;">第一项 $P_c$ 是载波功率，不携带信息；第二项 $P_s$ 是边带功率，携带信息。调制效率定义为边带功率占总功率的比例</p>
+
+$$
+\eta_{AM}=\frac{P_s}{P_{AM}}=\frac{\overline{m^2(t)}}{A_0^2+\overline{m^2(t)}}.
+$$
+
+<p style="text-indent:2em;">由 $|m(t)|_{\max}\le A_0$ 得 $\overline{m^2(t)}\le A_0^2$，故 $\eta_{AM}\le 50\%$。</p>
+
+<p style="text-indent:2em;">对单音调制 $m(t)=A_m\cos\omega_m t$，定义调幅系数</p>
+
+$$
+m_a=\frac{A_m}{A_0},
+$$
+
+<p style="text-indent:2em;">则调制效率简化为</p>
+
+$$
+\eta_{AM}=\frac{A_m^2/2}{A_0^2+A_m^2/2}=\frac{m_a^2}{2+m_a^2}.
+$$
+
+<p style="text-indent:2em;">当 $m_a=1$ 即 100% 调制时 $\eta_{AM}=1/3=33.3\%$，这是单音调制的最高效率。$m_a&lt;1$ 为正常调幅，$m_a&gt;1$ 为过调幅，过调幅时包络在 $m(t)$ 的负峰处出现反相，包络检波会产生严重失真。</p>
+
+<p style="text-indent:2em;">AM 的优点是接收机简单，广泛用于中短波调幅广播；缺点是功率利用率低，大部分发射功率消耗在不含信息的载波上。提高调制效率的办法是抑制载波。</p>
+
+<h3 style="text-indent:0;">双边带调制（DSB-SC）</h3>
+
+<p style="text-indent:2em;">抑制载波的直接结果是</p>
+
+$$
+s_{DSB}(t)=m(t)\cos\omega_c t,
+    \qquad
+    \overline{m(t)}=0.
+$$
+
+<p style="text-indent:2em;">频谱为</p>
+
+$$
+S_{DSB}(\omega)=\frac{1}{2}\left[M(\omega-\omega_c)+M(\omega+\omega_c)\right].
+$$
+
+<p style="text-indent:2em;">载频分量被去掉，只剩上下两个边带。带宽与 AM 相同</p>
+
+$$
+B_{DSB}=B_{AM}=2f_H,
+$$
+
+<p style="text-indent:2em;">调制效率为 100%。</p>
+
+<p style="text-indent:2em;">DSB 的包络不再与 $m(t)$ 成正比。当 $m(t)$ 改变符号时载波相位反转，包络出现零点，因此不能用包络检波，必须用相干解调。DSB 主要用作 SSB 和 VSB 的技术基础，也用于调频立体声中的差信号调制与彩色电视中的色差信号调制。</p>
+
+<h3 style="text-indent:0;">单边带调制（SSB）</h3>
+
+<p style="text-indent:2em;">SSB 只传一个边带，有两种产生方法。</p>
+
+<p style="text-indent:2em;"><b>滤波法。</b> 先产生 DSB 信号，再用边带滤波器滤掉一个边带。技术难点是边带滤波器要有陡峭的过渡带，在载频附近需要很高的选择性，当调制信号的低频分量很丰富时这一点尤其困难。</p>
+
+<p style="text-indent:2em;"><b>相移法。</b> 用两个相乘器和两个 $\pi/2$ 相移网络实现</p>
+
+$$
+s_{SSB}(t)=\frac{1}{2}m(t)\cos\omega_c t\mp\frac{1}{2}\hat{m}(t)\sin\omega_c t, \tag{1}
+$$
+
+<p style="text-indent:2em;">取负号得到上边带，取正号得到下边带，式中 $\hat{m}(t)$ 是 $m(t)$ 的希尔伯特变换。</p>
+
+<p style="text-indent:2em;">式 (1) 可以由单音信号推出。设 $m(t)=A_m\cos\omega_m t$，则</p>
+
+$$
+s_{DSB}(t)=A_m\cos\omega_m t\cos\omega_c t
+    =\frac{A_m}{2}\cos(\omega_c-\omega_m)t+\frac{A_m}{2}\cos(\omega_c+\omega_m)t.
+$$
+
+<p style="text-indent:2em;">取下面的边带并把和角公式展开</p>
+
+$$
+s_{LSB}(t)=\frac{A_m}{2}\cos(\omega_c-\omega_m)t
+    =\frac{1}{2}m(t)\cos\omega_c t+\frac{1}{2}\hat{m}(t)\sin\omega_c t,
+$$
+
+<p style="text-indent:2em;">其中用到 $\hat{m}(t)=A_m\sin\omega_m t$。同理取上边带得到式 (1) 中的负号。</p>
+
+<p style="text-indent:2em;">希尔伯特变换是相移法的关键，它的定义与传递函数为</p>
+
+$$
+\hat{m}(t)=m(t)*\frac{1}{\pi t},
+    \qquad
+    H_h(\omega)=\frac{\hat{M}(\omega)}{M(\omega)}=-\mathrm{j}\operatorname{sgn}\omega,
+    \qquad
+    \operatorname{sgn}\omega=
+    \begin{cases}
+    1, & \omega&gt;0,\\
+    -1, & \omega&lt;0.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">幅频特性恒为 1，相频特性对正频率分量为 $-\pi/2$。它要求对 $m(t)$ 的所有频率分量精确相移 $\pi/2$，这是相移法的技术难点。</p>
+
+<p style="text-indent:2em;">SSB 的带宽只有 AM 的一半</p>
+
+$$
+B_{SSB}=\frac{B_{AM}}{2}=f_H.
+$$
+
+<h3 style="text-indent:0;">残留边带调制（VSB）</h3>
+
+<p style="text-indent:2em;">VSB 是 SSB 与 DSB 之间的折中方案。产生方法与 SSB 的滤波法相同，区别在于边带滤波器的过渡带不必做得很陡，让一个边带完整保留、另一个边带残留一部分。</p>
+
+<p style="text-indent:2em;">VSB 信号的频谱为</p>
+
+$$
+S_{VSB}(\omega)=S_{DSB}(\omega)H(\omega)
+    =\frac{1}{2}\left[M(\omega-\omega_c)+M(\omega+\omega_c)\right]H(\omega).
+$$
+
+<p style="text-indent:2em;">相干解调时用 $2\cos\omega_c t$ 相乘</p>
+
+$$
+S_p(\omega)=S_{VSB}(\omega-\omega_c)+S_{VSB}(\omega+\omega_c),
+$$
+
+<p style="text-indent:2em;">低通滤波后得到</p>
+
+$$
+S_d(\omega)=\frac{1}{2}M(\omega)\left[H(\omega+\omega_c)+H(\omega-\omega_c)\right].
+$$
+
+<p style="text-indent:2em;">要无失真地恢复 $m(t)$，括号内的因子必须是常数</p>
+
+$$
+H(\omega+\omega_c)+H(\omega-\omega_c)=\text{常数},
+    \qquad
+    |\omega|\le\omega_H. \tag{2}
+$$
+
+<p style="text-indent:2em;">式 (2) 的几何含义是，在载频 $\omega_c$ 附近，滤波器的幅频特性关于 $\omega_c$ 奇对称互补。离开载频同样距离的两个频率点上，一边的衰减量恰好等于另一边的补足量，两者之和保持常数。</p>
+
+<p style="text-indent:2em;">VSB 的带宽介于两者之间</p>
+
+$$
+f_H&lt;B_{VSB}&lt;2f_H.
+$$
+
+<p style="text-indent:2em;">它只比 SSB 略宽一点，却换来了边带滤波器的简化。VSB 用于商业电视广播中的图像信号传输。</p>
+
+<h3 style="text-indent:0;">线性调制的一般模型</h3>
+
+<p style="text-indent:2em;">四种线性调制可以统一写成滤波法形式</p>
+
+$$
+s_m(t)=\left[m(t)\cos\omega_c t\right]*h(t)
+    \quad\Longleftrightarrow\quad
+    S_m(\omega)=\frac{1}{2}\left[M(\omega-\omega_c)+M(\omega+\omega_c)\right]H(\omega).
+$$
+
+<p style="text-indent:2em;">取 $H(\omega)$ 为不同形状就得到不同方式。</p>
+
+<table>
+<thead>
+<tr><th>方式</th><th>等效低通滤波器 $H(\omega)$ 的特性</th></tr>
+</thead>
+<tbody>
+<tr><td>AM</td><td>$H(\omega)=1$，另外在载频处叠加一个载波分量</td></tr>
+<tr><td>DSB</td><td>$H(\omega)=1$，全通</td></tr>
+<tr><td>SSB</td><td>理想低通或理想高通，只保留一个边带，过渡带宽度为零</td></tr>
+<tr><td>VSB</td><td>保留一个完整边带，另一个边带部分残留，过渡带按式 (2) 的互补条件设计</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">相干解调与包络检波</h2>
+
+<p style="text-indent:2em;">解调是调制的逆过程，任务是从已调信号中恢复原调制信号。</p>
+
+<p style="text-indent:2em;"><b>相干解调。</b> 在接收端产生与发送端同频同相的本地载波，与已调信号相乘后经低通滤波，即</p>
+
+$$
+s_p(t)=s_m(t)\cos\omega_c t,
+    \qquad
+    m_o(t)=\text{LPF}\left\{s_p(t)\right\}.
+$$
+
+<p style="text-indent:2em;">以 AM 为例</p>
+
+$$
+s_p(t)=\left[A_0+m(t)\right]\cos^2\omega_c t
+    =\frac{1}{2}\left[A_0+m(t)\right]+\frac{1}{2}\left[A_0+m(t)\right]\cos2\omega_c t,
+$$
+
+<p style="text-indent:2em;">低通滤波后得到 $\frac{1}{2}[A_0+m(t)]$，隔去直流即恢复 $m(t)$。相干解调对 DSB、SSB、VSB 是唯一可行的方法，因为这些信号的包络不携带信息。</p>
+
+<p style="text-indent:2em;"><b>包络检波。</b> 用二极管和 RC 电路实现，物理过程分四步。</p>
+
+<ol>
+<li>高频信号处于正半周时二极管正向导通，对电容充电。导通电阻很小，充电电流大，电容电压很快接近高频信号的峰值。</li>
+<li>电容电压建立后，通过信号源电路反向加到二极管两端。当高频信号瞬时值小于电容电压时，二极管处于反向偏置而截止，电容通过负载电阻放电。放电时间常数远大于调制信号周期，放电很慢。</li>
+<li>电容电压下降不多时，第二个正半周期的电压又超过二极管上的反向电压，二极管重新导通，电容电压再次迅速跟到新的峰值。</li>
+<li>上述过程反复循环。只要充电很快、放电很慢，输出电压的起伏就很小，可以看成与高频调幅波的包络基本一致。</li>
+</ol>
+
+<p style="text-indent:2em;">放电时间常数要同时满足两个方向的要求：远大于载波周期，保证输出平滑；远小于调制信号中最高频率分量的周期，保证能跟上包络的变化。包络检波的优点是电路简单、不需要本地载波；缺点是只适用于包络携带信息的 AM 信号，并且存在门限效应。</p>
+
+<h2 style="text-indent:0;">线性调制系统的抗噪声性能</h2>
+
+<h3 style="text-indent:0;">分析模型与性能指标</h3>
+
+<p style="text-indent:2em;">四种线性调制系统共用同一个分析模型：带通滤波器、解调器、低通滤波器依次串联。设输入已调信号功率为 $S_i$，信道噪声是均值为零、单边功率谱密度为 $n_0$ 的高斯白噪声，带通滤波器带宽为 $B$，则输入噪声功率为</p>
+
+$$
+N_i=n_0B.
+$$
+
+<p style="text-indent:2em;">带通滤波器输出的窄带高斯噪声可以分解为同相分量与正交分量</p>
+
+$$
+n_i(t)=n_c(t)\cos\omega_0t-n_s(t)\sin\omega_0t,
+$$
+
+<p style="text-indent:2em;">三个功率相等</p>
+
+$$
+\overline{n_i^2(t)}=\overline{n_c^2(t)}=\overline{n_s^2(t)}=N_i=n_0B.
+$$
+
+<p style="text-indent:2em;">性能指标有两个。输出信噪比</p>
+
+$$
+\frac{S_o}{N_o}=\frac{\overline{m_o^2(t)}}{\overline{n_o^2(t)}},
+$$
+
+<p style="text-indent:2em;">制度增益</p>
+
+$$
+G=\frac{S_o/N_o}{S_i/N_i}.
+$$
+
+<p style="text-indent:2em;">制度增益衡量解调器本身改善信噪比的能力。比较不同系统的抗噪声性能，必须在相同的 $S_i$、$n_0$、$f_H$ 条件下进行。</p>
+
+<h3 style="text-indent:0;">DSB 相干解调系统</h3>
+
+<p style="text-indent:2em;">DSB 信号为 $s_m(t)=m(t)\cos\omega_c t$，带宽 $B=2f_H$。输入信号功率</p>
+
+$$
+S_i=\overline{s_m^2(t)}=\overline{m^2(t)\cos^2\omega_c t}=\frac{1}{2}\overline{m^2(t)}.
+$$
+
+<p style="text-indent:2em;">相干解调输出</p>
+
+$$
+m_o(t)=\frac{1}{2}m(t),
+    \qquad
+    S_o=\overline{m_o^2(t)}=\frac{1}{4}\overline{m^2(t)}.
+$$
+
+<p style="text-indent:2em;">噪声经过相乘器后展开为</p>
+
+$$
+n_i(t)\cos\omega_0t=\frac{1}{2}n_c(t)
+    +\frac{1}{2}n_c(t)\cos2\omega_0t-\frac{1}{2}n_s(t)\sin2\omega_0t,
+$$
+
+<p style="text-indent:2em;">低通滤波后只剩直流项</p>
+
+$$
+n_o(t)=\frac{1}{2}n_c(t),
+    \qquad
+    N_o=\overline{n_o^2(t)}=\frac{1}{4}\overline{n_c^2(t)}=\frac{1}{4}N_i.
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+G_{DSB}=\frac{S_o/N_o}{S_i/N_i}
+    =\frac{\frac{1}{4}\overline{m^2(t)}\big/\frac{1}{4}N_i}{\frac{1}{2}\overline{m^2(t)}\big/N_i}=2,
+    \qquad
+    \frac{S_o}{N_o}=2\frac{S_i}{N_i}.
+$$
+
+<p style="text-indent:2em;">制度增益为 2 的原因是，相干解调把正交分量的噪声抑制掉了，输出噪声功率只有输入的四分之一，而信号功率也只剩一半，一增一减使信噪比翻倍。</p>
+
+<h3 style="text-indent:0;">SSB 相干解调系统</h3>
+
+<p style="text-indent:2em;">SSB 信号为式 (1)，带宽 $B=f_H$。输入信号功率要同时考虑两项，并且利用希尔伯特变换保持功率以及 $m(t)$ 与 $\hat{m}(t)$ 正交这两条性质</p>
+
+$$
+S_i=\overline{s_m^2(t)}
+    =\frac{1}{8}\overline{m^2(t)}+\frac{1}{8}\overline{\hat{m}^2(t)}
+    =\frac{1}{4}\overline{m^2(t)},
+$$
+
+<p style="text-indent:2em;">其中交叉项的均值为零。相干解调输出</p>
+
+$$
+m_o(t)=\frac{1}{4}m(t),
+    \qquad
+    S_o=\frac{1}{16}\overline{m^2(t)}.
+$$
+
+<p style="text-indent:2em;">噪声部分与 DSB 相同，</p>
+
+$$
+n_o(t)=\frac{1}{2}n_c(t),
+    \qquad
+    N_o=\frac{1}{4}N_i.
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+G_{SSB}=\frac{S_o/N_o}{S_i/N_i}
+    =\frac{\frac{1}{16}\overline{m^2(t)}\big/\frac{1}{4}N_i}{\frac{1}{4}\overline{m^2(t)}\big/N_i}=1,
+    \qquad
+    \frac{S_o}{N_o}=\frac{S_i}{N_i}.
+$$
+
+<h3 style="text-indent:0;">DSB 与 SSB 的抗噪声性能比较</h3>
+
+<p style="text-indent:2em;">由上面的结果，$G_{DSB}=2$ 而 $G_{SSB}=1$，看上去 DSB 更好。但在相同的 $S_i$、$n_0$、$f_H$ 条件下不能这样比较，因为两者的输入噪声带宽不同。把 $N_i=n_0B$ 代入</p>
+
+$$
+\begin{aligned}
+\left(\frac{S_o}{N_o}\right)_{DSB}
+    &=2\cdot\frac{S_i}{n_0\cdot2f_H}=\frac{S_i}{n_0f_H},\\
+    \left(\frac{S_o}{N_o}\right)_{SSB}
+    &=1\cdot\frac{S_i}{n_0\cdot f_H}=\frac{S_i}{n_0f_H}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">两者完全相等。制度增益的差别来自输入噪声带宽的差别：DSB 的带宽是 SSB 的两倍，输入噪声功率也大一倍，抵消了增益上的优势。</p>
+
+<p style="text-indent:2em;">结论是，在相同输入信号功率下 DSB 与 SSB 的抗噪声性能相同。DSB 多传一个边带，那个边带携带的是同一份信息，属于重复劳动；SSB 把这个重复去掉了，代价是收发设备复杂。</p>
+
+<h3 style="text-indent:0;">AM 包络检波系统与门限效应</h3>
+
+<p style="text-indent:2em;"><b>大信噪比情况。</b> 包络检波器的输入为 $s_m(t)+n_i(t)$，其包络可近似写成</p>
+
+$$
+A_0+m(t)+n_c(t),
+$$
+
+<p style="text-indent:2em;">隔去直流 $A_0$ 后</p>
+
+$$
+m_o(t)=m(t)+n_c(t),
+    \qquad
+    S_o=\overline{m^2(t)},
+    \qquad
+    N_o=\overline{n_c^2(t)}=N_i=n_0B.
+$$
+
+<p style="text-indent:2em;">输入信号功率由式中的载波与边带两部分组成</p>
+
+$$
+S_i=\frac{A_0^2}{2}+\frac{\overline{m^2(t)}}{2},
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+G_{AM}=\frac{S_o/N_o}{S_i/N_i}
+    =\frac{2\overline{m^2(t)}}{A_0^2+\overline{m^2(t)}}=2\eta_{AM}.
+$$
+
+<p style="text-indent:2em;">对单音 100% 调制，$G_{AM}=2/3$，与前面表格一致。</p>
+
+<p style="text-indent:2em;"><b>小信噪比情况与门限效应。</b> 当输入信噪比降到一定程度以下，噪声的幅度可以与 $A_0+m(t)$ 相比拟，包络出现零点，检波器输出中不再能把信号与噪声分成相加的两项，信号项被噪声抑制，输出信噪比急剧下降。这种现象称为门限效应，开始出现门限效应的输入信噪比称为门限值。</p>
+
+<p style="text-indent:2em;">门限效应的根源是包络检波器属于非线性器件，它对信号的处理不是线性叠加。相干解调不存在门限效应，因为相乘器和低通滤波器都是线性运算，信号与噪声在解调前后始终保持线性关系。</p>
+
+<h2 style="text-indent:0;">非线性调制（角度调制）原理</h2>
+
+<h3 style="text-indent:0;">角度调制的基本概念</h3>
+
+<p style="text-indent:2em;">角度调制的已调信号为</p>
+
+$$
+s_m(t)=A\cos\left[\omega_ct+\varphi(t)\right],
+$$
+
+<p style="text-indent:2em;">幅度恒定，信息寄载在相位 $\varphi(t)$ 上。两种基本形式是调相 PM 与调频 FM</p>
+
+$$
+\text{PM：}\ \varphi(t)=K_pm(t),
+    \qquad
+    \text{FM：}\ \frac{\mathrm{d}\varphi(t)}{\mathrm{d}t}=K_fm(t),
+$$
+
+<p style="text-indent:2em;">其中 $K_p$ 的单位是 rad/V，$K_f$ 的单位是 rad/(s$\cdot$V)。对 FM 求积分得</p>
+
+$$
+\varphi(t)=K_f\int_{-\infty}^{t}m(\tau)\,\mathrm{d}\tau.
+$$
+
+<p style="text-indent:2em;">瞬时角频率由相位求导得到</p>
+
+$$
+\omega(t)=\frac{\mathrm{d}}{\mathrm{d}t}\left[\omega_ct+\varphi(t)\right]=\omega_c+\frac{\mathrm{d}\varphi(t)}{\mathrm{d}t}
+    =
+    \begin{cases}
+    \omega_c+K_fm(t), & \text{FM},\\[2pt]
+    \omega_c+K_p\dfrac{\mathrm{d}m(t)}{\mathrm{d}t}, & \text{PM}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">PM 与 FM 的关系可以这样记：先对 $m(t)$ 积分再调相，得到的就是调频信号；先对 $m(t)$ 微分再调频，得到的就是调相信号。两者没有本质区别，只是调制信号经过了不同的前置处理。由此也带来一个判断上的问题，如果预先不知道 $m(t)$ 的形式，无法从已调信号的波形判断它是 PM 还是 FM 信号。</p>
+
+<h3 style="text-indent:0;">窄带调频与宽带调频</h3>
+
+<p style="text-indent:2em;">当最大瞬时相位偏移远小于 $\pi/6$ 时，称为窄带调频。利用 $\cos\varphi\approx1$、$\sin\varphi\approx\varphi$</p>
+
+$$
+s_{NBFM}(t)\approx A\cos\omega_ct-A\left[K_f\int_{-\infty}^{t}m(\tau)\,\mathrm{d}\tau\right]\sin\omega_ct.
+$$
+
+<p style="text-indent:2em;">窄带调频信号可以看成同相分量与正交分量之和，形式上与 DSB 相似，因此可以用相干解调，带宽为</p>
+
+$$
+B_{NBFM}=2f_m.
+$$
+
+<p style="text-indent:2em;">单音调制时的宽带调频可以精确分析。设 $m(t)=A_m\cos\omega_mt$，则</p>
+
+$$
+\varphi(t)=K_f\int A_m\cos\omega_mt\,\mathrm{d}t
+    =\frac{K_fA_m}{\omega_m}\sin\omega_mt=m_f\sin\omega_mt,
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+m_f=\frac{K_fA_m}{\omega_m}=\frac{\Delta\omega}{\omega_m}=\frac{\Delta f}{f_m}
+$$
+
+<p style="text-indent:2em;">称为调频指数，它等于最大瞬时相位偏移。最大角频偏与最大频偏分别为</p>
+
+$$
+\Delta\omega=K_fA_m,
+    \qquad
+    \Delta f=m_ff_m.
+$$
+
+<p style="text-indent:2em;">于是单音调频信号为</p>
+
+$$
+s_{FM}(t)=A\cos\left[\omega_ct+m_f\sin\omega_mt\right].
+$$
+
+<h3 style="text-indent:0;">频谱、功率与带宽</h3>
+
+<p style="text-indent:2em;">把上式按贝塞尔函数展开</p>
+
+$$
+s_{FM}(t)=A\sum_{n=-\infty}^{+\infty}J_n(m_f)\cos\left[(\omega_c+n\omega_m)t\right],
+$$
+
+<p style="text-indent:2em;">其中 $J_n(m_f)$ 是第一类 $n$ 阶贝塞尔函数，取值由调频指数 $m_f$ 决定。相应的频谱为</p>
+
+$$
+S_{FM}(\omega)=\pi A\sum_{n=-\infty}^{+\infty}J_n(m_f)
+    \left[\delta(\omega-\omega_c-n\omega_m)+\delta(\omega+\omega_c+n\omega_m)\right].
+$$
+
+<p style="text-indent:2em;">频谱由载频和无穷多个边频分量组成，边频间隔为 $\omega_m$，这是非线性调制的标志：出现了原调制信号中不存在的频率分量。</p>
+
+<p style="text-indent:2em;">由贝塞尔函数的恒等式 $\sum_{n=-\infty}^{+\infty}J_n^2(m_f)=1$，调频信号的平均功率为</p>
+
+$$
+P_{FM}=\overline{s_{FM}^2(t)}=\frac{A^2}{2}\sum_{n=-\infty}^{+\infty}J_n^2(m_f)=\frac{A^2}{2}=P_c.
+$$
+
+<p style="text-indent:2em;">调频信号的功率等于未调载波的功率，与调频指数无关。调制过程不改变总功率，只改变功率在各频率分量之间的分配。</p>
+
+<p style="text-indent:2em;">带宽用卡森公式估计</p>
+
+$$
+B_{FM}=2(m_f+1)f_m=2(\Delta f+f_m). \tag{3}
+$$
+
+<p style="text-indent:2em;">两种极限情况说明公式的物理意义：$m_f\ll1$ 时 $B_{FM}\approx2f_m$，退化为窄带调频；$m_f\gg1$ 时 $B_{FM}\approx2\Delta f$，即宽带调频的带宽主要由最大频偏决定。对多音或任意带限调制信号，式 (3) 形式不变，$f_m$ 取调制信号的最高频率。</p>
+
+<p style="text-indent:2em;">调相信号的带宽由类似的公式给出</p>
+
+$$
+B_{PM}=2(m_p+1)f_m,
+    \qquad
+    m_p=K_pA_m.
+$$
+
+<p style="text-indent:2em;">例：调频广播的最大频偏 $\Delta f=75$ kHz，最高调制频率 $f_m=15$ kHz，则 $m_f=5$，</p>
+
+$$
+B_{FM}=2(5+1)\times15=2(75+15)=180\ \text{kHz}.
+$$
+
+<h3 style="text-indent:0;">调频信号的产生与解调</h3>
+
+<p style="text-indent:2em;"><b>产生方法。</b> 有两种。</p>
+
+<p style="text-indent:2em;">直接法用调制电压直接控制振荡器的频率</p>
+
+$$
+\omega_i(t)=\omega_0+K_fm(t).
+$$
+
+<p style="text-indent:2em;">优点是电路简单，可以获得较大的频偏；缺点是频率稳定度不高，可以用锁相环调频器改进。</p>
+
+<p style="text-indent:2em;">间接法是积分、调相、倍频、混频的组合</p>
+
+$$
+m(t)\ \longrightarrow\ \text{积分}\ \longrightarrow\ \text{调相（窄带调频）}
+    \ \longrightarrow\ n\ \text{次倍频}\ \longrightarrow\ \text{宽带调频}.
+$$
+
+<p style="text-indent:2em;">优点是频率稳定度好；缺点是需要多次倍频和混频，电路较复杂。</p>
+
+<p style="text-indent:2em;">倍频的原理可以由平方律器件说明。设器件特性为 $s_0(t)=as_i^2(t)$，输入为调频信号 $s_i(t)=A\cos[\omega_ct+\varphi(t)]$，则</p>
+
+$$
+s_0(t)=aA^2\cos^2\left[\omega_ct+\varphi(t)\right]
+    =\frac{1}{2}aA^2\left\{1+\cos\left[2\omega_ct+2\varphi(t)\right]\right\}.
+$$
+
+<p style="text-indent:2em;">滤除直流分量后得到一个新的调频信号，载频和相位偏移都增为原来的两倍，调频指数也增为两倍。同理，经过 $n$ 次倍频后载频和调频指数都增为 $n$ 倍。</p>
+
+<p style="text-indent:2em;">工程上的典型方案是倍频与混频交替使用</p>
+
+$$
+f_c=n_2(n_1f_1-f_2),
+    \qquad
+    \Delta f=n_1n_2\Delta f_1.
+$$
+
+<p style="text-indent:2em;">例 5-1：调制信号是 $f_m=15$ kHz 的单频余弦信号，窄带调频信号载频 $f_1=200$ kHz，最大频偏 $\Delta f_1=25$ Hz；混频器参考频率 $f_2=10.9$ MHz，倍频次数 $n_1=64$，$n_2=48$。</p>
+
+<p style="text-indent:2em;">NBFM 信号的调频指数为</p>
+
+$$
+m_1=\frac{\Delta f_1}{f_m}=\frac{25}{15\times10^3}=1.67\times10^{-3}.
+$$
+
+<p style="text-indent:2em;">调频发射信号的载频为</p>
+
+$$
+f_c=n_2(n_1f_1-f_2)=48\times\left(64\times200\times10^3-10.9\times10^6\right)
+    =48\times1.9\times10^6=91.2\ \text{MHz}.
+$$
+
+<p style="text-indent:2em;">最大频偏为</p>
+
+$$
+\Delta f=n_1n_2\Delta f_1=64\times48\times25=76.8\ \text{kHz}.
+$$
+
+<p style="text-indent:2em;">调频指数为</p>
+
+$$
+m_f=\frac{\Delta f}{f_m}=\frac{76.8\times10^3}{15\times10^3}=5.12.
+$$
+
+<p style="text-indent:2em;">这个例子说明间接法的思路：先用窄带调频得到一个频率稳定但频偏很小的信号，再用倍频把频偏放大到要求值，同时用混频把载频搬回发射频段，解决频偏大与载频合适之间的矛盾。</p>
+
+<p style="text-indent:2em;"><b>解调方法。</b> 也分两种。</p>
+
+<p style="text-indent:2em;">非相干解调用鉴频器完成频率到电压的转换。以振幅鉴频器为例，先用微分器</p>
+
+$$
+s_d(t)=-A\left[\omega_c+K_fm(t)\right]\sin\left[\omega_ct+K_f\int_{-\infty}^{t}m(\tau)\,\mathrm{d}\tau\right],
+$$
+
+<p style="text-indent:2em;">微分后信号的幅度和频率都随 $m(t)$ 变化，再用包络检波器检出幅度变化并滤去直流，经低通滤波得到</p>
+
+$$
+m_o(t)=K_dK_fm(t),
+$$
+
+<p style="text-indent:2em;">其中 $K_d$ 是鉴频器灵敏度，单位为 V/(rad/s)。常用的鉴频器有振幅鉴频器、相位鉴频器、比例鉴频器、正交鉴频器、斜率鉴频器、频率负反馈解调器和锁相环鉴频器。</p>
+
+<p style="text-indent:2em;">相干解调只适用于窄带调频信号，因为只有它可以分解为同相与正交两个分量。解调器由带通滤波器、相乘器、低通滤波器和微分器组成，相干载波取 $-\sin\omega_ct$。设</p>
+
+$$
+s_{NBFM}(t)=A\cos\omega_ct-A\left[K_f\int_{-\infty}^{t}m(\tau)\,\mathrm{d}\tau\right]\sin\omega_ct,
+$$
+
+<p style="text-indent:2em;">相乘后</p>
+
+$$
+s_p(t)=-\frac{A}{2}\sin2\omega_ct+\frac{A}{2}\left[K_f\int_{-\infty}^{t}m(\tau)\,\mathrm{d}\tau\right]\left(1-\cos2\omega_ct\right),
+$$
+
+<p style="text-indent:2em;">低通滤波取出低频分量</p>
+
+$$
+s_d(t)=\frac{A}{2}K_F\int_{-\infty}^{t}m(\tau)\,\mathrm{d}\tau,
+$$
+
+<p style="text-indent:2em;">再经微分器得</p>
+
+$$
+m_o(t)=\frac{AK_F}{2}m(t).
+$$
+
+<p style="text-indent:2em;">可见相干解调可以无失真地恢复原调制信号。</p>
+
+<h2 style="text-indent:0;">调频系统的抗噪声性能</h2>
+
+<p style="text-indent:2em;">调频系统解调器是鉴频器，分析模型与线性调制相似，区别在于鉴频器对噪声的响应呈非线性。</p>
+
+<p style="text-indent:2em;">单音调制、大信噪比时，输出信噪比为</p>
+
+$$
+\frac{S_o}{N_o}=\frac{3}{2}m_f^2\frac{S_i}{n_0f_m},
+$$
+
+<p style="text-indent:2em;">制度增益为</p>
+
+$$
+G_{FM}=3m_f^2(m_f+1)=\frac{3}{2}m_f^2\frac{B_{FM}}{f_m}. \tag{4}
+$$
+
+<p style="text-indent:2em;">式 (4) 中同时出现 $m_f$ 的二次项与一次项，说明增大调频指数可以显著提高抗噪声性能，代价是带宽按 $2(m_f+1)f_m$ 增长。这是调频用带宽换信噪比的定量表述。</p>
+
+<p style="text-indent:2em;"><b>门限效应。</b> 调频鉴频器同样存在门限效应，而且比 AM 包络检波更严重。当输入信噪比降到门限值（约 8 到 10 dB，随调频指数增大而提高）以下时，输出信噪比急剧恶化，听感上表现为强烈的咔嗒声。</p>
+
+<p style="text-indent:2em;">原因是鉴频器是非线性器件。小信噪比时噪声会引起瞬时频率的剧烈跳变，产生远大于信号带宽的噪声分量，输出噪声功率按输入信噪比的平方成反比增长。改善门限效应的常用措施有预加重与去加重、锁相环鉴频器、频率负反馈解调器和门限扩展解调器。</p>
+
+<h2 style="text-indent:0;">各种模拟调制系统的比较</h2>
+
+<p style="text-indent:2em;">比较的前提是相同的输入信号功率 $S_i$、相同的噪声单边功率谱密度 $n_0$、相同的基带信号带宽 $f_m$，AM 取 100% 调幅且调制信号为单音。</p>
+
+<table>
+<thead>
+<tr><th>方式</th><th>带宽</th><th>输出信噪比</th><th>制度增益</th><th>设备复杂度</th></tr>
+</thead>
+<tbody>
+<tr><td>AM</td><td>$2f_m$</td><td>$\dfrac{1}{3}\dfrac{S_i}{n_0f_m}$</td><td>$2/3$</td><td>简单</td></tr>
+<tr><td>DSB</td><td>$2f_m$</td><td>$\dfrac{S_i}{n_0f_m}$</td><td>$2$</td><td>中等</td></tr>
+<tr><td>SSB</td><td>$f_m$</td><td>$\dfrac{S_i}{n_0f_m}$</td><td>$1$</td><td>复杂</td></tr>
+<tr><td>VSB</td><td>略大于 $f_m$</td><td>近似 SSB</td><td>近似 SSB</td><td>复杂</td></tr>
+<tr><td>FM</td><td>$2(m_f+1)f_m$</td><td>$\dfrac{3}{2}m_f^2\dfrac{S_i}{n_0f_m}$</td><td>$3m_f^2(m_f+1)$</td><td>中等</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">由此得到四条结论。</p>
+
+<ol>
+<li>抗噪声性能方面，FM 最好，DSB、SSB、VSB 次之，AM 最差；</li>
+<li>频谱利用率方面，SSB 最高，VSB 较高，DSB 与 AM 次之，FM 最差；</li>
+<li>功率利用率方面，FM 最高，DSB、SSB、VSB 次之，AM 最差；</li>
+<li>设备复杂度方面，AM 最简单，DSB 与 FM 次之，VSB 较复杂，SSB 最复杂。</li>
+</ol>
+
+<p style="text-indent:2em;">各种方式的应用场合如下。</p>
+
+<table>
+<thead>
+<tr><th>方式</th><th>特点与应用</th></tr>
+</thead>
+<tbody>
+<tr><td>AM</td><td>接收设备简单，功率利用率低，抗干扰能力差。用于中波和短波调幅广播</td></tr>
+<tr><td>DSB</td><td>功率利用率高，带宽与 AM 相同。用于调频立体声中的差信号调制和彩色电视中的色差信号调制</td></tr>
+<tr><td>SSB</td><td>功率利用率和频带利用率都高，抗干扰和抗选择性衰落能力优于 AM，带宽只有 AM 的一半。收发设备复杂，常用于频分多路复用系统</td></tr>
+<tr><td>VSB</td><td>抗噪声性能和频带利用率与 SSB 相当，边带滤波器容易实现。用于电视广播</td></tr>
+<tr><td>FM</td><td>抗干扰能力强。用于长距离高质量通信，缺点是频带利用率低并且存在门限效应</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">频分复用</h2>
+
+<p style="text-indent:2em;">复用是在一条信道中同时传输多路信号，目的是充分利用信道的频带资源或时间资源。按复用方式分为频分复用（FDM）、时分复用（TDM）、空分复用（SDM）和码分复用（CDM）。</p>
+
+<p style="text-indent:2em;">频分复用按频率划分信道，各路信号占用互不重叠的频段，实现步骤是调制、合成、传输、分路、解调。为防止相邻话路之间串扰，相邻频段之间要留保护间隔。</p>
+
+<p style="text-indent:2em;">多路电话的频分复用采用层次结构，12 路组成一个基群，5 个基群组成一个超群（60 路），10 个超群组成一个主群（600 路），多个主群组成巨群。基群频谱结构中每路电话占用 4 kHz，其中话音有效带宽约 3.1 kHz，其余为保护间隔。</p>
+
+<p style="text-indent:2em;">频分复用目前在长途干线传输中已被时分复用和光纤系统取代，但在模拟载波通信和一些专用系统（如调频立体声广播、电视广播）中仍在使用。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000077.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（四）：信道</a></div>
+      <div><a href="../articles/000079.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（六）：数字基带传输系统 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

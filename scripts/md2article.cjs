@@ -22,7 +22,8 @@ md = md.replace(/\r\n/g, '\n');
 md = md.replace(/```(\w*)\n([\s\S]*?)```/g, function(m, lang, code) {
     let escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
     let lines = escaped.split('\n').map(l => '<span class="code-line">' + (l || '&nbsp;') + '</span>');
-    return '\n<div class="code-holder"><code>' + lines.join('\n') + '</code></div>\n';
+    let langAttr = lang ? ' data-lang="' + lang + '"' : '';
+    return '\n<div class="code-holder"' + langAttr + '><code>' + lines.join('\n') + '</code></div>\n';
 });
 
 // Blockquotes: consecutive "> " lines
@@ -80,8 +81,7 @@ const body = segs.map(function(seg) {
     return '<p>' + seg.replace(/\n/g, '<br>') + '</p>';
 }).join('\n');
 
-// Wrap in font style for English articles
-let html = '<div style="font-family:Times New Roman,Times,serif;">\n' + body + '\n</div>';
+let html = '<div>\n' + body + '\n</div>';
 
 const outPath = 'src/articles/' + paddedNum + '.html';
 fs.writeFileSync(outPath, html);

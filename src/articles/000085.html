@@ -1,0 +1,371 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（十二）：伪随机序列</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第十二章</p>
+
+<p style="text-indent:2em;">伪随机序列又称伪随机噪声、伪随机信号或伪随机码。它是由周期性数字序列经过滤波等处理后得到的、具有接近随机噪声性质的序列。真正的随机序列无法重复产生，接收端也无从复制；伪随机序列由确定性的反馈移位寄存器产生，只要初始状态和反馈连接相同，就能在收发两端得到完全相同的序列。这种“可重复的随机性”使它在误码率测量、时延测量、扩频通信、密码、分离多径和同步等方面得到广泛应用。</p>
+
+<p style="text-indent:2em;">随机序列有三个基本统计性质：序列中“+”和“-”出现的概率相等；长度为 $r$ 的游程数占总游程数的比例约为 $2^{-r}$；自相关函数在零时延处出现尖峰，其余时延处接近零。伪随机序列在一定程度上模仿这三条性质，因此称为伪噪声序列。</p>
+
+<h2 style="text-indent:0;">m 序列的产生</h2>
+
+<p style="text-indent:2em;">m 序列是最基本、研究最充分的伪随机序列，由 $n$ 级线性反馈移位寄存器产生。设寄存器状态为 $a_{k-1},a_{k-2},\ldots,a_{k-n}$，反馈系数为 $c_1,\ldots,c_n$，每移位一次，新输入为</p>
+
+$$
+\boxed{a_k=\sum_{i=1}^{n}c_i a_{k-i}\pmod 2}.
+$$
+
+<p style="text-indent:2em;">这就是递推方程，它给出了移位输入与移位前各级状态的关系。按递推方程计算，可以直接用软件产生 m 序列。</p>
+
+<p style="text-indent:2em;">$n$ 级寄存器共有 $2^n$ 种状态。全零状态在反馈下保持不变，一旦进入就永远出不来，因此必须避免；其余 $2^n-1$ 个非零状态最多构成一个长度为 $2^n-1$ 的循环。所以 m 序列的最大周期为</p>
+
+$$
+\boxed{m=2^n-1}.
+$$
+
+<p style="text-indent:2em;">反馈连接由特征多项式描述：</p>
+
+$$
+f(x)=c_0+c_1x+c_2x^2+\cdots+c_nx^n=\sum_{i=0}^{n}c_ix^i,
+$$
+
+<p style="text-indent:2em;">其中 $c_i=1$ 表示该反馈线接通，$c_i=0$ 表示断开，$c_0=c_n=1$。$x^i$ 只标记系数位置，$x$ 的取值没有实际意义。序列本身还可以用母函数表示：</p>
+
+$$
+G(x)=a_0+a_1x+a_2x^2+\cdots=\sum_{k=0}^{\infty}a_kx^k.
+$$
+
+<p style="text-indent:2em;">例：$n=4$ 的反馈移位寄存器，取特征多项式</p>
+
+$$
+f(x)=1+x+x^4,
+$$
+
+<p style="text-indent:2em;">即 $c_0=c_1=c_4=1$，$c_2=c_3=0$。初始状态取非零状态 $a_3a_2a_1a_0=0001$，按 $a_k=a_{k-1}\oplus a_{k-4}$ 递推，得到周期</p>
+
+$$
+m=2^4-1=15
+$$
+
+<p style="text-indent:2em;">的序列，一个周期可写成</p>
+
+$$
+100011110101100.
+$$
+
+<p style="text-indent:2em;">移位 15 次后状态回到初始值，序列开始重复。</p>
+
+<h2 style="text-indent:0;">本原多项式</h2>
+
+<p style="text-indent:2em;">一个 $n$ 级线性反馈移位寄存器能产生 m 序列的充要条件是：其特征多项式 $f(x)$ 为本原多项式。本原多项式必须满足：</p>
+
+<ol>
+<li>$f(x)$ 是 $n$ 次既约多项式，不能再分解；</li>
+<li>$f(x)$ 能整除 $x^m+1$，其中 $m=2^n-1$；</li>
+<li>$f(x)$ 不能整除任何 $x^q+1$，其中 $q&lt;m$。</li>
+</ol>
+
+<p style="text-indent:2em;">换言之，$f(x)$ 是 $x^m+1$ 的一个 $n$ 次本原因式。</p>
+
+<p style="text-indent:2em;">例：求 $n=4$ 时能产生 m 序列的特征多项式。此时 $m=15$，需分解</p>
+
+$$
+x^{15}+1=(x+1)(x^2+x+1)(x^4+x+1)(x^4+x^3+1)(x^4+x^3+x^2+x+1).
+$$
+
+<p style="text-indent:2em;">其中有 3 个四次因子。$x^4+x+1$ 和 $x^4+x^3+1$ 是本原多项式，用其中任何一个都能产生周期 15 的 m 序列；$x^4+x^3+x^2+x+1$ 不是本原的，因为它还能整除 $x^5+1$，产生的序列周期只有 5。</p>
+
+<p style="text-indent:2em;">本原多项式常用八进制表示。例如 $n=4$ 时的“23”表示</p>
+
+$$
+\underbrace{010}_{c_5c_4c_3}\ \underbrace{011}_{c_2c_1c_0},
+$$
+
+<p style="text-indent:2em;">即 $c_4=1$、$c_1=1$、$c_0=1$，其余系数为 0，对应 $f(x)=1+x+x^4$。有了本原多项式表，就可以直接查出任意级数的反馈连接。</p>
+
+<h2 style="text-indent:0;">m 序列的性质</h2>
+
+<h4 style="text-indent:0;">均衡性</h4>
+
+<p style="text-indent:2em;">在一个周期内，“1”的个数比“0”的个数多一个：</p>
+
+$$
+N_1=2^{n-1},\qquad N_0=2^{n-1}-1.
+$$
+
+<p style="text-indent:2em;">$n=4$ 时，15 个码元中有 8 个“1”、7 个“0”。序列越长，两者比例越接近 1，这正是随机序列等概率性质的近似。</p>
+
+<h4 style="text-indent:0;">游程分布</h4>
+
+<p style="text-indent:2em;">游程是序列中取值相同的一段连续码元，游程长度是其中码元的个数。在 $n=4$ 的例中，一个周期</p>
+
+$$
+1\,000\,1111\,0\,1\,0\,11\,00
+$$
+
+<p style="text-indent:2em;">共有 8 个游程：长度为 4 的 1 个（1111），长度为 3 的 1 个（000），长度为 2 的 2 个（11 和 00），长度为 1 的 4 个（两个 1、两个 0）。一般情况下，长度为 $r$ 的游程约占游程总数的 $2^{-r}$；长度为 $n$ 的“1”游程和长度为 $n-1$ 的“0”游程各有一个。</p>
+
+<h4 style="text-indent:0;">移位相加性</h4>
+
+<p style="text-indent:2em;">同一 m 序列经任意不同移位得到两个序列，逐位模 2 相加，结果仍是原序列的某个移位：</p>
+
+$$
+\boxed{M_p\oplus M_r=M_s}.
+$$
+
+<p style="text-indent:2em;">例如 $m=7$ 的 m 序列一个周期为 1110010，右移一位得 0111001，两者模 2 相加：</p>
+
+$$
+1110010\oplus0111001=1001011,
+$$
+
+<p style="text-indent:2em;">而 1001011 正是原序列右移 5 位的结果。</p>
+
+<h4 style="text-indent:0;">与汉明码的联系</h4>
+
+<p style="text-indent:2em;">$(7,4)$ 汉明码的监督矩阵 $\mathbf H$ 有 7 列，恰好是 3 级移位寄存器的 7 个非零状态；其生成多项式 $g(x)=x^3+x+1$ 是本原多项式。对偶的 $(7,3)$ 单纯码的 7 个非零码字，正是周期为 7 的 m 序列 1110010 的 7 个循环移位。因此汉明码的校验矩阵与 m 序列的状态表本质上是同一张表。</p>
+
+<h4 style="text-indent:0;">自相关函数</h4>
+
+<p style="text-indent:2em;">离散周期自相关定义为</p>
+
+$$
+\rho(j)=\frac1m\sum_{i=0}^{m-1}a_i a_{i+j},
+$$
+
+<p style="text-indent:2em;">其中 $a_i$ 取 $+1$ 或 $-1$。m 序列的自相关只有两种取值：</p>
+
+$$
+\boxed{
+  \rho(j)=
+  \begin{cases}
+  1, & j\equiv0\pmod m,\\[4pt]
+  -\dfrac1m, & j\not\equiv0\pmod m.
+  \end{cases}}
+$$
+
+<p style="text-indent:2em;">因此 m 序列也称为双值自相关序列。$\rho(j)$ 是偶函数，并以 $m$ 为周期。</p>
+
+<p style="text-indent:2em;">把 m 序列看成周期为 $T_0$ 的连续波形，其自相关函数为</p>
+
+$$
+R(\tau)=
+  \begin{cases}
+  1-\dfrac{m+1}{T_0}|\tau-iT_0|, & 0\le|\tau-iT_0|\le\dfrac{T_0}{m},\\[6pt]
+  -\dfrac1m, & \text{其他},
+  \end{cases}
+$$
+
+<p style="text-indent:2em;">即在每个码片对齐处出现底宽 $2T_0/m$、高度 1 的三角形尖峰，峰间是 $-1/m$ 的平台。尖峰越窄，测距和同步的分辨率越高。</p>
+
+<h4 style="text-indent:0;">功率谱密度</h4>
+
+<p style="text-indent:2em;">对自相关函数作傅里叶变换，得</p>
+
+$$
+P_s(\omega)=\frac{m+1}{m^2}
+  \left[\frac{\sin(\omega T_0/2m)}{\omega T_0/2m}\right]^2
+  \sum_{\substack{n=-\infty\\n\ne0}}^{\infty}
+  \delta\left(\omega-\frac{2\pi n}{T_0}\right)
+  +\frac1{m^2}\delta(\omega).
+$$
+
+<p style="text-indent:2em;">谱线间隔为 $1/T_0$，包络按 $\operatorname{Sa}^2$ 规律衰减。当 $T_0\to\infty$、$m/T_0\to\infty$ 时，谱线密集，包络趋于平坦，m 序列的功率谱趋近白噪声的连续谱。这就是它可以作为噪声源的理论依据。</p>
+
+<h4 style="text-indent:0;">伪噪声特性</h4>
+
+<p style="text-indent:2em;">对正态分布白噪声取样，按取样值的正负记为“+”或“-”，得到的随机序列具有三条性质：正负等概率；长度为 $r$ 的游程占 $2^{-r}$；自相关在零时延处为尖峰、其余接近零。m 序列的均衡性、游程分布和双值自相关正好对应这三条，因此被称为伪噪声序列。</p>
+
+<h2 style="text-indent:0;">其他伪随机序列</h2>
+
+<h4 style="text-indent:0;">M 序列</h4>
+
+<p style="text-indent:2em;">M 序列由非线性反馈移位寄存器产生，周期可达 $2^n$。它比 m 序列多用一个全零状态：在 m 序列产生器的反馈方程中增加一个非线性项，使状态 0001 之后进入 0000，而 0000 之后又回到 1000，从而把全零状态接入循环。对 $n$ 级寄存器，递推方程改为</p>
+
+$$
+a_k=\sum_{i=1}^{n}c_i a_{k-i}\oplus\prod_{j=1}^{n-1}a_{k-j}.
+$$
+
+<p style="text-indent:2em;">M 序列满足均衡性和游程分布，但不再具有移位相加性和双值自相关特性。它的优点是序列数目极大：$n=10$ 时 m 序列只有 60 个，而 M 序列约有 $1.3\times10^{151}$ 个，因而在保密通信中更有价值。</p>
+
+<h4 style="text-indent:0;">二次剩余序列</h4>
+
+<p style="text-indent:2em;">设 $p$ 为奇素数，若整数 $i$ 是模 $p$ 的二次剩余，令 $a_i=1$，否则令 $a_i=-1$，并规定 $a_0=-1$，得到的周期为 $p$ 的序列称为二次剩余序列（Legendre 序列）。例如 $3^2=9\equiv2\pmod 7$，故 2 是模 7 的二次剩余。当 $p=4t-1$ 时它是双值自相关序列；当 $p=4t+1$ 时不是，但 $p$ 很大时仍具有接近随机序列的性质。</p>
+
+<h4 style="text-indent:0;">双素数序列</h4>
+
+<p style="text-indent:2em;">取两个素数 $p_1$、$p_2$，定义</p>
+
+$$
+a_i=
+  \begin{cases}
+  \left(\dfrac{i}{p_1}\right)\left(\dfrac{i}{p_2}\right), & (i,p)=1,\\[8pt]
+  1, & i\equiv0\pmod{p_2},\\[4pt]
+  -1, & \text{其他},
+  \end{cases}
+$$
+
+<p style="text-indent:2em;">其中 $(i/p_j)$ 为 Legendre 符号，$(i,p)=1$ 表示 $i$ 与 $p=p_1p_2$ 互素。双素数序列的周期为 $p_1p_2$，其相关特性介于 m 序列和二次剩余序列之间。</p>
+
+<h4 style="text-indent:0;">Gold 序列（补充）</h4>
+
+<p style="text-indent:2em;">Gold 序列由一对同周期的 m 序列优选对逐位模 2 相加得到。设 $u$、$v$ 是周期 $m=2^n-1$ 的 m 序列优选对，则</p>
+
+$$
+\left\{u\oplus vT^j,\quad j=0,1,\ldots,m-1\right\}
+$$
+
+<p style="text-indent:2em;">连同 $u$、$v$ 本身共 $2^n+1$ 个序列，构成 Gold 序列族。$n$ 为奇数时，族内任意两个序列的周期互相关只有三个取值，归一化后为</p>
+
+$$
+\left\{-\frac1m,\quad \frac{-1+2^{(n+1)/2}}{m},\quad \frac{-1-2^{(n+1)/2}}{m}\right\}.
+$$
+
+<p style="text-indent:2em;">互相关值有界，且同族序列数量大，使 Gold 序列成为 CDMA 多址和 GPS 粗捕获码的常用选择。</p>
+
+<h4 style="text-indent:0;">Walsh 序列（补充）</h4>
+
+<p style="text-indent:2em;">Walsh 序列是 Hadamard 矩阵的行（或列）。二阶矩阵</p>
+
+$$
+\mathbf H_2=
+  \begin{pmatrix}
+  1&1\\
+  1&-1
+  \end{pmatrix},
+  \qquad
+  \mathbf H_{2N}=
+  \begin{pmatrix}
+  \mathbf H_N&\mathbf H_N\\
+  \mathbf H_N&-\mathbf H_N
+  \end{pmatrix}.
+$$
+
+<p style="text-indent:2em;">$2^n$ 阶 Hadamard 矩阵给出 $2^n$ 个长度为 $2^n$ 的相互正交序列，零时延互相关为零。Walsh 序列在零时延完全正交，适合码分多址的正交扩频；但它不是 m 序列，非零时延的自相关不是双值的，因此不适合测距和同步。实际系统中常用 Walsh 码区分用户、用 m 序列或 Gold 序列做扰码和同步。</p>
+
+<h2 style="text-indent:0;">扩频通信</h2>
+
+<p style="text-indent:2em;">扩频的理论依据是香农信道容量公式</p>
+
+$$
+C=B\log_2\left(1+\frac SN\right).
+$$
+
+<p style="text-indent:2em;">在容量 $C$ 一定时，带宽 $B$ 与信噪比 $S/N$ 可以互换：带宽越宽，允许的信噪比越低。扩频通信正是用远大于信息带宽的带宽换取抗干扰能力。</p>
+
+<h4 style="text-indent:0;">直接序列扩频</h4>
+
+<p style="text-indent:2em;">直接序列（DS）扩频把信息码与高速伪随机码逐位模 2 相加，再对载波作 2PSK 调制：</p>
+
+$$
+s(t)=m(t)c(t)\cos\omega_ct,
+$$
+
+<p style="text-indent:2em;">其中 $m(t)$ 为信息码，$c(t)$ 为伪随机码。伪码码片速率 $R_c$ 远大于信息速率 $R_b$，因此扩频后信号的主瓣带宽约为</p>
+
+$$
+\boxed{B_{\mathrm{DS}}\approx2R_c}.
+$$
+
+<p style="text-indent:2em;">每个旁瓣的宽度约等于 $R_c$。例如码片速率为 $5\ \mathrm{Mb/s}$ 时，主瓣带宽为 $10\ \mathrm{MHz}$，每个旁瓣宽 $5\ \mathrm{MHz}$。</p>
+
+<p style="text-indent:2em;">接收端用本地同步伪码与接收信号相乘，再作相关积分。对有用信号，本地码与接收码对齐，相乘后伪码被抵消，信息码恢复为窄带信号；对干扰信号，本地码与干扰无关，相乘后干扰被扩展到宽带，经过窄带滤波器后只剩很小一部分功率。这就是扩频的抗干扰机理。</p>
+
+<h4 style="text-indent:0;">处理增益</h4>
+
+<p style="text-indent:2em;">扩频系统对干扰的抑制能力用处理增益衡量：</p>
+
+$$
+\boxed{G_p=\frac{B_{\mathrm{DS}}}{B_s}\approx\frac{R_c}{R_b}}.
+$$
+
+<p style="text-indent:2em;">以分贝表示</p>
+
+$$
+G_p(\mathrm{dB})=10\lg\frac{R_c}{R_b}.
+$$
+
+<p style="text-indent:2em;">例：信息速率 $R_b=10\ \mathrm{kb/s}$，码片速率 $R_c=10\ \mathrm{Mc/s}$，则 $G_p=1000$，即 $30\ \mathrm{dB}$。若解调所需的最小信噪比为 $10\ \mathrm{dB}$，则系统可承受的干扰比信号高约 $20\ \mathrm{dB}$，这段余量称为干扰容限。</p>
+
+<h4 style="text-indent:0;">其他扩频方式</h4>
+
+<p style="text-indent:2em;">跳频（FH）扩频让载频按伪随机序列在多个频点上跳变，信息仍用常规调制。跳频分为慢跳和快跳：慢跳时一个跳频周期传输多个码元，快跳时一个码元跨多个跳频周期。跳频能避开窄带干扰和频率选择性衰落，但需要快速频率合成器。线性调频（chirp）扩频让载频在一个码元内线性扫过一段频带，接收端用匹配滤波器压缩脉冲，获得大的脉冲压缩比。三种方式也可以组合使用。</p>
+
+<h2 style="text-indent:0;">伪随机序列的其他应用</h2>
+
+<h4 style="text-indent:0;">分离多径</h4>
+
+<p style="text-indent:2em;">设发送码元用 m 序列的一个周期调制载波，接收端收到 $n$ 条路径的信号：</p>
+
+$$
+r(t)=\sum_{j=0}^{n-1}A_jM(t-j\Delta)
+  \cos\left[\omega_i(t-j\Delta)+\varphi_j\right],
+$$
+
+<p style="text-indent:2em;">其中 $\Delta$ 取为一个码片宽度，$\varphi_j$ 是第 $j$ 条路径的随机相位。由于 m 序列的自相关在码片对齐处出现尖峰、其余位置接近 $-1/m$，本地码与第 $j$ 条路径对齐时，只有该路径的相关输出最大，其余路径被抑制。逐条提取后再按相位对齐相加，就实现了多径分集。随机相位可以用自适应校相滤波器消除：让信号与本地振荡相乘，经窄带滤波取出差频分量，再与信号相乘，即可把 $\varphi_j$ 消去。</p>
+
+<h4 style="text-indent:0;">误码率测量</h4>
+
+<p style="text-indent:2em;">测量误码率时，信源应尽量接近等概率随机序列。闭环测试可以用真正的随机序列产生器，但单程信道无法在接收端复制同一随机序列，只能用伪随机序列代替。收发两端用同样的 m 序列产生器，由同步信号控制产生相同的本地序列，逐位比较即可统计误码。ITU 建议：数据传输设备测量用周期 $511$ 的 m 序列，特征多项式 $x^9+x^5+1$；$1544/2048\ \mathrm{kb/s}$ 和 $6312/8448\ \mathrm{kb/s}$ 数字传输系统测量用周期 $2^{15}-1=32767$ 的 m 序列，特征多项式 $x^{15}+x^{14}+1$。</p>
+
+<h4 style="text-indent:0;">时延测量</h4>
+
+<p style="text-indent:2em;">用周期性窄脉冲测时延，最大可测距离受脉冲重复频率限制，精度受脉冲宽度和标准延迟线精度限制。改用 m 序列后，接收端搜索本地序列与接收序列的相关峰，峰位置对应传播时延：</p>
+
+$$
+\tau=\frac{d}{c},
+$$
+
+<p style="text-indent:2em;">其中 $d$ 为距离、$c$ 为光速。测量精度取决于一个码片的宽度，码片越窄精度越高。相关法还能在低信噪比下工作，因此广泛用于雷达、测距和卫星导航。</p>
+
+<h4 style="text-indent:0;">噪声产生器</h4>
+
+<p style="text-indent:2em;">m 序列的功率谱包络为 $\operatorname{Sa}^2$ 形。设码元宽度为 $T_1$，则在 $0$ 到约 $0.45/T_1$ 的频率范围内，功率谱可认为平坦。用这一段的输出作为噪声源，可以得到带限白噪声，而且具有可重复性，便于反复测量同一信噪比条件下的误码率。噪声二极管产生的噪声在两次观察之间统计特性可能不同，测量结果难以重复，这是伪随机噪声源的优点。</p>
+
+<h4 style="text-indent:0;">通信加密</h4>
+
+<p style="text-indent:2em;">数字信号易于加密。把信息序列与伪随机序列逐位模 2 相加，合法接收端用同步的同一序列再模 2 相加即可恢复：</p>
+
+$$
+c_k=m_k\oplus p_k,\qquad
+  \hat m_k=c_k\oplus p_k=m_k.
+$$
+
+<p style="text-indent:2em;">窃听者不知道 $p_k$，只能看到统计上接近随机的 $c_k$。序列数目越多，搜索密钥所需时间越长。$n=10$ 时 m 序列只有 60 个，M 序列约有 $1.3\times10^{151}$ 个；若试探一个序列平均需 $1\ \mathrm{ns}$，穷举一半约需 $2\times10^{134}$ 年。因此保密通信更倾向于使用 M 序列。</p>
+
+<h4 style="text-indent:0;">数据扰码</h4>
+
+<p style="text-indent:2em;">扰码不增加冗余，只改变数字信号的统计特性，使输出接近白噪声。由 5 级移位寄存器构成的自同步加扰器满足</p>
+
+$$
+b_k=a_k\oplus b_{k-3}\oplus b_{k-5},
+$$
+
+<p style="text-indent:2em;">解扰器为</p>
+
+$$
+c_k=b_k\oplus b_{k-3}\oplus b_{k-5}=a_k.
+$$
+
+<p style="text-indent:2em;">两式表明解扰输出与加扰输入完全相同。这种解扰器是自同步的：信道干扰造成的错码最多影响移存器内的 5 个码元，随后自动恢复同步。若断开输入端，加扰器就变成一个反馈移存器序列产生器；适当设计抽头使其成为 m 序列产生器，可以把长连“0”和长连“1”打散，便于接收端提取定时和保持频谱稳定。</p>
+
+<h2 style="text-indent:0;">小结</h2>
+
+<p style="text-indent:2em;">本章围绕“可重复的随机性”展开。m 序列由 $n$ 级线性反馈移位寄存器产生，周期为 $2^n-1$，其充要条件是特征多项式为本原多项式。m 序列具有均衡性、游程分布、移位相加性和双值自相关，因而在扩频、同步、测距和误码测量中广泛使用。M 序列把全零状态接入循环，周期达到 $2^n$，序列数目极大，适合保密通信。Gold 序列和 Walsh 序列分别以有界互相关和完全正交为特点，服务于码分多址。伪随机序列在扩频中的核心作用是“用带宽换信噪比”，处理增益 $G_p\approx R_c/R_b$ 是衡量这种交换的指标。</p>
+
+<table>
+<thead>
+<tr><th>序列</th><th>主要特征与用途</th></tr>
+</thead>
+<tbody>
+<tr><td>m 序列</td><td>周期 $2^n-1$，双值自相关，移位相加；扩频、同步、测距、误码测量、扰码。</td></tr>
+<tr><td>M 序列</td><td>周期 $2^n$，非线性反馈，序列数目极大；保密通信。</td></tr>
+<tr><td>Gold 序列</td><td>由 m 序列优选对相加，$2^n+1$ 个序列，三值互相关；CDMA、GPS。</td></tr>
+<tr><td>Walsh 序列</td><td>Hadamard 矩阵行，零时延正交；正交扩频、信道区分。</td></tr>
+<tr><td>二次剩余序列</td><td>Legendre 符号构造，周期为素数 $p$；理论分析与同步。</td></tr>
+<tr><td>双素数序列</td><td>两个 Legendre 符号之积，周期 $p_1p_2$；扩频码候选。</td></tr>
+</tbody>
+</table>
+
+</div>

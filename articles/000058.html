@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="DTFT定义与收敛条件、周期共轭对称性、常用变换对、Parseval能量定理与频域滤波分析">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数字信号处理学习笔记（四）：离散时间傅里叶变换（DTFT）">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数字信号处理学习笔记（四）：离散时间傅里叶变换（DTFT）</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（四）：离散时间傅里叶变换（DTFT）</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第四章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解频域表示的作用，掌握连续时间傅里叶变换（CTFT）的基本形式；</li>
+<li>掌握由采样信号的 CTFT 推导 DTFT 的过程，理解 $\omega=\Omega T$ 的含义；</li>
+<li>掌握 DTFT 的定义、逆变换、连续性和 $2\pi$ 周期性；</li>
+<li>掌握绝对可和、有限能量和脉冲谱三类存在条件；</li>
+<li>掌握典型序列的 DTFT 变换对；</li>
+<li>掌握对称性、时移、频移、卷积、调制、帕塞瓦尔和累加等定理；</li>
+<li>掌握 LTI 系统的频率响应、特征函数和稳态响应；</li>
+<li>能灵活使用 DTFT 的定义、性质和典型变换对完成计算。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">从连续傅里叶变换到 DTFT</div>
+
+<h2 style="text-indent:0;">为什么需要频域表示</h2>
+
+<p style="text-indent:2em;">线性时不变系统在时域中由卷积描述。卷积需要逐点相乘再求和，直接分析系统的频率选择性并不方便。把信号分解为不同频率的复指数分量后，LTI 系统对每个复指数分量的作用只是一个复增益。时域卷积因此变成频域乘法：</p>
+
+$$
+y[n]=x[n]*h[n]
+    \quad\Longleftrightarrow\quad
+    Y(e^{\mathrm{j}\omega})=X(e^{\mathrm{j}\omega})H(e^{\mathrm{j}\omega}). \tag{1}
+$$
+
+<p style="text-indent:2em;">式 (1) 是本章的核心结论。频域表示把系统的时域运算转化为代数运算，也把输入信号分解为不同频率成分，便于分析滤波、调制和采样。</p>
+
+<p style="text-indent:2em;">傅里叶变换的物理意义可以从分解和内积两个角度理解。时域上，它把信号表示成不同频率复指数信号的线性组合。内积上，它用 $e^{-\mathrm{j}\omega t}$ 与信号做相关。当频率分量匹配时，乘积的相位一致，积分结果增强；当频率分量不匹配时，正负相位相互抵消。教材中的三角函数正交性正是这一现象的结果。</p>
+
+<h2 style="text-indent:0;">连续时间傅里叶变换回顾</h2>
+
+<p style="text-indent:2em;">连续时间信号 $x_a(t)$ 的 CTFT 为</p>
+
+$$
+X_a(\mathrm{j}\Omega)=\int_{-\infty}^{\infty}x_a(t)e^{-\mathrm{j}\Omega t}\mathrm{d} t.
+$$
+
+<p style="text-indent:2em;">逆变换为</p>
+
+$$
+x_a(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}X_a(\mathrm{j}\Omega)e^{\mathrm{j}\Omega t}\mathrm{d}\Omega.
+$$
+
+<p style="text-indent:2em;">为了方便和离散时间信号对照，约定</p>
+
+$$
+\omega=\Omega T=\frac{2\pi f}{f_s},
+$$
+
+<p style="text-indent:2em;">其中 $T$ 为采样周期，$f_s=1/T$ 为采样频率。$\Omega$ 的量纲为 rad/s，$\omega$ 的量纲为 rad/sample，通常称为归一化角频率。</p>
+
+<h2 style="text-indent:0;">四种傅里叶变换</h2>
+
+<p style="text-indent:2em;">傅里叶变换按时间变量和频率变量是否连续、是否周期，可以分为四种类型。表 1 给出对应关系。</p>
+
+<table>
+<caption>表 1：四种傅里叶变换的时域和频域特征</caption>
+<thead>
+<tr><th>变换</th><th>时域</th><th>频域</th><th>典型对象</th></tr>
+</thead>
+<tbody>
+<tr><td>CTFS</td><td>连续、周期</td><td>离散、非周期</td><td>连续周期信号</td></tr>
+<tr><td>CTFT</td><td>连续、非周期</td><td>连续、非周期</td><td>连续非周期信号</td></tr>
+<tr><td>DTFS</td><td>离散、周期</td><td>离散、周期</td><td>离散周期序列</td></tr>
+<tr><td>DTFT</td><td>离散、非周期</td><td>连续、周期</td><td>离散非周期序列</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">时域连续对应频域非周期，时域离散对应频域周期；时域周期对应频域离散，时域非周期对应频域连续。DTFT 的时域是离散非周期序列，所以它的频谱关于 $\omega$ 连续，并且以 $2\pi$ 为周期。</p>
+
+<h2 style="text-indent:0;">DTFT 的定义</h2>
+
+<p style="text-indent:2em;">离散时间序列 $x[n]$ 的 DTFT 定义为</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\omega n}. \tag{2}
+$$
+
+<p style="text-indent:2em;">逆 DTFT 为</p>
+
+$$
+x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega. \tag{3}
+$$
+
+<p style="text-indent:2em;">式 (2) 称为分析式，式 (3) 称为综合式。变换对记为</p>
+
+$$
+x[n]\quad\xleftrightarrow{\ \operatorname{DTFT}\ }\quad X(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">记号 $X(e^{\mathrm{j}\omega})$ 强调变换结果由序列和 $e^{\mathrm{j}\omega}$ 共同决定，不能简单写成 $X(\omega)$。笔记中若写成 $X[\mathrm{j}\omega]$，应改为 $X(e^{\mathrm{j}\omega})$。</p>
+
+<p style="text-indent:2em;">$X(e^{\mathrm{j}\omega})$ 一般为复函数，可以写成</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =X_{\mathrm{re}}(e^{\mathrm{j}\omega})
+    +\mathrm{j} X_{\mathrm{im}}(e^{\mathrm{j}\omega})
+    =\left|X(e^{\mathrm{j}\omega})\right|e^{\mathrm{j}\theta(\omega)}.
+$$
+
+<p style="text-indent:2em;">其中实部和虚部为</p>
+
+$$
+X_{\mathrm{re}}(e^{\mathrm{j}\omega})
+    =\operatorname{Re}\{X(e^{\mathrm{j}\omega})\},\qquad
+    X_{\mathrm{im}}(e^{\mathrm{j}\omega})
+    =\operatorname{Im}\{X(e^{\mathrm{j}\omega})\}.
+$$
+
+<p style="text-indent:2em;">幅度和相位为</p>
+
+$$
+\left|X(e^{\mathrm{j}\omega})\right|
+    =\sqrt{X_{\mathrm{re}}^2+X_{\mathrm{im}}^2},\qquad
+    \theta(\omega)=\arctan\frac{X_{\mathrm{im}}}{X_{\mathrm{re}}}.
+$$
+
+<h2 style="text-indent:0;">从 CTFT 到 DTFT</h2>
+
+<p style="text-indent:2em;">设连续信号 $x_a(t)$ 以周期 $T$ 采样，采样序列为</p>
+
+$$
+x[n]=x_a(nT).
+$$
+
+<p style="text-indent:2em;">采样信号可以写成冲激串</p>
+
+$$
+x_p(t)=\sum_{n=-\infty}^{\infty}x_a(t)\delta(t-nT)
+    =\sum_{n=-\infty}^{\infty}x[n]\delta(t-nT). \tag{4}
+$$
+
+<p style="text-indent:2em;">对式 (4) 做 CTFT：</p>
+
+$$
+\begin{aligned}
+X_p(\mathrm{j}\Omega)
+    &=\int_{-\infty}^{\infty}
+    \left[\sum_{n=-\infty}^{\infty}x[n]\delta(t-nT)\right]
+    e^{-\mathrm{j}\Omega t}\mathrm{d} t \\
+    &=\sum_{n=-\infty}^{\infty}x[n]
+    \int_{-\infty}^{\infty}\delta(t-nT)e^{-\mathrm{j}\Omega t}\mathrm{d} t \\
+    &=\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\Omega Tn}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">令</p>
+
+$$
+\omega=\Omega T,
+$$
+
+<p style="text-indent:2em;">就得到离散时间序列的 DTFT</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\omega n}.
+$$
+
+<p style="text-indent:2em;">因此，DTFT 可以看作采样信号 CTFT 的频率归一化结果。理解这条推导链比单独记定义更重要。</p>
+
+<h2 style="text-indent:0;">DTFT 的连续性与周期性</h2>
+
+<p style="text-indent:2em;">序列的 DTFT 对 $\omega$ 连续。对于绝对可和序列，无穷级数一致收敛，因此 $X(e^{\mathrm{j}\omega})$ 是连续函数。</p>
+
+<p style="text-indent:2em;">DTFT 以 $2\pi$ 为周期。对任意整数 $k$，</p>
+
+$$
+\begin{aligned}
+X(e^{\mathrm{j}(\omega+2\pi k)})
+    &=\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}(\omega+2\pi k)n} \\
+    &=\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\omega n}e^{-\mathrm{j}2\pi kn} \\
+    &=\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\omega n} \\
+    &=X(e^{\mathrm{j}\omega}).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">其中利用了 $e^{-\mathrm{j}2\pi kn}=1$。离散时间信号的频谱天然周期重复，这是离散时间与连续时间最重要的区别之一。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch04_fig1.svg" alt="由采样信号的 CTFT 得到序列的 DTFT" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：由采样信号的 CTFT 得到序列的 DTFT</figcaption></figure>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">收敛性与逆变换</div>
+
+<h2 style="text-indent:0;">DTFT 的存在条件</h2>
+
+<h3 style="text-indent:0;">绝对可和序列与一致收敛</h3>
+
+<p style="text-indent:2em;">若序列满足</p>
+
+$$
+\sum_{n=-\infty}^{\infty}\left|x[n]\right|&lt;\infty,
+$$
+
+<p style="text-indent:2em;">则称 $x[n]$ 为绝对可和序列。对于任意 $\omega$，</p>
+
+$$
+\left|X(e^{\mathrm{j}\omega})\right|
+    \le\sum_{n=-\infty}^{\infty}\left|x[n]\right|
+    \left|e^{-\mathrm{j}\omega n}\right|
+    =\sum_{n=-\infty}^{\infty}\left|x[n]\right|&lt;\infty.
+$$
+
+<p style="text-indent:2em;">因此级数绝对收敛。令截断和为</p>
+
+$$
+X_K(e^{\mathrm{j}\omega})
+    =\sum_{n=-K}^{K}x[n]e^{-\mathrm{j}\omega n},
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+\left|X(e^{\mathrm{j}\omega})-X_K(e^{\mathrm{j}\omega})\right|
+    \le\sum_{\left|n\right|&gt;K}\left|x[n]\right|\to0.
+$$
+
+<p style="text-indent:2em;">误差上界与 $\omega$ 无关，所以绝对可和是 DTFT 一致收敛的充分条件。</p>
+
+<h3 style="text-indent:0;">有限能量序列与均方收敛</h3>
+
+<p style="text-indent:2em;">若序列满足</p>
+
+$$
+\sum_{n=-\infty}^{\infty}\left|x[n]\right|^2&lt;\infty,
+$$
+
+<p style="text-indent:2em;">则称 $x[n]$ 为有限能量序列。有限能量不一定绝对可和。例如</p>
+
+$$
+x[n]=\frac{\omega_c}{\pi}\operatorname{Sa}(\omega_cn),
+    \qquad x[0]=\frac{\omega_c}{\pi}
+$$
+
+<p style="text-indent:2em;">不是绝对可和序列，但满足平方可和。</p>
+
+<p style="text-indent:2em;">有限能量序列的 DTFT 在均方意义下收敛：</p>
+
+$$
+\lim_{K\to\infty}\int_{-\pi}^{\pi}
+    \left|X(e^{\mathrm{j}\omega})-X_K(e^{\mathrm{j}\omega})\right|^2\mathrm{d}\omega=0.
+$$
+
+<p style="text-indent:2em;">证明思路是观察截断误差对应的时域序列。去掉 $[-K,K]$ 以外的抽样后，时域尾部能量趋近于零。由帕塞瓦尔定理，频域误差能量也趋近于零。</p>
+
+<p style="text-indent:2em;">一致收敛可以推出均方收敛，均方收敛不能推出一致收敛。理想低通序列的傅里叶级数在截止频率处发生跳变，截断和产生 Gibbs 现象。该现象说明均方误差趋近于零，但最大误差不趋近于零。</p>
+
+<h3 style="text-indent:0;">既非绝对可和也非有限能量</h3>
+
+<p style="text-indent:2em;">常数序列、单位阶跃序列和正弦序列既不是绝对可和序列，也不是有限能量序列。它们的频谱需要用狄拉克冲激表示。狄拉克冲激满足</p>
+
+$$
+\delta(\omega)=0\quad(\omega\ne0),\qquad
+    \int_{-\pi}^{\pi}\delta(\omega)\mathrm{d}\omega=1.
+$$
+
+<p style="text-indent:2em;">典型结果见表 2。</p>
+
+<table>
+<caption>表 2：需要冲激谱的典型序列</caption>
+<thead>
+<tr><th>序列</th><th>DTFT</th></tr>
+</thead>
+<tbody>
+<tr><td>$x[n]=1$</td><td>$\displaystyle 2\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k)$</td></tr>
+<tr><td>$x[n]=e^{\mathrm{j}\omega_0 n}$</td><td>$\displaystyle 2\pi\sum_{k=-\infty}^{\infty}\delta(\omega-\omega_0+2\pi k)$</td></tr>
+<tr><td>$x[n]=\cos(\omega_0 n)$</td><td>$\displaystyle \pi\sum_{k=-\infty}^{\infty}
+\left[\delta(\omega-\omega_0+2\pi k)+\delta(\omega+\omega_0+2\pi k)\right]$</td></tr>
+<tr><td>$x[n]=u[n]$</td><td>$\displaystyle \frac{1}{1-e^{-\mathrm{j}\omega}}
++\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k)$</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">逆 DTFT</h2>
+
+<p style="text-indent:2em;">逆 DTFT 的定义为</p>
+
+$$
+x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega. \tag{5}
+$$
+
+<p style="text-indent:2em;">把 DTFT 的定义代入式 (5)：</p>
+
+$$
+\begin{aligned}
+\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega
+    &=\frac{1}{2\pi}\int_{-\pi}^{\pi}
+    \left[\sum_{\ell=-\infty}^{\infty}x[\ell]e^{-\mathrm{j}\omega\ell}\right]
+    e^{\mathrm{j}\omega n}\mathrm{d}\omega \\
+    &=\sum_{\ell=-\infty}^{\infty}x[\ell]
+    \left[\frac{1}{2\pi}\int_{-\pi}^{\pi}e^{\mathrm{j}\omega(n-\ell)}\mathrm{d}\omega\right].
+\end{aligned} \tag{6}
+$$
+
+<p style="text-indent:2em;">记 $m=n-\ell$，则内层积分为</p>
+
+$$
+\frac{1}{2\pi}\int_{-\pi}^{\pi}e^{\mathrm{j}\omega m}\mathrm{d}\omega
+    =
+    \begin{cases}
+        1, & m=0,\\[4pt]
+        \dfrac{\sin(\pi m)}{\pi m}=0, & m\ne0,
+    \end{cases}
+    =\delta[m].
+$$
+
+<p style="text-indent:2em;">代回式 (6)：</p>
+
+$$
+\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega
+    =\sum_{\ell=-\infty}^{\infty}x[\ell]\delta[n-\ell]=x[n].
+$$
+
+<p style="text-indent:2em;">逆 DTFT 本质上是对周期函数 $X(e^{\mathrm{j}\omega})$ 做傅里叶级数展开，区别在于自变量为归一化角频率 $\omega$。</p>
+
+<h2 style="text-indent:0;">用 Matlab 计算 DTFT</h2>
+
+<p style="text-indent:2em;">计算机只能存储有限个频率点。通常在一段密集的 $\omega$ 网格上采样 DTFT，再用 Matlab 的 <code>freqz</code> 计算。</p>
+
+<div class="code-holder"><code><span class="code-line">N = 1001;</span>
+<span class="code-line">w = linspace(-pi, pi, N);</span>
+<span class="code-line">A = 1;</span>
+<span class="code-line">x = 0.95.^[0:100];</span>
+<span class="code-line">h = freqz(x, A, w);</span>
+<span class="code-line">plot(w, abs(h));</span>
+<span class="code-line">xlabel('normalized frequency (rad/sample)');</span>
+<span class="code-line">ylabel('magnitude');</span></code></div>
+
+<p style="text-indent:2em;"><code>freqz</code> 得到的是 DTFT 在离散频率点上的采样。增加 <code>N</code> 可以提高曲线分辨率，但不能改变 DTFT 连续周期函数的性质。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">典型序列的 DTFT</div>
+
+<h2 style="text-indent:0;">单位冲激序列与延迟冲激</h2>
+
+<p style="text-indent:2em;">单位冲激序列定义为</p>
+
+$$
+\delta[n]=
+    \begin{cases}
+        1, & n=0,\\
+        0, & n\ne0.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">由定义得</p>
+
+$$
+\operatorname{DTFT}\{\delta[n]\}
+    =\sum_{n=-\infty}^{\infty}\delta[n]e^{-\mathrm{j}\omega n}=1.
+$$
+
+<p style="text-indent:2em;">对延迟冲激序列，</p>
+
+$$
+\operatorname{DTFT}\{\delta[n-n_0]\}
+    =\sum_{n=-\infty}^{\infty}\delta[n-n_0]e^{-\mathrm{j}\omega n}
+    =e^{-\mathrm{j}\omega n_0}.
+$$
+
+<p style="text-indent:2em;">单位冲激的频谱在所有频率上幅度相同、相位为零，因此包含全部频率分量。</p>
+
+<h2 style="text-indent:0;">因果指数序列</h2>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x[n]=a^n u[n],\qquad |a|&lt;1.
+$$
+
+<p style="text-indent:2em;">其 DTFT 为</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{n=0}^{\infty}a^n e^{-\mathrm{j}\omega n}
+    =\sum_{n=0}^{\infty}\left(ae^{-\mathrm{j}\omega}\right)^n.
+$$
+
+<p style="text-indent:2em;">因为 $|ae^{-\mathrm{j}\omega}|=|a|&lt;1$，几何级数收敛，得到</p>
+
+$$
+X(e^{\mathrm{j}\omega})=\frac{1}{1-ae^{-\mathrm{j}\omega}}. \tag{7}
+$$
+
+<p style="text-indent:2em;">将分母展开为实部和虚部：</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\frac{1}{1-a\cos\omega+\mathrm{j} a\sin\omega}.
+$$
+
+<p style="text-indent:2em;">分子分母同乘共轭 $1-a\cos\omega-\mathrm{j} a\sin\omega$，得到</p>
+
+$$
+\begin{aligned}
+X_{\mathrm{re}}(e^{\mathrm{j}\omega})
+    &=\frac{1-a\cos\omega}{1-2a\cos\omega+a^2}, \\
+    X_{\mathrm{im}}(e^{\mathrm{j}\omega})
+    &=\frac{-a\sin\omega}{1-2a\cos\omega+a^2}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">幅度谱与相位谱分别为</p>
+
+$$
+\left|X(e^{\mathrm{j}\omega})\right|
+    =\frac{1}{\sqrt{1-2a\cos\omega+a^2}},
+$$
+
+$$
+\theta(\omega)
+    =\arctan\left(
+    -\frac{a\sin\omega}{1-a\cos\omega}
+    \right).
+$$
+
+<p style="text-indent:2em;">幅度谱和相位谱都以 $2\pi$ 为周期。</p>
+
+<p style="text-indent:2em;">对式 (7) 求导，还可以得到</p>
+
+$$
+\operatorname{DTFT}\{na^n u[n]\}
+    =\frac{ae^{-\mathrm{j}\omega}}{\left(1-ae^{-\mathrm{j}\omega}\right)^2},
+$$
+
+<p style="text-indent:2em;">以及</p>
+
+$$
+\operatorname{DTFT}\{(n+1)a^n u[n]\}
+    =\frac{1}{\left(1-ae^{-\mathrm{j}\omega}\right)^2}.
+$$
+
+<p style="text-indent:2em;">这两个变换对在求解线性差分方程时经常出现。</p>
+
+<h2 style="text-indent:0;">实偶指数序列</h2>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x[n]=a^{|n|},\qquad |a|&lt;1.
+$$
+
+<p style="text-indent:2em;">它可以分解为</p>
+
+$$
+x[n]=a^n u[n]+a^{-n}u[-n]-\delta[n].
+$$
+
+<p style="text-indent:2em;">利用 $a^{-n}u[-n]$ 的 DTFT 等于 $a^n u[n]$ 的时间反转，得到</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\frac{1}{1-ae^{-\mathrm{j}\omega}}
+    +\frac{1}{1-ae^{\mathrm{j}\omega}}
+    -1.
+$$
+
+<p style="text-indent:2em;">通分后化简：</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\frac{1-a^2}{1-2a\cos\omega+a^2}.
+$$
+
+<p style="text-indent:2em;">$x[n]$ 是实偶序列，因此 $X(e^{\mathrm{j}\omega})$ 是实偶函数。</p>
+
+<h2 style="text-indent:0;">常数、复指数和正弦序列</h2>
+
+<p style="text-indent:2em;">常数序列的 DTFT 为</p>
+
+$$
+\operatorname{DTFT}\{1\}
+    =2\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k).
+$$
+
+<p style="text-indent:2em;">由频移定理得复指数序列的 DTFT：</p>
+
+$$
+\operatorname{DTFT}\{e^{\mathrm{j}\omega_0 n}\}
+    =2\pi\sum_{k=-\infty}^{\infty}\delta(\omega-\omega_0+2\pi k).
+$$
+
+<p style="text-indent:2em;">由欧拉公式得到余弦和正弦序列：</p>
+
+$$
+\operatorname{DTFT}\{\cos(\omega_0 n)\}
+    =\pi\sum_{k=-\infty}^{\infty}
+    \left[\delta(\omega-\omega_0+2\pi k)
+    +\delta(\omega+\omega_0+2\pi k)\right],
+$$
+
+$$
+\operatorname{DTFT}\{\sin(\omega_0 n)\}
+    =\frac{\pi}{\mathrm{j}}\sum_{k=-\infty}^{\infty}
+    \left[\delta(\omega-\omega_0+2\pi k)
+    -\delta(\omega+\omega_0+2\pi k)\right].
+$$
+
+<p style="text-indent:2em;">正弦和余弦的频谱由位于 $\pm\omega_0$ 及其周期延拓位置的冲激组成。</p>
+
+<h2 style="text-indent:0;">理想低通序列</h2>
+
+<p style="text-indent:2em;">定义</p>
+
+$$
+h_{\mathrm{LP}}[n]
+    =\frac{\sin(\omega_c n)}{\pi n}
+    =\frac{\omega_c}{\pi}\operatorname{Sa}(\omega_c n),
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+\operatorname{Sa}(x)=\frac{\sin x}{x},\qquad \operatorname{Sa}(0)=1.
+$$
+
+<p style="text-indent:2em;">对应的 DTFT 为理想低通</p>
+
+$$
+H_{\mathrm{LP}}(e^{\mathrm{j}\omega})
+    =
+    \begin{cases}
+        1, & 0\le|\omega|\le\omega_c,\\
+        0, & \omega_c&lt;|\omega|\le\pi,
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">并在频域以 $2\pi$ 为周期延拓。</p>
+
+<p style="text-indent:2em;">$h_{\mathrm{LP}}[n]$ 不是绝对可和序列，因此不一致收敛。它是有限能量序列，DTFT 在均方意义下收敛。截断求和会在截止频率处出现 Gibbs 现象，这与周期信号傅里叶级数在跳变点的现象相同。</p>
+
+<h2 style="text-indent:0;">单位阶跃序列</h2>
+
+<p style="text-indent:2em;">单位阶跃序列的 DTFT 不能只写成</p>
+
+$$
+\frac{1}{1-e^{-\mathrm{j}\omega}}, \tag{8}
+$$
+
+<p style="text-indent:2em;">因为 $u[n]$ 在直流分量处不满足绝对可和条件。正确的表达式为</p>
+
+$$
+\operatorname{DTFT}\{u[n]\}
+    =\frac{1}{1-e^{-\mathrm{j}\omega}}
+    +\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k).
+$$
+
+<p style="text-indent:2em;">其中冲激项来自阶跃信号的直流分量。若直接由 $u[n]-u[n-1]=\delta[n]$ 解出式 (8)，直流项会被差分消去。</p>
+
+<h2 style="text-indent:0;">典型变换对汇总</h2>
+
+<p style="text-indent:2em;">表 3 汇总本章常用变换对。表中所有周期性冲激谱都应理解为在 $2\pi$ 周期上的延拓。</p>
+
+<table>
+<caption>表 3：典型序列的 DTFT 变换对</caption>
+<thead>
+<tr><th>序列 $x[n]$</th><th>DTFT $X(e^{\mathrm{j}\omega})$</th></tr>
+</thead>
+<tbody>
+<tr><td>$\delta[n]$</td><td>$1$</td></tr>
+<tr><td>$\delta[n-n_0]$</td><td>$e^{-\mathrm{j}\omega n_0}$</td></tr>
+<tr><td>$a^nu[n],\ |a|&lt;1$</td><td>$\displaystyle \frac{1}{1-ae^{-\mathrm{j}\omega}}$</td></tr>
+<tr><td>$na^nu[n],\ |a|&lt;1$</td><td>$\displaystyle \frac{ae^{-\mathrm{j}\omega}}{(1-ae^{-\mathrm{j}\omega})^2}$</td></tr>
+<tr><td>$(n+1)a^nu[n],\ |a|&lt;1$</td><td>$\displaystyle \frac{1}{(1-ae^{-\mathrm{j}\omega})^2}$</td></tr>
+<tr><td>$a^{|n|},\ |a|&lt;1$</td><td>$\displaystyle \frac{1-a^2}{1-2a\cos\omega+a^2}$</td></tr>
+<tr><td>$1$</td><td>$\displaystyle 2\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k)$</td></tr>
+<tr><td>$e^{\mathrm{j}\omega_0n}$</td><td>$\displaystyle 2\pi\sum_{k=-\infty}^{\infty}\delta(\omega-\omega_0+2\pi k)$</td></tr>
+<tr><td>$\cos(\omega_0n)$</td><td>$\displaystyle \pi\sum_{k=-\infty}^{\infty}
+[\delta(\omega-\omega_0+2\pi k)+\delta(\omega+\omega_0+2\pi k)]$</td></tr>
+<tr><td>$\sin(\omega_0n)$</td><td>$\displaystyle \frac{\pi}{\mathrm{j}}\sum_{k=-\infty}^{\infty}
+[\delta(\omega-\omega_0+2\pi k)-\delta(\omega+\omega_0+2\pi k)]$</td></tr>
+<tr><td>$h_{\mathrm{LP}}[n]=\dfrac{\omega_c}{\pi}\operatorname{Sa}(\omega_cn)$</td><td>理想低通，$|\omega|\le\omega_c$ 时为 $1$，否则为 $0$</td></tr>
+<tr><td>$u[n]$</td><td>$\displaystyle \frac{1}{1-e^{-\mathrm{j}\omega}}
++\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k)$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">DTFT 的性质与定理</div>
+
+<h2 style="text-indent:0;">实数序列的对称性</h2>
+
+<p style="text-indent:2em;">设 $x[n]$ 是实数序列，其 DTFT 为 $X(e^{\mathrm{j}\omega})$。对 DTFT 取复共轭：</p>
+
+$$
+\begin{aligned}
+X^*(e^{\mathrm{j}\omega})
+    &=\left[\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\omega n}\right]^* \\
+    &=\sum_{n=-\infty}^{\infty}x[n]e^{\mathrm{j}\omega n} \\
+    &=X(e^{-\mathrm{j}\omega}).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">因此实序列的 DTFT 满足共轭对称。它的实部和幅度是偶函数，虚部和相位是奇函数：</p>
+
+$$
+X_{\mathrm{re}}(e^{\mathrm{j}\omega})=X_{\mathrm{re}}(e^{-\mathrm{j}\omega}),\qquad
+    \left|X(e^{\mathrm{j}\omega})\right|=\left|X(e^{-\mathrm{j}\omega})\right|,
+$$
+
+$$
+X_{\mathrm{im}}(e^{\mathrm{j}\omega})=-X_{\mathrm{im}}(e^{-\mathrm{j}\omega}),\qquad
+    \theta(\omega)=-\theta(-\omega).
+$$
+
+<p style="text-indent:2em;">实偶序列的 DTFT 是实偶函数，实奇序列的 DTFT 是纯虚奇函数。</p>
+
+<table>
+<caption>表 4：实数序列的对称关系</caption>
+<thead>
+<tr><th>序列</th><th>DTFT</th></tr>
+</thead>
+<tbody>
+<tr><td>$x[n]\in\mathbb{R}$</td><td>$X(e^{\mathrm{j}\omega})=X_{\mathrm{re}}+jX_{\mathrm{im}}$</td></tr>
+<tr><td>$x_{\mathrm{ev}}[n]=\dfrac{x[n]+x[-n]}{2}$</td><td>$X_{\mathrm{re}}(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>$x_{\mathrm{od}}[n]=\dfrac{x[n]-x[-n]}{2}$</td><td>$jX_{\mathrm{im}}(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>$x[n]$ 实序列</td><td>$X(e^{\mathrm{j}\omega})=X^*(e^{-\mathrm{j}\omega})$</td></tr>
+<tr><td>$x[n]$ 实偶序列</td><td>$X(e^{\mathrm{j}\omega})$ 为实偶函数</td></tr>
+<tr><td>$x[n]$ 实奇序列</td><td>$X(e^{\mathrm{j}\omega})$ 为纯虚奇函数</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">复数序列的对称性</h2>
+
+<p style="text-indent:2em;">对复序列，共轭和时间反转的 DTFT 为</p>
+
+$$
+x^*[n]\quad\xleftrightarrow{\ \operatorname{DTFT}\ }\quad X^*(e^{-\mathrm{j}\omega}),
+$$
+
+$$
+x[-n]\quad\xleftrightarrow{\ \operatorname{DTFT}\ }\quad X(e^{-\mathrm{j}\omega}),
+$$
+
+$$
+x^*[-n]\quad\xleftrightarrow{\ \operatorname{DTFT}\ }\quad X^*(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">常见对应关系见表 5。</p>
+
+<table>
+<caption>表 5：复数序列的对称关系</caption>
+<thead>
+<tr><th>序列</th><th>DTFT</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>$x[n]$</td><td>$X(e^{\mathrm{j}\omega})$</td><td>一般复序列</td></tr>
+<tr><td>$x[-n]$</td><td>$X(e^{-\mathrm{j}\omega})$</td><td>时域反转，频域反转</td></tr>
+<tr><td>$x^*[-n]$</td><td>$X^*(e^{\mathrm{j}\omega})$</td><td>时域反转共轭，频域共轭</td></tr>
+<tr><td>$x_{\mathrm{re}}[n]$</td><td>$X_{\mathrm{cs}}(e^{\mathrm{j}\omega})$</td><td>时域实部，频域共轭对称</td></tr>
+<tr><td>$j x_{\mathrm{im}}[n]$</td><td>$X_{\mathrm{ca}}(e^{\mathrm{j}\omega})$</td><td>时域虚部，频域共轭反对称</td></tr>
+<tr><td>$x_{\mathrm{cs}}[n]$</td><td>$X_{\mathrm{re}}(e^{\mathrm{j}\omega})$</td><td>时域共轭对称，频域实部</td></tr>
+<tr><td>$x_{\mathrm{ca}}[n]$</td><td>$jX_{\mathrm{im}}(e^{\mathrm{j}\omega})$</td><td>时域共轭反对称，频域虚部</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">线性、时移、频移和反转</h2>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x_1[n]\xleftrightarrow{\ \operatorname{DTFT}\ }X_1(e^{\mathrm{j}\omega}),\qquad
+    x_2[n]\xleftrightarrow{\ \operatorname{DTFT}\ }X_2(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">线性定理为</p>
+
+$$
+ax_1[n]+bx_2[n]
+    \xleftrightarrow{\ \operatorname{DTFT}\ }
+    aX_1(e^{\mathrm{j}\omega})+bX_2(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">时移定理为</p>
+
+$$
+x[n-n_0]
+    \xleftrightarrow{\ \operatorname{DTFT}\ }
+    e^{-\mathrm{j}\omega n_0}X(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">时移只改变相位，不改变幅度谱：</p>
+
+$$
+\left|e^{-\mathrm{j}\omega n_0}X(e^{\mathrm{j}\omega})\right|
+    =\left|X(e^{\mathrm{j}\omega})\right|.
+$$
+
+<p style="text-indent:2em;">频移定理为</p>
+
+$$
+e^{\mathrm{j}\omega_0n}x[n]
+    \xleftrightarrow{\ \operatorname{DTFT}\ }
+    X(e^{\mathrm{j}(\omega-\omega_0)}).
+$$
+
+<p style="text-indent:2em;">时间反转定理为</p>
+
+$$
+x[-n]\xleftrightarrow{\ \operatorname{DTFT}\ }X(e^{-\mathrm{j}\omega}).
+$$
+
+<h2 style="text-indent:0;">频域微分</h2>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x[n]\xleftrightarrow{\ \operatorname{DTFT}\ }X(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">对 $\omega$ 求导：</p>
+
+$$
+\begin{aligned}
+\frac{\mathrm{d} X(e^{\mathrm{j}\omega})}{\mathrm{d}\omega}
+    &=\sum_{n=-\infty}^{\infty}x[n]\frac{\mathrm{d}}{\mathrm{d}\omega}e^{-\mathrm{j}\omega n} \\
+    &=\sum_{n=-\infty}^{\infty}(-\mathrm{j} n)x[n]e^{-\mathrm{j}\omega n}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">两边乘以 $\mathrm{j}$：</p>
+
+$$
+\mathrm{j}\frac{\mathrm{d} X(e^{\mathrm{j}\omega})}{\mathrm{d}\omega}
+    =\sum_{n=-\infty}^{\infty}nx[n]e^{-\mathrm{j}\omega n}
+    =\operatorname{DTFT}\{nx[n]\}.
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+nx[n]\xleftrightarrow{\ \operatorname{DTFT}\ }
+    \mathrm{j}\frac{\mathrm{d} X(e^{\mathrm{j}\omega})}{\mathrm{d}\omega}.
+$$
+
+<p style="text-indent:2em;">该定理用于计算 $na^nu[n]$ 和 $(n+1)a^nu[n]$ 的 DTFT。</p>
+
+<h2 style="text-indent:0;">卷积定理</h2>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+y[n]=x[n]*h[n]
+    =\sum_{k=-\infty}^{\infty}x[k]h[n-k].
+$$
+
+<p style="text-indent:2em;">对 $y[n]$ 做 DTFT：</p>
+
+$$
+\begin{aligned}
+Y(e^{\mathrm{j}\omega})
+    &=\sum_{n=-\infty}^{\infty}
+    \left[\sum_{k=-\infty}^{\infty}x[k]h[n-k]\right]e^{-\mathrm{j}\omega n} \\
+    &=\sum_{k=-\infty}^{\infty}x[k]
+    \left[\sum_{n=-\infty}^{\infty}h[n-k]e^{-\mathrm{j}\omega n}\right].
+\end{aligned} \tag{9}
+$$
+
+<p style="text-indent:2em;">令 $m=n-k$，内层求和变为</p>
+
+$$
+\sum_{m=-\infty}^{\infty}h[m]e^{-\mathrm{j}\omega(m+k)}
+    =e^{-\mathrm{j}\omega k}H(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">代回式 (9)：</p>
+
+$$
+Y(e^{\mathrm{j}\omega})
+    =\sum_{k=-\infty}^{\infty}x[k]e^{-\mathrm{j}\omega k}H(e^{\mathrm{j}\omega})
+    =X(e^{\mathrm{j}\omega})H(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">时域卷积对应频域乘法。该结论是 LTI 系统频域分析的基础。</p>
+
+<h2 style="text-indent:0;">调制定理</h2>
+
+<p style="text-indent:2em;">由频移定理，</p>
+
+$$
+e^{\mathrm{j}\omega_0n}x[n]
+    \xleftrightarrow{\ \operatorname{DTFT}\ }
+    X(e^{\mathrm{j}(\omega-\omega_0)}).
+$$
+
+<p style="text-indent:2em;">对于余弦调制，由欧拉公式得到</p>
+
+$$
+\cos(\omega_0n)x[n]
+    \xleftrightarrow{\ \operatorname{DTFT}\ }
+    \frac{1}{2}\left[
+    X(e^{\mathrm{j}(\omega-\omega_0)})
+    +X(e^{\mathrm{j}(\omega+\omega_0)})
+    \right].
+$$
+
+<p style="text-indent:2em;">调制把原频谱搬移到 $\pm\omega_0$ 附近，因此会出现频谱搬移和混叠的风险。</p>
+
+<h2 style="text-indent:0;">帕塞瓦尔定理</h2>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x[n]\xleftrightarrow{\ \operatorname{DTFT}\ }X(e^{\mathrm{j}\omega}),\qquad
+    y[n]\xleftrightarrow{\ \operatorname{DTFT}\ }Y(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">帕塞瓦尔定理为</p>
+
+$$
+\sum_{n=-\infty}^{\infty}x[n]y^*[n]
+    =\frac{1}{2\pi}\int_{-\pi}^{\pi}
+    X(e^{\mathrm{j}\omega})Y^*(e^{\mathrm{j}\omega})\mathrm{d}\omega. \tag{10}
+$$
+
+<p style="text-indent:2em;">当 $y[n]=x[n]$ 时，</p>
+
+$$
+\sum_{n=-\infty}^{\infty}\left|x[n]\right|^2
+    =\frac{1}{2\pi}\int_{-\pi}^{\pi}
+    \left|X(e^{\mathrm{j}\omega})\right|^2\mathrm{d}\omega. \tag{11}
+$$
+
+<p style="text-indent:2em;">式 (11) 表示时域能量等于频域能量。$|X(e^{\mathrm{j}\omega})|^2$ 称为能量谱密度。</p>
+
+<p style="text-indent:2em;">证明时把式 (10) 左边写成</p>
+
+$$
+\sum_{n=-\infty}^{\infty}x[n]
+    \left[\frac{1}{2\pi}\int_{-\pi}^{\pi}
+    Y^*(e^{\mathrm{j}\omega})e^{-\mathrm{j}\omega n}\mathrm{d}\omega\right].
+$$
+
+<p style="text-indent:2em;">交换求和与积分，再代入 $x[n]$ 的 DTFT，即可得到结论。</p>
+
+<h2 style="text-indent:0;">累加运算</h2>
+
+<p style="text-indent:2em;">定义累加</p>
+
+$$
+y[n]=\sum_{k=-\infty}^{n}x[k]=x[n]*u[n].
+$$
+
+<p style="text-indent:2em;">由卷积定理和单位阶跃的 DTFT，</p>
+
+$$
+Y(e^{\mathrm{j}\omega})
+    =X(e^{\mathrm{j}\omega})\cdot
+    \left[
+    \frac{1}{1-e^{-\mathrm{j}\omega}}
+    +\pi\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k)
+    \right].
+$$
+
+<p style="text-indent:2em;">化简为</p>
+
+$$
+Y(e^{\mathrm{j}\omega})
+    =\frac{X(e^{\mathrm{j}\omega})}{1-e^{-\mathrm{j}\omega}}
+    +\pi X(e^{\mathrm{j}0})\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k).
+$$
+
+<p style="text-indent:2em;">第二项表示累加器保留输入的直流分量。</p>
+
+<h2 style="text-indent:0;">DTFT 性质汇总</h2>
+
+<table>
+<caption>表 6：DTFT 常用性质</caption>
+<thead>
+<tr><th>性质</th><th>时域</th><th>频域</th></tr>
+</thead>
+<tbody>
+<tr><td>线性</td><td>$ax[n]+by[n]$</td><td>$aX(e^{\mathrm{j}\omega})+bY(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>时移</td><td>$x[n-n_0]$</td><td>$e^{-\mathrm{j}\omega n_0}X(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>频移</td><td>$e^{\mathrm{j}\omega_0n}x[n]$</td><td>$X(e^{\mathrm{j}(\omega-\omega_0)})$</td></tr>
+<tr><td>时间反转</td><td>$x[-n]$</td><td>$X(e^{-\mathrm{j}\omega})$</td></tr>
+<tr><td>共轭</td><td>$x^*[n]$</td><td>$X^*(e^{-\mathrm{j}\omega})$</td></tr>
+<tr><td>频域微分</td><td>$nx[n]$</td><td>$\displaystyle \mathrm{j}\frac{\mathrm{d} X(e^{\mathrm{j}\omega})}{\mathrm{d}\omega}$</td></tr>
+<tr><td>卷积</td><td>$x[n]*y[n]$</td><td>$X(e^{\mathrm{j}\omega})Y(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>调制</td><td>$\cos(\omega_0n)x[n]$</td><td>$\displaystyle \frac{1}{2}[X(e^{\mathrm{j}(\omega-\omega_0)})+X(e^{\mathrm{j}(\omega+\omega_0)})]$</td></tr>
+<tr><td>帕塞瓦尔</td><td>$\displaystyle \sum_nx[n]y^*[n]$</td><td>$\displaystyle \frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})Y^*(e^{\mathrm{j}\omega})\mathrm{d}\omega$</td></tr>
+<tr><td>累加</td><td>$\displaystyle \sum_{k=-\infty}^{n}x[k]$</td><td>$\displaystyle \frac{X(e^{\mathrm{j}\omega})}{1-e^{-\mathrm{j}\omega}}
++\pi X(e^{\mathrm{j}0})\sum_k\delta(\omega+2\pi k)$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">LTI 系统的频域分析</div>
+
+<h2 style="text-indent:0;">时域表示与频域表示</h2>
+
+<p style="text-indent:2em;">离散 LTI 系统的时域描述由冲激响应 $h[n]$ 给出：</p>
+
+$$
+y[n]=\sum_{k=-\infty}^{\infty}x[k]h[n-k]=x[n]*h[n]. \tag{12}
+$$
+
+<p style="text-indent:2em;">对式 (12) 做 DTFT，得到频域描述</p>
+
+$$
+Y(e^{\mathrm{j}\omega})=H(e^{\mathrm{j}\omega})X(e^{\mathrm{j}\omega}),
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =\sum_{n=-\infty}^{\infty}h[n]e^{-\mathrm{j}\omega n}
+$$
+
+<p style="text-indent:2em;">称为系统的频率响应。$h[n]$ 与 $H(e^{\mathrm{j}\omega})$ 构成一对 DTFT：</p>
+
+$$
+h[n]\xleftrightarrow{\ \operatorname{DTFT}\ }H(e^{\mathrm{j}\omega}).
+$$
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch04_fig2.svg" alt="LTI 系统的时域卷积与频域乘法" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：LTI 系统的时域卷积与频域乘法</figcaption></figure>
+
+<h2 style="text-indent:0;">复指数序列与特征函数</h2>
+
+<p style="text-indent:2em;">设系统输入为复指数序列</p>
+
+$$
+x[n]=e^{\mathrm{j}\omega n}.
+$$
+
+<p style="text-indent:2em;">系统的零状态响应为</p>
+
+$$
+\begin{aligned}
+y[n]
+    &=e^{\mathrm{j}\omega n}*h[n]
+    =\sum_{k=-\infty}^{\infty}h[k]e^{\mathrm{j}\omega(n-k)} \\
+    &=\left[\sum_{k=-\infty}^{\infty}h[k]e^{-\mathrm{j}\omega k}\right]e^{\mathrm{j}\omega n}
+    =H(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">复指数序列经过 LTI 系统后仍然保持同一频率，只改变幅度和相位。因此复指数序列是 LTI 系统的特征函数，$H(e^{\mathrm{j}\omega})$ 是对应的特征值。</p>
+
+<p style="text-indent:2em;">任意输入可以写成复指数分量的叠加：</p>
+
+$$
+x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega.
+$$
+
+<p style="text-indent:2em;">系统输出为</p>
+
+$$
+y[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}
+    X(e^{\mathrm{j}\omega})H(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega.
+$$
+
+<p style="text-indent:2em;">频率响应描述了系统对不同频率成分的复增益。</p>
+
+<h2 style="text-indent:0;">幅度响应和相位响应</h2>
+
+<p style="text-indent:2em;">将频率响应写成极坐标：</p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =\left|H(e^{\mathrm{j}\omega})\right|e^{\mathrm{j}\theta(\omega)}.
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+\left|H(e^{\mathrm{j}\omega})\right|
+    \quad\text{为幅度响应},
+    \qquad
+    \theta(\omega)=\angle H(e^{\mathrm{j}\omega})
+    \quad\text{为相位响应}.
+$$
+
+<p style="text-indent:2em;">幅度响应表示系统对指定频率输入的幅度增益，相位响应表示系统对指定频率输入的相位改变。频率响应的幅频特性和相频特性共同决定系统对不同频率成分的作用。</p>
+
+<h2 style="text-indent:0;">FIR 系统的频率响应</h2>
+
+<p style="text-indent:2em;">有限冲激响应系统的输入输出关系为</p>
+
+$$
+y[n]=\sum_{k=N_1}^{N_2}h[k]x[n-k],
+    \qquad N_1&lt;N_2.
+$$
+
+<p style="text-indent:2em;">两边做 DTFT：</p>
+
+$$
+Y(e^{\mathrm{j}\omega})
+    =\sum_{k=N_1}^{N_2}h[k]e^{-\mathrm{j}\omega k}X(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =\frac{Y(e^{\mathrm{j}\omega})}{X(e^{\mathrm{j}\omega})}
+    =\sum_{k=N_1}^{N_2}h[k]e^{-\mathrm{j}\omega k}.
+$$
+
+<p style="text-indent:2em;">FIR 系统的频率响应是有限项复指数和，形式上是关于 $e^{-\mathrm{j}\omega}$ 的多项式。</p>
+
+<h2 style="text-indent:0;">IIR 系统的频率响应</h2>
+
+<p style="text-indent:2em;">线性常系数差分方程</p>
+
+$$
+\sum_{k=0}^{N}d_k y[n-k]
+    =\sum_{k=0}^{M}p_k x[n-k]
+$$
+
+<p style="text-indent:2em;">描述无限冲激响应系统。两边做 DTFT：</p>
+
+$$
+\sum_{k=0}^{N}d_k e^{-\mathrm{j}\omega k}Y(e^{\mathrm{j}\omega})
+    =\sum_{k=0}^{M}p_k e^{-\mathrm{j}\omega k}X(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">频率响应为</p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =\frac{Y(e^{\mathrm{j}\omega})}{X(e^{\mathrm{j}\omega})}
+    =\frac{\displaystyle\sum_{k=0}^{M}p_k e^{-\mathrm{j}\omega k}}
+    {\displaystyle\sum_{k=0}^{N}d_k e^{-\mathrm{j}\omega k}}.
+$$
+
+<p style="text-indent:2em;">IIR 系统的频率响应是有理函数。极点位置决定系统的稳定性和瞬态响应。</p>
+
+<h2 style="text-indent:0;">滑动平均滤波器</h2>
+
+<p style="text-indent:2em;">长度为 $M$ 的滑动平均滤波器为</p>
+
+$$
+h[n]=
+    \begin{cases}
+        \dfrac{1}{M}, & 0\le n\le M-1,\\[6pt]
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">频率响应为</p>
+
+$$
+\begin{aligned}
+H(e^{\mathrm{j}\omega})
+    &=\frac{1}{M}\sum_{n=0}^{M-1}e^{-\mathrm{j}\omega n} \\
+    &=\frac{1}{M}
+    \frac{1-e^{-\mathrm{j}\omega M}}{1-e^{-\mathrm{j}\omega}} \\
+    &=\frac{1}{M}
+    e^{-\mathrm{j}\omega(M-1)/2}
+    \frac{\sin(M\omega/2)}{\sin(\omega/2)}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">幅度响应为</p>
+
+$$
+\left|H(e^{\mathrm{j}\omega})\right|
+    =\frac{1}{M}
+    \left|
+    \frac{\sin(M\omega/2)}{\sin(\omega/2)}
+    \right|.
+$$
+
+<p style="text-indent:2em;">$M$ 越大，通带越窄，平滑效果越强。滑动平均滤波器在 $\omega=2\pi k/M$ 处出现零点，因此可以抑制这些频率分量。</p>
+
+<h2 style="text-indent:0;">稳态响应和瞬态响应</h2>
+
+<p style="text-indent:2em;">设输入为复指数序列</p>
+
+$$
+x[n]=A e^{\mathrm{j}\omega_0 n}.
+$$
+
+<p style="text-indent:2em;">对于稳定 LTI 系统，稳态输出为</p>
+
+$$
+y_{\mathrm{ss}}[n]
+    =A H(e^{\mathrm{j}\omega_0})e^{\mathrm{j}\omega_0 n}.
+$$
+
+<p style="text-indent:2em;">写成幅度和相位：</p>
+
+$$
+y_{\mathrm{ss}}[n]
+    =A\left|H(e^{\mathrm{j}\omega_0})\right|
+    e^{\mathrm{j}(\omega_0 n+\angle H(e^{\mathrm{j}\omega_0}))}.
+$$
+
+<p style="text-indent:2em;">对于实正弦输入</p>
+
+$$
+x[n]=A\cos(\omega_0 n+\phi),
+$$
+
+<p style="text-indent:2em;">稳态输出为</p>
+
+$$
+y_{\mathrm{ss}}[n]
+    =A\left|H(e^{\mathrm{j}\omega_0})\right|
+    \cos\left(\omega_0 n+\phi+\angle H(e^{\mathrm{j}\omega_0})\right).
+$$
+
+<p style="text-indent:2em;">因果输入下，输出由稳态分量和瞬态分量组成：</p>
+
+$$
+y[n]=y_{\mathrm{ss}}[n]+y_{\mathrm{tr}}[n].
+$$
+
+<p style="text-indent:2em;">瞬态分量由系统的自然响应决定。稳定系统的瞬态分量随 $n$ 增大而衰减，最终只剩稳态分量。</p>
+
+<h2 style="text-indent:0;">LTI 系统分析总结</h2>
+
+<p style="text-indent:2em;">设 $H_0=H(e^{\mathrm{j}\omega_0})$。表 7 给出时域和频域的描述对照。</p>
+
+<table>
+<caption>表 7：LTI 系统的时域与频域描述</caption>
+<thead>
+<tr><th>对象</th><th>时域</th><th>频域</th></tr>
+</thead>
+<tbody>
+<tr><td>系统描述</td><td>冲激响应 $h[n]$</td><td>频率响应 $H(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>输入输出关系</td><td>$y[n]=x[n]*h[n]$</td><td>$Y(e^{\mathrm{j}\omega})=X(e^{\mathrm{j}\omega})H(e^{\mathrm{j}\omega})$</td></tr>
+<tr><td>复指数输入</td><td>$e^{\mathrm{j}\omega n}$</td><td>$H(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}$</td></tr>
+<tr><td>正弦稳态</td><td>$A\cos(\omega_0n+\phi)$</td><td>$A|H_0|\cos(\omega_0n+\phi+\angle H_0)$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">课堂练习与课后作业</div>
+
+<h2 style="text-indent:0;">课堂练习</h2>
+
+<h3 style="text-indent:0;">练习一：正弦 DTFT 的逆变换</h3>
+
+<p style="text-indent:2em;">已知</p>
+
+$$
+X(e^{\mathrm{j}\omega})=\sin(3\omega).
+$$
+
+<p style="text-indent:2em;">利用欧拉公式</p>
+
+$$
+\sin(3\omega)=\frac{e^{\mathrm{j}3\omega}-e^{-\mathrm{j}3\omega}}{2\mathrm{j}}.
+$$
+
+<p style="text-indent:2em;">因为</p>
+
+$$
+\delta[n-n_0]
+    \xleftrightarrow{\ \operatorname{DTFT}\ }
+    e^{-\mathrm{j}\omega n_0},
+$$
+
+<p style="text-indent:2em;">所以</p>
+
+$$
+x[n]=\frac{1}{2\mathrm{j}}\left(\delta[n+3]-\delta[n-3]\right).
+$$
+
+<h3 style="text-indent:0;">练习二：有理函数的逆变换</h3>
+
+<p style="text-indent:2em;">已知</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\frac{1-1.4e^{-\mathrm{j}\omega}}
+    {1-1.3e^{-\mathrm{j}\omega}+0.4e^{-\mathrm{j}2\omega}}.
+$$
+
+<p style="text-indent:2em;">设分母为</p>
+
+$$
+1-(\alpha+\beta)e^{-\mathrm{j}\omega}+\alpha\beta e^{-\mathrm{j}2\omega}.
+$$
+
+<p style="text-indent:2em;">比较系数得</p>
+
+$$
+\alpha\beta=0.4,\qquad \alpha+\beta=1.3.
+$$
+
+<p style="text-indent:2em;">取 $\alpha=0.8$、$\beta=0.5$。设分子为</p>
+
+$$
+(A+B)-(A\beta+B\alpha)e^{-\mathrm{j}\omega},
+$$
+
+<p style="text-indent:2em;">比较系数得</p>
+
+$$
+A+B=1,\qquad A\beta+B\alpha=1.4.
+$$
+
+<p style="text-indent:2em;">解得 $A=-2$、$B=3$。因此</p>
+
+$$
+x[n]=\left[-2(0.8)^n+3(0.5)^n\right]u[n].
+$$
+
+<h3 style="text-indent:0;">练习三：频域缩放</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+Y(e^{\mathrm{j}\omega})=X(e^{\mathrm{j}3\omega}).
+$$
+
+<p style="text-indent:2em;">由逆变换定义，</p>
+
+$$
+\begin{aligned}
+y[n]
+    &=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}3\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega \\
+    &=\frac{1}{2\pi}\int_{-\pi}^{\pi}
+    \left[\sum_{m=-\infty}^{\infty}x[m]e^{-\mathrm{j}3\omega m}\right]
+    e^{\mathrm{j}\omega n}\mathrm{d}\omega \\
+    &=\sum_{m=-\infty}^{\infty}x[m]\delta[n-3m].
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+y[n]=
+    \begin{cases}
+        x[n/3], & n=0,\pm3,\pm6,\ldots,\\
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">频域尺度变换对应时域插零。</p>
+
+<h3 style="text-indent:0;">练习四：自相关序列</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+y[n]=x[n]*x^*[-n].
+$$
+
+<p style="text-indent:2em;">由卷积定理和共轭反转性质，</p>
+
+$$
+Y(e^{\mathrm{j}\omega})
+    =X(e^{\mathrm{j}\omega})X^*(e^{\mathrm{j}\omega})
+    =\left|X(e^{\mathrm{j}\omega})\right|^2.
+$$
+
+<p style="text-indent:2em;">由于 $|X(e^{\mathrm{j}\omega})|^2$ 是非负实函数，所以 $Y(e^{\mathrm{j}\omega})$ 是实函数。该结果说明自相关序列的 DTFT 对应能量谱密度。</p>
+
+<h3 style="text-indent:0;">练习五：累加运算</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+y[n]=\sum_{k=-\infty}^{n}x[k].
+$$
+
+<p style="text-indent:2em;">由 $y[n]=x[n]*u[n]$ 和单位阶跃的 DTFT，</p>
+
+$$
+Y(e^{\mathrm{j}\omega})
+    =\frac{X(e^{\mathrm{j}\omega})}{1-e^{-\mathrm{j}\omega}}
+    +\pi X(e^{\mathrm{j}0})\sum_{k=-\infty}^{\infty}\delta(\omega+2\pi k).
+$$
+
+<p style="text-indent:2em;">累加器在 $\omega=0$ 处保留直流分量，其他频点由 $X(e^{\mathrm{j}\omega})$ 加权。</p>
+
+<h2 style="text-indent:0;">课后作业解答</h2>
+
+<h3 style="text-indent:0;">习题一：选择题</h3>
+
+<p style="text-indent:2em;">对于实序列 $x[n]$ 的 DTFT，正确选项为 A、C、D。</p>
+
+<ol>
+<li>A 正确。DTFT 以 $2\pi$ 为周期。</li>
+<li>B 错误。实序列的实部是偶函数，虚部是奇函数，不能同时为偶函数。</li>
+<li>C 正确。实序列的幅度谱是偶函数，相位谱是奇函数。</li>
+<li>D 正确。关于原点对称的矩形窗序列是实偶序列，其 DTFT 是实偶函数。</li>
+</ol>
+
+<h3 style="text-indent:0;">习题二：稳态输出判断</h3>
+
+<p style="text-indent:2em;">输入为</p>
+
+$$
+x[n]=3e^{\mathrm{j}0.6\pi n}+e^{\mathrm{j}0.2\pi n}.
+$$
+
+<p style="text-indent:2em;">LTI 系统只能改变各频率分量的幅度和相位，不能产生新的频率分量。选项 D 中出现 $e^{\mathrm{j}0.8\pi n}$，这是输入中不存在的频率，因此不可能。</p>
+
+<h3 style="text-indent:0;">习题三：DTFT、Z 变换和 DFT</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x[n]=\{1+2\mathrm{j},2,2+\mathrm{j},1\},
+$$
+
+<p style="text-indent:2em;">下划线表示 $n=0$，因此</p>
+
+$$
+x[0]=1+2\mathrm{j},\quad x[1]=2,\quad x[2]=2+\mathrm{j},\quad x[3]=1.
+$$
+
+<p style="text-indent:2em;">DTFT 为</p>
+
+$$
+\begin{aligned}
+X(e^{\mathrm{j}\omega})
+    &=(1+2\mathrm{j})+2e^{-\mathrm{j}\omega}
+    +(2+\mathrm{j})e^{-\mathrm{j}2\omega}+e^{-\mathrm{j}3\omega}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">Z 变换为</p>
+
+$$
+X(z)
+    =(1+2\mathrm{j})+2z^{-1}+(2+\mathrm{j})z^{-2}+z^{-3}.
+$$
+
+<p style="text-indent:2em;">当 $z=e^{\mathrm{j}\omega}$ 时，$X(z)$ 等于 $X(e^{\mathrm{j}\omega})$。</p>
+
+<p style="text-indent:2em;">4 点 DFT 为</p>
+
+$$
+X[k]=\sum_{n=0}^{3}x[n]W_4^{kn},
+    \qquad W_4=e^{-\mathrm{j}2\pi/4}=-\mathrm{j}.
+$$
+
+<p style="text-indent:2em;">分别取 $k=0,1,2,3$，得到</p>
+
+$$
+X[0]=6+3\mathrm{j},\quad X[1]=-1,\quad
+    X[2]=3\mathrm{j},\quad X[3]=-1+2\mathrm{j}.
+$$
+
+<p style="text-indent:2em;">DFT 是 DTFT 在</p>
+
+$$
+\omega=\frac{2\pi k}{4},\qquad k=0,1,2,3
+$$
+
+<p style="text-indent:2em;">四个频率点上的采样。DTFT 给出连续频谱，Z 变换给出复平面上的函数，DFT 只是离散频点的数值结果。</p>
+
+<h3 style="text-indent:0;">习题三：计算题</h3>
+
+<h4 style="text-indent:0;">第 1 题</h4>
+
+<p style="text-indent:2em;">序列为</p>
+
+$$
+x[n]=16\cdot0.25^n u[n-1].
+$$
+
+<p style="text-indent:2em;">将其写成标准因果指数形式：</p>
+
+$$
+x[n]=4\cdot0.25^{n-1}u[n-1].
+$$
+
+<p style="text-indent:2em;">由时移定理，</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\frac{4e^{-\mathrm{j}\omega}}{1-0.25e^{-\mathrm{j}\omega}}.
+$$
+
+<h4 style="text-indent:0;">第 2 题</h4>
+
+<p style="text-indent:2em;">序列为</p>
+
+$$
+x[n]=a^nR_N[n],
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+R_N[n]=
+    \begin{cases}
+        1, & 0\le n\le N-1,\\
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{n=0}^{N-1}a^n e^{-\mathrm{j}\omega n}
+    =\sum_{n=0}^{N-1}\left(ae^{-\mathrm{j}\omega}\right)^n.
+$$
+
+<p style="text-indent:2em;">当 $ae^{-\mathrm{j}\omega}\ne1$ 时，</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\frac{1-\left(ae^{-\mathrm{j}\omega}\right)^N}
+    {1-ae^{-\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">当 $ae^{-\mathrm{j}\omega}=1$ 时，$X(e^{\mathrm{j}\omega})=N$。</p>
+
+<h3 style="text-indent:0;">习题四：由频谱求序列</h3>
+
+<p style="text-indent:2em;">题目给出 $X(e^{\mathrm{j}\omega})$ 的图形。求解时使用逆 DTFT</p>
+
+$$
+x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}\mathrm{d}\omega.
+$$
+
+<p style="text-indent:2em;">若频谱由冲激组成，先读取冲激的位置和面积，再与变换对</p>
+
+$$
+e^{\mathrm{j}\omega_0n}\xleftrightarrow{\ \operatorname{DTFT}\ }2\pi\delta(\omega-\omega_0)
+$$
+
+<p style="text-indent:2em;">对应。若频谱是矩形或分段常数，使用逆变换积分或 Sa 函数变换对求解。</p>
+
+<h3 style="text-indent:0;">习题五：带通系统</h3>
+
+<p style="text-indent:2em;">系统频率响应为</p>
+
+$$
+H(e^{\mathrm{j}\omega})=
+    \begin{cases}
+        e^{-\mathrm{j}2\omega}, & 0.3\pi&lt;|\omega|&lt;0.6\pi,\\
+        0, & \text{其他},
+    \end{cases}
+    \qquad -\pi\le\omega\le\pi.
+$$
+
+<h4 style="text-indent:0;">（a）求单位冲激响应</h4>
+
+<p style="text-indent:2em;">由逆 DTFT，</p>
+
+$$
+h[n]=\frac{1}{2\pi}\int_{-0.6\pi}^{-0.3\pi}
+    e^{\mathrm{j}\omega(n-2)}\mathrm{d}\omega
+    +\frac{1}{2\pi}\int_{0.3\pi}^{0.6\pi}
+    e^{\mathrm{j}\omega(n-2)}\mathrm{d}\omega.
+$$
+
+<p style="text-indent:2em;">当 $n=2$ 时，两个积分区间总宽度为 $0.6\pi$，所以</p>
+
+$$
+h[2]=0.3.
+$$
+
+<p style="text-indent:2em;">当 $n\ne2$ 时，令 $\theta=n-2$，</p>
+
+$$
+h[n]=\frac{\sin(0.6\pi\theta)-\sin(0.3\pi\theta)}
+    {\pi\theta}.
+$$
+
+<h4 style="text-indent:0;">（b）求系统输出</h4>
+
+<p style="text-indent:2em;">输入为</p>
+
+$$
+x[n]=\cos(0.2\pi n)+0.8\sin(0.5\pi n)
+    +0.6\sin(0.7\pi n).
+$$
+
+<p style="text-indent:2em;">在 $\omega=0.2\pi$ 和 $\omega=0.7\pi$ 处，$H(e^{\mathrm{j}\omega})=0$，对应分量被完全抑制。在 $\omega=0.5\pi$ 处，</p>
+
+$$
+H(e^{\mathrm{j}0.5\pi})=e^{-\mathrm{j}\pi}=-1.
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+\begin{aligned}
+y[n]
+    &=0.8\sin(0.5\pi(n-2)) \\
+    &=-0.8\sin(0.5\pi n).
+\end{aligned}
+$$
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">本章小结</div>
+
+<h2 style="text-indent:0;">概念与公式回顾</h2>
+
+<ol>
+<li>DTFT 把离散非周期序列映射为关于 $\omega$ 的连续周期函数；</li>
+<li>DTFT 可以从采样冲激串的 CTFT 推导，频率关系为 $\omega=\Omega T$；</li>
+<li>绝对可和保证一致收敛，有限能量保证均方收敛；</li>
+<li>常数、阶跃和正弦等序列需要狄拉克冲激谱；</li>
+<li>时域卷积对应频域乘法，时域相乘对应频域卷积或调制；</li>
+<li>实序列的幅度谱为偶函数，相位谱为奇函数；</li>
+<li>LTI 系统由频率响应 $H(e^{\mathrm{j}\omega})$ 完全描述，复指数序列是其特征函数；</li>
+<li>稳定系统的输出最终由稳态分量决定，瞬态分量随时间衰减；</li>
+<li>DTFT 在计算机上不能完全精确计算，后续需要用 DFT 和 FFT 做数值近似。</li>
+</ol>
+
+<h2 style="text-indent:0;">常见误区</h2>
+
+<ol>
+<li>不要把 $X(e^{\mathrm{j}\omega})$ 写成 $X(\omega)$，因为它依赖的是 $e^{\mathrm{j}\omega}$，而且周期为 $2\pi$；</li>
+<li>绝对可和是 DTFT 存在的充分条件，不是必要条件；</li>
+<li>有限能量序列的 DTFT 可能在均方意义下存在，但不一定一致收敛；</li>
+<li>直接解 $u[n]-u[n-1]=\delta[n]$ 会丢失单位阶跃的直流冲激；</li>
+<li>时移只改变相位，不改变幅度谱；</li>
+<li>卷积定理对应时域卷积，频域相乘；调制对应频域搬移；</li>
+<li>频率响应可以用零点、极点或差分方程表示，但频率响应只对稳定系统直接对应频率选择特性。</li>
+</ol>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000057.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数字信号处理学习笔记（三）：离散时间系统与卷积</a></div>
+      <div><a href="../articles/000059.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数字信号处理学习笔记（五）：离散傅里叶变换（DFT）与快速算法 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

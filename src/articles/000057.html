@@ -1,0 +1,1434 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（三）：离散时间系统与卷积</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第三章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>掌握离散时间系统的四种基本元件与三种连接方式；</li>
+<li>掌握线性、时不变、因果与稳定四个性质的判据；</li>
+<li>掌握偏移累加器、Teager 能量算子等非线性系统的判定方法；</li>
+<li>掌握下抽样器、上抽样器和时间缩放系统的时不变性判定；</li>
+<li>掌握 LTI 系统的冲激响应、卷积、级联、并联与逆系统；</li>
+<li>掌握因果性和 BIBO 稳定性的充要条件与证明；</li>
+<li>了解 FIR、IIR、递归、非递归和有限维 LTI 系统的分类；</li>
+<li>掌握累加器的定义、差分方程、冲激响应与反馈框图；</li>
+<li>掌握滑动平均滤波器的定义、冲激响应、抽头延迟线框图、频率响应与噪声抑制；</li>
+<li>掌握中心化滑动平均的零相位特点、实时实现的代价与边界处理；</li>
+<li>熟悉一阶、二阶与高阶卷积核（差分核、二项式平滑核）及其频域特性。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">系统与框图</div>
+
+<h2 style="text-indent:0;">离散时间系统与基本元件</h2>
+
+<p style="text-indent:2em;">离散时间系统把输入序列映射成输出序列，记作</p>
+
+$$
+y[n]=T\{x[n]\}
+$$
+
+<p style="text-indent:2em;">系统的内部结构用框图表示。框图的基本元件只有四个。</p>
+
+<ul>
+<li><b>数乘</b>：$y[n]=a\,x[n]$，方框内写系数；</li>
+<li><b>加法器</b>：$y[n]=x_1[n]+x_2[n]$，画圆圈写加号；</li>
+<li><b>单位延迟</b>：$y[n]=x[n-1]$，方框内写 $z^{-1}$，它把信号在时间上推迟一个样本；</li>
+<li><b>抽头</b>：从延迟链的不同位置取出信号，用于加权求和。</li>
+</ul>
+
+<p style="text-indent:2em;">三种连接方式是级联、并联和反馈。级联把前一级的输出接到后一级的输入，并联把多个支路汇总到同一个加法器，反馈把输出经过延迟后送回输入端的加法器。反馈支路使系统具备记忆，累加器就是最简单的反馈系统。</p>
+
+<p style="text-indent:2em;">框图与差分方程可以互相翻译。以</p>
+
+$$
+y[n]=a\,y[n-1]+b\,x[n]
+$$
+
+<p style="text-indent:2em;">为例，框图由一条输入支路和一条反馈支路组成，输入支路乘以 $b$，反馈支路把 $y[n-1]$ 乘以 $a$，两者在加法器相加。框图里出现过 $y[n-1]$ 就说明系统有反馈，出现过 $y[n]$ 的更高阶延迟就说明反馈通路更长。</p>
+
+<h2 style="text-indent:0;">线性系统的定义与性质</h2>
+
+<h3 style="text-indent:0;">系统与算子</h3>
+
+<p style="text-indent:2em;">离散时间系统是一个算子 $T$，把输入序列映射成输出序列：</p>
+
+$$
+y[n]=T\{x[n]\}
+$$
+
+<p style="text-indent:2em;">讨论系统性质时只看输入输出关系，与内部如何实现无关。同一个输入输出关系可以有多种实现，例如 $y[n]=x[n]+x[n-1]$ 既能画成两个抽头，也能画成一条延迟链加一个加法器。</p>
+
+<h3 style="text-indent:0;">线性</h3>
+
+<p style="text-indent:2em;">系统满足叠加原理时称为线性系统：</p>
+
+$$
+T\{a_1x_1[n]+a_2x_2[n]\}=a_1T\{x_1[n]\}+a_2T\{x_2[n]\},
+    \qquad \forall a_1,a_2,x_1,x_2
+$$
+
+<p style="text-indent:2em;">该条件包含两条。可加性说的是输入相加时输出也相加，齐次性说的是输入放大 $a$ 倍时输出也放大 $a$ 倍。判定时可以先看零输入是否给出零输出，这一条是线性的必要条件，能最快排除有直流偏置的系统。</p>
+
+<ul>
+<li>线性系统：$y[n]=2x[n]+3x[n-1]$、滑动平均、累加器、一阶差分；</li>
+<li>非线性系统：$y[n]=x^2[n]$、$y[n]=|x[n]|$、$y[n]=x[n]+1$（零输入输出为 1）、中值滤波。</li>
+</ul>
+
+<h4 style="text-indent:0;">偏移累加器</h4>
+
+<p style="text-indent:2em;">偏移累加器在累加器输出上叠加常数 $C$：</p>
+
+$$
+y[n]=C+\sum_{k=-\infty}^{n}x[k].
+$$
+
+<p style="text-indent:2em;">取 $x[n]=0$，输出为 $C$ 而不是 0，因此偏移累加器不满足线性系统的必要条件。该系统的冲激响应仍为 $u[n]$，输出只是比普通累加器多一个直流偏置。偏移项不随 $n$ 改变，所以系统仍然是时不变的；输出只使用当前和过去输入，因此是因果的；累加器本身不满足绝对可和，因此偏移累加器也不稳定。</p>
+
+<h4 style="text-indent:0;">Teager 能量算子</h4>
+
+<p style="text-indent:2em;">Teager 能量算子定义为</p>
+
+$$
+y[n]=x^2[n]-x[n-1]x[n+1]. \tag{1}
+$$
+
+<p style="text-indent:2em;">把输入换成 $a x[n]$ 时，输出变为 $a^2T\{x[n]\}$，不满足齐次性；两个输入相加时还会出现交叉项，所以它不是线性系统。输入整体平移时，平方项和乘积项都随之平移，因此它是时不变系统。</p>
+
+<p style="text-indent:2em;">式 (1) 使用了 $x[n+1]$，所以 Teager 能量算子是非因果系统。若输入有界，即 $|x[n]|\le B$，则</p>
+
+$$
+\left|y[n]\right|\le B^2+B^2=2B^2,
+$$
+
+<p style="text-indent:2em;">输出仍有界，因此它是 BIBO 稳定系统。Teager 能量算子常用于语音和生物信号中估计瞬时能量，但因为它是非线性、非因果系统，实时实现时需要延迟一个样本。</p>
+
+<h3 style="text-indent:0;">时不变</h3>
+
+<p style="text-indent:2em;">输入平移多少个样本，输出就平移多少个样本：</p>
+
+$$
+T\{x[n-n_0]\}=y[n-n_0]
+$$
+
+<p style="text-indent:2em;">判定方法是把输入换成 $x[n-n_0]$ 再走一遍系统，看结果是否等于 $y[n-n_0]$。</p>
+
+<ul>
+<li>时不变系统：$y[n]=x[n]+x[n-1]$、滑动平均、累加器；</li>
+<li>时变系统：$y[n]=x[2n]$（抽点位置随 $n$ 改变）、$y[n]=nx[n]$（增益随 $n$ 改变）、$y[n]=x[n]\cos(\omega_0n)$。</li>
+</ul>
+
+<h4 style="text-indent:0;">时不变性的标准判定步骤</h4>
+
+<p style="text-indent:2em;">判定时不变性时先设</p>
+
+$$
+x_1[n]\longrightarrow y_1[n],
+$$
+
+<p style="text-indent:2em;">再把输入平移 $n_0$ 个样本：</p>
+
+$$
+x[n]=x_1[n-n_0].
+$$
+
+<p style="text-indent:2em;">如果系统输出满足</p>
+
+$$
+y[n]=y_1[n-n_0], \tag{2}
+$$
+
+<p style="text-indent:2em;">则系统时不变。式 (2) 必须对所有 $n$ 和所有 $n_0$ 成立，只在一个特殊输入或一个特殊时移下成立不能作为证明。</p>
+
+<h4 style="text-indent:0;">下抽样器</h4>
+
+<p style="text-indent:2em;">下抽样器定义为</p>
+
+$$
+y[n]=x[Mn],\qquad M&gt;1.
+$$
+
+<p style="text-indent:2em;">设 $x_1[n]\to y_1[n]=x_1[Mn]$，则</p>
+
+$$
+y_1[n-n_0]=x_1[M(n-n_0)].
+$$
+
+<p style="text-indent:2em;">输入平移后的输出为</p>
+
+$$
+T\{x_1[n-n_0]\}[n]=x_1[Mn-n_0].
+$$
+
+<p style="text-indent:2em;">两者一般不相等，因此下抽样器是时变系统。$M=1$ 时退化为恒等系统，恒等系统是时不变的。</p>
+
+<h4 style="text-indent:0;">上抽样器</h4>
+
+<p style="text-indent:2em;">上抽样器在每隔 $L$ 个样本的位置插入一个原序列样本，其余位置补零：</p>
+
+$$
+y[n]=
+    \begin{cases}
+        x[n/L], & n=0,\pm L,\pm2L,\ldots,\\
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">设 $x_1[n]\to y_1[n]$。输入平移 $n_0$ 后，输出中的非零样本位置不变，而对应的输入索引变为 $n/L-n_0$。因此</p>
+
+$$
+T\{x_1[n-n_0]\}[n]=y_1[n-Ln_0]\ne y_1[n-n_0],
+$$
+
+<p style="text-indent:2em;">上抽样器也是时变系统。</p>
+
+<h4 style="text-indent:0;">时间缩放系统</h4>
+
+<p style="text-indent:2em;">时间缩放系统写成</p>
+
+$$
+y[n]=n x[n]. \tag{3}
+$$
+
+<p style="text-indent:2em;">输入平移后得到</p>
+
+$$
+T\{x_1[n-n_0]\}[n]=n x_1[n-n_0],
+$$
+
+<p style="text-indent:2em;">而原输出的平移结果为</p>
+
+$$
+y_1[n-n_0]=(n-n_0)x_1[n-n_0].
+$$
+
+<p style="text-indent:2em;">两者的增益不同，因此时间缩放系统是时变系统。式 (3) 的增益随 $n$ 改变，输出与输入施加到系统的时间有关。</p>
+
+<h3 style="text-indent:0;">记忆性</h3>
+
+<p style="text-indent:2em;">输出只依赖当前输入的系统是无记忆系统，例如 $y[n]=2x[n]$。输出依赖过去或未来输入的系统是记忆系统：滑动平均依赖过去 $M-1$ 个样本，中心化滑动平均还依赖未来样本，累加器依赖全部历史，记忆长度无限。</p>
+
+<h3 style="text-indent:0;">可逆性</h3>
+
+<p style="text-indent:2em;">若存在逆系统 $T^{-1}$ 使 $T^{-1}\{T\{x[n]\}\}=x[n]$，则系统可逆。累加器与差分器互为逆系统，是本章最重要的例子。滑动平均一般不可逆，因为不同的输入可能给出相同的平均输出。</p>
+
+<h3 style="text-indent:0;">因果性</h3>
+
+<p style="text-indent:2em;">输出不依赖未来的输入。对 LTI 系统，该条件等价于</p>
+
+$$
+h[n]=0,\qquad n&lt;0
+$$
+
+<p style="text-indent:2em;">滑动平均与累加器因果，中心化滑动平均非因果。非因果系统不能实时实现，但可以离线处理，或者把输出整体延迟之后输出。</p>
+
+<p style="text-indent:2em;">因果性的等价输入输出表述如下。若两组输入满足</p>
+
+$$
+x_1[n]=x_2[n],\qquad \forall n&lt;N,
+$$
+
+<p style="text-indent:2em;">则因果系统必须满足</p>
+
+$$
+y_1[n]=y_2[n],\qquad \forall n&lt;N.
+$$
+
+<p style="text-indent:2em;">输入在时刻 $N$ 之前没有变化时，因果系统的输出也不会提前发生变化。</p>
+
+<h4 style="text-indent:0;">因子为 2 的内插滤波器</h4>
+
+<p style="text-indent:2em;">先在相邻样本之间插入零值，再对零值插值信号做三点平滑，得到</p>
+
+$$
+y[n]=x_u[n]+\frac{1}{2}\left(x_u[n-1]+x_u[n+1]\right),
+$$
+
+<p style="text-indent:2em;">其中 $x_u[n]$ 是上抽样后的序列。该滤波器的冲激响应为</p>
+
+$$
+h[n]=\left\{0.5,\ 1,\ 0.5\right\},
+$$
+
+<p style="text-indent:2em;">峰值位于 $n=0$，左右两侧各有一个非零系数，因此 $h[n]$ 在 $n&lt;0$ 时不为零，系统是非因果的。把输入延迟一个样本后得到</p>
+
+$$
+y[n]=x_u[n-1]+\frac{1}{2}\left(x_u[n-2]+x_u[n]\right),
+$$
+
+<p style="text-indent:2em;">冲激响应变为 $\{0.5,1,0.5\}$ 的因果移位，系统可以实时实现。代价是输出整体延迟一个样本。</p>
+
+<h3 style="text-indent:0;">稳定性</h3>
+
+<p style="text-indent:2em;">稳定采用 BIBO 判据，有界输入产生有界输出。对 LTI 系统，该条件等价于冲激响应绝对可和：</p>
+
+$$
+\boxed{\sum_{n=-\infty}^{+\infty}\left|h[n]\right|&lt;\infty}
+$$
+
+<ul>
+<li>稳定：滑动平均（$h$ 有限长）、一阶差分；</li>
+<li>不稳定：累加器（$\sum_{n\ge0}1=\infty$）、$y[n]=1.1y[n-1]+x[n]$（反馈系数模大于 1，输出随时间指数增长）。</li>
+</ul>
+
+<h4 style="text-indent:0;">指数加权滑动平均</h4>
+
+<p style="text-indent:2em;">指数加权滑动平均由一阶差分方程描述：</p>
+
+$$
+y[n]=\alpha y[n-1]+x[n]. \tag{4}
+$$
+
+<p style="text-indent:2em;">设初值为零，反复代入得到</p>
+
+$$
+y[n]=\sum_{i=0}^{n}\alpha^i x[n-i].
+$$
+
+<p style="text-indent:2em;">系统的冲激响应为</p>
+
+$$
+h[n]=\alpha^n u[n].
+$$
+
+<p style="text-indent:2em;">冲激响应的绝对和为</p>
+
+$$
+\sum_{n=-\infty}^{+\infty}\left|h[n]\right|
+    =\sum_{n=0}^{+\infty}\left|\alpha\right|^n.
+$$
+
+<p style="text-indent:2em;">当 $|\alpha|&lt;1$ 时该级数收敛，系统 BIBO 稳定；当 $|\alpha|\ge1$ 时级数发散，系统不稳定。输入有界时，$|\alpha|&lt;1$ 对应的输出界为 $B_x/(1-|\alpha|)$。</p>
+
+<h4 style="text-indent:0;">与极点分布的联系</h4>
+
+<p style="text-indent:2em;">对由线性常系数差分方程描述的有理系统，因果 LTI 系统的稳定条件可以等价地写成所有极点位于 $z$ 平面单位圆内。式 (4) 的系统函数为</p>
+
+$$
+H(z)=\frac{1}{1-\alpha z^{-1}},
+$$
+
+<p style="text-indent:2em;">极点为 $z=\alpha$，稳定条件 $|\alpha|&lt;1$ 与绝对可和条件一致。更一般地，只要系统函数的收敛域包含单位圆，系统就 BIBO 稳定。第 4 章 z 变换会系统展开这一判据。</p>
+
+<h3 style="text-indent:0;">线性时不变系统</h3>
+
+<p style="text-indent:2em;">同时满足线性与时不变的系统称为 LTI 系统，它完全由单位冲激响应 $h[n]$ 决定：</p>
+
+$$
+y[n]=x[n]\ast h[n]=\sum_{k=-\infty}^{+\infty}x[k]h[n-k]
+$$
+
+<p style="text-indent:2em;">冲激响应就是把 $x[n]=\delta[n]$ 送进系统得到的输出，所以只要测出 $h[n]$，系统对任何输入的响应都能算出来。这一段推导在第 2 章已经给出，本章的重点是把 $h[n]$ 与框图、差分方程、滤波器功能对应起来。</p>
+
+<p style="text-indent:2em;">LTI 系统的两条组合规律值得记住。级联对应冲激响应卷积，并联对应冲激响应相加：</p>
+
+$$
+h_{\text{级联}}[n]=h_1[n]\ast h_2[n],\qquad
+    h_{\text{并联}}[n]=h_1[n]+h_2[n]
+$$
+
+<p style="text-indent:2em;">在频域上级联表现为乘积 $H_1(e^{\mathrm{j}\omega})H_2(e^{\mathrm{j}\omega})$，并联表现为和。</p>
+
+<p style="text-indent:2em;">LTI 系统对本征函数的作用也是乘法。输入复指数 $e^{\mathrm{j}\omega n}$ 时输出仍是同频率的复指数，只改变了幅度和相位：</p>
+
+$$
+e^{\mathrm{j}\omega n}\ \longrightarrow\ H(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}
+$$
+
+<p style="text-indent:2em;">所以 LTI 系统可以等价地描述为“给每个频率分量乘一个复数”，这句话就是后面滤波器设计的全部出发点。</p>
+
+<h3 style="text-indent:0;">常见系统一览</h3>
+
+<div style="text-align:center;margin:0.8em 0;"><table>
+<thead>
+<tr><th>系统</th><th>线性</th><th>时不变</th><th>因果</th><th>稳定</th></tr>
+</thead>
+<tbody>
+<tr><td>$y[n]=2x[n]$</td><td>是</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>$y[n]=x[n]+x[n-1]$</td><td>是</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>$y[n]=x[n]-x[n-1]$</td><td>是</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>$y[n]=\frac{1}{M}\sum_{k=0}^{M-1}x[n-k]$</td><td>是</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>$y[n]=\sum_{k=-\infty}^{n}x[k]$</td><td>是</td><td>是</td><td>是</td><td>否</td></tr>
+<tr><td>$y[n]=1.1y[n-1]+x[n]$</td><td>是</td><td>是</td><td>是</td><td>否</td></tr>
+<tr><td>$y[n]=x[Mn],\ M&gt;1$</td><td>是</td><td>否</td><td>否</td><td>是</td></tr>
+<tr><td>$y[n]=x[-n]$</td><td>是</td><td>否</td><td>否</td><td>是</td></tr>
+<tr><td>$y[n]=C+\sum_{k\le n}x[k]$</td><td>否</td><td>是</td><td>是</td><td>否</td></tr>
+<tr><td>$y[n]=x^2[n]-x[n-1]x[n+1]$</td><td>否</td><td>是</td><td>否</td><td>是</td></tr>
+<tr><td>$h[n]=\{0.5,1,0.5\}$ 的内插滤波器</td><td>是</td><td>是</td><td>否</td><td>是</td></tr>
+<tr><td>$y[n]=\alpha y[n-1]+x[n],\ |\alpha|&lt;1$</td><td>是</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>$y[n]=\alpha y[n-1]+x[n],\ |\alpha|\ge1$</td><td>是</td><td>是</td><td>是</td><td>否</td></tr>
+<tr><td>$y[n]=x^2[n]$</td><td>否</td><td>是</td><td>是</td><td>是</td></tr>
+<tr><td>中值滤波</td><td>否</td><td>是</td><td>是</td><td>是</td></tr>
+</tbody>
+</table></div>
+
+<p style="text-indent:2em;">判定顺序可以固定为四步。第一步看零输入是否零输出，第二步看平移输入后输出是否同样平移，第三步看是否用到了未来样本，第四步算出 $h[n]$ 再检查绝对和是否收敛。</p>
+
+<h2 style="text-indent:0;">LTI 系统的时域特性</h2>
+
+<p style="text-indent:2em;">前面已经给出 LTI 的定义。本节把 LTI 系统的冲激响应、卷积、级联、并联、逆系统、因果性和稳定性集中整理成一套时域描述。</p>
+
+<h3 style="text-indent:0;">冲激响应与卷积和</h3>
+
+<p style="text-indent:2em;">单位冲激序列 $\delta[n]$ 通过 LTI 系统后的输出称为冲激响应：</p>
+
+$$
+\delta[n]\ \longrightarrow\ h[n].
+$$
+
+<p style="text-indent:2em;">系统时不变，因此</p>
+
+$$
+\delta[n-k]\ \longrightarrow\ h[n-k].
+$$
+
+<p style="text-indent:2em;">系统线性，因此输入的加权组合对应输出的同权重组合：</p>
+
+$$
+x[k]\delta[n-k]\ \longrightarrow\ x[k]h[n-k].
+$$
+
+<p style="text-indent:2em;">任意序列都可以写成单位冲激序列的加权和：</p>
+
+$$
+x[n]=\sum_{k=-\infty}^{+\infty}x[k]\delta[n-k]. \tag{5}
+$$
+
+<p style="text-indent:2em;">对式 (5) 逐项应用线性叠加，得到卷积和</p>
+
+$$
+\boxed{
+    y[n]=\sum_{k=-\infty}^{+\infty}x[k]h[n-k]
+    =x[n]\ast h[n]
+    }. \tag{6}
+$$
+
+<p style="text-indent:2em;">冲激响应 $h[n]$ 是 LTI 系统的完整时域描述。只要知道 $h[n]$，任意输入的输出都可以由式 (6) 计算。</p>
+
+<p style="text-indent:2em;">卷积运算满足交换律、结合律和分配律：</p>
+
+$$
+x\ast h=h\ast x,\qquad
+    (x\ast h_1)\ast h_2=x\ast(h_1\ast h_2),\qquad
+    x\ast(h_1+h_2)=x\ast h_1+x\ast h_2.
+$$
+
+<p style="text-indent:2em;">结合律对应级联系统的合并，分配律对应并联系统的合并。</p>
+
+<h3 style="text-indent:0;">级联、并联与逆系统</h3>
+
+<p style="text-indent:2em;">两个 LTI 系统级联时，总冲激响应是两个冲激响应的卷积：</p>
+
+$$
+h_{\text{级联}}[n]=h_1[n]\ast h_2[n].
+$$
+
+<p style="text-indent:2em;">两个 LTI 系统并联时，总冲激响应是两个冲激响应之和：</p>
+
+$$
+h_{\text{并联}}[n]=h_1[n]+h_2[n].
+$$
+
+<p style="text-indent:2em;">在频域中，级联对应系统函数相乘，并联对应系统函数相加：</p>
+
+$$
+H_{\text{级联}}(e^{\mathrm{j}\omega})=H_1(e^{\mathrm{j}\omega})H_2(e^{\mathrm{j}\omega}),
+    \qquad
+    H_{\text{并联}}(e^{\mathrm{j}\omega})=H_1(e^{\mathrm{j}\omega})+H_2(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">若两个系统串联后得到恒等系统，则它们互为逆系统：</p>
+
+$$
+h_1[n]\ast h_2[n]=\delta[n],
+    \qquad
+    H_1(e^{\mathrm{j}\omega})H_2(e^{\mathrm{j}\omega})=1.
+$$
+
+<p style="text-indent:2em;">累加器与一阶差分器互为逆系统：</p>
+
+$$
+h_{\text{累加}}[n]=u[n],\qquad
+    h_{\text{差分}}[n]=\delta[n]-\delta[n-1],
+$$
+
+<p style="text-indent:2em;">两者卷积得到</p>
+
+$$
+u[n]\ast(\delta[n]-\delta[n-1])=\delta[n].
+$$
+
+<p style="text-indent:2em;">逆系统不一定保持原系统的因果性和稳定性。例如累加器不稳定，但它的一阶差分逆系统是稳定的 FIR 系统；理想延迟器的逆是超前器，超前器是非因果系统。</p>
+
+<h3 style="text-indent:0;">因果性的充要条件与证明</h3>
+
+<p style="text-indent:2em;">LTI 系统因果的充要条件是冲激响应为因果序列：</p>
+
+$$
+\boxed{h[k]=0,\qquad \forall k&lt;0}.
+$$
+
+<p style="text-indent:2em;">充分性证明。若 $h[k]=0$ 对所有 $k&lt;0$ 成立，则</p>
+
+$$
+y[n]=\sum_{k=0}^{+\infty}h[k]x[n-k]. \tag{7}
+$$
+
+<p style="text-indent:2em;">式 (7) 只使用 $x[n-k]$，其中 $k\ge0$，对应当前和过去的输入，因此输出不依赖未来输入，系统因果。</p>
+
+<p style="text-indent:2em;">必要性证明。反设存在 $k_0&lt;0$ 使 $h[k_0]\ne0$。令 $N$ 为任意考察时刻，并记</p>
+
+$$
+m=N-k_0.
+$$
+
+<p style="text-indent:2em;">由于 $k_0&lt;0$，所以 $m&gt;N$，时刻 $m$ 位于时刻 $N$ 的未来。</p>
+
+<p style="text-indent:2em;">构造两组输入</p>
+
+$$
+x_1[n]=0,\qquad
+    x_2[n]=\delta[n-m].
+$$
+
+<p style="text-indent:2em;">两组输入满足</p>
+
+$$
+x_1[n]=x_2[n]=0,\qquad \forall n&lt;N.
+$$
+
+<p style="text-indent:2em;">第一组输入产生零输出，因此</p>
+
+$$
+y_1[N]=0.
+$$
+
+<p style="text-indent:2em;">第二组输入在时刻 $N$ 的输出为</p>
+
+$$
+y_2[N]=\sum_{k=-\infty}^{+\infty}h[k]x_2[N-k]
+    =h[N-m]=h[k_0]\ne0.
+$$
+
+<p style="text-indent:2em;">两组输入在时刻 $N$ 之前完全相同，但输出 $y_1[N]$ 与 $y_2[N]$ 不同。输出依赖未来输入 $x_2[m]$，与因果性矛盾。因此必须有 $h[k]=0$ 对所有 $k&lt;0$ 成立。</p>
+
+<h3 style="text-indent:0;">BIBO 稳定性的充要条件与证明</h3>
+
+<p style="text-indent:2em;">LTI 系统 BIBO 稳定的充要条件是冲激响应绝对可和：</p>
+
+$$
+\boxed{\sum_{n=-\infty}^{+\infty}\left|h[n]\right|&lt;\infty}. \tag{8}
+$$
+
+<p style="text-indent:2em;">充分性证明。设输入有界：</p>
+
+$$
+\left|x[n]\right|\le B_x&lt;\infty,\qquad \forall n.
+$$
+
+<p style="text-indent:2em;">由卷积和得到</p>
+
+$$
+\left|y[n]\right|
+    =\left|\sum_{k=-\infty}^{+\infty}h[k]x[n-k]\right|
+    \le\sum_{k=-\infty}^{+\infty}\left|h[k]\right|\left|x[n-k]\right|
+    \le B_x\sum_{k=-\infty}^{+\infty}\left|h[k]\right|. \tag{9}
+$$
+
+<p style="text-indent:2em;">若式 (8) 成立，则式 (9) 的右端有限，输出有界，系统 BIBO 稳定。</p>
+
+<p style="text-indent:2em;">必要性证明。设冲激响应不满足绝对可和。构造有界输入</p>
+
+$$
+x[n]=
+    \begin{cases}
+        \operatorname{sgn}\left(h[-n]\right), & h[-n]\ne0,\\
+        0, & h[-n]=0.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">该输入满足 $|x[n]|\le1$。在 $n=0$ 处，</p>
+
+$$
+y[0]=\sum_{k=-\infty}^{+\infty}h[k]x[-k]
+    =\sum_{k=-\infty}^{+\infty}\left|h[k]\right|=\infty.
+$$
+
+<p style="text-indent:2em;">有界输入产生了无界输出，因此系统不满足 BIBO 稳定。充分性和必要性同时成立，式 (8) 是充要条件。</p>
+
+<p style="text-indent:2em;">复冲激响应的必要性证明使用同样的构造。令</p>
+
+$$
+x[n]=
+    \begin{cases}
+        \dfrac{h^*[-n]}{\left|h[-n]\right|}, & h[-n]\ne0,\\[6pt]
+        0, & h[-n]=0.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">该输入仍满足 $|x[n]|\le1$，并且</p>
+
+$$
+y[0]=\sum_{k=-\infty}^{+\infty}\left|h[k]\right|.
+$$
+
+<p style="text-indent:2em;">当绝对和发散时，有界输入产生无界输出。</p>
+
+<p style="text-indent:2em;">绝对可和判据只适用于 LTI 系统。非线性系统中值滤波、中值滤波和 Teager 算子没有可直接使用的冲激响应判据，需要按定义检查BIBO 稳定性。有限长冲激响应 $h[n]$ 的绝对和一定有限，因此 FIR 系统一定 BIBO 稳定，但有限长冲激响应仍可能是非因果的，例如中心化滑动平均和因子为 2 的内插滤波器。</p>
+
+<h3 style="text-indent:0;">非因果系统的因果化</h3>
+
+<p style="text-indent:2em;">有限长冲激响应的非因果系统可以通过整体延迟变成因果系统。若 $h[n]$ 的非零区间为 $[-K,M]$，延迟 $K$ 个样本后</p>
+
+$$
+h_c[n]=h[n-K]
+$$
+
+<p style="text-indent:2em;">的非零区间变为 $[0,M+K]$，满足 $h_c[n]=0$ 对 $n&lt;0$ 成立。输出相对原信号整体延迟 $K$ 个样本，但系统可以实时实现。</p>
+
+<p style="text-indent:2em;">中心化滑动平均的冲激响应关于原点对称，属于非因果系统；延迟 $K$ 后得到因果滑动平均。因子为 2 的内插滤波器</p>
+
+$$
+y[n]=x_u[n]+\frac{1}{2}\left(x_u[n-1]+x_u[n+1]\right) \tag{10}
+$$
+
+<p style="text-indent:2em;">的冲激响应为 $h[n]=\{0.5,1,0.5\}$，非零区间包含 $n=-1$，也是非因果系统。把输入延迟一个样本后</p>
+
+$$
+y[n]=x_u[n-1]+\frac{1}{2}\left(x_u[n-2]+x_u[n]\right), \tag{11}
+$$
+
+<p style="text-indent:2em;">冲激响应变为 $\{0.5,1,0.5\}$ 在 $n=0,1,2$ 上的因果序列。</p>
+
+<h4 style="text-indent:0;">上抽样与内插滤波器的区别</h4>
+
+<p style="text-indent:2em;">上抽样器在相邻样本之间插入零值：</p>
+
+$$
+x_u[n]=
+    \begin{cases}
+        x[n/L], & n=0,\pm L,\pm2L,\ldots,\\
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">上抽样器不是 LTI 系统，不能只用冲激响应描述。它的输出计算依赖样本位置是否为 $L$ 的整数倍，因此是时变系统。</p>
+
+<p style="text-indent:2em;">内插滤波器是上抽样器之后的 LTI 平滑滤波器。式 (10) 的三点内插核为</p>
+
+$$
+h[n]=\left\{0.5,\ 1,\ 0.5\right\},
+$$
+
+<p style="text-indent:2em;">其中 $h[-1]=0.5$，因此滤波器本身是非因果的。该核的系数绝对和为</p>
+
+$$
+\sum_{n=-\infty}^{+\infty}\left|h[n]\right|
+    =0.5+1+0.5=2&lt;\infty,
+$$
+
+<p style="text-indent:2em;">所以滤波器 BIBO 稳定。非因果性和稳定性互相独立，这也是一个有限长非因果稳定系统的例子。</p>
+
+<p style="text-indent:2em;">取 $L=2$，输入序列 $x[n]=\{1,3,5\}$，$n=0,1,2$。上抽样后的序列为</p>
+
+$$
+x_u[n]=\{1,0,3,0,5,0\},\qquad n=0,1,\ldots,5.
+$$
+
+<p style="text-indent:2em;">用式 (10) 计算前几个输出，得到</p>
+
+$$
+\begin{aligned}
+y[0]&=\frac{x_u[-1]+2x_u[0]+x_u[1]}{2}
+    =\frac{0+2+0}{2}=1,\\
+    y[1]&=\frac{x_u[0]+2x_u[1]+x_u[2]}{2}
+    =\frac{1+0+3}{2}=2,\\
+    y[2]&=\frac{x_u[1]+2x_u[2]+x_u[3]}{2}
+    =\frac{0+6+0}{2}=3,\\
+    y[3]&=\frac{x_u[2]+2x_u[3]+x_u[4]}{2}
+    =\frac{3+0+5}{2}=4.
+\end{aligned} \tag{12}
+$$
+
+<p style="text-indent:2em;">输出序列在原始样本之间生成了中间值，起到线性内插作用。</p>
+
+<p style="text-indent:2em;">把式 (10) 的输入延迟一个样本，得到式 (11)。因果版本的冲激响应为</p>
+
+$$
+h_c[n]=h[n-1]=\left\{0.5,\ 1,\ 0.5\right\},
+    \qquad n=0,1,2.
+$$
+
+<p style="text-indent:2em;">输出序列与式 (12) 完全相同，只是整体延迟一个样本。</p>
+
+<p style="text-indent:2em;">延迟不改变稳定性。对任意整数延迟 $K$，</p>
+
+$$
+\sum_{n=-\infty}^{+\infty}\left|h[n-K]\right|
+    =\sum_{m=-\infty}^{+\infty}\left|h[m]\right|.
+$$
+
+<p style="text-indent:2em;">延迟只改变冲激响应的位置，不改变绝对和的收敛性。有限长非因果系统可以通过延迟变成因果系统，非因果无限长系统还需要截断或近似。</p>
+
+<p style="text-indent:2em;">非因果无限长冲激响应不能只靠延迟变成因果系统。需要先截断、加窗或近似设计，把冲激响应变成有限长或可实现的因果序列。</p>
+
+<h3 style="text-indent:0;">FIR、IIR 与有限维 LTI 系统</h3>
+
+<p style="text-indent:2em;">LTI 系统可以按冲激响应长度、系数类型和输出计算方式分类。</p>
+
+<table>
+<thead>
+<tr><th><b>分类依据</b></th><th><b>类型</b></th><th><b>特点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>冲激响应长度</td><td>有限长冲激响应 FIR</td><td>冲激响应只有有限个非零系数，通常非递归，稳定性容易保证</td></tr>
+<tr><td>冲激响应长度</td><td>无限长冲激响应 IIR</td><td>冲激响应在无限区间上非零，通常包含反馈，可用较低阶数获得陡峭过渡带</td></tr>
+<tr><td>冲激响应系数</td><td>实离散时间系统</td><td>冲激响应为实序列，实正弦输入对应实输出</td></tr>
+<tr><td>冲激响应系数</td><td>复离散时间系统</td><td>冲激响应为复序列，常用于通信和解析信号处理</td></tr>
+<tr><td>输出计算方式</td><td>递归系统</td><td>输出依赖过去的输出，差分方程含反馈项</td></tr>
+<tr><td>输出计算方式</td><td>非递归系统</td><td>输出只依赖输入，通常对应 FIR 系统</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">有限维 LTI 系统可以用线性常系数差分方程描述：</p>
+
+$$
+\sum_{k=0}^{N}d_k y[n-k]=\sum_{k=0}^{M}p_k x[n-k]. \tag{13}
+$$
+
+<p style="text-indent:2em;">若 $d_0\ne0$，整理为递推形式</p>
+
+$$
+y[n]=-\frac{1}{d_0}\sum_{k=1}^{N}d_k y[n-k]
+    +\frac{1}{d_0}\sum_{k=0}^{M}p_k x[n-k].
+$$
+
+<p style="text-indent:2em;">当 $d_1=\cdots=d_N=0$ 时，式 (13) 退化为非递归的 FIR 系统：</p>
+
+$$
+y[n]=\frac{1}{d_0}\sum_{k=0}^{M}p_k x[n-k].
+$$
+
+<p style="text-indent:2em;">累加器满足 $y[n]=y[n-1]+x[n]$，属于 IIR 系统；滑动平均滤波器的冲激响应为有限长矩形窗，属于 FIR 系统。</p>
+
+<h3 style="text-indent:0;">时域特性小结</h3>
+
+<table>
+<thead>
+<tr><th><b>性质</b></th><th><b>时域条件</b></th><th><b>典型例子</b></th></tr>
+</thead>
+<tbody>
+<tr><td>线性</td><td>满足叠加原理</td><td>累加器、滑动平均、一阶差分</td></tr>
+<tr><td>时不变</td><td>输入平移导致输出同样平移</td><td>滑动平均、累加器、Teager 算子</td></tr>
+<tr><td>因果</td><td>$h[n]=0$，$n&lt;0$</td><td>累加器、滑动平均、一阶差分</td></tr>
+<tr><td>稳定</td><td>$\sum|h[n]|&lt;\infty$</td><td>滑动平均、一阶差分、$|\alpha|&lt;1$ 的指数加权滑动平均</td></tr>
+<tr><td>FIR</td><td>$h[n]$ 非零区间有限</td><td>滑动平均、一阶差分</td></tr>
+<tr><td>IIR</td><td>$h[n]$ 非零区间无限</td><td>累加器、指数加权滑动平均</td></tr>
+<tr><td>逆系统</td><td>$h_1[n]\ast h_2[n]=\delta[n]$</td><td>累加器与一阶差分</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">因果性与稳定性判据的适用范围</h3>
+
+<table>
+<thead>
+<tr><th><b>系统类型</b></th><th><b>因果性判据</b></th><th><b>BIBO 稳定性判据</b></th></tr>
+</thead>
+<tbody>
+<tr><td>一般离散时间系统</td><td>输出不依赖未来输入。若输入在时刻 $N$ 之前相同，则输出在时刻 $N$ 之前也相同</td><td>任意有界输入都产生有界输出。非线性系统需要按定义构造有界输入进行检查</td></tr>
+<tr><td>LTI 系统</td><td>冲激响应为因果序列，$h[n]=0$ 对 $n&lt;0$ 成立</td><td>冲激响应绝对可和，$\sum|h[n]|&lt;\infty$</td></tr>
+<tr><td>有理因果 LTI 系统</td><td>系统函数 $H(z)$ 为因果有理函数</td><td>全部极点位于单位圆内；等价条件是收敛域包含单位圆</td></tr>
+<tr><td>非因果有理 LTI 系统</td><td>$h[n]$ 在负时间有非零值</td><td>收敛域包含单位圆即可稳定，稳定性不要求因果性</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">四种判据的证明路径不同。一般离散时间系统直接使用输入输出定义。LTI 系统先把输入分解为单位冲激序列的加权和，再把因果性和稳定性转化为冲激响应条件。有理系统利用 $z$ 域极点与收敛域判断，但必须同时说明系统是否因果。</p>
+
+<h3 style="text-indent:0;">因果性与稳定性的常见误区</h3>
+
+<table>
+<thead>
+<tr><th><b>容易混淆的结论</b></th><th><b>反例</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>因果系统一定稳定</td><td>$h[n]=u[n]$</td><td>累加器因果，但绝对和发散，系统不稳定</td></tr>
+<tr><td>稳定系统一定因果</td><td>$h[n]=\alpha^{|n|}$，$|\alpha|&lt;1$</td><td>双边序列绝对可和，但在 $n&lt;0$ 时非零，系统非因果</td></tr>
+<tr><td>有限长冲激响应一定因果</td><td>$h[n]=\{0.5,1,0.5\}$，中心在 $n=0$</td><td>有限长意味着 FIR 和 BIBO 稳定，但非零区间包含 $n=-1$，系统非因果</td></tr>
+<tr><td>绝对可和判据适用于所有系统</td><td>中值滤波、Teager 算子</td><td>非线性系统没有线性卷积表示，只能按 BIBO 定义检查稳定性</td></tr>
+<tr><td>极点都在单位圆内就一定稳定</td><td>非因果或收敛域不含单位圆的系统</td><td>有理系统还要同时检查因果性和收敛域；因果系统才可直接使用“极点全在单位圆内”的判据</td></tr>
+<tr><td>延迟会改变稳定性</td><td>$h[n]\to h[n-K]$</td><td>延迟只改变冲激响应位置，绝对和不变，稳定性不变；但延迟可以改变因果性</td></tr>
+<tr><td>逆系统保持因果性和稳定性</td><td>累加器与一阶差分</td><td>累加器不稳定，逆系统差分稳定；理想延迟器的逆是超前器，非因果</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">判断系统性质时先把系统分成 LTI 和非线性两类。LTI 系统用冲激响应判据，非线性系统回到输入输出定义。因果性和稳定性是两条独立性质，不能互相推出。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">累加器</div>
+
+<h2 style="text-indent:0;">累加器</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+<p style="text-indent:2em;">累加器把输入序列从负无穷累加到现在，输出是累积和：</p>
+
+$$
+\boxed{y[n]=\sum_{k=-\infty}^{n}x[k]}
+$$
+
+<p style="text-indent:2em;">把 $n$ 换成 $n-1$ 得到前一时刻的输出，两式相减就得到差分方程</p>
+
+$$
+\boxed{y[n]=y[n-1]+x[n]}
+$$
+
+<p style="text-indent:2em;">该式说明累加器只需要一个存储单元保存 $y[n-1]$，每来一个新样本做一次加法即可。</p>
+
+<h3 style="text-indent:0;">框图</h3>
+
+<p style="text-indent:2em;">框图由加法器与一条延迟反馈支路组成，输入 $x[n]$ 直接进加法器，输出经过延迟后送回加法器。</p>
+
+<div style="text-align:center;margin:0.8em 0;"><figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch03_fig1.svg" alt="dsp_ch03_fig1" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"></figure></div>
+
+<p style="text-indent:2em;">图中有反馈，因此累加器是无限冲激响应系统（IIR），它的记忆长度是无限的。</p>
+
+<h3 style="text-indent:0;">冲激响应与阶跃响应</h3>
+
+<p style="text-indent:2em;">输入 $x[n]=\delta[n]$ 时</p>
+
+$$
+h[n]=\sum_{k=-\infty}^{n}\delta[k]=u[n]
+$$
+
+<p style="text-indent:2em;">累加器的冲激响应就是单位阶跃序列，于是</p>
+
+$$
+y[n]=x[n]\ast u[n]
+$$
+
+<p style="text-indent:2em;">即任何序列与阶跃序列卷积都等价于累加。</p>
+
+<p style="text-indent:2em;">输入阶跃序列 $x[n]=u[n]$ 时</p>
+
+$$
+y[n]=\sum_{k=0}^{n}1=(n+1)u[n]
+$$
+
+<p style="text-indent:2em;">输出是斜坡序列。阶跃输入产生斜坡输出，这一点在控制系统里对应积分环节。</p>
+
+<h3 style="text-indent:0;">稳定性</h3>
+
+<p style="text-indent:2em;">累加器的冲激响应为 $u[n]$，于是</p>
+
+$$
+\sum_{n=-\infty}^{+\infty}\left|h[n]\right|=\sum_{n=0}^{+\infty}1=\infty
+$$
+
+<p style="text-indent:2em;">不满足 BIBO 条件，累加器不稳定。直接举例也能看出：取有界输入 $x[n]=u[n]$，输出 $(n+1)u[n]$ 随 $n$ 无限增大。</p>
+
+<h3 style="text-indent:0;">累加与差分的互逆关系</h3>
+
+<p style="text-indent:2em;">差分器定义为</p>
+
+$$
+y[n]=x[n]-x[n-1]=(1-z^{-1})x[n]
+$$
+
+<p style="text-indent:2em;">把差分器接在累加器之后回到原序列：</p>
+
+$$
+\left(\sum_{k=-\infty}^{n}x[k]\right)-\left(\sum_{k=-\infty}^{n-1}x[k]\right)=x[n]
+$$
+
+<p style="text-indent:2em;">反过来把累加器接在差分器之后也可以回到原序列。用冲激响应写出来就是</p>
+
+$$
+(1-z^{-1})\cdot\frac{1}{1-z^{-1}}=1
+$$
+
+<p style="text-indent:2em;">这也是后面 z 变换里 $\sum u[n]z^{-n}=1/(1-z^{-1})$ 的来源。</p>
+
+<h3 style="text-indent:0;">MATLAB 实现</h3>
+
+<div class="code-holder"><code><span class="code-line">y = cumsum(x);                  </span>
+<span class="code-line">y = filter(1, [1 -1], x);       </span></code></div>
+
+<p style="text-indent:2em;">两种写法结果相同。<code>filter</code> 的第二个参数 <code>[1 -1]</code> 对应 $1-z^{-1}$，第一个参数 <code>1</code> 对应输入支路系数。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">滑动平均滤波器</div>
+
+<h2 style="text-indent:0;">滑动平均滤波器</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+<p style="text-indent:2em;">$M$ 点滑动平均滤波器对最近的 $M$ 个样本取平均：</p>
+
+$$
+\boxed{y[n]=\frac{1}{M}\sum_{k=0}^{M-1}x[n-k]}
+$$
+
+<p style="text-indent:2em;">它把随机波动平均掉，保留缓慢变化的趋势，是最常用的低通滤波器之一。股票收盘价的五日、十日均线就是 $M=5$ 与 $M=10$ 的滑动平均。</p>
+
+<h3 style="text-indent:0;">冲激响应</h3>
+
+<p style="text-indent:2em;">输入 $x[n]=\delta[n]$ 时求和里只剩一项，</p>
+
+$$
+h[n]=\frac{1}{M}\sum_{k=0}^{M-1}\delta[n-k]=
+    \begin{cases}
+    \dfrac{1}{M}, & 0\le n\le M-1\\[4pt]
+    0, & \text{其他}
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">即</p>
+
+$$
+h[n]=\frac{1}{M}R_M[n]
+$$
+
+<p style="text-indent:2em;">冲激响应是长度为 $M$ 的矩形窗，系数之和为 1。有限长冲激响应使得滑动平均滤波器属于 FIR 系统，它一定稳定。滤波器的冲激响应就是卷积核，所以滑动平均滤波等价于与矩形核做卷积。</p>
+
+<h3 style="text-indent:0;">框图</h3>
+
+<p style="text-indent:2em;">框图是一条抽头延迟线：输入经过 $M-1$ 个延迟单元，每个抽头取出一个样本，乘以 $1/M$ 后送进加法器。</p>
+
+<div style="text-align:center;margin:0.8em 0;"><figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch03_fig2.svg" alt="dsp_ch03_fig2" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"></figure></div>
+
+<p style="text-indent:2em;">图中画的是 $M=4$ 的情形，抽头分别取出 $x[n],x[n-1],x[n-2],x[n-3]$。$M$ 越大，平滑越强，滞后也越大。</p>
+
+<h3 style="text-indent:0;">递推实现</h3>
+
+<p style="text-indent:2em;">相邻两次平均只差进窗和出窗的两个样本，把两个和相减得</p>
+
+$$
+\boxed{y[n]=y[n-1]+\frac{1}{M}\left(x[n]-x[n-M]\right)}
+$$
+
+<p style="text-indent:2em;">推导时两个求和中有 $M-1$ 项相同，只剩下 $x[n]$ 与 $x[n-M]$。用递推式计算每个输出只需要两次加法和一次数乘，与 $M$ 无关；直接按定义求和需要 $M-1$ 次加法。</p>
+
+<h3 style="text-indent:0;">频率响应</h3>
+
+<p style="text-indent:2em;">对 $h[n]=\frac{1}{M}R_M[n]$ 取 DTFT</p>
+
+$$
+H(e^{\mathrm{j}\omega})=\frac{1}{M}\sum_{k=0}^{M-1}e^{-\mathrm{j}\omega k}
+    =\frac{1}{M}e^{-\mathrm{j}\omega\frac{M-1}{2}}\cdot
+    \frac{\sin\left(\frac{M\omega}{2}\right)}{\sin\left(\frac{\omega}{2}\right)}
+$$
+
+<p style="text-indent:2em;">幅度与相位分别是</p>
+
+$$
+\left|H(e^{\mathrm{j}\omega})\right|=\frac{1}{M}\left|\frac{\sin\left(\frac{M\omega}{2}\right)}{\sin\left(\frac{\omega}{2}\right)}\right|,
+    \qquad \angle H(e^{\mathrm{j}\omega})=-\omega\frac{M-1}{2}
+$$
+
+<p style="text-indent:2em;">$\omega=0$ 处分子分母同时为零，按极限取值 1，这也是直流增益为 1 的来源。
+由此得到三条实用结论。</p>
+
+<ul>
+<li><b>低通特性</b>：$\omega=0$ 处增益为 1，随频率升高而下降，第一个零点在 $\omega=2\pi/M$，主瓣宽度为 $4\pi/M$，$M$ 越大通带越窄；</li>
+<li><b>线性相位</b>：相位是 $\omega$ 的线性函数，群延迟等于 $(M-1)/2$，所有频率分量被延迟相同的样本数，波形不产生色散失真；</li>
+<li><b>旁瓣</b>：矩形核的频谱有旁瓣，第一旁瓣约为 $-13$ dB，这也是矩形窗在谱分析中会产生振铃的原因。</li>
+</ul>
+
+<h3 style="text-indent:0;">噪声抑制能力</h3>
+
+<p style="text-indent:2em;">设输入为信号加白噪声</p>
+
+$$
+x[n]=s[n]+e[n],\qquad E\{e[n]\}=0,\qquad \operatorname{var}\{e[n]\}=\sigma^2
+$$
+
+<p style="text-indent:2em;">且噪声各样本互不相关。滤波后噪声部分为</p>
+
+$$
+\frac{1}{M}\sum_{k=0}^{M-1}e[n-k]
+$$
+
+<p style="text-indent:2em;">其均值为零，方差为</p>
+
+$$
+\boxed{\operatorname{var}=\frac{1}{M^2}\cdot M\sigma^2=\frac{\sigma^2}{M}}
+$$
+
+<p style="text-indent:2em;">噪声标准差降为原来的 $1/\sqrt{M}$。如果信号本身没有被削弱，输出信噪比提高 $M$ 倍，用分贝表示为</p>
+
+$$
+\Delta\mathrm{SNR}=10\log_{10}M\ \ \mathrm{dB}
+$$
+
+<p style="text-indent:2em;">$M=100$ 时约提升 20 dB。这就是滑动平均常用于平滑测量数据的定量依据。</p>
+
+<h3 style="text-indent:0;">与累加器的关系</h3>
+
+<p style="text-indent:2em;">记累加器输出为 $A[n]=\sum_{k=-\infty}^{n}x[k]$，于是</p>
+
+$$
+A[n]-A[n-M]=\sum_{k=n-M+1}^{n}x[k]=\sum_{k=0}^{M-1}x[n-k]
+$$
+
+<p style="text-indent:2em;">因此滑动平均可以写成两个累加器输出之差</p>
+
+$$
+\boxed{y[n]=\frac{A[n]-A[n-M]}{M}}
+$$
+
+<p style="text-indent:2em;">这条关系说明滑动平均就是“短时累加”，也解释了它为什么可以用一个递推式实现。</p>
+
+<h3 style="text-indent:0;">MATLAB 实现</h3>
+
+<div class="code-holder"><code><span class="code-line">M = 5;</span>
+<span class="code-line">y = filter(ones(1,M)/M, 1, x);       </span>
+<span class="code-line">y = conv(x, ones(1,M)/M, 'same');    </span>
+<span class="code-line">y = movmean(x, M);                   </span></code></div>
+
+<h2 style="text-indent:0;">中心化滑动平均滤波</h2>
+
+<h3 style="text-indent:0;">定义与冲激响应</h3>
+
+<p style="text-indent:2em;">前面定义的滑动平均是因果的，输出用的是当前样本与过去样本，因此结果相对原信号滞后 $(M-1)/2$ 个样本。把窗平移到以当前时刻为中心就得到中心化滑动平均</p>
+
+$$
+\boxed{y[n]=\frac{1}{M}\sum_{k=-K}^{K}x[n-k]},\qquad M=2K+1
+$$
+
+<p style="text-indent:2em;">取奇数长度是为了让窗口有唯一的中心。三点中心化滑动平均是最常见的例子：</p>
+
+$$
+y[n]=\frac{1}{3}\left(x[n-1]+x[n]+x[n+1]\right)
+$$
+
+<p style="text-indent:2em;">对应的冲激响应把因果窗平移了 $K$ 位</p>
+
+$$
+h[n]=\frac{1}{M}R_M[n+K]=h[-n]
+$$
+
+<p style="text-indent:2em;">它是关于原点对称的偶序列。</p>
+
+<div style="text-align:center;margin:0.8em 0;"><figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch03_fig3.svg" alt="dsp_ch03_fig3" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"></figure></div>
+
+<h3 style="text-indent:0;">零相位特性</h3>
+
+<p style="text-indent:2em;">实偶对称的冲激响应使频率响应成为实函数：</p>
+
+$$
+h[-n]=h[n]\quad\Longrightarrow\quad
+    H(e^{\mathrm{j}\omega})=\frac{1}{M}\left(1+2\sum_{k=1}^{K}\cos(k\omega)\right)\in\mathbb{R}
+$$
+
+<p style="text-indent:2em;">相位为零，各频率分量同时被加权，没有任何时移，这类系统称为零相位滤波器。因果滑动平均的相位是线性的，群延迟为 $(M-1)/2$；中心化滑动平均把群延迟降为零，代价是需要用到未来的样本。</p>
+
+<p style="text-indent:2em;">三点中心化的具体形式为</p>
+
+$$
+H(e^{\mathrm{j}\omega})=\frac{1+2\cos\omega}{3}
+$$
+
+<p style="text-indent:2em;">它在</p>
+
+$$
+\cos\omega=-\frac{1}{2}\quad\Longrightarrow\quad \omega=\frac{2\pi}{3}
+$$
+
+<p style="text-indent:2em;">处取零，因此对频率为 $2\pi/3$ 的分量完全抑制，对频率接近 $\pi$ 的分量也有很强的衰减。</p>
+
+<h3 style="text-indent:0;">实时实现的代价</h3>
+
+<p style="text-indent:2em;">中心化滑动平均要用到 $x[n+K]$，属于非因果系统，实时系统无法直接实现。两种处理方式：</p>
+
+<ul>
+<li><b>离线处理</b>：数据已经全部采集完，直接按定义计算，图像平滑、历史数据分析都采用这种方式；</li>
+<li><b>实时处理</b>：先按因果窗计算 $y_c[n]=\frac{1}{M}\sum_{k=0}^{M-1}x[n-k]$，再把输出延迟 $K$ 个样本，得到 $y[n]=y_c[n-K]$。它与中心化结果完全相同，只是整体晚 $K$ 个样本输出。</li>
+</ul>
+
+<h3 style="text-indent:0;">边界处理</h3>
+
+<p style="text-indent:2em;">窗口在序列两端会伸出数据范围，需要选择处理方式。</p>
+
+<ul>
+<li>补零：把范围外的样本视为 0，边界处结果被拉低；</li>
+<li>丢弃：不输出前 $K$ 个与后 $K$ 个点，保证每个输出都由完整的 $M$ 个样本平均得到；</li>
+<li>镜像延拓：把端点当作对称轴向外复制样本，边界过渡最自然，图像处理常用；</li>
+<li>缩短窗长：窗口超出范围时按实际可用样本数平均，MATLAB 的 <code>movmean</code> 默认采用这种处理。</li>
+</ul>
+
+<p style="text-indent:2em;">做作业或写报告时应注明采用的是哪一种，因为它直接影响两端的数据。</p>
+
+<h3 style="text-indent:0;">算例</h3>
+
+<p style="text-indent:2em;">取 $x[n]=\{1,3,5,7,9\}$（$n=0,1,2,3,4$），三点中心化滑动平均在中间点的结果为</p>
+
+$$
+\begin{aligned}
+y[0]&=\frac{x[-1]+x[0]+x[1]}{3}=\frac{0+1+3}{3}=\frac{4}{3},\\
+    y[1]&=\frac{x[0]+x[1]+x[2]}{3}=\frac{1+3+5}{3}=3.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">其中 $x[-1]$ 按补零处理，若改用镜像延拓则 $x[-1]=x[1]=3$，结果变成 $7/3$。这个例子说明边界约定会明显改变端点输出。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">卷积核</div>
+
+<h2 style="text-indent:0;">卷积核</h2>
+
+<h3 style="text-indent:0;">卷积核与冲激响应</h3>
+
+<p style="text-indent:2em;">FIR 滤波器的输入输出关系可以写成卷积</p>
+
+$$
+y[n]=\sum_{k=0}^{M-1}h[k]\,x[n-k]=x[n]\ast h[n]
+$$
+
+<p style="text-indent:2em;">系数序列 $h[0],h[1],\ldots,h[M-1]$ 称为卷积核，它就是滤波器的冲激响应。框图与前面滑动平均的抽头延迟线完全相同，只是抽头系数换成一般的 $h[k]$。</p>
+
+<div style="text-align:center;margin:0.8em 0;"><figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch03_fig4.svg" alt="dsp_ch03_fig4" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"></figure></div>
+
+<h3 style="text-indent:0;">一阶与二阶差分核</h3>
+
+<p style="text-indent:2em;">取</p>
+
+$$
+h[n]=\{1,-1\}
+$$
+
+<p style="text-indent:2em;">得到一阶差分</p>
+
+$$
+y[n]=x[n]-x[n-1]
+$$
+
+<p style="text-indent:2em;">对应的频率响应为</p>
+
+$$
+H(e^{\mathrm{j}\omega})=1-e^{-\mathrm{j}\omega}=2\mathrm{j} e^{-\mathrm{j}\omega/2}\sin\frac{\omega}{2},
+    \qquad \left|H(e^{\mathrm{j}\omega})\right|=2\left|\sin\frac{\omega}{2}\right|
+$$
+
+<p style="text-indent:2em;">直流处增益为零，频率越高增益越大，因此它是高通滤波器，常用于检测信号中的跳变。</p>
+
+<p style="text-indent:2em;">把两个一阶差分核级联就得到二阶差分核</p>
+
+$$
+\{1,-1\}\ast\{1,-1\}=\{1,-2,1\}
+$$
+
+<p style="text-indent:2em;">对应的差分方程与频率响应为</p>
+
+$$
+y[n]=x[n]-2x[n-1]+x[n-2],
+    \qquad H(e^{\mathrm{j}\omega})=(1-e^{-\mathrm{j}\omega})^2=-4e^{-\mathrm{j}\omega}\sin^2\frac{\omega}{2}
+$$
+
+<p style="text-indent:2em;">它在直流处是二阶零点，比一阶差分更陡，适合检测边缘的拐点。一般地，$k$ 阶差分核为</p>
+
+$$
+\{1,-1\}^{\ast k}=\left\{(-1)^j\binom{k}{j}\right\}_{j=0}^{k},
+    \qquad H(e^{\mathrm{j}\omega})=(1-e^{-\mathrm{j}\omega})^k
+$$
+
+<p style="text-indent:2em;">系数按二项式展开，符号交替。</p>
+
+<h3 style="text-indent:0;">二阶与高阶平滑核</h3>
+
+<p style="text-indent:2em;">把两个 $M$ 点滑动平均核级联，得到长度 $2M-1$ 的核：</p>
+
+$$
+\frac{1}{M}R_M[n]\ast\frac{1}{M}R_M[n]
+    =\frac{1}{M^2}\left\{1,2,3,\ldots,M,\ldots,3,2,1\right\}
+$$
+
+<p style="text-indent:2em;">形状是三角形，也就是 Bartlett 窗，重心在中心。$M=2$ 时得到</p>
+
+$$
+\left\{\frac{1}{2},\frac{1}{2}\right\}\ast\left\{\frac{1}{2},\frac{1}{2}\right\}
+    =\left\{\frac{1}{4},\frac{1}{2},\frac{1}{4}\right\}
+$$
+
+<p style="text-indent:2em;">即三点二项式平滑核。继续级联下去得到</p>
+
+$$
+\boxed{\left\{\frac{1}{2},\frac{1}{2}\right\}^{\ast k}
+    =\frac{1}{2^k}\left\{\binom{k}{0},\binom{k}{1},\ldots,\binom{k}{k}\right\}}
+$$
+
+<p style="text-indent:2em;">系数就是 Pascal 三角形的一行。$k=1$ 是两点平均 $\{1,1\}/2$，$k=2$ 是 $\{1,2,1\}/4$，$k=3$ 是 $\{1,3,3,1\}/8$。</p>
+
+<p style="text-indent:2em;">高阶平滑核的频率响应可以直接相乘：</p>
+
+$$
+\left(\frac{1+e^{-\mathrm{j}\omega}}{2}\right)^k
+    =e^{-\mathrm{j}\omega k/2}\cos^k\frac{\omega}{2}
+$$
+
+<p style="text-indent:2em;">幅度为 $\cos^k(\omega/2)$，它是非负的、单调下降的，旁瓣完全消失，因此平滑效果比同长度的矩形核更干净。代价是主瓣更宽，过渡带更缓。级联次数越多，核越接近高斯形状，这是中心极限定理的直接体现，图像处理中的高斯模糊正是用这种思路近似的。</p>
+
+<h3 style="text-indent:0;">核的级联与时域频域对应</h3>
+
+<p style="text-indent:2em;">核的级联在时域是卷积，在频域是相乘：</p>
+
+$$
+h[n]=h_1[n]\ast h_2[n]\quad\Longleftrightarrow\quad
+    H(e^{\mathrm{j}\omega})=H_1(e^{\mathrm{j}\omega})H_2(e^{\mathrm{j}\omega})
+$$
+
+<p style="text-indent:2em;">由此可以把平滑与差分组合起来。一阶平滑核与一阶差分核卷积得到</p>
+
+$$
+\left\{\frac{1}{2},\frac{1}{2}\right\}\ast\{1,-1\}=\left\{\frac{1}{2},0,-\frac{1}{2}\right\}
+$$
+
+<p style="text-indent:2em;">即中心差分核。更一般地</p>
+
+$$
+(1+z^{-1})^k(1-z^{-1})^k=(1-z^{-2})^k
+$$
+
+<p style="text-indent:2em;">对应隔点差分核 $\{1,0,-1\}^{\ast k}$，频率响应为 $(2\mathrm{j})^k e^{-\mathrm{j} k\omega}\sin^k\omega$。</p>
+
+<h3 style="text-indent:0;">常用卷积核一览</h3>
+
+<div style="text-align:center;margin:0.8em 0;"><table>
+<thead>
+<tr><th>核</th><th>系数</th><th>功能</th><th>频率响应</th></tr>
+</thead>
+<tbody>
+<tr><td>一阶差分</td><td>$\{1,-1\}$</td><td>高通，检测跳变</td><td>$2\mathrm{j} e^{-\mathrm{j}\omega/2}\sin\frac{\omega}{2}$</td></tr>
+<tr><td>二阶差分</td><td>$\{1,-2,1\}$</td><td>高通，检测拐点</td><td>$-4e^{-\mathrm{j}\omega}\sin^2\frac{\omega}{2}$</td></tr>
+<tr><td>中心差分（非因果）</td><td>$h[\pm1]=\pm\frac{1}{2}$</td><td>零相位高通</td><td>$\mathrm{j}\sin\omega$</td></tr>
+<tr><td>两点平均</td><td>$\{\frac{1}{2},\frac{1}{2}\}$</td><td>低通</td><td>$e^{-\mathrm{j}\omega/2}\cos\frac{\omega}{2}$</td></tr>
+<tr><td>三点平滑</td><td>$\{\frac{1}{4},\frac{1}{2},\frac{1}{4}\}$</td><td>低通，无旁瓣</td><td>$e^{-\mathrm{j}\omega}\cos^2\frac{\omega}{2}$</td></tr>
+<tr><td>四点平滑</td><td>$\{\frac{1}{8},\frac{3}{8},\frac{3}{8},\frac{1}{8}\}$</td><td>低通，更平滑</td><td>$e^{-\mathrm{j} 3\omega/2}\cos^3\frac{\omega}{2}$</td></tr>
+<tr><td>$M$ 点滑动平均</td><td>$\frac{1}{M}R_M[n]$</td><td>低通，线性相位</td><td>$\frac{1}{M}e^{-\mathrm{j}\omega\frac{M-1}{2}}\frac{\sin(M\omega/2)}{\sin(\omega/2)}$</td></tr>
+<tr><td>三角核</td><td>两个 $M$ 点平均核卷积</td><td>低通，无旁瓣</td><td>滑动平均频响的平方</td></tr>
+</tbody>
+</table></div>
+
+<p style="text-indent:2em;">核的长度决定群延迟，因果核的群延迟为 $(M-1)/2$。做滤波时要记住这个延迟，做时延估计或同步时它会被计入总的时延。</p>
+
+<h3 style="text-indent:0;">二维卷积核</h3>
+
+<p style="text-indent:2em;">同样的思路可以推广到图像。二维卷积为</p>
+
+$$
+y[m,n]=\sum_{i}\sum_{j}h[i,j]\,x[m-i,n-j]
+$$
+
+<p style="text-indent:2em;">常用的二维核有：</p>
+
+$$
+\text{平滑核 } \frac{1}{9}
+    \begin{bmatrix}
+    1&1&1\\1&1&1\\1&1&1
+    \end{bmatrix},
+    \qquad
+    \text{高斯核 } \frac{1}{16}
+    \begin{bmatrix}
+    1&2&1\\2&4&2\\1&2&1
+    \end{bmatrix}
+$$
+
+$$
+\text{拉普拉斯核 }
+    \begin{bmatrix}
+    0&1&0\\1&-4&1\\0&1&0
+    \end{bmatrix},
+    \qquad
+    \text{Sobel 水平边缘核 }
+    \begin{bmatrix}
+    -1&-2&-1\\0&0&0\\1&2&1
+    \end{bmatrix}
+$$
+
+<p style="text-indent:2em;">其中 $1/16$ 的高斯核正是两个一维 $\{1,2,1\}/4$ 核的外积，$1/9$ 的平滑核是 $1/3[1,1,1]$ 的外积。二维拉普拉斯核可以看成水平与竖直方向的二阶差分叠加，它对应图像中的边缘和细节。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">噪声、中值滤波与变换域滤波</div>
+
+<h2 style="text-indent:0;">冲激噪声与中值滤波</h2>
+
+<h3 style="text-indent:0;">冲激噪声</h3>
+
+<p style="text-indent:2em;">冲激噪声（椒盐噪声）指个别样本被极大或极小的值顶替，可以写成</p>
+
+$$
+x[n]=s[n]+A\sum_{i}\delta[n-n_i]
+$$
+
+<p style="text-indent:2em;">它的特点是幅度大、持续时间短、出现位置随机。图像上表现为孤立的黑白点，音频里表现为咔嗒声，传感器数据里表现为个别跳飞的读数。</p>
+
+<h3 style="text-indent:0;">滑动平均在冲激噪声下失效</h3>
+
+<p style="text-indent:2em;">滑动平均给窗内每个样本的权值都是 $1/M$，一个幅度为 $A$ 的冲激会让输出偏移 $A/M$。取 $M=9$、$A=1000$ 时偏移约 111，与信号本身幅度同量级，因此均值滤波留下明显的痕迹。下面的数据说明问题：</p>
+
+<div style="text-align:center;margin:0.8em 0;"><table>
+<thead>
+<tr><th>$x[n]$</th><th>1</th><th>2</th><th>3</th><th>4</th><th><b>1000</b></th><th>6</th><th>7</th><th>8</th><th>9</th><th>输出</th></tr>
+</thead>
+<tbody>
+<tr><td>9 点均值</td><td>1</td><td>2</td><td>3</td><td>4</td><td>1000</td><td>6</td><td>7</td><td>8</td><td>9</td><td>115.56</td></tr>
+<tr><td>9 点中值</td><td>1</td><td>2</td><td>3</td><td>4</td><td>1000</td><td>6</td><td>7</td><td>8</td><td>9</td><td><b>6</b></td></tr>
+</tbody>
+</table></div>
+
+<p style="text-indent:2em;">均值被那个冲激拉走了 110，中值完全不受影响，这是两种滤波器最本质的区别。</p>
+
+<h3 style="text-indent:0;">中值滤波的定义</h3>
+
+<p style="text-indent:2em;">$M$ 点中值滤波取窗内样本排序后的中间值</p>
+
+$$
+\boxed{y[n]=\operatorname{med}\left\{x[n],x[n-1],\ldots,x[n-M+1]\right\}}
+$$
+
+<p style="text-indent:2em;">窗长为奇数，中心化版本取</p>
+
+$$
+y[n]=\operatorname{med}\left\{x[n-K],\ldots,x[n],\ldots,x[n+K]\right\},\qquad M=2K+1
+$$
+
+<p style="text-indent:2em;">MATLAB 中一维用 <code>medfilt1</code>，二维图像用 <code>medfilt2</code>。</p>
+
+<h3 style="text-indent:0;">性质</h3>
+
+<ul>
+<li><b>非线性</b>：排序再取中值不是线性运算。取 3 点窗，$x=\{0,1,3\}$ 的中值是 1，$y=\{3,0,0\}$ 的中值是 0，而 $x+y=\{3,1,3\}$ 的中值是 3，不等于 $1+0$，叠加原理不成立；</li>
+<li><b>抑制冲激</b>：窗内冲激个数少于一半时，中值一定落在正常样本上，冲激被完全剔除，这是均值做不到的；</li>
+<li><b>保持边缘</b>：对阶跃信号做 3 点中值，输出仍是同样的阶跃；同样条件下 3 点均值会把边缘拉成 0.33、0.67 的斜坡；</li>
+<li><b>代价</b>：需要排序，计算量 $O(M\log M)$，比均值滤波重，所以均值滤波仍然广泛用于图像平滑。</li>
+</ul>
+
+<h3 style="text-indent:0;">与滑动平均的对比</h3>
+
+<div style="text-align:center;margin:0.8em 0;"><table>
+<thead>
+<tr><th>项目</th><th>滑动平均</th><th>中值滤波</th></tr>
+</thead>
+<tbody>
+<tr><td>线性</td><td>线性</td><td>非线性</td></tr>
+<tr><td>冲激噪声</td><td>无法抑制，偏移 $A/M$</td><td>窗内冲激少于一半时完全剔除</td></tr>
+<tr><td>高斯噪声</td><td>方差最小，$\sigma^2/M$</td><td>有效但方差约为 1.57 倍</td></tr>
+<tr><td>阶跃边缘</td><td>拉成斜坡，产生模糊</td><td>保持阶跃</td></tr>
+<tr><td>相位与延迟</td><td>线性相位，延迟 $(M-1)/2$</td><td>没有相位概念，仍有延迟</td></tr>
+<tr><td>计算量</td><td>加法，递推实现 $O(1)$</td><td>排序 $O(M\log M)$</td></tr>
+<tr><td>适用对象</td><td>连续平稳、高斯型噪声</td><td>突变、重尾、椒盐噪声</td></tr>
+</tbody>
+</table></div>
+
+<h2 style="text-indent:0;">高斯噪声与滑动平均</h2>
+
+<h3 style="text-indent:0;">为什么均值在这个场景下最好</h3>
+
+<p style="text-indent:2em;">设输入为常数信号加高斯噪声</p>
+
+$$
+x[n]=s+e[n],\qquad e[n]\sim N(0,\sigma^2)\ \text{且各样本独立}
+$$
+
+<p style="text-indent:2em;">滑动平均输出的噪声部分为</p>
+
+$$
+\bar e=\frac{1}{M}\sum_{k=0}^{M-1}e[n-k]
+$$
+
+<p style="text-indent:2em;">它的均值为零，方差为</p>
+
+$$
+\boxed{\operatorname{var}\{\bar e\}=\frac{1}{M^2}\cdot M\sigma^2=\frac{\sigma^2}{M}}
+$$
+
+<p style="text-indent:2em;">噪声标准差降为原来的 $1/\sqrt{M}$，信噪比提升</p>
+
+$$
+\Delta\mathrm{SNR}=10\log_{10}M\ \mathrm{dB}
+$$
+
+<p style="text-indent:2em;">在高斯假设下，样本均值是常数信号的最大似然估计，也是所有无偏估计中方差最小的，因此滑动平均正是针对高斯噪声的最优线性做法。</p>
+
+<h3 style="text-indent:0;">中值在高斯噪声下的效率</h3>
+
+<p style="text-indent:2em;">中值滤波对高斯噪声同样有效，但效率低于均值。渐近地，奇数窗长 $M$ 的中值方差为</p>
+
+$$
+\operatorname{var}\{\text{中值}\}\approx\frac{\pi}{2}\cdot\frac{\sigma^2}{M}\approx1.57\,\frac{\sigma^2}{M}
+$$
+
+<p style="text-indent:2em;">相对效率为 $2/\pi\approx0.64$，也就是要达到均值同样的方差，大约需要 1.57 倍的数据量。用 $M=9$、20 万次蒙特卡洛实验测得的方差比为 1.49，与渐近值方向一致，偏差来自有限窗长。</p>
+
+<h3 style="text-indent:0;">怎么选</h3>
+
+<ul>
+<li>噪声近似高斯、没有坏点：用滑动平均，或更高阶的二项式核；</li>
+<li>存在冲激、尖峰、坏点：用中值滤波；</li>
+<li>两种噪声同时存在：先做中值滤波剔除冲激，再做滑动平均压制高斯噪声，两级级联处理。</li>
+</ul>
+
+<h2 style="text-indent:0;">变换域滤波</h2>
+
+<h3 style="text-indent:0;">直接修改频谱</h3>
+
+<p style="text-indent:2em;">既然 LTI 滤波等价于“给每个频率分量乘一个复数”，最直接的做法是把信号变换到频域，把不需要的频率分量置零或衰减，再反变换回去：</p>
+
+$$
+y=\mathrm{IDFT}\Big\{\,H[k]\cdot \mathrm{DFT}\{x\}\,\Big\}
+$$
+
+<p style="text-indent:2em;">其中 $H[k]$ 是理想低通、高通或带阻响应的采样值。</p>
+
+<div class="code-holder"><code><span class="code-line">X = fft(x);</span>
+<span class="code-line">H = ones(size(X));</span>
+<span class="code-line">H(51:60) = 0;            </span>
+<span class="code-line">y = real(ifft(X .* H));</span></code></div>
+
+<h3 style="text-indent:0;">为什么会出现振铃</h3>
+
+<p style="text-indent:2em;">理想的门形幅频响应对应的冲激响应是无限长的抽样函数</p>
+
+$$
+h[n]=\frac{\sin(\omega_c n)}{\pi n}
+$$
+
+<p style="text-indent:2em;">它在时间上向两侧无限延伸且衰减很慢。把这样的响应截断成有限长再做卷积，会在时域产生振铃，也就是阶跃沿附近的过冲和波动，这就是吉布斯现象。直接用 DFT 置零之后信号出现波纹，原因就在这里。</p>
+
+<h3 style="text-indent:0;">三条等价路线</h3>
+
+<p style="text-indent:2em;">工程上实现同一个滤波需求有三条路线。</p>
+
+<ul>
+<li>直接设计 FIR 核：滑动平均、二项式核、窗函数法，然后做卷积；</li>
+<li>直接设计 IIR 的差分方程：把极点放在合适位置，用反馈实现陡峭的过渡带；</li>
+<li>在频域指定幅度与相位响应，再反变换出冲激响应，需要引入过渡带和窗函数才能得到可实现的核。</li>
+</ul>
+
+<p style="text-indent:2em;">三条路线描述的是同一个 $H(e^{\mathrm{j}\omega})$，区别只在实现代价与允许的失真。图像处理里的频域滤波就是第三条路线，把掩膜乘在 FFT 结果上；信号处理里的工频陷波既可以按第一条路线设计一个窄带 FIR 核，也可以按第二条路线设计一对共轭极点，两条路线的效果都由 $H$ 决定。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">本章小结</div>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ul>
+<li>系统的基本元件是数乘、加法器、单位延迟与抽头，连接方式是级联、并联与反馈；</li>
+<li>线性指满足叠加原理，时不变指平移输入对应平移输出，因果指不依赖未来样本，稳定指冲激响应绝对可和；</li>
+<li>偏移累加器因零输入输出 $C\ne0$ 而非线性；Teager 能量算子非线性、时不变、非因果但 BIBO 稳定；</li>
+<li>滑动平均是时不变系统，下抽样器、上抽样器和时间缩放系统 $y[n]=nx[n]$ 都是时变系统；</li>
+<li>LTI 系统由冲激响应 $h[n]$ 完全描述，输出是输入与 $h[n]$ 的卷积；</li>
+<li>级联系统满足 $h=h_1\ast h_2$，并联系统满足 $h=h_1+h_2$，逆系统满足 $h_1\ast h_2=\delta$；</li>
+<li>LTI 系统因果的充要条件是 $h[n]=0$ 对 $n&lt;0$ 成立，BIBO 稳定的充要条件是 $\sum|h[n]|&lt;\infty$；</li>
+<li>因果性和稳定性互相独立。累加器因果但不稳定，$h[n]=\alpha^{|n|}$ 在 $|\alpha|&lt;1$ 时稳定但非因果；</li>
+<li>非因果的有限长冲激响应可以通过整体延迟变成因果系统，代价是输出延迟；延迟不改变绝对和，因此不改变稳定性；</li>
+<li>上抽样器是时变系统，因子为 2 的内插滤波器是 LTI 非因果 FIR 系统，冲激响应为 $\{0.5,1,0.5\}$，延迟一个样本后可以因果实现；</li>
+<li>FIR 的冲激响应有限长，IIR 的冲激响应无限长；有限维 LTI 系统可用线性常系数差分方程描述；</li>
+<li>累加器 $y[n]=y[n-1]+x[n]$ 的冲激响应是 $u[n]$，属于 IIR 系统，因绝对和发散而不稳定；</li>
+<li>滑动平均 $y[n]=\frac{1}{M}\sum_{k=0}^{M-1}x[n-k]$ 的冲激响应是矩形窗，FIR 且稳定，线性相位，群延迟 $(M-1)/2$，噪声方差降为 $\sigma^2/M$；</li>
+<li>中心化滑动平均把窗中心对准当前时刻，冲激响应偶对称，频率响应为实数，零相位无时延，代价是非因果，实时实现需整体延迟 $K$ 个样本；</li>
+<li>卷积核就是冲激响应，差分核是高通，平滑核是低通，核级联对应频域相乘；</li>
+<li>二项式核 $\frac{1}{2^k}\{\binom{k}{0},\ldots,\binom{k}{k}\}$ 由 $k$ 次两点平均级联得到，频响为 $\cos^k(\omega/2)e^{-\mathrm{j}\omega k/2}$，无旁瓣且随阶数升高趋近高斯形；</li>
+<li>冲激噪声下均值滤波只能把冲激摊成 $A/M$ 的偏移，中值滤波在窗内冲激少于一半时可以完全剔除冲激，并且保持阶跃边缘；</li>
+<li>高斯噪声下滑动平均的方差为 $\sigma^2/M$，中值滤波的渐近方差为 $\frac{\pi}{2}\frac{\sigma^2}{M}$，相对效率约 0.64；</li>
+<li>变换域置零与设计冲激响应是同一件事的两种做法，理想门形响应被截断会在时域产生振铃。</li>
+</ul>
+
+</div>

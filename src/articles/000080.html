@@ -1,0 +1,528 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（七）：数字带通传输系统</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第七章</p>
+
+<h2 style="text-indent:0;">数字调制的基本模型</h2>
+
+<p style="text-indent:2em;">数字基带信号含有从零频开始的低频分量，不能直接通过许多带通信道。数字调制把基带码元映射为载波的幅度、频率或相位，使信号频谱搬到载频附近。接收端先完成带通滤波和相干或非相干解调，再恢复数字码元。</p>
+
+<p style="text-indent:2em;">若发送的二进制序列为 $\{a_n\}$，成形脉冲为 $g(t)$，码元周期为 $T_B$，则数字基带信号可写成</p>
+
+$$
+m(t)=\sum_n a_n g(t-nT_B).
+$$
+
+<p style="text-indent:2em;">用载波 $\cos\omega_c t$ 进行调制后，一般带通信号为</p>
+
+$$
+s(t)=m(t)\cos\omega_c t.
+$$
+
+<p style="text-indent:2em;">这种乘积形式描述线性调制。频率键控和相位键控还可以直接改变每个码元内正弦载波的频率或相位。</p>
+
+<p style="text-indent:2em;">码元速率和比特速率分别定义为</p>
+
+$$
+R_B=\frac{1}{T_B},\qquad R_b=R_B\log_2 M.
+$$
+
+<p style="text-indent:2em;">当 $M=2$ 时，$R_b=R_B$。多进制调制让一个码元携带 $\log_2 M$ 个比特，因此可以在相同码元速率下提高信息速率，但不同信号点之间的距离会减小，抗噪声能力随之下降。</p>
+
+<p style="text-indent:2em;">本章默认采用矩形脉冲。若基带信号的谱零点带宽记为 $f_B$，矩形脉冲时有</p>
+
+$$
+f_B=R_B=\frac{1}{T_B}.
+$$
+
+<p style="text-indent:2em;">实际系统经过限带滤波后，带宽、旁瓣和包络起伏还要结合成形滤波器判断。</p>
+
+<h2 style="text-indent:0;">二进制振幅键控（2ASK）</h2>
+
+<p style="text-indent:2em;">2ASK 用载波的有无表示两个二进制状态，因此也称为通断键控（OOK）。令 $a_n\in\{0,1\}$，则</p>
+
+$$
+s_{2ASK}(t)
+    =\left[\sum_n a_n g(t-nT_B)\right]\cos\omega_c t.
+$$
+
+<p style="text-indent:2em;">发送“1”时输出一段载波，发送“0”时输出零电平。2ASK 可以由乘法器直接产生，也可以让基带码流控制载波的通断。</p>
+
+<p style="text-indent:2em;">若把基带信号 $m(t)$ 的功率谱记为 $P_m(f)$，则双边功率谱为</p>
+
+$$
+P_{2ASK}(f)=\frac14\left[P_m(f+f_c)+P_m(f-f_c)\right].
+$$
+
+<p style="text-indent:2em;">这里的搬移关系说明 2ASK 属于线性调制。若 $m(t)$ 含直流分量，载频处还会出现离散谱线。</p>
+
+<p style="text-indent:2em;">2ASK 可采用相干解调或包络检波。相干解调需要恢复与发送端同频同相的载波，性能较好但设备复杂。包络检波不需要载波同步，适合大信噪比和低成本接收机，但在低信噪比下存在明显的门限效应。</p>
+
+<p style="text-indent:2em;">矩形脉冲 2ASK 的谱零点带宽为</p>
+
+$$
+B_{2ASK}=2f_B=2R_B.
+$$
+
+<p style="text-indent:2em;">两倍关系来自把双边基带频谱搬到正、负载频附近；在正频率轴上看到的是两个单边基带带宽。</p>
+
+<h2 style="text-indent:0;">二进制频移键控（2FSK）</h2>
+
+<p style="text-indent:2em;">2FSK 用两个不同频率的载波表示两个码元。令</p>
+
+$$
+\bar m(t)=1-m(t),
+$$
+
+<p style="text-indent:2em;">则一种相位不连续的 2FSK 可写成</p>
+
+$$
+s_{2FSK}(t)
+    =m(t)\cos(2\pi f_1t+\varphi_1)
+    +\bar m(t)\cos(2\pi f_2t+\varphi_2).
+$$
+
+<p style="text-indent:2em;">发送“1”时主要出现频率 $f_1$，发送“0”时主要出现频率 $f_2$。也可以看成两个 2ASK 信号之和，但两路码元互补，同一时刻只有一路有载波。</p>
+
+<p style="text-indent:2em;">若两个振荡器独立切换，码元边界处相位通常不连续，频谱旁瓣较大。连续相位频移键控（CPFSK）让相位在码元切换时连续，可以降低带外辐射。2FSK 的两种常用解调方式是：</p>
+
+<ol>
+<li>相干解调：分别与两路本地载波相乘，经过低通和抽样判决；</li>
+<li>包络检波：两个支路分别取包络，再比较哪一路更大。</li>
+</ol>
+
+<p style="text-indent:2em;">包络检波不需要载波相位，但是否能可靠区分两路取决于两个频率在一个码元周期内的正交性。</p>
+
+<p style="text-indent:2em;">两个载频之差为</p>
+
+$$
+\Delta f=|f_2-f_1|.
+$$
+
+<p style="text-indent:2em;">矩形脉冲 2FSK 的谱零点带宽由两个子频谱的外边界决定：</p>
+
+$$
+\boxed{B_{2FSK}=\Delta f+2f_B=\Delta f+2R_B}.
+$$
+
+<p style="text-indent:2em;">接收端每个带通支路只需要通过其中一路频谱，因而单支路带通滤波器的带宽近似为</p>
+
+$$
+B_{\mathrm{BPF}}=2f_B=2R_B.
+$$
+
+<h2 style="text-indent:0;">二进制相移键控（2PSK）</h2>
+
+<p style="text-indent:2em;">2PSK 用载波的两种相反相位表示二进制信息。令 $a_n\in\{+1,-1\}$，则</p>
+
+$$
+s_{2PSK}(t)
+    =\left[\sum_n a_n g(t-nT_B)\right]\cos\omega_c t.
+$$
+
+<p style="text-indent:2em;">发送“1”和“0”时，载波相位相差 $\pi$。因此 2PSK 的两种波形是反极性信号，在相同发送功率下具有最大的波形距离。</p>
+
+<p style="text-indent:2em;">2PSK 一般采用相干解调。接收信号与本地载波相乘，低通后得到基带判决量。若本地载波与发送载波相差 $\pi$，判决器会把全部码元同时取反，这种现象称为倒 $\pi$ 或相位模糊。平方环、科斯塔斯环等载波恢复电路可以恢复频率和相位，但通常无法仅凭接收信号判断绝对相位是哪一个分支。</p>
+
+<p style="text-indent:2em;">2PSK 的连续谱形状与抑制载波 2ASK 类似，矩形脉冲时</p>
+
+$$
+B_{2PSK}=2f_B=2R_B.
+$$
+
+<p style="text-indent:2em;">由于表示信息的是相位而不是载波振幅，理想 2PSK 没有由二进制均值造成的载频离散谱线。</p>
+
+<h2 style="text-indent:0;">二进制差分相移键控（2DPSK）</h2>
+
+<p style="text-indent:2em;">2DPSK 不直接规定当前载波的绝对相位，而用相邻码元载波相位是否改变表示信息。设绝对码为 $\{a_n\}$，差分码为 $\{b_n\}$，一种常用编码规则为</p>
+
+$$
+b_n=a_n\oplus b_{n-1}.
+$$
+
+<p style="text-indent:2em;">发送端把 $b_n$ 按 2PSK 映射为载波相位。接收端只要恢复相邻码元的相对相位，就可做差分译码：</p>
+
+$$
+a_n=b_n\oplus b_{n-1}.
+$$
+
+<p style="text-indent:2em;">若采用“相位改变表示 1、相位不变表示 0”的约定，则</p>
+
+$$
+\varphi_n-\varphi_{n-1}=
+    \begin{cases}
+        \pi, & a_n=1,\\
+        0, & a_n=0.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">相反约定只需交换 0 和 1，不影响系统性能。发送端必须预先规定第一个参考码元 $b_0$。</p>
+
+<p style="text-indent:2em;">2DPSK 有两种典型解调方法。</p>
+
+<h4 style="text-indent:0;">相干解调加码反变换</h4>
+
+<p style="text-indent:2em;">先把接收信号按 2PSK 相干解调，得到差分码 $\hat b_n$，再计算</p>
+
+$$
+\hat a_n=\hat b_n\oplus\hat b_{n-1}.
+$$
+
+<p style="text-indent:2em;">这种方法需要载波同步。即使本地载波倒相，所有 $\hat b_n$ 同时取反，差分译码后仍能恢复原始绝对码，因此消除了倒 $\pi$ 带来的整串误码。</p>
+
+<h4 style="text-indent:0;">差分相干解调</h4>
+
+<p style="text-indent:2em;">把当前码元与延迟一个码元周期的前一码元相乘，相乘并低通后得到与相邻载波相位差有关的判决量。这个方法用前一码元兼作参考，不需要单独恢复载波。代价是参考信号本身含噪声，且相邻码元噪声可能相关，所以误码率通常高于理想相干解调。</p>
+
+<h2 style="text-indent:0;">二进制数字调制的抗噪声性能</h2>
+
+<p style="text-indent:2em;">设解调器输入端的信号幅度为 $a$，窄带噪声方差为 $\sigma_n^2$，定义输入信噪功率比</p>
+
+$$
+r=\frac{a^2}{2\sigma_n^2}.
+$$
+
+<p style="text-indent:2em;">本章所有二进制误码率公式都采用这一 $r$，不能直接与每比特信噪比 $E_b/N_0$ 混用。</p>
+
+<p style="text-indent:2em;">在等概发送、加性高斯白噪声和最佳门限条件下，二进制判决可以统一写成信号点距离的形式：</p>
+
+$$
+P_e=\frac12\operatorname{erfc}
+    \left(\frac{d}{2\sqrt2\,\sigma_n}\right),
+$$
+
+<p style="text-indent:2em;">其中 $d$ 是两个等效基带信号点之间的欧氏距离。2ASK 的距离为 $a$，正交 2FSK 的距离为 $\sqrt2a$，反极性 2PSK 的距离为 $2a$。距离越大，错误概率越小，这就是 2PSK 抗噪性能最好的根本原因。</p>
+
+<h4 style="text-indent:0;">2ASK</h4>
+
+<p style="text-indent:2em;">相干解调时</p>
+
+$$
+\boxed{P_{e,2ASK}
+    =\frac12\operatorname{erfc}\left(\sqrt{\frac r4}\right)}.
+$$
+
+<p style="text-indent:2em;">包络检波在大信噪比下，最佳门限接近 $a/2$，有</p>
+
+$$
+\boxed{P_{e,2ASK}\approx\frac12e^{-r/4}},\qquad r\gg1.
+$$
+
+<p style="text-indent:2em;">低信噪比时包络检波的门限设计更困难，上式不能外推到 $r$ 很小的区域。</p>
+
+<h4 style="text-indent:0;">2FSK</h4>
+
+<p style="text-indent:2em;">两路载频在一个码元周期内正交时，相干解调有</p>
+
+$$
+\boxed{P_{e,2FSK}
+    =\frac12\operatorname{erfc}\left(\sqrt{\frac r2}\right)}.
+$$
+
+<p style="text-indent:2em;">包络检波在大信噪比下，两个独立包络的判决可化为莱斯分布和瑞利分布的比较，结果为</p>
+
+$$
+\boxed{P_{e,2FSK}\approx\frac12e^{-r/2}},\qquad r\gg1.
+$$
+
+<p style="text-indent:2em;">相同的 $r$ 下，2FSK 比 2ASK 多出约 3 dB 的抗噪优势，因为它用正交的两个非零波形表示信息。</p>
+
+<h4 style="text-indent:0;">2PSK</h4>
+
+<p style="text-indent:2em;">2PSK 相干解调时</p>
+
+$$
+\boxed{P_{e,2PSK}
+    =\frac12\operatorname{erfc}\left(\sqrt r\right)}.
+$$
+
+<p style="text-indent:2em;">它是二进制键控中给定输入信噪比时误码率最低的方式。2PSK 必须相干解调，并且要处理载波相位模糊。</p>
+
+<h4 style="text-indent:0;">2DPSK</h4>
+
+<p style="text-indent:2em;">相干解调后再做码反变换时，设差分码误码率为 $P_b$。绝对码在 $b_n$ 或 $b_{n-1}$ 发生错误时会出错，因此</p>
+
+$$
+P_e=P(\hat b_n\oplus\hat b_{n-1}\ne b_n\oplus b_{n-1})
+    =2P_b(1-P_b).
+$$
+
+<p style="text-indent:2em;">当 $P_b\ll1$ 时，$P_e\approx2P_b$，代入 2PSK 的结果得到</p>
+
+$$
+\boxed{P_{e,2DPSK}\approx\operatorname{erfc}\left(\sqrt r\right)},
+    \qquad r\gg1.
+$$
+
+<p style="text-indent:2em;">差分相干解调不需要载波恢复，在大信噪比下的常用近似为</p>
+
+$$
+\boxed{P_{e,2DPSK}\approx\frac12e^{-r}},\qquad r\gg1.
+$$
+
+<p style="text-indent:2em;">这里的两个近似对应两种不同接收机，不能把 $\operatorname{erfc}(\sqrt r)$ 和 $\frac12e^{-r}$ 当作同一个系统在不同信噪比区间的严格分段式。</p>
+
+<h2 style="text-indent:0;">二进制调制系统的比较</h2>
+
+<p style="text-indent:2em;">在相同误码率下，三种基本二进制键控所需的输入信噪比满足</p>
+
+$$
+\boxed{r_{2ASK}=2r_{2FSK}=4r_{2PSK}}.
+$$
+
+<p style="text-indent:2em;">换成 dB 表示为</p>
+
+$$
+\boxed{(r_{2ASK})_{\mathrm{dB}}
+    =3\,\mathrm{dB}+(r_{2FSK})_{\mathrm{dB}}
+    =6\,\mathrm{dB}+(r_{2PSK})_{\mathrm{dB}}}.
+$$
+
+<p style="text-indent:2em;">这意味着若要求相同的可靠性，2FSK 需要的输入信噪比约比 2PSK 高 3 dB，2ASK 约高 6 dB。</p>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>主要判决量</b></th><th><b>可用的典型解调</b></th><th><b>主要优点与限制</b></th><th><b>带宽</b></th></tr>
+</thead>
+<tbody>
+<tr><td>2ASK</td><td>包络或相干基带幅度</td><td>相干解调、包络检波</td><td>产生和接收简单；抗噪性能较差</td><td>$2R_B$</td></tr>
+<tr><td>2FSK</td><td>两路载频能量</td><td>相干解调、包络检波</td><td>可用非相干接收，正交时抗噪较好；占用带宽最大</td><td>$\Delta f+2R_B$</td></tr>
+<tr><td>2PSK</td><td>载波相位</td><td>相干解调</td><td>抗噪性能最好；存在载波相位模糊</td><td>$2R_B$</td></tr>
+<tr><td>2DPSK</td><td>相邻载波相位差</td><td>相干解调加码反变换、差分相干解调</td><td>能解决倒 $\pi$；接收机或误码性能有代价</td><td>$2R_B$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">从可靠性看，2PSK 最优，2DPSK 次之，2FSK 与 2ASK 又分别低约 3 dB 和 6 dB。从有效性看，2ASK、2PSK 和 2DPSK 的带宽都为 $2R_B$，而 2FSK 还额外占用两个载频之间的间隔，因此频带利用率最低。实际选择要同时考虑是否需要非相干接收、载波同步是否可靠、器件成本和信道带宽。</p>
+
+<h2 style="text-indent:0;">2FSK 抗噪声性能例题</h2>
+
+<p style="text-indent:2em;">某 2FSK 系统的码元速率 $R_B=300\ \mathrm{Baud}$，两个载频为 $f_1=980\ \mathrm{Hz}$、$f_2=1580\ \mathrm{Hz}$。接收端信道输出的信噪比为 $6\ \mathrm{dB}$，比较包络检波和相干解调时的大信噪比误码率。</p>
+
+<p style="text-indent:2em;">矩形脉冲满足 $f_B=R_B=300\ \mathrm{Hz}$，因此</p>
+
+$$
+B_{2FSK}=1580-980+2(300)=1200\ \mathrm{Hz}.
+$$
+
+<p style="text-indent:2em;">单支路带通滤波器带宽为</p>
+
+$$
+B_{\mathrm{BPF}}=2R_B=600\ \mathrm{Hz}.
+$$
+
+<p style="text-indent:2em;">按课件给定的折算关系，解调器输入信噪比为</p>
+
+$$
+r=4\times4=16.
+$$
+
+<p style="text-indent:2em;">包络检波的误码率为</p>
+
+$$
+P_e\approx\frac12e^{-r/2}
+    =\frac12e^{-8}
+    \approx1.7\times10^{-4}.
+$$
+
+<p style="text-indent:2em;">相干解调的大信噪比近似为</p>
+
+$$
+P_e\approx
+    \frac{1}{\sqrt{2\pi r}}e^{-r/2}
+    =
+    \frac{1}{\sqrt{32\pi}}e^{-8}
+    \approx3.39\times10^{-5}.
+$$
+
+<p style="text-indent:2em;">该例题中，相干解调比包络检波多得到约一个数量级的改善，但需要恢复本地载波。</p>
+
+<h2 style="text-indent:0;">多进制振幅键控（MASK）</h2>
+
+<p style="text-indent:2em;">MASK 把 2ASK 的二值幅度扩展为 $M$ 个幅度等级。每个码元在 $\{A_1,A_2,\ldots,A_M\}$ 中选择一个幅度，经成形滤波后与载波相乘：</p>
+
+$$
+s_{MASK}(t)
+    =\left[\sum_n a_n g(t-nT_B)\right]\cos\omega_c t,
+    \qquad a_n\in\{A_1,\ldots,A_M\}.
+$$
+
+<p style="text-indent:2em;">MASK 的功率谱形状仍由基带信号的功率谱平移得到，矩形脉冲时的谱零点带宽为</p>
+
+$$
+B_{MASK}=2f_B=2R_B
+    =\frac{2R_b}{\log_2M}.
+$$
+
+<p style="text-indent:2em;">因此若保持比特速率 $R_b$ 不变，MASK 的带宽是 2ASK 的 $1/\log_2M$。代价是最小幅度间隔随 $M$ 增大而缩小，噪声容限下降，且发射机若采用线性功放，对幅度线性要求更高。</p>
+
+<p style="text-indent:2em;">等间隔 $M$ 电平、各符号等概且采用最佳门限时，抑制载波 MASK 的符号误码率为</p>
+
+$$
+P_{e,MASK}
+    =\left(1-\frac1M\right)
+    \operatorname{erfc}
+    \left(\sqrt{\frac{3r}{M^2-1}}\right),
+$$
+
+<p style="text-indent:2em;">其中 $r=P_s/\sigma_n^2$ 是平均信号码元功率与噪声功率之比。$M=2$ 时退化为二电平系统的形式。</p>
+
+<h2 style="text-indent:0;">多进制频移键控（MFSK）</h2>
+
+<p style="text-indent:2em;">MFSK 用 $M$ 个相互正交或近似正交的载频表示 $M$ 个符号：</p>
+
+$$
+s_i(t)=A\cos\omega_it,\qquad
+    i=1,2,\ldots,M,\quad 0\le t&lt;T_B.
+$$
+
+<p style="text-indent:2em;">发送器根据输入码元选择其中一个频率，接收器用 $M$ 个带通支路或相关器比较输出能量。MFSK 延续了 2FSK 的特点：</p>
+
+<ol>
+<li>可以使用非相干包络检测，适合难以恢复载波相位的信道；</li>
+<li>频率间隔和多个支路使其占用很宽的频带；</li>
+<li>增大 $M$ 可以提高能量效率，却显著降低频带效率。</li>
+</ol>
+
+<p style="text-indent:2em;">课件给出的大信噪比非相干检测近似为</p>
+
+$$
+P_{e,MFSK}\approx\frac{M-1}{2}e^{-r/2}.
+$$
+
+<p style="text-indent:2em;">相干检测的上界通常可写成 $(M-1)$ 乘以单支路的成对错误概率。课件在 $\log_2M&gt;7$ 时进一步把相干和非相干 MFSK 的渐近上界统一为指数形式</p>
+
+$$
+P_e\lesssim\frac{M-1}{2}e^{-A^2/(4\sigma_n^2)}.
+$$
+
+<p style="text-indent:2em;">这说明多进制正交信号的主要收益来自“用更多频率换取能量效率”，而不是节省带宽。MFSK 常用于码元速率较低、衰落严重或非相干接收更可靠的系统。</p>
+
+<h2 style="text-indent:0;">多进制相移键控（MPSK）</h2>
+
+<p style="text-indent:2em;">MPSK 在固定幅度圆周上选取 $M$ 个相位，第 $i$ 个信号为</p>
+
+$$
+s_i(t)=A\cos(\omega_ct+\varphi_i),
+    \qquad
+    \varphi_i=\varphi_0+\frac{2\pi i}{M},\quad i=0,\ldots,M-1.
+$$
+
+<p style="text-indent:2em;">信号点呈圆周等间隔排列。$M$ 越大，相邻相位的夹角越小，相同噪声更容易把判决量推过边界。</p>
+
+<p style="text-indent:2em;">若每个码元携带 $\log_2M$ 个比特且采用 Gray 映射，则相邻相位通常只相差一个比特。MPSK 的符号误码率可近似为</p>
+
+$$
+\boxed{P_{e,MPSK}
+    \approx\operatorname{erfc}
+    \left(\sqrt r\sin\frac{\pi}{M}\right)},
+    \qquad M\ge4.
+$$
+
+<p style="text-indent:2em;">在保持比特速率不变时，MPSK 的带宽约为</p>
+
+$$
+B_{MPSK}\approx 2R_B=\frac{2R_b}{\log_2M}.
+$$
+
+<p style="text-indent:2em;">所以多进制相位调制用抗噪性能换取频带效率。</p>
+
+<h2 style="text-indent:0;">四相相移键控（QPSK）</h2>
+
+<p style="text-indent:2em;">QPSK 是 $M=4$ 的 MPSK。每个符号携带 2 bit，常把输入分成同相和正交两路，每路各取一个二进制码元。令 $I_k,Q_k\in\{+1,-1\}$，则</p>
+
+$$
+s(t)=I_k\cos\omega_ct-Q_k\sin\omega_ct.
+$$
+
+<p style="text-indent:2em;">等价的复基带表示为</p>
+
+$$
+\tilde s=I_k+\mathrm{j} Q_k.
+$$
+
+<p style="text-indent:2em;">四个信号点为 $(\pm1,\pm1)$，相邻点之间的相位差为 $\pi/2$。一个常见映射是 Gray 循环：</p>
+
+$$
+00\leftrightarrow 0,\quad
+    01\leftrightarrow \frac{\pi}{2},\quad
+    11\leftrightarrow \pi,\quad
+    10\leftrightarrow \frac{3\pi}{2}.
+$$
+
+<p style="text-indent:2em;">实际系统也可采用整体旋转 $\pi/4$ 或其他 Gray 顺序，接收端必须使用与发射端相同的约定。</p>
+
+<p style="text-indent:2em;">QPSK 可由两个相互正交的 2PSK 支路相干解调。分别用 $\cos\omega_ct$ 和 $-\sin\omega_ct$ 相乘、低通后，就得到 $I_k$ 和 $Q_k$。因此 QPSK 的符号速率是比特速率的一半，理论带宽为</p>
+
+$$
+\boxed{B_{QPSK}=R_b=2R_B}.
+$$
+
+<p style="text-indent:2em;">若两路彼此独立且都采用 Gray 映射，QPSK 的比特误码率与每路 2PSK 相同，而符号错误概率近似为单支路错误概率的两倍。</p>
+
+<p style="text-indent:2em;">QPSK 也存在载波相位模糊。若恢复出的载波整体旋转 $90^\circ$ 的整数倍，解调后的 $I,Q$ 组合可能落入错误象限，导致连续整块数据错误。可以采用差分编码、发送导频或利用编码信息消除象限模糊。</p>
+
+<h2 style="text-indent:0;">OQPSK 与 $\pi/4$-QPSK</h2>
+
+<p style="text-indent:2em;">常规 QPSK 的 $I$ 路和 $Q$ 路可能同时换码，因此合成相位一次最多可跳变 $180^\circ$。信号经过限带滤波器后，相位突变会使包络产生明显起伏，极端情况下穿过零点，造成非线性功放失真和邻道干扰。</p>
+
+<h4 style="text-indent:0;">偏移 QPSK</h4>
+
+<p style="text-indent:2em;">OQPSK 将 $Q$ 路相对 $I$ 路延迟半个码元周期：</p>
+
+$$
+s_{OQPSK}(t)
+    =I(t)\cos\omega_ct
+    -Q\left(t-\frac{T_B}{2}\right)\sin\omega_ct.
+$$
+
+<p style="text-indent:2em;">两路不会在同一时刻换码，所以最大相位跳变从 $180^\circ$ 降为 $90^\circ$。限带后的包络起伏因此减小。由于两路最终仍承载相同的二进制信息，OQPSK 的抗噪声性能与 QPSK 相同。</p>
+
+<h4 style="text-indent:0;">$\pi/4$-QPSK</h4>
+
+<p style="text-indent:2em;">$\pi/4$-QPSK 交替使用相差 $\pi/4$ 的两套 QPSK 星座。任意相邻符号只从一套星座跳到另一套星座，因此可能的最大相位跳变为 $135^\circ$，且不会出现穿过原点的 $180^\circ$ 跳变。它有类似 OQPSK 的低包络起伏特性，又便于差分检测。</p>
+
+<h2 style="text-indent:0;">差分四相调制与多进制差分调制</h2>
+
+<p style="text-indent:2em;">QDPSK 也称 4DPSK，它与 QPSK 的关系和 2DPSK 与 2PSK 的关系相同：绝对信息不直接决定当前载波相位，而决定当前相位相对前一码元的增量。发送端先做四进制差分编码，再把差分状态映射到 QPSK 星座；接收端做相干解调后码反变换，或直接比较相邻码元的相对相位。</p>
+
+<p style="text-indent:2em;">M 进制差分相位调制（MDPSK）的相邻相位间隔为 $2\pi/M$。课件给出 $M\ge4$ 时相干检测的大信噪比近似</p>
+
+$$
+\boxed{P_{e,MDPSK}
+    \approx\operatorname{erfc}
+    \left(\sqrt{2r}\sin\frac{\pi}{2M}\right)}.
+$$
+
+<p style="text-indent:2em;">差分检测以牺牲部分误码性能为代价，换取载波相位模糊下的可靠工作和更简单的接收机。</p>
+
+<h2 style="text-indent:0;">多进制调制的选择</h2>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>每码元比特数</b></th><th><b>带宽特性</b></th><th><b>主要特点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>MASK</td><td>$\log_2M$</td><td>$2R_B=2R_b/\log_2M$</td><td>频带效率高；线性幅度要求高，抗噪能力随 $M$ 增大而下降</td></tr>
+<tr><td>MFSK</td><td>$\log_2M$</td><td>多载频，带宽最宽</td><td>可用非相干检测；适合低码率、衰落或功率受限信道</td></tr>
+<tr><td>MPSK</td><td>$\log_2M$</td><td>$2R_B=2R_b/\log_2M$</td><td>恒包络、功放效率高；相位噪声和同步要求高</td></tr>
+<tr><td>QPSK</td><td>2</td><td>$R_b$</td><td>频带效率和实现复杂度折中好；存在 $180^\circ$ 相位跳变</td></tr>
+<tr><td>OQPSK</td><td>2</td><td>与 QPSK 相近</td><td>最大相位跳变 $90^\circ$，限带包络更平稳</td></tr>
+<tr><td>$\pi/4$-QPSK</td><td>2</td><td>与 QPSK 相近</td><td>最大跳变 $135^\circ$，可差分检测</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">多进制调制的共同交换关系是：增大 $M$ 后，每个码元携带更多比特，在固定 $R_b$ 时可以使用更长码元周期，从而减小占用带宽；但相邻信号点更密，达到相同误码率需要更高信噪比或更复杂的编码。MFSK 是例外，它主要用带宽换能量效率，而不是用带宽换速率。</p>
+
+<h2 style="text-indent:0;">本章易错点</h2>
+
+<ol>
+<li>$R_B$ 是码元速率，$R_b$ 是比特速率。多进制时不能把两者混写。</li>
+<li>2ASK、2PSK、2DPSK 的带宽是基带谱零点带宽的两倍；2FSK 还要加上两个载频间隔。</li>
+<li>2PSK 的倒 $\pi$ 是载波相位绝对参考不确定造成的；2DPSK 用相对相位消除了它，但差分译码可能把一个差分错误扩展成相邻两个绝对码错误。</li>
+<li>误码率公式中的 $r$ 必须与对应的解调器输入定义一致。把 $E_b/N_0$、支路信噪比和总输入信噪比直接互换，会得到错误的 dB 差。</li>
+<li>QPSK 的 $B=R_b$ 来自每个码元携带 2 bit；它并不意味着 QPSK 的误码率与 2PSK 完全相同，还要区分符号错误率和比特错误率。</li>
+<li>包络检波公式中的 $e^{-r/4}$、$e^{-r/2}$、$e^{-r}$ 都是大信噪比近似，不能用于门限效应明显的小信噪比区域。</li>
+</ol>
+
+</div>

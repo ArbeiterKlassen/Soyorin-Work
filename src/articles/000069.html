@@ -1,0 +1,540 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（五）：中断系统</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第五章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解中断、中断源、中断优先级、断点与中断现场这五个基本概念；</li>
+<li>掌握 51 单片机的五个中断源、两级优先级与六个中断矢量地址；</li>
+<li>掌握 TCON、SCON、IE、IP 四个特殊功能寄存器在中断控制中的作用，能按位读写；</li>
+<li>掌握中断请求撤除的三种方式，能区分硬件清除与软件清除；</li>
+<li>掌握中断响应条件、响应过程、响应受阻的三种情形与响应时间；</li>
+<li>能写出中断初始化程序段和中断服务程序，并正确选择现场保护方法；</li>
+<li>掌握外部中断源超过两个时的两类扩展方法。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">中断系统概述</h2>
+
+<h3 style="text-indent:0;">中断的定义</h3>
+
+<p style="text-indent:2em;">中断是暂停 CPU 正在运行的程序，转去执行相应的中断服务程序，执行完毕后返回被中断的程序继续运行的现象和技术。</p>
+
+<p style="text-indent:2em;">课件用执行流程对比了有无中断的差别。无中断时 CPU 按程序编排的顺序一条路走到底。有中断时，程序执行途中会出现非预料事件，CPU 暂停现行程序，转去执行该事件对应的中断服务程序，服务完毕再回到原来的位置继续。</p>
+
+<p style="text-indent:2em;">中断与查询方式的区别在于发起者。查询方式由 CPU 主动反复询问外设状态，中断方式由外设主动向 CPU 提出请求，因此中断在实时性上更有优势。</p>
+
+<h3 style="text-indent:0;">中断源与中断分类</h3>
+
+<p style="text-indent:2em;">中断的发生要满足两个前提。中断源先发出中断请求，再征得系统允许，允许包括屏蔽和优先权两层含义。</p>
+
+<p style="text-indent:2em;">中断源按来源分两类。</p>
+
+<table>
+<thead>
+<tr><th><b>分类</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>软件中断（内中断）</td><td>由 CPU 执行指令产生，例如除法溢出、非法指令。不经过中断请求线。</td></tr>
+<tr><td>硬件中断（外中断）</td><td>由外部设备通过引脚提出请求，又分为非屏蔽中断与可屏蔽中断。可屏蔽中断受中断允许位控制。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">转去执行中断服务程序之前需要保护中断现场，执行完中断服务程序之后需要恢复中断现场。</p>
+
+<h3 style="text-indent:0;">中断优先级与裁决规则</h3>
+
+<p style="text-indent:2em;">事有轻重缓急，不同的中断请求表示不同的事件，CPU 对不同请求的响应也应有先后之分。给每个中断源指定一个优先权，称为中断优先权或中断优先级。优先权可以是固定的，也可以通过程序设置。</p>
+
+<p style="text-indent:2em;">多个中断源同时提出请求时，CPU 按优先权高低依次响应。中断嵌套的规则有三条。</p>
+
+<ol>
+<li>高优先级的中断可以打断低优先级的中断服务程序。</li>
+<li>低优先级的中断不能打断高优先级的中断服务程序。</li>
+<li>任何中断都不能打断同一优先级的中断服务程序。</li>
+</ol>
+
+<h3 style="text-indent:0;">断点与中断现场</h3>
+
+<p style="text-indent:2em;">断点指 CPU 执行的现行程序被中断时的下一条指令的地址，又称断点地址。</p>
+
+<p style="text-indent:2em;">中断现场指 CPU 转去执行中断服务程序之前的运行状态，包括 CPU 内部某些寄存器的值和断点地址。课件以 <code>MOV \#0, R5</code> 与 <code>ADD R4, R5</code> 两条指令为例，被中断位置的下一条指令地址即断点。</p>
+
+<p style="text-indent:2em;">断点与中断现场的保存方式不同。断点地址由硬件自动压入堆栈，中断现场中的寄存器内容要靠软件保存。</p>
+
+<h3 style="text-indent:0;">CPU 响应中断的条件</h3>
+
+<p style="text-indent:2em;">CPU 响应一个中断请求，要先回答六个问题。</p>
+
+<ol>
+<li>中断请求信号是否有效。有效形式可以是高电平、低电平、上升沿或下降沿，由触发方式位设定。</li>
+<li>CPU 是否执行完当前指令。</li>
+<li>当前指令能否被中断。</li>
+<li>中断请求是否被屏蔽。</li>
+<li>是否已经开中断，即中断总控位是否置位。</li>
+<li>请求的中断是否具有足够高的优先级。</li>
+</ol>
+
+<h3 style="text-indent:0;">中断响应的一般过程</h3>
+
+<p style="text-indent:2em;">CPU 响应中断时自动完成四件事。</p>
+
+<ol>
+<li>自动保护断点和中断现场。</li>
+<li>自动修改中断控制位并处理其它标志。</li>
+<li>自动获取中断服务程序的入口地址，即中断向量。</li>
+<li>自动转去运行中断服务程序。</li>
+</ol>
+
+<h3 style="text-indent:0;">中断返回</h3>
+
+<p style="text-indent:2em;">中断返回通常通过执行中断返回指令实现。中断返回指令自动完成恢复现场的工作，然后继续执行被中断的程序。51 单片机的中断返回指令是 <code>RETI</code>。</p>
+
+<h3 style="text-indent:0;">中断的主要功能</h3>
+
+<table>
+<thead>
+<tr><th><b>功能</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>实现 CPU 与外部设备的速度配合</td><td>协调 CPU 与外设之间的工作。CPU 不必等待慢速外设，外设准备好后主动通知 CPU。</td></tr>
+<tr><td>实现实时控制</td><td>及时完成被控对象随机提出的任务，并做到故障的及时发现与处理。</td></tr>
+<tr><td>分时操作</td><td>分时为多个 I/O 设备服务，多个外设看上去可以并行工作。</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">51 中断系统的基本结构</h2>
+
+<h3 style="text-indent:0;">五个中断源</h3>
+
+<p style="text-indent:2em;">51 单片机有五个中断源，两个优先级，可实现二级中断嵌套。五个中断源按请求标志分成三组。</p>
+
+<table>
+<thead>
+<tr><th><b>分组</b></th><th><b>中断源</b></th><th><b>引脚与标志</b></th></tr>
+</thead>
+<tbody>
+<tr><td>外部中断</td><td>外部中断 0</td><td>引脚 INT0 即 P3.2，由 IT0（TCON.0）设置触发方式，中断标志为 IE0（TCON.1）</td></tr>
+<tr><td>外部中断</td><td>外部中断 1</td><td>引脚 INT1 即 P3.3，由 IT1（TCON.2）设置触发方式，中断标志为 IE1（TCON.3）</td></tr>
+<tr><td>定时中断</td><td>定时器 T0 溢出</td><td>标志位 TF0（TCON.5）</td></tr>
+<tr><td>定时中断</td><td>定时器 T1 溢出</td><td>标志位 TF1（TCON.7）</td></tr>
+<tr><td>串行中断</td><td>串行口中断</td><td>接收标志 RI（SCON.0）或发送标志 TI（SCON.1），两者共用一个中断矢量</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">注意两个外部中断的引脚与 P3 口的第二功能复用。本章后文的扩展方法正是利用这两个引脚与外部逻辑组合。</p>
+
+<h3 style="text-indent:0;">中断矢量地址</h3>
+
+<p style="text-indent:2em;">每个中断源对应一个固定的入口地址，称为中断矢量地址。CPU 响应中断后自动转到该地址取指令。</p>
+
+<table>
+<thead>
+<tr><th><b>中断源</b></th><th><b>中断矢量地址</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>外部中断 0（INT0）</td><td>0003H</td><td></td></tr>
+<tr><td>定时器 0（T0）</td><td>000BH</td><td>与串行口中断之间隔 8 字节</td></tr>
+<tr><td>外部中断 1（INT1）</td><td>0013H</td><td></td></tr>
+<tr><td>定时器 1（T1）</td><td>001BH</td><td></td></tr>
+<tr><td>串行口（RI、TI）</td><td>0023H</td><td>收发共用一个矢量</td></tr>
+<tr><td>定时器 2</td><td>002BH</td><td>仅 52 子系列有 T2</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">相邻矢量之间只有 8 个字节，装不下完整的中断服务程序。实际写法是在矢量地址处放一条转移指令，转到真正的中断服务程序。</p>
+
+<h2 style="text-indent:0;">中断的控制</h2>
+
+<p style="text-indent:2em;">51 单片机的全部中断管理由四个特殊功能寄存器完成，即 TCON、SCON、IE 和 IP。其中 TCON 和 SCON 兼作其它功能，涉及中断的只是其中几位。</p>
+
+<h3 style="text-indent:0;">中断请求标志</h3>
+
+<h4 style="text-indent:0;">外部中断的触发方式与请求标志</h4>
+
+<p style="text-indent:2em;">两个外部中断的触发方式由 IT0 和 IT1 设定。</p>
+
+<table>
+<thead>
+<tr><th><b>控制位</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>IT0 = 0</td><td>外部中断 0 为电平触发方式。INT0 引脚出现低电平即提出请求，标志位 IE0 随引脚电平变化。</td></tr>
+<tr><td>IT0 = 1</td><td>外部中断 0 为边沿触发方式，下降沿有效。检测到下降沿后 IE0 置 1。</td></tr>
+<tr><td>IT1 = 0</td><td>外部中断 1 为电平触发方式。</td></tr>
+<tr><td>IT1 = 1</td><td>外部中断 1 为边沿触发方式，下降沿有效。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">IE0（TCON.1）和 IE1（TCON.3）是外部中断 0 和外部中断 1 的中断请求标志。</p>
+
+<h4 style="text-indent:0;">定时器溢出标志</h4>
+
+<p style="text-indent:2em;">TF0 和 TF1 分别是 T0 和 T1 的溢出中断请求标志位。计数器计满后由硬件置 1，向 CPU 提出中断请求。</p>
+
+<h4 style="text-indent:0;">串行口请求标志</h4>
+
+<p style="text-indent:2em;">RI（SCON.0）是串行口接收中断标志，TI（SCON.1）是串行口发送中断标志。</p>
+
+<p style="text-indent:2em;">这两个标志都由硬件置位，且必须由软件清除。原因是串行口的收发共用一个中断矢量，CPU 响应中断后无法从矢量地址判断是收还是发，需要软件在中断服务程序里查询标志并分别处理。撤除方式见下文的中断请求撤除一节。</p>
+
+<p style="text-indent:2em;">TCON 的位分布如下，其中低四位属于外部中断，高四位中的 TF 与 TR 属于定时器。</p>
+
+<table>
+<thead>
+<tr><th><b>TCON.7</b></th><th><b>.6</b></th><th><b>.5</b></th><th><b>.4</b></th><th><b>.3</b></th><th><b>.2</b></th><th><b>.1</b></th><th><b>.0</b></th><th><b>地址</b></th></tr>
+</thead>
+<tbody>
+<tr><td>TF1</td><td>TR1</td><td>TF0</td><td>TR0</td><td>IE1</td><td>IT1</td><td>IE0</td><td>IT0</td><td>88H，可位寻址</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">中断允许控制</h3>
+
+<p style="text-indent:2em;">中断允许控制的作用是开放或屏蔽中断源。每一位为 1 表示允许，为 0 表示禁止。中断允许寄存器 IE 的位分布如下。</p>
+
+<table>
+<thead>
+<tr><th><b>IE.7</b></th><th><b>.6</b></th><th><b>.5</b></th><th><b>.4</b></th><th><b>.3</b></th><th><b>.2</b></th><th><b>.1</b></th><th><b>.0</b></th><th><b>地址</b></th></tr>
+</thead>
+<tbody>
+<tr><td>EA</td><td>保留</td><td>保留</td><td>ES</td><td>ET1</td><td>EX1</td><td>ET0</td><td>EX0</td><td>A8H，可位寻址</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead>
+<tr><th><b>位</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>EA</td><td>CPU 中断总允许位。EA = 1 时开放总中断，各位允许位才有意义；EA = 0 时屏蔽全部中断</td></tr>
+<tr><td>ES</td><td>串行口中断允许位</td></tr>
+<tr><td>ET1</td><td>定时器 1 溢出中断允许位</td></tr>
+<tr><td>EX1</td><td>外部中断 1 允许位</td></tr>
+<tr><td>ET0</td><td>定时器 0 溢出中断允许位</td></tr>
+<tr><td>EX0</td><td>外部中断 0 允许位</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">EA 与各位允许位是逻辑与的关系。一个中断要被响应，必须同时满足中断源有请求、该源允许位为 1、EA = 1 三个条件。</p>
+
+<h3 style="text-indent:0;">中断优先级</h3>
+
+<p style="text-indent:2em;">中断优先级由中断优先级寄存器 IP 设置，每一位为 1 表示高优先级，为 0 表示低优先级。</p>
+
+<table>
+<thead>
+<tr><th><b>IP.7</b></th><th><b>.6</b></th><th><b>.5</b></th><th><b>.4</b></th><th><b>.3</b></th><th><b>.2</b></th><th><b>.1</b></th><th><b>.0</b></th><th><b>地址</b></th></tr>
+</thead>
+<tbody>
+<tr><td>保留</td><td>保留</td><td>保留</td><td>PS</td><td>PT1</td><td>PX1</td><td>PT0</td><td>PX0</td><td>B8H，可位寻址</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead>
+<tr><th><b>位</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>PS</td><td>串行口中断优先级控制位</td></tr>
+<tr><td>PT1</td><td>定时器 1 中断优先级控制位</td></tr>
+<tr><td>PX1</td><td>外部中断 1 优先级控制位</td></tr>
+<tr><td>PT0</td><td>定时器 0 中断优先级控制位</td></tr>
+<tr><td>PX0</td><td>外部中断 0 优先级控制位</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">中断优先级的三条原则如下。</p>
+
+<ol>
+<li>响应时高级优先。多个中断同时提出请求，先响应优先级高的。</li>
+<li>执行中同级与低优先级被屏蔽。CPU 正在执行某级中断服务程序时，同级和低优先级的请求不能打断它。</li>
+<li>执行中允许嵌套。CPU 正在执行低优先级中断服务程序时，高优先级的请求可以打断它。</li>
+</ol>
+
+<p style="text-indent:2em;">51 单片机内部有两个不可寻址的优先级状态触发器，一个记录高优先级中断的执行状态，一个记录低优先级中断的执行状态。CPU 正是靠这两个触发器判断当前是否可以响应新的中断请求。</p>
+
+<h3 style="text-indent:0;">同级中断的内部查询顺序</h3>
+
+<p style="text-indent:2em;">两个中断源设置为同一优先级时，CPU 按固定的内部顺序查询。顺序为外部中断 0、定时器 T0、外部中断 1、定时器 T1、串行口中断。查询顺序由硬件决定，不能通过程序更改。</p>
+
+<p style="text-indent:2em;">查询顺序只影响同级中断的先后。如果需要某个中断优先响应，应当把它的 IP 相应位置 1，而不是依赖查询顺序。</p>
+
+<h3 style="text-indent:0;">中断请求的撤除</h3>
+
+<p style="text-indent:2em;">CPU 响应中断请求后转向中断服务程序，在执行 <code>RETI</code> 之前中断请求信号必须撤除，否则返回后会再一次引起中断而出错。撤除方式分三种。</p>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>适用中断源</b></th><th><b>置位与清除</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>（1）</td><td>定时器 T0、T1 的溢出中断，以及边沿触发方式下的 INT0、INT1</td><td>硬件置位，硬件清除</td><td>CPU 响应中断时由内部硬件自动复位标志位，程序不必处理</td></tr>
+<tr><td>（2）</td><td>串行接收与发送中断（RI、TI），52 子系列 T2 的溢出与捕获中断</td><td>硬件置位，软件清除</td><td>必须在中断服务程序中用软件清标志，例如 <code>CLR RI</code> 或 <code>ANL SCON, \#0FDH</code></td></tr>
+<tr><td>（3）</td><td>电平触发方式下的外部中断请求</td><td>硬件置位，硬、软件结合清除</td><td>中断标志的撤消是自动的，但引脚上的低电平在中断响应后必须强制变为高电平，否则会反复触发</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">第三种方式需要在电路上配合。课件给出的一种做法是在中断服务程序中加三行指令，使 P1.0 输出一个负脉冲去复位外部中断请求触发器。</p>
+
+<div class="code-holder"><code><span class="code-line">ANL P1, #0FEH    ; SD 为外部触发器的直接置位端，低电平有效</span>
+<span class="code-line">NOP</span>
+<span class="code-line">ORL P1, #01H     ; 使 SD 无效</span></code></div>
+
+<p style="text-indent:2em;">第一条指令把 P1.0 拉低，产生有效电平去清除外部请求。第二条留出一个空操作作为延时。第三条把 P1.0 拉回高电平，使置位端失效。</p>
+
+<h2 style="text-indent:0;">中断的响应过程</h2>
+
+<h3 style="text-indent:0;">中断采样与查询</h3>
+
+<p style="text-indent:2em;">CPU 在每个机器周期的 S5P2 状态对中断请求信号采样，把采样结果锁存到 TCON 或 SCON 的相应标志位。下一个机器周期按优先级和内部查询顺序查询这些标志位。</p>
+
+<h3 style="text-indent:0;">响应条件</h3>
+
+<p style="text-indent:2em;">CPU 响应中断的条件有三条，同时满足才有可能响应。</p>
+
+<ol>
+<li>中断源有中断请求。</li>
+<li>此中断源的中断允许位为 1。</li>
+<li>CPU 开中断，即 EA = 1。</li>
+</ol>
+
+<h3 style="text-indent:0;">响应过程</h3>
+
+<p style="text-indent:2em;">CPU 查询到中断标志位为 1 后，从相邻下一个机器周期的 S1 状态开始进行中断响应，依次完成四步。</p>
+
+<ol>
+<li>将优先级状态触发器置位，标明正在执行哪一级中断。</li>
+<li>清中断请求标志位。清与不清要看中断源的种类，见下文的中断请求撤除一节。</li>
+<li>执行硬件子程序，把断点地址压入堆栈并转入矢量地址。</li>
+<li>在中断服务程序末尾执行 <code>RETI</code> 指令，恢复优先级状态触发器与断点。</li>
+</ol>
+
+<h3 style="text-indent:0;">中断响应受阻的条件</h3>
+
+<p style="text-indent:2em;">遇到下列情形之一时，中断响应被封锁。</p>
+
+<ol>
+<li>CPU 正在执行同级或更高一级的中断服务程序。</li>
+<li>查询中断请求的机器周期不是执行当前指令的最后一个周期。也就是说，当前指令还没执行完。</li>
+<li>当前正在执行 <code>RETI</code> 指令，或者正在执行对 IE、IP 的读或写操作指令。</li>
+</ol>
+
+<p style="text-indent:2em;">第三条的作用是保证中断允许和优先级的修改能完整生效。若允许在这类指令执行途中响应中断，IE 或 IP 可能只写入一半，中断管理会出现不确定状态。</p>
+
+<h3 style="text-indent:0;">中断响应时间</h3>
+
+<p style="text-indent:2em;">单级中断系统中，中断响应时间为 3 个机器周期到 8 个机器周期。</p>
+
+<p style="text-indent:2em;">上限出现在当前指令是多周期指令且查询时刻刚好错过的情形，CPU 要等这条指令执行完才能响应。多级中断系统中，中断响应时间还要取决于正在处理的中断服务程序的执行时间。</p>
+
+<h3 style="text-indent:0;">中断的执行过程与调用子程序的比较</h3>
+
+<p style="text-indent:2em;">两者有四点相同。</p>
+
+<ol>
+<li>都是中断当前正在执行的程序，转去执行子程序或中断服务程序。</li>
+<li>都由硬件自动把断点地址压入堆栈，然后通过软件完成现场保护。</li>
+<li>执行完毕后都要通过软件完成现场恢复，并执行返回指令回到断点处继续执行。</li>
+<li>两者都可以嵌套，即中断嵌套和子程序嵌套。</li>
+</ol>
+
+<p style="text-indent:2em;">两者有四点差别。</p>
+
+<table>
+<thead>
+<tr><th><b>比较项</b></th><th><b>中断</b></th><th><b>子程序调用</b></th></tr>
+</thead>
+<tbody>
+<tr><td>触发来源</td><td>中断请求信号可以由外部设备发出，出现时刻是随机的</td><td>调用由软件编排，出现时刻确定</td></tr>
+<tr><td>入口地址</td><td>由固定的矢量地址转入中断服务程序</td><td>由软件在指令中给出子程序地址</td></tr>
+<tr><td>响应时间</td><td>受当前指令、优先级、屏蔽状态等因素影响</td><td>固定，等于执行调用指令所需的机器周期数</td></tr>
+<tr><td>返回指令</td><td>用 <code>RETI</code>，同时恢复优先级状态触发器</td><td>用 <code>RET</code>，只恢复断点</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">中断服务程序设计</h2>
+
+<p style="text-indent:2em;">51 单片机的中断管理由 TCON、SCON、IE、IP 四个特殊功能寄存器完成。中断程序分两部分，一是主程序中的中断控制程序，二是响应与服务用的中断服务程序。</p>
+
+<h3 style="text-indent:0;">中断控制程序</h3>
+
+<p style="text-indent:2em;">中断控制程序又称中断初始化程序，通常放在主程序开头，要完成五件事。</p>
+
+<ol>
+<li>设定中断服务程序入口地址与堆栈区。</li>
+<li>设置某一中断源中断请求的允许与禁止。</li>
+<li>对外部中断请求，设定触发方式。</li>
+<li>设定各中断源的优先级别。</li>
+<li>CPU 开中断与关中断。</li>
+</ol>
+
+<p style="text-indent:2em;">第 1 项通过矢量地址处的转移指令和设置堆栈指针 <code>SP</code> 实现。其余四项分别对 TCON、IE、IP 赋值。</p>
+
+<h3 style="text-indent:0;">中断服务程序</h3>
+
+<p style="text-indent:2em;">中断服务程序是为中断源服务的独立程序段，最后一条指令必须是 <code>RETI</code>。</p>
+
+<p style="text-indent:2em;">断点的保护与恢复由硬件电路自动实现。现场的保护与恢复由软件完成，有三种方法。</p>
+
+<table>
+<thead>
+<tr><th><b>方法</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>用堆栈操作指令</td><td>在服务程序开头用 <code>PUSH direct</code> 把需要保护的单元压栈，返回前用 <code>POP</code> 弹出。适合保护的单元较少的情形。</td></tr>
+<tr><td>切换工作寄存器区</td><td>通过修改 PSW 中的 RS1、RS0 位，让中断服务程序使用另一组工作寄存器。速度快，不占用堆栈空间。</td></tr>
+<tr><td>片内存储器单元暂存</td><td>把现场写入片内 RAM 的指定单元。需要事先分配好地址，避免与主程序冲突。</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">例题：中断优先级与允许位的设置</h3>
+
+<p style="text-indent:2em;">题目要求设置外部中断 INT0 与串行口中断为高优先级，外部中断 INT1 为低优先级，屏蔽 T0 和 T1 的中断请求。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0000H</span>
+<span class="code-line">        SJMP MAIN</span>
+<span class="code-line">        ORG  0003H</span>
+<span class="code-line">        LJMP INT0INT      ; 设外部中断 0 的中断矢量</span>
+<span class="code-line">        ORG  0013H</span>
+<span class="code-line">        LJMP INT1INT      ; 设外部中断 1 的中断矢量</span>
+<span class="code-line">        ORG  0023H</span>
+<span class="code-line">        LJMP SIOINT       ; 设串行口中断矢量</span>
+<span class="code-line">        ORG  0030H</span>
+<span class="code-line">MAIN:   ...</span>
+<span class="code-line">        MOV  IP,   #00010001B   ; PS = 1、PX0 = 1，INT0 与串口设为高优先级</span>
+<span class="code-line">        MOV  IE,   #10010101B   ; EA = 1、ES = 1、EX1 = 1、EX0 = 1</span>
+<span class="code-line">        MOV  TCON, #00000101B   ; IT0 = 1、IT1 = 1，两个外部中断都设为边沿触发</span></code></div>
+
+<p style="text-indent:2em;">三条赋值指令逐条核对如下。</p>
+
+<p style="text-indent:2em;">IP 写 <code>00010001B</code>，IP.4 是 PS，IP.0 是 PX0，两位为 1，串行口和外部中断 0 为高优先级。其余位为 0，外部中断 1、T0、T1 为低优先级。</p>
+
+<p style="text-indent:2em;">IE 写 <code>10010101B</code>，从高到低对应 EA = 1、ES = 1、EX1 = 1、EX0 = 1。ET1 和 ET0 位为 0，因此屏蔽 T0 和 T1 的溢出中断请求。这里只允许了需要的中断源，比先全开再屏蔽更清晰。</p>
+
+<p style="text-indent:2em;">TCON 写 <code>00000101B</code>，TCON.2 是 IT1，TCON.0 是 IT0，两位为 1，两个外部中断都设为下降沿触发。</p>
+
+<h3 style="text-indent:0;">例题：外部中断源编程</h3>
+
+<p style="text-indent:2em;">题目要求外部中断信号为负脉冲，接到外部中断 1 引脚。每中断一次，从 P1.4 到 P1.7 读入外部开关状态，再把这些状态从 P1.0 到 P1.3 由 LED 指示。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0000H        ; 主程序</span>
+<span class="code-line">        SJMP MAIN</span>
+<span class="code-line">        ORG  0013H</span>
+<span class="code-line">        AJMP INT1         ; 转入中断服务程序</span>
+<span class="code-line">        ORG  0030H</span>
+<span class="code-line">MAIN:   SETB IT1          ; 设 INT1 为边沿触发</span>
+<span class="code-line">        SETB EX1          ; 允许 INT1 中断</span>
+<span class="code-line">        SETB EA           ; 开放总允许</span>
+<span class="code-line">        SJMP $</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">INT1:   ORL  P1, #0F0H    ; 中断服务程序</span>
+<span class="code-line">        MOV  A, P1        ; 从 P1 口读入开关状态</span>
+<span class="code-line">        SWAP A            ; 交换高、低四位</span>
+<span class="code-line">        MOV  P1, A        ; 输出到低四位</span>
+<span class="code-line">        RETI</span></code></div>
+
+<p style="text-indent:2em;">程序分三段理解。</p>
+
+<p style="text-indent:2em;">矢量段把 INT1 的入口指向标号 <code>INT1</code>。矢量地址 0013H 与后面的主程序之间留有空间，所以用 <code>AJMP</code> 而不是 <code>LJMP</code>，两条指令都能完成转跳。</p>
+
+<p style="text-indent:2em;">初始化段用三条位操作指令设置触发方式、允许位和总允许位，然后原地等待。</p>
+
+<p style="text-indent:2em;">服务段先用 <code>ORL P1, \#0F0H</code> 把 P1 的高四位置 1，对应第 2 章讲过的准双向口特性，写 1 才能把引脚当作输入用。接着 <code>MOV A, P1</code> 读入引脚电平，<code>SWAP A</code> 把高四位与低四位互换，<code>MOV P1, A</code> 把开关状态送到 P1.0 到 P1.3。高四位在写回时仍为 1，继续保持输入状态。</p>
+
+<h2 style="text-indent:0;">外中断源的扩展方法</h2>
+
+<p style="text-indent:2em;">外部中断需求超过两个时，需要扩展中断源。课件给出两种方法。</p>
+
+<h3 style="text-indent:0;">OC 门经线或实现</h3>
+
+<p style="text-indent:2em;">多个中断源经集电极开路门输出后接到同一根 INT0 引脚，构成线或关系。任一中断源有效就把该引脚拉低，CPU 响应后进入同一个中断服务程序，再由程序逐个查询是哪一个源提出的请求。</p>
+
+<div class="code-holder"><code><span class="code-line">P_INT0:  PUSH PSW              ; 保护现场</span>
+<span class="code-line">         PUSH ACC</span>
+<span class="code-line">         JB   P1.0, SERV1      ; 转向中断服务程序 1</span>
+<span class="code-line">         JB   P1.1, SERV2      ; 转向中断服务程序 2</span>
+<span class="code-line">         JB   P1.2, SERV3      ; 转向中断服务程序 3</span>
+<span class="code-line">         JB   P1.3, SERV4      ; 转向中断服务程序 4</span>
+<span class="code-line">P_INT0END: POP ACC             ; 恢复现场</span>
+<span class="code-line">         POP  PSW</span>
+<span class="code-line">         RETI</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">SERV1:   ...                   ; 中断服务程序 1</span>
+<span class="code-line">         AJMP P_INT0END</span>
+<span class="code-line">SERV2:   ...                   ; 中断服务程序 2</span>
+<span class="code-line">         AJMP P_INT0END</span>
+<span class="code-line">SERV3:   ...                   ; 中断服务程序 3</span>
+<span class="code-line">         AJMP P_INT0END</span>
+<span class="code-line">SERV4:   ...                   ; 中断服务程序 4</span>
+<span class="code-line">         AJMP P_INT0END</span></code></div>
+
+<p style="text-indent:2em;">这段程序的结构值得记住。服务程序只有一个入口和一个出口，中间用位测试指令 <code>JB</code> 分流到四个子服务程序，处理完统一回到出口恢复现场。这样现场保护与恢复只写一次。</p>
+
+<h3 style="text-indent:0;">用片内定时器实现</h3>
+
+<p style="text-indent:2em;">把 T0 或 T1 设为计数方式，计数脉冲从对应的 T0、T1 引脚输入，计数溢出即产生中断。这样可以用一个定时器换一个额外的中断源，计数常数的设定方法见第 6 章。</p>
+
+<p style="text-indent:2em;">这一方法的代价是占用一个定时器。若系统还需要定时功能，就要权衡中断源数量与定时资源。</p>
+
+<h2 style="text-indent:0;">思考题解答</h2>
+
+<h3 style="text-indent:0;">电平触发与边沿触发的中断过程有何不同，怎样设定</h3>
+
+<p style="text-indent:2em;">触发方式由 IT0 和 IT1 设定。相应位写 0 为电平触发，写 1 为边沿触发，下降沿有效。</p>
+
+<p style="text-indent:2em;">两者的中断过程有三点不同。</p>
+
+<p style="text-indent:2em;">第一是请求的产生方式。电平触发下，INT0 或 INT1 引脚上出现低电平就提出请求，标志位 IE0 或 IE1 随引脚电平变化。边沿触发下，只有检测到下降沿才把标志置 1。</p>
+
+<p style="text-indent:2em;">第二是撤除方式。边沿触发属于硬件置位、硬件清除，CPU 响应时自动复位标志，程序不必处理。电平触发下标志的撤消虽然也是自动的，但引脚上的低电平必须尽快变为高电平，否则 CPU 返回后会再一次响应同一个请求，形成反复中断。</p>
+
+<p style="text-indent:2em;">第三是电路要求。选电平触发时，外部请求信号必须是窄脉冲，或者由中断服务程序通过额外引脚把请求触发器复位。课件的做法是用 P1.0 输出一个负脉冲去复位外部触发器。</p>
+
+<p style="text-indent:2em;">如果外部信号是持续的故障电平，用边沿触发更安全，因为标志位在响应时被硬件清掉，不会反复触发。如果需要捕获任意宽度的脉冲并测量宽度，可以配合 GATE 位用定时器测量，见第 6 章。</p>
+
+<h3 style="text-indent:0;">中断返回与子程序返回有何不同</h3>
+
+<p style="text-indent:2em;">两条指令都把断点地址从堆栈弹出，差别在额外工作、使用场合和响应时机三点。</p>
+
+<table>
+<thead>
+<tr><th><b>比较项</b></th><th><code>RETI</code></th><th><code>RET</code></th></tr>
+</thead>
+<tbody>
+<tr><td>额外动作</td><td>复位优先级状态触发器，通知中断系统本级服务已经结束，可以响应同级或低优先级请求</td><td>只恢复断点地址，不涉及中断系统</td></tr>
+<tr><td>使用场合</td><td>只能用在中断服务程序末尾</td><td>用在子程序末尾</td></tr>
+<tr><td>响应时机</td><td>执行 <code>RETI</code> 之后，中断响应封锁解除，被挂起的同级或低优先级请求才能被响应</td><td>与中断屏蔽状态无关</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">写错这两条指令的后果不对称。子程序末尾误用 <code>RETI</code> 会错误地复位优先级状态触发器，使中断嵌套判断出错。中断服务程序末尾误用 <code>RET</code> 则不会复位优先级状态触发器，中断系统会认为本级中断仍在执行，同级和低优先级的中断从此被永久屏蔽。</p>
+
+<h2 style="text-indent:0;">课件与教材的一处笔误</h2>
+
+<p style="text-indent:2em;">课件中断服务程序设计一节的外部中断源编程例题中，初始化部分写的是</p>
+
+<div class="code-holder"><code><span class="code-line">SETB ET1     ; 允许 INT1 中断</span></code></div>
+
+<p style="text-indent:2em;">这条指令有误。ET1 是定时器 1 溢出中断的允许位，对应 IE.3。外部中断 1 的允许位是 EX1，对应 IE.2。例题要允许的是外部中断 INT1，正确写法应为 <code>SETB EX1</code>。</p>
+
+<p style="text-indent:2em;">从程序功能也能反证。该程序全程没有用到定时器，服务程序里也没有重装计数初值，如果有 <code>SETB ET1</code> 而 T1 恰好溢出，CPU 会转入 001BH 矢量，那里没有安排任何程序，程序会跑飞。</p>
+
+<p style="text-indent:2em;">本讲义的程序按 <code>SETB EX1</code> 给出。这类笔误要按教材口径改正后再记，不要照抄。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>中断是 CPU 暂停现行程序、转去执行中断服务程序、完毕后再返回的技术。五个基本概念是中断源、优先级、断点、中断现场和中断矢量。</li>
+<li>51 单片机有五个中断源、两个优先级、二级嵌套。矢量地址依次为 0003H、000BH、0013H、001BH、0023H。</li>
+<li>中断管理由 TCON、SCON、IE、IP 四个寄存器完成。TCON 与 SCON 存放请求标志，IE 控制允许，IP 控制优先级，后两者可位寻址。</li>
+<li>中断请求的撤除分三种。定时器与边沿触发的外部中断由硬件自动清除，串行口由软件清除，电平触发的外部中断要硬软件结合，把引脚电平强制拉高。</li>
+<li>响应条件有三条，请求有效、源允许位为 1、EA = 1。响应受阻的三种情形与响应时间 3T 到 8T 是常考点。</li>
+<li>中断服务程序设计分两段。初始化程序设矢量、允许位、触发方式、优先级和总允许；服务程序保护现场、完成处理、用 <code>RETI</code> 返回。</li>
+<li><code>RETI</code> 与 <code>RET</code> 的区别不只是名称，前者额外复位优先级状态触发器，误用会导致中断嵌套判断失效。</li>
+</ol>
+
+</div>

@@ -1,0 +1,445 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（六）：定时器与计数器</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第六章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解定时与计数在本质上的同一性，掌握计数容量、溢出与预置数三个概念；</li>
+<li>掌握硬件法、软件法、可编程定时器三种定时方法的优缺点；</li>
+<li>掌握 T0、T1 的结构与控制寄存器 TMOD、TCON 的位定义；</li>
+<li>掌握四种工作方式的计数位数、重装方式和适用场合，会读启动条件；</li>
+<li>会计算定时常数与计数常数，能写出定时器和计数器的完整应用程序；</li>
+<li>掌握查询法与中断法两种编程模式的区别；</li>
+<li>了解用定时器扩充外部中断源和测量脉冲宽度的方法。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">定时器与计数器概述</h2>
+
+<h3 style="text-indent:0;">定时与计数的用途</h3>
+
+<p style="text-indent:2em;">定时与计数是单片机最常用的两类操作，用途可以归成三组。</p>
+
+<ol>
+<li>产生时间基准，例如定时、延时、提供定时脉冲信号。</li>
+<li>测量外部信号的参数，例如测量周期、频率、脉宽。</li>
+<li>与传感器配合测量物理量，把转速、位移、速度、流量等转换成脉冲个数后计数。</li>
+</ol>
+
+<h3 style="text-indent:0;">定时与计数的本质</h3>
+
+<p style="text-indent:2em;">定时与计数在硬件上是同一件事。计数器的核心是一个加 1 计数器，每来一个脉冲，计数值加 1。</p>
+
+<p style="text-indent:2em;">计数与定时的差别在脉冲来源。计数方式的脉冲来自单片机外部引脚 T0 或 T1，用于记录外部事件发生的次数。定时方式的脉冲来自单片机内部的机器周期信号，每个机器周期计数器加 1，因此计数值与经过的时间成正比。</p>
+
+<p style="text-indent:2em;">两种方式通过 TMOD 中的 C/T 位切换，不需要改动硬件电路。</p>
+
+<h3 style="text-indent:0;">计数容量、溢出与预置数</h3>
+
+<p style="text-indent:2em;">计数器的容量指它能记录的最大脉冲数，由位数决定。n 位计数器的容量为 $2^{n}$，计数范围为 0 到 $2^{n}-1$。</p>
+
+<p style="text-indent:2em;">计数器计满后再来一个脉冲就会溢出。溢出的表现是计数器回零，同时把溢出标志位置 1。课件用水滴为例，水杯装满后再滴一滴就溢出。51 单片机中的表现是 TF0 由 0 变 1，这个标志可以向 CPU 提出中断请求。</p>
+
+<p style="text-indent:2em;">任意定时与计数的办法是预置数。要计 100 个数，可以先把计数器置成 $2^{n}-100$，再来 100 个脉冲即溢出。要定时 10 毫秒，先算出需要多少个机器周期，再把计数器置成 $2^{n}$ 减去这个周期数。</p>
+
+<p style="text-indent:2em;">预置数方法的含义是让溢出时刻对准目标时刻。计数常数与定时常数的计算见下文的常数计算一节。</p>
+
+<h3 style="text-indent:0;">定时或计数的三种主要方法</h3>
+
+<table>
+<thead>
+<tr><th><b>方法</b></th><th><b>原理</b></th><th><b>优点</b></th><th><b>缺点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>硬件法</td><td>用 555 等外部定时电路产生定时信号</td><td>不占用 CPU 时间，定时精度由外部元件决定</td><td>需要额外元件，定时值不易改变</td></tr>
+<tr><td>软件法</td><td>用 CPU 执行循环程序延时</td><td>不需要额外硬件</td><td>占用 CPU，定时期间无法处理其它任务，精度受中断影响</td></tr>
+<tr><td>可编程定时器</td><td>用片内计数器对机器周期计数，定时到后产生溢出标志或中断</td><td>不占用 CPU 执行时间，定时值由程序设定，可同时做计数与定时</td><td>需要掌握寄存器配置</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">实际系统用第三种方法为主。软件法只在需要很短延时、且中断不影响精度的场合使用。</p>
+
+<h3 style="text-indent:0;">51 单片机的定时与计数系统</h3>
+
+<p style="text-indent:2em;">51 单片机内部有两个 16 位的定时器与计数器模块，记为 T0 和 T1。部分产品如 80C52 还有一个带看门狗的 8 位定时器 T3。</p>
+
+<p style="text-indent:2em;">T0 与 T1 的核心是一个加 1 计数器。T0 由 TH0 和 TL0 两个 8 位寄存器组成，T1 由 TH1 和 TL1 组成，两个寄存器合起来构成 16 位计数值。</p>
+
+<p style="text-indent:2em;">T0 与 T1 有三类用途。</p>
+
+<ol>
+<li>用作定时器，对内部机器周期计数，实现定时或延时。</li>
+<li>用作计数器，对外部引脚上的脉冲计数。</li>
+<li>用作串行接口的波特率发生器。</li>
+</ol>
+
+<p style="text-indent:2em;">用作定时器还是计数器，由 TMOD 中的 C/T 位通过软件设定。</p>
+
+<h2 style="text-indent:0;">定时器与计数器的结构</h2>
+
+<h3 style="text-indent:0;">内部结构</h3>
+
+<p style="text-indent:2em;">T0 和 T1 的结构相同，由四部分组成。</p>
+
+<ol>
+<li>计数脉冲输入选择。定时方式下输入为内部机器周期脉冲，计数方式下输入为 T0 或 T1 引脚上的外部脉冲。</li>
+<li>门控与启动控制。由 GATE 位和 TR0 或 TR1 位共同决定计数器是否开始工作。</li>
+<li>加 1 计数器本体，即 TH 与 TL 两个寄存器。</li>
+<li>溢出标志，即 TF0 或 TF1，用于查询或申请中断。</li>
+</ol>
+
+<h3 style="text-indent:0;">控制寄存器 TMOD</h3>
+
+<p style="text-indent:2em;">TMOD 是工作方式寄存器，地址 89H，字节寻址，不可位寻址。高四位控制 T1，低四位控制 T0，两组位定义完全相同。</p>
+
+<table>
+<thead>
+<tr><th><b>TMOD.7</b></th><th><b>.6</b></th><th><b>.5</b></th><th><b>.4</b></th><th><b>.3</b></th><th><b>.2</b></th><th><b>.1</b></th><th><b>.0</b></th><th><b>地址</b></th></tr>
+</thead>
+<tbody>
+<tr><td>GATE</td><td>C/T</td><td>M1</td><td>M0</td><td>GATE</td><td>C/T</td><td>M1</td><td>M0</td><td>89H，不可位寻址</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead>
+<tr><th><b>位</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>GATE</td><td>门控位。GATE = 0 时只由 TRx 控制启动；GATE = 1 时要求 TRx = 1 且 INTx 引脚为高电平才启动，用于测量引脚上高电平的宽度</td></tr>
+<tr><td>C/T</td><td>定时与计数方式选择位。C/T = 0 为定时方式，对内部机器周期计数；C/T = 1 为计数方式，对 T0 或 T1 引脚的外来脉冲计数，下降沿有效</td></tr>
+<tr><td>M1、M0</td><td>工作方式选择位。00 为方式 0，01 为方式 1，10 为方式 2，11 为方式 3</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">TMOD 不可位寻址，只能用字节传送指令整体赋值，例如 <code>MOV TMOD, \#04H</code>。只改一个定时器的设置时，要注意赋值不会破坏另一个定时器的位。</p>
+
+<h3 style="text-indent:0;">控制寄存器 TCON</h3>
+
+<p style="text-indent:2em;">TCON 是定时器控制寄存器，地址 88H，可位寻址。低四位用于外部中断，高四位中的 TR 位与 TF 位用于定时器。</p>
+
+<table>
+<thead>
+<tr><th><b>TCON.7</b></th><th><b>.6</b></th><th><b>.5</b></th><th><b>.4</b></th><th><b>.3</b></th><th><b>.2</b></th><th><b>.1</b></th><th><b>.0</b></th><th><b>地址</b></th></tr>
+</thead>
+<tbody>
+<tr><td>TF1</td><td>TR1</td><td>TF0</td><td>TR0</td><td>IE1</td><td>IT1</td><td>IE0</td><td>IT0</td><td>88H，可位寻址</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead>
+<tr><th><b>位</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>TF1</td><td>T1 溢出中断请求标志。T1 计满溢出时由硬件置 1，可查询也可申请中断</td></tr>
+<tr><td>TR1</td><td>T1 运行控制位。<code>SETB TR1</code> 启动，<code>CLR TR1</code> 停止</td></tr>
+<tr><td>TF0</td><td>T0 溢出中断请求标志，作用与 TF1 相同</td></tr>
+<tr><td>TR0</td><td>T0 运行控制位，作用与 TR1 相同</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">数据寄存器与中断设置</h3>
+
+<p style="text-indent:2em;">TH0、TL0 是定时器 T0 的数据寄存器，TH1、TL1 属于 T1。定时器初值就是写入这两个寄存器的常数。</p>
+
+<p style="text-indent:2em;">定时器中断与第 5 章的中断系统共用一套寄存器，涉及以下位与地址。</p>
+
+<table>
+<thead>
+<tr><th><b>项目</b></th><th><b>取值</b></th></tr>
+</thead>
+<tbody>
+<tr><td>中断允许位</td><td>IE 中的 ET0、ET1，以及总允许位 EA</td></tr>
+<tr><td>中断优先级位</td><td>IP 中的 PT0、PT1</td></tr>
+<tr><td>中断矢量地址</td><td>定时器 T0 为 000BH，定时器 T1 为 001BH，定时器 T2 为 002BH</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">中断响应后，TF 标志位由硬件自动清除，不需要软件处理，与串行口的 RI、TI 不同。</p>
+
+<h2 style="text-indent:0;">定时器与计数器的工作方式</h2>
+
+<p style="text-indent:2em;">M1 和 M0 两位组合出四种工作方式。T0 和 T1 都有方式 0、1、2，方式 3 只有 T0 才有。</p>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>M1M0</b></th><th><b>计数位数</b></th><th><b>容量</b></th><th><b>特点与适用场合</b></th></tr>
+</thead>
+<tbody>
+<tr><td>方式 0</td><td>00</td><td>13 位</td><td>$2^{13}=8192$</td><td>TH 全部 8 位加 TL 低 5 位组成。为兼容早期产品保留，现在一般用方式 1 代替</td></tr>
+<tr><td>方式 1</td><td>01</td><td>16 位</td><td>$2^{16}=65536$</td><td>TH 与 TL 全部参与计数，定时范围最大，是最常用的方式。溢出后需软件重装初值</td></tr>
+<tr><td>方式 2</td><td>10</td><td>8 位</td><td>$2^{8}=256$</td><td>TL 计数，TH 保存重装初值。溢出时硬件自动把 TH 的值装入 TL，不需软件重装，适合做较精确的脉冲信号发生器</td></tr>
+<tr><td>方式 3</td><td>11</td><td>两个 8 位</td><td>各 $2^{8}$</td><td>只有 T0 可用。TL0 与 TH0 拆成两个独立的 8 位定时器</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">方式 0</h3>
+
+<p style="text-indent:2em;">方式 0 是 13 位计数方式。TH0 提供高 8 位，TL0 只使用低 5 位，两者合起来组成 13 位计数器。</p>
+
+<p style="text-indent:2em;">TL0 的低 5 位计满后向 TH0 进位，TH0 计满溢出时置位 TF0。因为 TL0 的高 3 位不参与计数，写入 TL0 的初值只有低 5 位有效。</p>
+
+<h3 style="text-indent:0;">方式 1</h3>
+
+<p style="text-indent:2em;">方式 1 是 16 位计数方式，TH0 与 TL0 的 16 位全部参与计数。溢出后计数器回零，需要软件重新写入初值，这是方式 1 与方式 2 的主要差别。</p>
+
+<p style="text-indent:2em;">方式 1 的定时范围最大，是最常用的工作方式。</p>
+
+<h3 style="text-indent:0;">方式 2</h3>
+
+<p style="text-indent:2em;">方式 2 是 8 位自动重装方式。TL0 作为计数器，TH0 作为重装初值的保存单元。</p>
+
+<p style="text-indent:2em;">TL0 计满溢出时，硬件自动把 TH0 的内容重新装入 TL0，不需要软件干预。这个特性使方式 2 的定时周期恒定，不受服务程序执行时间的影响，适合用作较精确的脉冲信号发生器，也常与串行口配合产生波特率。</p>
+
+<p style="text-indent:2em;">方式 2 的代价是计数位数只有 8 位，定时范围最小。</p>
+
+<h3 style="text-indent:0;">方式 3</h3>
+
+<p style="text-indent:2em;">方式 3 只适用于 T0。此时 T0 被拆成两个独立的 8 位计数器。</p>
+
+<p style="text-indent:2em;">TL0 使用 T0 自己的控制位，包括 TR0、TF0、GATE 和 INT0 引脚，可作定时器也可作计数器。</p>
+
+<p style="text-indent:2em;">TH0 只能作定时器，并且借用 T1 的 TR1 和 TF1 作为运行控制和溢出标志，占用 T1 的中断矢量 001BH。</p>
+
+<p style="text-indent:2em;">T0 处于方式 3 时，T1 仍可工作在方式 0、1、2，常用作串行口的波特率发生器。此时 TR1 与 TF1 已被 TH0 占用，T1 不能再使用中断，运行也不由 TR1 控制。</p>
+
+<p style="text-indent:2em;">方式 3 的用途是在需要额外一个 8 位定时器时把 T0 拆开使用。</p>
+
+<h3 style="text-indent:0;">启动条件</h3>
+
+<p style="text-indent:2em;">定时器是否计数由 GATE、TRx 和 INTx 引脚三个条件共同决定。</p>
+
+<table>
+<thead>
+<tr><th><b>GATE</b></th><th><b>启动条件</b></th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>$\mathrm{TR}x=1$ 即启动。程序写 <code>SETB TR0</code> 后计数器开始工作，是最常用的设定</td></tr>
+<tr><td>1</td><td>$\mathrm{TR}x=1$ 且 INTx 引脚为高电平才启动。计数器实际记录的是 INTx 引脚保持高电平期间的机器周期数，因此可以测量脉冲宽度</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">统一写成逻辑式即 $(\mathrm{TR}x=1)\ \mathrm{AND}\ (\mathrm{GATE}=0\ \mathrm{OR}\ \mathrm{INT}x=1)$。</p>
+
+<h3 style="text-indent:0;">计数方式下外部脉冲的采样</h3>
+
+<p style="text-indent:2em;">计数方式下，外部脉冲并不是直接送到计数器，而是先经过采样。单片机在每个机器周期的 S5P2 状态对 T0 或 T1 引脚采样一次，并且需要连续两个机器周期确认电平的变化，才认为出现了一个有效的下降沿。</p>
+
+<p style="text-indent:2em;">这条限制决定了可计数的最高频率。外部脉冲的周期至少要等于两个机器周期，即 24 个振荡周期，因此最高计数频率为 $f_{osc}/24$。</p>
+
+<p style="text-indent:2em;">晶振为 6 MHz 时，最高计数频率为 250 kHz。晶振为 12 MHz 时为 500 kHz。输入的脉冲频率超过这个上限就会漏计。</p>
+
+<h2 style="text-indent:0;">定时器与计数器的应用与编程</h2>
+
+<h3 style="text-indent:0;">初始化程序的五个步骤</h3>
+
+<p style="text-indent:2em;">用定时器之前要写一段初始化程序，课件归纳为五步。</p>
+
+<ol>
+<li>写方式控制字，用 <code>MOV TMOD, \#</code> 设定工作方式、定时或计数、门控位。</li>
+<li>把初值送入 TH 和 TL，例如 <code>MOV TH0, \#</code> 与 <code>MOV TL0, \#</code>。</li>
+<li>根据需要开放中断并设定优先级，对 IE 和 IP 的相应位赋值，可位寻址。</li>
+<li>启动计数器，用 <code>SETB TR0</code> 或 <code>SETB TR1</code> 把运行控制位置 1。</li>
+<li>等待溢出信号出现。等待方式有两种，查询法反复测试 TF 位，中断法在中断服务程序中处理。</li>
+</ol>
+
+<h3 style="text-indent:0;">查询法编程模式</h3>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0030H</span>
+<span class="code-line">MAIN:   MOV  TMOD, #--     ; 写控制字</span>
+<span class="code-line">        MOV  TH0,  #--     ; 写初值</span>
+<span class="code-line">        MOV  TL0,  #--</span>
+<span class="code-line">        --------</span>
+<span class="code-line">        SETB TR0           ; 启动</span>
+<span class="code-line">WAIT:   JBC  TF0, NEXT     ; 查询溢出标志并清除</span>
+<span class="code-line">        SJMP WAIT</span>
+<span class="code-line">NEXT:   MOV  TH0, #--      ; 重装初值</span>
+<span class="code-line">        MOV  TL0, #--</span>
+<span class="code-line">        --------           ; 处理程序</span>
+<span class="code-line">        SJMP WAIT</span></code></div>
+
+<p style="text-indent:2em;">查询法占用 CPU 时间，程序执行期间无法处理其它任务。等待循环里用 <code>JBC</code> 而不是 <code>JB</code>，因为 <code>JBC</code> 在判断位为 1 跳转的同时把该位清零，正好完成标志的撤除，省掉一条清标志指令。</p>
+
+<h3 style="text-indent:0;">中断法编程模式</h3>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0000H</span>
+<span class="code-line">        SJMP MAIN</span>
+<span class="code-line">        ORG  000BH         ; 001BH</span>
+<span class="code-line">        LJMP T0FW          ; 中断矢量</span>
+<span class="code-line">        ORG  0030H</span>
+<span class="code-line">MAIN:   MOV  TMOD, #--     ; 写控制字</span>
+<span class="code-line">        MOV  TH0,  #--</span>
+<span class="code-line">        MOV  TL0,  #--</span>
+<span class="code-line">        SETB ET0           ; 允许 T0 中断</span>
+<span class="code-line">        SETB EA            ; 开放总中断</span>
+<span class="code-line">        --------           ; 其它处理</span>
+<span class="code-line">        SETB TR0           ; 启动</span>
+<span class="code-line">        SJMP $</span>
+<span class="code-line">T0FW:   --------           ; 重装初值</span>
+<span class="code-line">        --------           ; 处理程序</span>
+<span class="code-line">        RETI</span></code></div>
+
+<p style="text-indent:2em;">中断法把处理程序放在中断服务程序里，主程序可以继续做别的事，是常用写法。TF 位由硬件在响应中断时自动清除，服务程序不必清，与查询法相反。</p>
+
+<h3 style="text-indent:0;">常数计算</h3>
+
+<p style="text-indent:2em;">定时方式的定时时间由机器周期数和计数初值共同决定。机器周期为</p>
+
+$$
+T_{cy}=\frac{12}{f_{osc}},
+$$
+
+<p style="text-indent:2em;">其中 $f_{osc}$ 为晶振频率。设定时时间为 $t$，需要的机器周期数为 $t/T_{cy}$，因此定时常数为</p>
+
+$$
+C=2^{n}-\frac{t}{T_{cy}},
+$$
+
+<p style="text-indent:2em;">其中 $n$ 为计数位数，方式 0 取 13，方式 1 取 16，方式 2 取 8。</p>
+
+<p style="text-indent:2em;">计数方式的常数计算形式相同，只是把 $t/T_{cy}$ 换成要计的脉冲个数 $N$，</p>
+
+$$
+C=2^{n}-N.
+$$
+
+<p style="text-indent:2em;">三种方式在同一晶振下的定时范围如下表，以 6 MHz 晶振为例，此时 $T_{cy}=2\ \mu s$。</p>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>位数</b></th><th><b>容量</b></th><th><b>最大定时</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>方式 0</td><td>13</td><td>8192</td><td>$8192\times2\ \mu s=16.384\ ms$</td><td>最大定时较短</td></tr>
+<tr><td>方式 1</td><td>16</td><td>65536</td><td>$65536\times2\ \mu s=131.072\ ms$</td><td>定时范围最大</td></tr>
+<tr><td>方式 2</td><td>8</td><td>256</td><td>$256\times2\ \mu s=512\ \mu s$</td><td>自动重装，周期恒定</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">需要更长的定时时间时，把定时器与软件计数器配合使用。定时器每溢出一次，软件计数器加 1，计满设定的次数即得到长延时。</p>
+
+<h3 style="text-indent:0;">例 1：用定时器产生方波</h3>
+
+<p style="text-indent:2em;">已知晶振频率 $f_{osc}=6\ \mathrm{MHz}$，要求在 P1.0 引脚上产生周期为 2 ms 的方波输出。</p>
+
+<p style="text-indent:2em;">方波的周期为 2 ms，半周期为 1 ms。让定时器每 1 ms 溢出一次，在中断服务程序里把 P1.0 取反，就得到所需方波。</p>
+
+<p style="text-indent:2em;">先算机器周期。$T_{cy}=12/6\ \mathrm{MHz}=2\ \mu s$。</p>
+
+<p style="text-indent:2em;">再算定时常数。方式 0 的计数位数为 13，需要 1 ms 即 500 个机器周期，</p>
+
+$$
+C=2^{13}-\frac{1\ \mathrm{ms}}{2\ \mu s}=8192-500=7692.
+$$
+
+<p style="text-indent:2em;">把 7692 写成十六进制得 1E0CH，二进制为 0001 1110 0000 1100B。方式 0 下 TH0 取高 8 位，TL0 取低 5 位，</p>
+
+$$
+\mathrm{TH0}=1111\,0000B=\mathrm{0F0H},\qquad
+\mathrm{TL0}=01100B=\mathrm{0CH}.
+$$
+
+<p style="text-indent:2em;">方式控制字要设定 T0 为定时方式 0，GATE 取 0，T1 的位保持 0，因此 TMOD 写 00H。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0000H</span>
+<span class="code-line">        AJMP MAIN</span>
+<span class="code-line">        ORG  000BH             ; T0 中断矢量</span>
+<span class="code-line">        AJMP INQP</span>
+<span class="code-line">        ORG  0030H</span>
+<span class="code-line">MAIN:   MOV  TMOD, #00H        ; 写控制字，设 T0 为定时器方式 0</span>
+<span class="code-line">        MOV  TH0,  #0F0H       ; 写定时常数，定时 1 ms</span>
+<span class="code-line">        MOV  TL0,  #0CH</span>
+<span class="code-line">        SETB ET0               ; 允许 T0 中断</span>
+<span class="code-line">        SETB EA                ; 开放 CPU 中断</span>
+<span class="code-line">        SETB TR0               ; 启动 T0</span>
+<span class="code-line">        SJMP $                 ; 等待定时中断</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">        ORG  0100H             ; T0 中断服务程序</span>
+<span class="code-line">INQP:   MOV  TH0, #0F0H        ; 重写定时常数</span>
+<span class="code-line">        MOV  TL0, #0CH</span>
+<span class="code-line">        CPL  P1.0              ; P1.0 取反输出</span>
+<span class="code-line">        RETI                   ; 中断返回</span></code></div>
+
+<p style="text-indent:2em;">程序的结构是标准的初始化加中断服务。需要重装初值的原因是方式 0 没有自动重装功能，溢出后计数器已经回零，不重装就会得到错误的定时周期。</p>
+
+<p style="text-indent:2em;">每次溢出取反一次，两次溢出构成一个完整的方波周期，因此输出周期为 2 ms，与要求一致。</p>
+
+<h3 style="text-indent:0;">例 2：用计数器统计盒数</h3>
+
+<p style="text-indent:2em;">流水线上一个包装是 12 盒，要求每经过 12 盒产生一个动作。</p>
+
+<p style="text-indent:2em;">每盒经过光电传感器后产生一个脉冲信号，把这个信号接到 T0 引脚，用 T0 的方式 0 作计数，计满 12 个数后从 P1.0 输出一个正脉冲。</p>
+
+<p style="text-indent:2em;">计数常数按 13 位容量计算，</p>
+
+$$
+C=2^{13}-12=8180=\mathrm{1FF4H}.
+$$
+
+<p style="text-indent:2em;">二进制为 0001 1111 1111 0100B，取高 8 位与低 5 位得</p>
+
+$$
+\mathrm{TH0}=\mathrm{0FFH},\qquad \mathrm{TL0}=\mathrm{14H}.
+$$
+
+<p style="text-indent:2em;">方式控制字要设定 T0 为计数方式 0，即 C/T 位取 1，其余位取 0，因此 TMOD 写 04H。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  0000H</span>
+<span class="code-line">        AJMP MAIN</span>
+<span class="code-line">        ORG  000BH             ; T0 中断矢量</span>
+<span class="code-line">        AJMP INQP</span>
+<span class="code-line">        ORG  0030H</span>
+<span class="code-line">MAIN:   MOV  TMOD, #04H        ; 写控制字，设 T0 为计数器方式 0</span>
+<span class="code-line">        MOV  TH0,  #0FFH       ; 写计数常数，计 12 个数</span>
+<span class="code-line">        MOV  TL0,  #14H</span>
+<span class="code-line">        SETB ET0               ; 允许 T0 中断</span>
+<span class="code-line">        SETB EA                ; 开放 CPU 中断</span>
+<span class="code-line">        SETB TR0               ; 启动 T0</span>
+<span class="code-line">        CLR  P1.0              ; P1.0 置低电平</span>
+<span class="code-line">        SJMP $                 ; 等待计数中断</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">        ORG  0100H             ; T0 中断服务程序</span>
+<span class="code-line">INQP:   MOV  TH0, #0FFH        ; 重写计数常数</span>
+<span class="code-line">        MOV  TL0, #14H</span>
+<span class="code-line">        SETB P1.0              ; 输出正脉冲</span>
+<span class="code-line">        CLR  P1.0</span>
+<span class="code-line">        RETI                   ; 中断返回</span></code></div>
+
+<p style="text-indent:2em;">服务程序中的 <code>SETB P1.0</code> 与 <code>CLR P1.0</code> 两条指令产生的正脉冲很窄，宽度约为一个机器周期。若执行机构需要较宽的脉冲，应当在这两条指令之间插入软件延时，或把 P1.0 的置位与复位分到两次计数中断里完成。</p>
+
+<h3 style="text-indent:0;">其它应用</h3>
+
+<h4 style="text-indent:0;">用定时器扩充外部中断源</h4>
+
+<p style="text-indent:2em;">把定时器设为计数方式，外部信号接到 T0 或 T1 引脚，计一个数就溢出，溢出中断相当于一个外部中断源。这样每用掉一个定时器就可增加一个中断源，具体做法见第 5 章的外中断源扩展方法。</p>
+
+<p style="text-indent:2em;">这种方式与第 5 章的 OC 门线或法相比，优点是两个中断源各自有独立的中断矢量，不需要在服务程序里查询辨别。代价是占用一个定时器。</p>
+
+<h4 style="text-indent:0;">测量外部脉冲宽度</h4>
+
+<p style="text-indent:2em;">测脉冲宽度要用到 GATE 位。把 GATE 设为 1，TRx 置 1，此时计数器只在 INTx 引脚为高电平期间计数。</p>
+
+<p style="text-indent:2em;">具体过程是，在 INTx 引脚为低电平时先给计数器清零，然后等待脉冲到来。引脚变高后计数器开始计数，变低后停止计数，读出 TH 与 TL 的值，再乘以机器周期即为脉冲宽度。</p>
+
+<p style="text-indent:2em;">GATE = 1 时 INTx 引脚同时承担门控功能，不能再作普通 I/O 使用，设计电路时要留意。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>定时与计数的硬件是同一个加 1 计数器，区别只在脉冲来源，由 TMOD 中的 C/T 位切换。</li>
+<li>n 位计数器的容量为 $2^{n}$，溢出时置位 TF 标志。任意定时与计数都靠预置数实现。</li>
+<li>51 单片机有两个 16 位定时器 T0 和 T1，各由 TH 与 TL 两个 8 位寄存器组成。</li>
+<li>TMOD 地址 89H，不可位寻址，高四位控制 T1，低四位控制 T0。TCON 地址 88H，可位寻址，TR 位控制运行，TF 位作溢出标志。</li>
+<li>四种工作方式中，方式 0 为 13 位，方式 1 为 16 位，方式 2 为 8 位自动重装，方式 3 只用于 T0 且拆成两个 8 位。</li>
+<li>常用方式 1，定时范围最大但需软件重装初值。方式 2 自动重装，定时周期恒定，适合脉冲信号发生器。</li>
+<li>启动条件为 $(\mathrm{TR}x=1)\ \mathrm{AND}\ (\mathrm{GATE}=0\ \mathrm{OR}\ \mathrm{INT}x=1)$。GATE = 1 时可用于测量脉冲宽度。</li>
+<li>计数方式下最高计数频率为 $f_{osc}/24$，超过就漏计。</li>
+<li>定时常数 $C=2^{n}-t/T_{cy}$，计数常数 $C=2^{n}-N$，其中 $T_{cy}=12/f_{osc}$。</li>
+<li>初始化程序分五步，写控制字、送初值、开中断、启动计数、等待溢出。等待可用查询法或中断法，查询法用 <code>JBC</code> 兼作清标志。</li>
+</ol>
+
+</div>

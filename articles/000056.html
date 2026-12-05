@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="序列表示与典型序列、基本运算、抽样率转换（上/下抽样）、卷积与LCCDE差分方程">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数字信号处理学习笔记（二）：离散时间信号与序列">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数字信号处理学习笔记（二）：离散时间信号与序列</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（二）：离散时间信号与序列</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第二章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>掌握离散时间信号（序列）的表示与分类；</li>
+<li>掌握序列的对称性、周期性、能量/功率与可和性；</li>
+<li>熟练进行序列运算与抽样率转换；</li>
+<li>掌握离散卷积（线性/循环）及其计算方法；</li>
+<li>掌握相关运算的物理意义、定义与卷积的关系；</li>
+<li>熟悉单位冲激、阶跃、矩形窗、正弦和指数等典型序列。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">离散时间信号的表示与分类</div>
+
+<h2 style="text-indent:0;">序列的表示</h2>
+
+<p style="text-indent:2em;">对连续时间信号以<b>均匀时间间隔</b>进行采样，即产生离散时间信号（<b>序列</b>）。其自变量通常记为 $n$，取值为 $-\infty$ 到 $+\infty$ 的整数：</p>
+
+$$
+\{x[n]\},\qquad n\in\mathbb{Z}
+$$
+
+<ul>
+<li>序列中的每个成员 $x[n]$ 称为一个<b>样本</b>；</li>
+<li>$x[2n]$ 等记号<b>仅对整数 $n$ 有定义</b>，$n$ 为非整数时未定义；</li>
+<li>常用<b>波形表示法</b>、<b>列表 示法</b>等。</li>
+</ul>
+
+<p style="text-indent:2em;">例如，序列</p>
+
+$$
+\left\{x[n]\right\}
+    =\left\{\ldots,-0.2,\underset{\uparrow}{2.2},1.1,0.2,-3,7,2.9,\ldots\right\}
+$$
+
+<p style="text-indent:2em;">中，箭头所指位置对应 $n=0$，因此 $x[-1]=-0.2$，$x[0]=2.2$，$x[4]=7$。如果列表中没有箭头，通常默认最左侧的第一个样本对应 $n=0$。</p>
+
+<h2 style="text-indent:0;">序列的分类</h2>
+
+<h3 style="text-indent:0;">按长度与取值范围</h3>
+
+<ul>
+<li><b>有限长序列</b>：设下标范围 $N_1\le n\le N_2$，则长度为
+    
+
+$$
+L = N_2 - N_1 + 1
+$$</li>
+<li><b>无限长序列</b>：分为<b>右边序列</b>、<b>左边序列</b>、<b>双边序列</b>。</li>
+</ul>
+
+<h4 style="text-indent:0;">因果 / 反因果 / 非因果序列</h4>
+
+<ul>
+<li><b>因果序列</b>：$x[n]=0,\ n&lt;0$（从 $n=0$ 起向右），是右边序列的特例；</li>
+<li><b>反因果序列</b>：$x[n]=0,\ n\ge 0$（只存在于 $n&lt;0$），是左边序列的特例；</li>
+<li><b>非因果序列</b>：既不满足因果也不满足反因果，$n&lt;0$ 与 $n\ge0$ 处均可能有非零值（典型为双边序列）。</li>
+</ul>
+
+<h3 style="text-indent:0;">对称性</h3>
+
+<h4 style="text-indent:0;">实序列：偶序列与奇序列</h4>
+
+<p style="text-indent:2em;">任何<b>实序列</b>都可分解为<b>偶分量</b>与<b>奇分量</b>之和：</p>
+
+$$
+\boxed{x[n] = x_e[n] + x_o[n],\quad
+    x_e[n] = \frac{x[n]+x[-n]}{2},\quad
+    x_o[n] = \frac{x[n]-x[-n]}{2}}
+$$
+
+<h4 style="text-indent:0;">复序列：共轭对称（CS）与共轭反对称（CA）</h4>
+
+$$
+\begin{aligned}
+\text{共轭对称：}\quad & x_{cs}[n] = \frac{x[n]+x^{*}[-n]}{2},\qquad x_{cs}[n]=x_{cs}^{*}[-n] \\
+    \text{共轭反对称：}\quad & x_{ca}[n] = \frac{x[n]-x^{*}[-n]}{2},\qquad x_{ca}[n]=-x_{ca}^{*}[-n]
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">任何复序列可分解为 $x[n]=x_{cs}[n]+x_{ca}[n]$。展开可见：$x_{cs}[n]$ 的<b>实部偶对称、虚部奇对称</b>，$x_{ca}[n]$ 恰好相反；实数情形下二者退化为一般的偶对称与奇对称。对称性可用于<b>简化频域分析</b>。</p>
+
+<h4 style="text-indent:0;">分解的存在性与唯一性（验证）</h4>
+
+<p style="text-indent:2em;">偶分量满足 $x_e[-n]=x_e[n]$，奇分量满足 $x_o[-n]=-x_o[n]$，且</p>
+
+$$
+x_e[n]+x_o[n]
+    = \frac{x[n]+x[-n]}{2} + \frac{x[n]-x[-n]}{2} = x[n]
+$$
+
+<p style="text-indent:2em;">故分解存在且唯一。复数情形同理，只需把 $x[-n]$ 换成 $x^{*}[-n]$。</p>
+
+<h3 style="text-indent:0;">周期性</h3>
+
+<p style="text-indent:2em;">周期序列常记为 $\tilde{x}[n]$，满足 $x[n]=x[n+N]$，最小的正整数 $N$ 为<b>基本周期</b>。周期性与 DTFT、DFT 关系紧密。</p>
+
+<h4 style="text-indent:0;">离散正弦序列的周期性</h4>
+
+<p style="text-indent:2em;">连续正弦信号 $x(t)=A\cos(\Omega t+\Phi)$，角频率 $\Omega=2\pi f\ \mathrm{rad/s}$，<b>一定</b>是周期的。</p>
+
+<p style="text-indent:2em;">对连续正弦作等间隔采样：$\omega=\Omega T=2\pi f/F_T$，$t=nT$，得</p>
+
+$$
+x[n] = A\cos(\Omega T n+\Phi) = A\cos(\omega_0 n+\Phi)
+$$
+
+<p style="text-indent:2em;"><b>离散正弦序列不一定是周期的</b>。当且仅当</p>
+
+$$
+\boxed{\omega_0 = \frac{2\pi r}{N}\quad (r,N\ \text{为整数})}
+$$
+
+<p style="text-indent:2em;">即<b>归一化角频率为 $\pi$ 的有理倍数</b>时，才是周期序列。若采样间隔为有理数倍而角频率为无理数，则序列非周期。</p>
+
+<h4 style="text-indent:0;">周期条件的推导</h4>
+
+<p style="text-indent:2em;">要求 $x[n+N]=x[n]$，即</p>
+
+$$
+\cos\!\big(\omega_0(n+N)+\Phi\big) = \cos(\omega_0 n+\Phi)
+$$
+
+<p style="text-indent:2em;">需满足 $\omega_0 N = 2\pi m$（$m$ 为整数），故</p>
+
+$$
+\boxed{\omega_0 = \frac{2\pi m}{N}}
+$$
+
+<p style="text-indent:2em;">约分后记为 $\omega_0=2\pi r/N$（$r$、$N$ 为互质整数），对应基本周期 $N$。若 $\omega_0/(2\pi)$ 为<b>无理数</b>，则任何 $N$ 都不满足，序列<b>非周期</b>。</p>
+
+<h4 style="text-indent:0;">离散正弦的“频率”特性</h4>
+
+<ul>
+<li>连续正弦的振荡频率随周期 $T_0$ 减小而<b>单调增大</b>；</li>
+<li>离散正弦的振荡频率<b>不随归一化角频率线性增加</b>，分界点在 $\omega=\pi$：
+    
+
+$$
+\omega\approx \pi\ \Rightarrow\ \text{高频},\qquad \omega\approx 2k\pi\ \Rightarrow\ \text{低频}
+$$</li>
+<li>当 $\omega_2=\omega_1+2k\pi$ 且初始相位、幅度一致时，两个序列<b>完全相同</b>。</li>
+</ul>
+
+<h4 style="text-indent:0;">序列和与积的周期</h4>
+
+<p style="text-indent:2em;">设 $N_A$、$N_B$ 分别为两序列的基本周期，则其<b>和</b>的基本周期为</p>
+
+$$
+N = \operatorname{lcm}(N_A,\ N_B)
+$$
+
+<p style="text-indent:2em;">乘积的周期也按此考虑（需具体分析）。</p>
+
+<h3 style="text-indent:0;">能量与功率</h3>
+
+<ul>
+<li><b>能量信号</b>：有限长序列，或总能量有限的无限长序列；</li>
+<li><b>功率信号</b>：周期序列等，具有非零有限平均功率的非周期序列。</li>
+</ul>
+
+<p style="text-indent:2em;">能量与平均功率（周期信号在一个周期内取平均）：</p>
+
+$$
+\begin{aligned}
+E &= \sum_{n=-\infty}^{\infty}\left|x[n]\right|^2 \\
+    P &= \lim_{N\to\infty}\frac{1}{2N+1}\sum_{n=-N}^{N}\left|x[n]\right|^2
+    \qquad(\text{非周期})\\
+    P &= \frac{1}{N}\sum_{n=0}^{N-1}\left|x[n]\right|^2
+    \qquad(\text{周期，}N\text{ 为周期})
+\end{aligned}
+$$
+
+<h3 style="text-indent:0;">有界性与可和性</h3>
+
+<ul>
+<li><b>有界序列</b>：存在常数 $B$ 使 $\left|x[n]\right|\le B&lt;\infty$ 对所有 $n$ 成立；</li>
+<li><b>绝对可和序列</b>：$\sum_{n}\left|x[n]\right|&lt;\infty$（是 DTFT 存在、系统稳定的充分条件）；</li>
+<li><b>平方可和序列</b>：$\sum_{n}\left|x[n]\right|^2&lt;\infty$（即有限能量）。</li>
+</ul>
+
+<p style="text-indent:2em;"><b>相互关系</b>：绝对可和 $\Rightarrow$ 平方可和（因为绝对可和蕴含 $x[n]$ 有界）；反之不成立，例如 $x[n]=\frac{1}{n}\ (n\ge1)$ 平方可和但非绝对可和。平方可和 $\Leftrightarrow$ 有限能量。</p>
+
+<p style="text-indent:2em;"><b>证明（绝对可和 $\Rightarrow$ 平方可和）</b>：若 $\sum_n|x[n]|&lt;\infty$，则 $x[n]\to 0$，故有界，存在 $B$ 使 $|x[n]|\le B$。于是</p>
+
+$$
+\sum_n |x[n]|^2 = \sum_n |x[n]|\cdot|x[n]| \le B\sum_n |x[n]| &lt; \infty
+$$
+
+<p style="text-indent:2em;">反之不成立：$x[n]=1/n\ (n\ge1)$ 满足 $\sum 1/n^2&lt;\infty$ 但 $\sum 1/n=\infty$。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">序列的运算与卷积</div>
+
+<h2 style="text-indent:0;">基本运算</h2>
+
+<ul>
+<li><b>相加</b>、<b>相乘</b>（含乘以常数）；</li>
+<li><b>乘积/调制</b>：乘以一般信号，例如<b>加窗</b>运算；</li>
+<li><b>时移</b>：$x[n-n_0]$，对应变换域乘 $z^{-n_0}$（前移乘 $z^{n_0}$）；</li>
+<li><b>特殊运算</b>：节点运算、补零、时间反转/折叠；</li>
+<li><b>有限长序列运算</b>：可用循环卷积与 DFT 处理。注意<b>循环时间反转不是有限长序列运算</b>（时间范围变了），但可对序列周期延拓、取模，保持有限长，从而处理循环平移。</li>
+</ul>
+
+<h2 style="text-indent:0;">抽样率转换</h2>
+
+<p style="text-indent:2em;">定义抽样率转换比</p>
+
+$$
+R = \frac{F'_T}{F_T}
+$$
+
+<ul>
+<li>$R&gt;1$：<b>内插 / 上采样</b>（up-sampling）；</li>
+<li>$R&lt;1$：<b>抽取 / 下采样</b>（down-sampling）。</li>
+</ul>
+
+<p style="text-indent:2em;">注意与拟合不同：<b>上采样新插入的点直接取 0</b>；下采样保留被采样点的值、其余置 0。例如 $y[n]=x[3n]$ 为下抽样。</p>
+
+<h2 style="text-indent:0;">卷积</h2>
+
+<h3 style="text-indent:0;">卷积和的推导（LTI 出发）</h3>
+
+<p style="text-indent:2em;">任意序列可分解为单位采样的平移叠加：</p>
+
+$$
+x[n] = \sum_{k=-\infty}^{\infty}x[k]\,\delta[n-k]
+$$
+
+<p style="text-indent:2em;">设系统为 LTI，单位冲激响应为 $h[n]$（即 $\delta[n]\to h[n]$）。由<b>时不变性</b> $\delta[n-k]\to h[n-k]$，再由<b>线性（叠加性）</b>把各分量响应的加权和相加，得</p>
+
+$$
+\boxed{y[n] = \sum_{k=-\infty}^{\infty}x[k]\,h[n-k] = x[n]\ast h[n]}
+$$
+
+<p style="text-indent:2em;">这就是卷积和的由来——<b>LTI 系统对任意输入的响应完全由 $h[n]$ 决定</b>。</p>
+
+<h3 style="text-indent:0;">卷积的性质</h3>
+
+<ul>
+<li><b>交换律</b>：$x[n]\ast h[n] = h[n]\ast x[n]$；</li>
+<li><b>结合律</b>：$(x\ast h_1)\ast h_2 = x\ast(h_1\ast h_2)$，对应系统级联；</li>
+<li><b>分配律</b>：$x\ast(h_1+h_2) = x\ast h_1 + x\ast h_2$，对应系统并联；</li>
+<li><b>与单位采样</b>：$x[n]\ast\delta[n]=x[n]$，$x[n]\ast\delta[n-n_0]=x[n-n_0]$。</li>
+</ul>
+
+<h3 style="text-indent:0;">卷积的时移、累加与差分性质</h3>
+
+<p style="text-indent:2em;">与单位冲激序列卷积只产生平移，不改变波形形状。</p>
+
+$$
+\begin{aligned}
+x[n]\ast\delta[n]&=x[n]\\
+    x[n]\ast\delta[n-n_0]&=x[n-n_0]
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">两个序列各自平移后，卷积结果的平移量等于两个平移量之和。</p>
+
+$$
+x[n-n_1]\ast h[n-n_2]=y[n-n_1-n_2],\qquad y[n]=x[n]\ast h[n]
+$$
+
+<p style="text-indent:2em;">卷积与累加、差分可以交换次序。设 $y[n]=x[n]\ast h[n]$，则</p>
+
+$$
+\begin{aligned}
+\sum_{m=-\infty}^{n}y[m]&=\left(\sum_{m=-\infty}^{n}x[m]\right)\ast h[n]\\
+    y[n]-y[n-1]&=\left(x[n]-x[n-1]\right)\ast h[n]
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">第一式说明累加器放在卷积之前或之后结果相同，第二式说明差分器同样可以与卷积交换次序。把 $u[n]$ 看成累加系统的冲激响应，第一式也可以写成 $y[n]\ast u[n]=x[n]\ast h[n]\ast u[n]$。</p>
+
+<h3 style="text-indent:0;">长度关系</h3>
+
+<p style="text-indent:2em;">设 $x[n]$ 长度范围为 $[N_1,N_2]$、$h[n]$ 为 $[M_1,M_2]$，则卷积结果的长度为</p>
+
+$$
+L = N + M - 1
+$$
+
+<p style="text-indent:2em;">其中 $N=N_2-N_1+1$，$M=M_2-M_1+1$。</p>
+
+<h3 style="text-indent:0;">索引对齐与卷积起始时刻</h3>
+
+<p style="text-indent:2em;">课件课堂练习（课件第 73 页，PDF 第 98 页）给出两个序列，波形图横轴上的短刻度线标出了每个样本的时间下标：</p>
+
+$$
+x_1:\quad x_1[0]=1,\quad x_1[1]=2,\quad x_1[2]=2
+    \qquad
+    x_2:\quad x_2[-1]=2,\quad x_2[0]=1
+$$
+
+<p style="text-indent:2em;">$x_1[n]$ 的首样本落在 $n=0$，$x_2[n]$ 的首样本落在 $n=-1$，两个序列的起始下标并不相同。线性卷积结果的起始下标等于两个序列起始下标之和</p>
+
+$$
+\boxed{n_{\min}=N_1+M_1=0+(-1)=-1}
+$$
+
+<p style="text-indent:2em;">因此课件答案 $\{2,5,6,2\}$ 的时间索引是 $n=-1,0,1,2$：</p>
+
+$$
+\boxed{
+    \begin{array}{c|cccc}
+    n & -1 & 0 & 1 & 2\\
+    \hline
+    y[n] & 2 & 5 & 6 & 2
+    \end{array}
+    }
+$$
+
+<p style="text-indent:2em;">写成逐点形式是</p>
+
+$$
+y[-1]=2,\qquad y[0]=5,\qquad y[1]=6,\qquad y[2]=2
+$$
+
+<p style="text-indent:2em;">验证 $n=0$ 的值，代入卷积和 $y[0]=\sum_k x_1[k]x_2[-k]$：</p>
+
+$$
+y[0]=x_1[0]x_2[0]+x_1[1]x_2[-1]
+    =1\cdot 1+2\cdot 2=5
+$$
+
+<p style="text-indent:2em;">课件右下角的脉冲图把 5 画在 $n=0$ 的竖轴上，把最大的 6 画在 $n=1$ 处，与上式一致。课件表上的“0 时刻”箭头正指向 5 所在的那一列，与计算结果也一致。</p>
+
+<p style="text-indent:2em;">这里有一个容易踩的坑。如果忽略图上的刻度，把两个序列都当成从 $n=0$ 开始的列表，也就是让 $x_1=\{1,2,2\}$ 与 $x_2=\{2,1\}$ 的首元素都对应 $n=0$，卷积结果会整体左移一格，$n=0$ 处的值变成 2。本题课件图里 $x_1$ 从 $n=0$ 开始，$x_2$ 从 $n=-1$ 开始，两者相差一格，所以 $n=0$ 处是 5。答题时必须以题目给出的时间刻度为准，不能默认所有序列都从零开始。</p>
+
+<p style="text-indent:2em;">读竖式乘法表的方法是看列对齐。$2\times x_1$ 的乘积为 $2,4,4$，系数 2 取自 $x_2[-1]$，三列分别对应 $n=-1,0,1$；$1\times x_1$ 的乘积为 $1,2,2$，三列分别对应 $n=0,1,2$。逐列相加得到 $2,5,6,2$，5 所在的第二列就是 $n=0$，6 所在的第三列是 $n=1$。判断列号的依据是第一列等于两个序列起始下标之和，这里是 $0+(-1)=-1$。</p>
+
+<h4 style="text-indent:0;">列表法逐列算一遍</h4>
+
+<p style="text-indent:2em;">取 $x_1=\{1,2,2\}$（首样本 $n=0$）作为被乘序列，用 $x_2=\{2,1\}$（首样本 $n=-1$）的每个系数分别乘一遍。表中前两行是原始序列，后两行是部分积，最后一行逐列相加：</p>
+
+$$
+\begin{array}{c|cccc}
+    n & -1 & 0 & 1 & 2\\
+    \hline
+    x_1[n] & & 1 & 2 & 2\\
+    x_2[n] & 2 & 1 & & \\
+    2x_1[n] & 2 & 4 & 4 & \\
+    1\cdot x_1[n-1] & & 1 & 2 & 2\\
+    \hline
+    y[n] & 2 & 5 & 6 & 2
+    \end{array}
+$$
+
+<p style="text-indent:2em;">每个部分积行的第一列由该行系数的下标与 $x_1$ 首样本下标相加得到。系数 2 取自 $x_2[-1]$，所以 $2x_1$ 这一行从 $n=0+(-1)=-1$ 开始；系数 1 取自 $x_2[0]$，所以 $1\cdot x_1[n-1]$ 这一行右移一列，从 $n=0$ 开始。逐列相加，$n=0$ 那一列是 $4+1=5$，$n=1$ 那一列是 $4+2=6$。</p>
+
+<p style="text-indent:2em;">如果改用补零后的列表 $x_1=[0,1,2,2]$ 与 $x_2=[2,1,0,0]$，两个列表的首元素都落在 $n=-1$，结果的第一列就是 $(-1)+(-1)=-2$：</p>
+
+$$
+\begin{array}{c|ccccc}
+    n & -2 & -1 & 0 & 1 & 2\\
+    \hline
+    2x_1[n] & 0 & 2 & 4 & 4 & \\
+    1\cdot x_1[n-1] & & 0 & 1 & 2 & 2\\
+    \hline
+    y[n] & 0 & 2 & 5 & 6 & 2
+    \end{array}
+$$
+
+<p style="text-indent:2em;">补零只是把表格往左加了一列，前导零落在 $n=-2$，5 仍然在 $n=0$ 那一列。两种写法给出的结果序列相同，都是 $2,5,6,2$ 在 $n=-1,0,1,2$ 上。</p>
+
+<p style="text-indent:2em;">课件上只写四个数，是因为它用的是未补零的两个序列，$x_1$ 长 3 点、$x_2$ 长 2 点，结果长度 $3+2-1=4$。给 $x_1$ 前面补一个零以后它变成 4 点序列，结果就会在最左边多出一个零，总数变成 $4+4-1=7$ 个，去掉首尾零后仍然只剩 $2,5,6,2$ 这四个有效值。补的那个零只影响表格宽度，不产生新的有效样本。</p>
+
+<h3 style="text-indent:0;">前导零属于哪个下标</h3>
+
+<p style="text-indent:2em;">补在序列前面的零属于序列首样本下标的前一格，它不改变原序列的首样本下标。</p>
+
+<p style="text-indent:2em;">课件第 68 页（PDF 第 92 页）的列表法把 $x[n]=\{1,2,0,1\}$ 写成</p>
+
+$$
+\begin{array}{c|ccccc}
+    n & -1 & 0 & 1 & 2 & 3\\
+    \hline
+    x[n] & 0 & 1 & 2 & 0 & 1
+    \end{array}
+$$
+
+<p style="text-indent:2em;">这里 $x[n]$ 的首样本在 $n=0$，补上的零落在 $n=-1$，所以这张表是第一位对应 $n=-1$，第二位才对应 $n=0$。</p>
+
+<p style="text-indent:2em;">上面课堂练习的两个序列首样本下标不同，补零的位置也不同。$x_1[n]$ 的首样本在 $n=0$，补零落在 $n=-1$</p>
+
+$$
+x_1[-1]=0,\quad x_1[0]=1,\quad x_1[1]=2,\quad x_1[2]=2
+$$
+
+<p style="text-indent:2em;">$x_2[n]$ 的首样本已经在 $n=-1$，按列表法写成四点序列时不补零，只在右侧补零</p>
+
+$$
+x_2[-1]=2,\quad x_2[0]=1,\quad x_2[1]=0,\quad x_2[2]=0
+$$
+
+<p style="text-indent:2em;">这两个列表对应 MATLAB 中的 $[0,1,2,2]$ 与 $[2,1,0,0]$，两者的首元素都落在 $n=-1$。卷积结果的起始下标为 $(-1)+(-1)=-2$，逐点计算得到</p>
+
+$$
+\begin{array}{c|ccccccc}
+    n & -2 & -1 & 0 & 1 & 2 & 3 & 4\\
+    \hline
+    y[n] & 0 & 2 & 5 & 6 & 2 & 0 & 0
+    \end{array}
+$$
+
+<p style="text-indent:2em;">前导零在 $n=-2$，它来自 $x_1$ 的补零；$n=-1$ 处是 2，$n=0$ 处是 5，$n=1$ 处是 6，$n=2$ 处是 2。去掉前导零后写成 $\{2,5,6,2\}$，下标仍然是 $n=-1,0,1,2$，不能把 $\{2,5,6,2\}$ 当成从 $n=0$ 开始重新编号。</p>
+
+<p style="text-indent:2em;">判断卷积结果的步骤固定为两步。第一步看两个序列各自的首样本下标，第二步用</p>
+
+$$
+n_{\min}=N_1+M_1,\qquad
+    n_{\max}=N_2+M_2
+$$
+
+<p style="text-indent:2em;">确定结果区间。列表书写时可以去掉首尾的零，但时间索引不能重新从零开始。</p>
+
+<h3 style="text-indent:0;">线性卷积与循环卷积</h3>
+
+<ul>
+<li><b>线性卷积</b>：常规卷积和；</li>
+<li><b>循环卷积</b>：需要<b>圆周时间反转</b>与<b>圆周平移</b>，与 DFT 对应；补零到 $N\ge N+M-1$ 可使其退化为线性卷积。</li>
+</ul>
+
+<h3 style="text-indent:0;">计算方法</h3>
+
+<ol>
+<li><b>定义法</b>：直接代入卷积和；</li>
+<li><b>图解法</b>：反褶、移位、相乘、求和；</li>
+<li><b>列表法</b>：把 $h$ 的每个值乘以移位的 $x$，逐行相加。</li>
+</ol>
+
+<h3 style="text-indent:0;">卷积的矩阵形式</h3>
+
+<p style="text-indent:2em;">有限长序列的卷积可以写成矩阵乘法。设</p>
+
+$$
+x=[x[0],x[1],\ldots,x[N-1]]^T,\qquad
+    h=[h[0],h[1],\ldots,h[M-1]]^T
+$$
+
+<p style="text-indent:2em;">则线性卷积结果 $y$ 可以表示为</p>
+
+$$
+\boxed{y=\mathcal{T}(x)h}
+$$
+
+<p style="text-indent:2em;">其中 $\mathcal{T}(x)$ 是由 $x$ 构成的 Toeplitz 矩阵。矩阵形式便于把卷积转化为线性代数运算，也便于说明卷积的线性性质。</p>
+
+<h3 style="text-indent:0;">卷积定理与快速卷积</h3>
+
+<p style="text-indent:2em;">时域卷积对应变换域相乘。</p>
+
+$$
+y[n]=x[n]\ast h[n]
+    \quad\Longleftrightarrow\quad
+    Y(e^{\mathrm{j}\omega})=X(e^{\mathrm{j}\omega})H(e^{\mathrm{j}\omega})
+$$
+
+<p style="text-indent:2em;">用 $z$ 变换写成</p>
+
+$$
+Y(z)=X(z)H(z),\qquad \text{收敛域至少包含}\ \mathrm{ROC}_x\cap\mathrm{ROC}_h
+$$
+
+<p style="text-indent:2em;">该式说明 LTI 系统在频域对输入做复数加权，幅度乘以 $\left|H(e^{\mathrm{j}\omega})\right|$，相位加上 $\angle H(e^{\mathrm{j}\omega})$。比较输入输出频谱可以直接读出系统对不同频率分量的增益和相移。</p>
+
+<p style="text-indent:2em;">用 DFT 计算卷积时要注意循环卷积与线性卷积的区别。设 $x[n]$ 长度为 $N_x$，$h[n]$ 长度为 $N_h$，取 $N$ 点 DFT 相乘后反变换，得到的是循环卷积</p>
+
+$$
+y_c[n]=\sum_{m=-\infty}^{+\infty}y[n+mN]
+$$
+
+<p style="text-indent:2em;">即线性卷积结果以 $N$ 为周期叠加，产生时域混叠。只要点数据满足</p>
+
+$$
+\boxed{N\ge N_x+N_h-1}
+$$
+
+<p style="text-indent:2em;">就有 $y_c[n]=y[n]$，此时循环卷积退化为线性卷积。用 FFT 计算卷积的运算量为 $O(N\log N)$，直接做卷积的运算量为 $O(N_xN_h)$，序列较长时差距十分明显。</p>
+
+<h3 style="text-indent:0;">卷积的应用</h3>
+
+<p style="text-indent:2em;">卷积描述 LTI 系统对输入序列的作用。系统冲激响应 $h[n]$ 完全决定系统的输入输出关系。图像处理中的卷积核、通信中的信道卷积、回波消除和快速卷积计算都可以用卷积和描述。</p>
+
+<p style="text-indent:2em;">机器学习中的卷积神经网络通常直接对输入和卷积核做互相关运算，并不先把卷积核反转。因此深度学习文献中的卷积操作与严格数学定义下的卷积在时间反转步骤上存在差异。</p>
+
+<h4 style="text-indent:0;">混响滤波器（课件算例）</h4>
+
+<p style="text-indent:2em;">回声可以看成原始声音经过延迟与衰减后的叠加。设延迟 $R$ 个采样点、衰减系数为 $\alpha$，则</p>
+
+$$
+y[n]=x[n]+\alpha x[n-R]
+$$
+
+<p style="text-indent:2em;">取冲激响应</p>
+
+$$
+h[n]=\delta[n]+\alpha\delta[n-R]
+$$
+
+<p style="text-indent:2em;">则 $y[n]=x[n]\ast h[n]$。多路径回声把上式推广为</p>
+
+$$
+y[n]=x[n]+\alpha_1x[n-R_1]+\alpha_2x[n-R_2]+\cdots+\alpha_kx[n-R_k],
+    \qquad h[n]=\delta[n]+\sum_{i=1}^{k}\alpha_i\delta[n-R_i]
+$$
+
+<p style="text-indent:2em;">MATLAB 实现只要构造 $h$ 再做一次卷积：</p>
+
+<div class="code-holder"><code><span class="code-line">h = zeros(12000,1);</span>
+<span class="code-line">h(1) = 1;             </span>
+<span class="code-line">h(10000) = 0.8;       </span>
+<span class="code-line">h(end) = 0.1;         </span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">[x, fs] = audioread('music.mp3');</span>
+<span class="code-line">y = conv(x(:,1), h);  </span>
+<span class="code-line">soundsc(y, fs);</span></code></div>
+
+<p style="text-indent:2em;">这个例子说明冲激响应 $h[n]$ 一旦确定，系统对任何输入的响应都通过卷积给出，回声消除和信道均衡因此都可以在卷积模型下讨论。</p>
+
+<h4 style="text-indent:0;">列表法算例</h4>
+
+<p style="text-indent:2em;">设 $x[n]=\{1,2,0,1\}$（$n=0,1,2,3$），$h[n]=\{2,2,1,1\}$（$n=0,1,2,3$），则</p>
+
+$$
+\begin{aligned}
+h[0]\cdot x &: \ \{2,4,0,2,0,0,0\}\\
+    h[1]\cdot x[n-1] &: \ \{0,2,4,0,2,0,0\}\\
+    h[2]\cdot x[n-2] &: \ \{0,0,1,2,0,1,0\}\\
+    h[3]\cdot x[n-3] &: \ \{0,0,0,1,2,0,1\}
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">逐列相加得</p>
+
+$$
+\boxed{y[n] = \{2,\ 6,\ 5,\ 5,\ 4,\ 1,\ 1\}}
+$$
+
+<h2 style="text-indent:0;">相关</h2>
+
+<h3 style="text-indent:0;">相关的物理意义</h3>
+
+<p style="text-indent:2em;">相关运算用于度量两个序列的相似程度。定义中固定一个序列作为参考序列，另一个序列作为目标序列，目标序列平移 $\ell$ 个样本后与参考序列逐点相乘再求和，参数 $\ell$ 称为<b>时滞</b>。互相关序列 $r_{xy}[\ell]$ 表示固定参考序列 $x[n]$，令目标序列 $y[n]$ 相对移动 $\ell$ 个样本后所得的内积。</p>
+
+<p style="text-indent:2em;">时滞为零时相关退化为向量内积</p>
+
+$$
+r_{xy}[0]=\sum_{n}x[n]y[n]=\mathbf{x}^{\mathrm{T}}\mathbf{y}
+$$
+
+<p style="text-indent:2em;">内积越大说明两个波形在对齐时越相似。相关运算把内积在所有可能的平移量上计算一遍，因此可以判断两个波形是否来自同一个源，以及它们之间相差多少个样本。</p>
+
+<p style="text-indent:2em;">相关在雷达回波检测、GPS 时延估计、同步和信号分类中使用广泛。若接收信号是发送信号的延迟和衰减版本，互相关序列会在延迟对应的时滞处出现峰值，峰值位置直接给出时延估计，峰值高度反映两个波形的相似程度与信号功率。</p>
+
+<h3 style="text-indent:0;">实数序列的互相关</h3>
+
+<p style="text-indent:2em;">实数能量序列 $x[n]$ 和 $y[n]$ 的互相关定义为</p>
+
+$$
+\boxed{
+    r_{xy}[\ell]=\sum_{n=-\infty}^{+\infty}x[n]y[n-\ell],
+    \qquad \ell=0,\pm1,\pm2,\ldots
+    }
+$$
+
+<p style="text-indent:2em;">下标顺序表示 $x[n]$ 是参考序列，时间位置固定，$y[n]$ 是目标序列，相对参考序列平移。交换参考序列和目标序列后</p>
+
+$$
+r_{yx}[\ell]=\sum_{n=-\infty}^{+\infty}y[n]x[n-\ell]=r_{xy}[-\ell]
+$$
+
+<p style="text-indent:2em;">推导时把求和变量整体替换即可。上式说明互相关不满足交换律，而满足时间反转关系，这是相关与卷积在代数性质上的主要差别。</p>
+
+<p style="text-indent:2em;">互相关序列有界。由 Cauchy–Schwarz 不等式</p>
+
+$$
+\left|r_{xy}[\ell]\right|^2
+    =\left|\sum_{n}x[n]y[n-\ell]\right|^2
+    \le\left(\sum_{n}x^2[n]\right)\left(\sum_{n}y^2[n-\ell]\right)
+    =E_xE_y
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+\boxed{\left|r_{xy}[\ell]\right|\le\sqrt{E_xE_y}}
+$$
+
+<p style="text-indent:2em;">把互相关除以两个序列能量的平方根，得到归一化互相关系数</p>
+
+$$
+\boxed{
+    \rho_{xy}[\ell]=\frac{r_{xy}[\ell]}{\sqrt{r_{xx}[0]\,r_{yy}[0]}},
+    \qquad \left|\rho_{xy}[\ell]\right|\le1
+    }
+$$
+
+<p style="text-indent:2em;">$\left|\rho_{xy}[\ell]\right|=1$ 表示两个序列在该时滞下的波形完全成比例，$\rho_{xy}[\ell]=0$ 表示在该时滞下正交。比较长度不同或功率不同的信号时必须使用归一化相关系数，直接使用 $r_{xy}[\ell]$ 会被信号能量的大小影响。</p>
+
+<h3 style="text-indent:0;">实数序列的自相关</h3>
+
+<p style="text-indent:2em;">令 $y[n]=x[n]$ 得到自相关</p>
+
+$$
+\boxed{
+    r_{xx}[\ell]=\sum_{n=-\infty}^{+\infty}x[n]x[n-\ell]
+    }
+$$
+
+<p style="text-indent:2em;">实序列的自相关是偶序列</p>
+
+$$
+r_{xx}[\ell]=r_{xx}[-\ell]
+$$
+
+<p style="text-indent:2em;">零时滞处的值等于序列能量</p>
+
+$$
+\boxed{r_{xx}[0]=\sum_{n=-\infty}^{+\infty}x^2[n]=E_x}
+$$
+
+<p style="text-indent:2em;">自相关在零时滞处达到最大振幅</p>
+
+$$
+\boxed{\left|r_{xx}[\ell]\right|\le r_{xx}[0]}
+$$
+
+<p style="text-indent:2em;">证明与互相关相同，在 Cauchy–Schwarz 不等式中取 $y[n]=x[n]$ 即可。零时滞时序列与自身完全重合，相似程度最高，所以 $r_{xx}[0]$ 是最大值，这一性质是相关检测和匹配滤波能够工作的基础。</p>
+
+<p style="text-indent:2em;">两个常用结果。长度为 $N$ 的矩形窗序列 $x[n]=1,\ 0\le n\le N-1$ 的自相关是三角序列</p>
+
+$$
+r_{xx}[\ell]=
+    \begin{cases}
+    N-\left|\ell\right|, & \left|\ell\right|\le N-1\\
+    0, & \left|\ell\right|\ge N
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">这个结果也可以由 $x[n]\ast x[-n]$ 得到，与两个矩形序列卷积得到三角波一致。指数序列 $x[n]=a^nu[n]$ 且 $0&lt;a&lt;1$ 的自相关为</p>
+
+$$
+r_{xx}[\ell]=\sum_{n}x[n]x[n-\ell]=\frac{a^{\left|\ell\right|}}{1-a^2}
+$$
+
+<p style="text-indent:2em;">序列本身不是偶序列，而自相关是偶序列，说明自相关只保留波形在不同时移下的相关性，不保留波形的绝对位置信息。</p>
+
+<h3 style="text-indent:0;">复数序列的互相关与自相关</h3>
+
+<p style="text-indent:2em;">复能量序列的互相关需要在目标序列上取共轭</p>
+
+$$
+\boxed{
+    r_{xy}[\ell]=\sum_{n=-\infty}^{+\infty}x[n]y^*[n-\ell],
+    \qquad \ell\in\mathbb{Z}
+    }
+$$
+
+<p style="text-indent:2em;">不取共轭时零时滞自相关为 $\sum_nx^2[n]$，对复数序列是一个复数，不能表示能量。取共轭后</p>
+
+$$
+r_{xx}[0]=\sum_{n=-\infty}^{+\infty}x[n]x^*[n]=\sum_{n}\left|x[n]\right|^2=E_x
+$$
+
+<p style="text-indent:2em;">是实数且非负，与实序列的能量定义一致。交换参考序列和目标序列后</p>
+
+$$
+r_{yx}[\ell]=r_{xy}^*[-\ell]
+$$
+
+<p style="text-indent:2em;">推导时先做变量替换，再对整体取共轭。互相关的界同样成立</p>
+
+$$
+\left|r_{xy}[\ell]\right|\le\sqrt{E_xE_y}
+$$
+
+<p style="text-indent:2em;">复自相关满足共轭对称性</p>
+
+$$
+\boxed{r_{xx}[\ell]=r_{xx}^*[-\ell]}
+$$
+
+<p style="text-indent:2em;">把复自相关写成实部与虚部</p>
+
+$$
+r_{xx}[\ell]=a[\ell]+\mathrm{j} b[\ell],
+    \qquad a[\ell]=a[-\ell],\quad b[\ell]=-b[-\ell]
+$$
+
+<p style="text-indent:2em;">即实部是偶序列、虚部是奇序列。由此还可以得到模 $\left|r_{xx}[\ell]\right|$ 是偶序列，相位 $\angle r_{xx}[\ell]$ 是奇函数。零时滞处同样有 $\left|r_{xx}[\ell]\right|\le r_{xx}[0]$。</p>
+
+<p style="text-indent:2em;">复指数序列 $x[n]=Ae^{\mathrm{j}\omega_0n}$ 在功率意义下的自相关为</p>
+
+$$
+r_{xx}[\ell]=A^2e^{\mathrm{j}\omega_0\ell}
+$$
+
+<p style="text-indent:2em;">代入可验证 $r_{xx}[-\ell]=A^2e^{-\mathrm{j}\omega_0\ell}=r_{xx}^*[\ell]$，与共轭对称一致。实数序列可以看成复序列的特例，此时虚部为零，共轭对称退化为偶对称。</p>
+
+<h3 style="text-indent:0;">能量信号与功率序列的相关</h3>
+
+<p style="text-indent:2em;">前面各式的求和都要求级数收敛，对应的序列是能量信号。功率序列的求和发散，相关要改用时间平均定义</p>
+
+$$
+r_{xx}[\ell]=\lim_{N\to\infty}\frac{1}{2N+1}\sum_{n=-N}^{N}x[n]x^*[n-\ell]
+$$
+
+<p style="text-indent:2em;">周期序列是功率序列，只在一个周期内平均即可</p>
+
+$$
+r_{xx}[\ell]=\frac{1}{N}\sum_{n=0}^{N-1}x[n]x^*[n-\ell]
+$$
+
+<p style="text-indent:2em;">周期序列的自相关仍然是同周期的周期序列，并且满足共轭对称和 $\left|r_{xx}[\ell]\right|\le r_{xx}[0]$。正弦序列 $x[n]=A\cos(\omega_0n)$ 的自相关为</p>
+
+$$
+r_{xx}[\ell]=\frac{A^2}{2}\cos(\omega_0\ell)
+$$
+
+<p style="text-indent:2em;">幅度信息保留在 $A^2/2$ 中，初相位信息消失。周期信号的自相关与傅里叶级数系数的关系是</p>
+
+$$
+r_{xx}[\ell]=\sum_{k}\left|c_k\right|^2e^{\mathrm{j} k\omega_0\ell}
+$$
+
+<p style="text-indent:2em;">即自相关序列的傅里叶系数等于原信号傅里叶系数模的平方，相位被去掉。</p>
+
+<h3 style="text-indent:0;">相关与卷积的关系</h3>
+
+<p style="text-indent:2em;">卷积和相关在计算形式上只差一次时间反转和一个共轭。卷积为</p>
+
+$$
+y[\ell]=\sum_{n=-\infty}^{+\infty}x[n]h[\ell-n]=x[\ell]\ast h[\ell]
+$$
+
+<p style="text-indent:2em;">相关为</p>
+
+$$
+r_{xy}[\ell]=\sum_{n=-\infty}^{+\infty}x[n]y^*[n-\ell]
+    =\sum_{n=-\infty}^{+\infty}x[n]y^*\left[-(\ell-n)\right]
+    =x[\ell]\ast y^*[-\ell]
+$$
+
+<p style="text-indent:2em;">因此，$x[n]$ 与 $y[n]$ 的相关等价于 $x[n]$ 与 $y^*[-n]$ 的卷积。若 $y[n]$ 为共轭对称序列，则 $y^*[-n]=y[n]$，此时相关与卷积的数值结果相同。</p>
+
+<h4 style="text-indent:0;">复序列下相关与卷积等价的条件</h4>
+
+<p style="text-indent:2em;">卷积与相关的差别全部集中在目标序列上。把相关写成卷积形式</p>
+
+$$
+r_{xy}[\ell]=x[\ell]\ast y^*[-\ell]
+$$
+
+<p style="text-indent:2em;">与卷积 $x[\ell]\ast y[\ell]$ 对照，两者相等当且仅当</p>
+
+$$
+\boxed{y[n]=y^*[-n]}
+$$
+
+<p style="text-indent:2em;">满足该式的序列称为<b>共轭对称序列</b>，也称为 Hermitian 序列。结论可以写成一句话：<b>当且仅当参与运算的目标序列共轭对称时，复卷积与复互相关的数值结果相同</b>。</p>
+
+<p style="text-indent:2em;">几种常见情形：</p>
+
+<ul>
+<li>$y[n]$ 为实序列时条件化简为 $y[n]=y[-n]$，即 $y[n]$ 是偶序列；</li>
+<li>取 $y[n]=x[n]$，自相关等于自卷积 $x[n]\ast x[n]$ 的条件是 $x[n]=x^*[-n]$；</li>
+<li>若 $y[n]=-y^*[-n]$（共轭反对称），则 $x[n]\ast y[n]=-r_{xy}[n]$，卷积与相关只差一个符号；</li>
+<li>复指数序列 $y[n]=e^{\mathrm{j}\omega_0n}$ 满足 $y^*[-n]=y[n]$，因为 $\cos(\omega_0n)$ 是偶序列、$\sin(\omega_0n)$ 是奇序列，所以它属于共轭对称序列，把它作为目标序列时卷积与互相关给出相同结果。</li>
+</ul>
+
+<p style="text-indent:2em;">从频域看条件更直观。卷积的频谱是 $X(e^{\mathrm{j}\omega})Y(e^{\mathrm{j}\omega})$，相关的频谱是 $X(e^{\mathrm{j}\omega})Y^*(e^{\mathrm{j}\omega})$，两者相等要求</p>
+
+$$
+Y(e^{\mathrm{j}\omega})=Y^*(e^{\mathrm{j}\omega})
+$$
+
+<p style="text-indent:2em;">即 $Y(e^{\mathrm{j}\omega})$ 是实函数。时域的共轭对称与频域的实值是一一对应的，两个判据等价。</p>
+
+<p style="text-indent:2em;">匹配滤波正好利用这个关系。接收机把滤波器冲激响应取成发送波形的共轭反褶</p>
+
+$$
+h[n]=x^*[N-1-n]
+$$
+
+<p style="text-indent:2em;">此时卷积 $x[n]\ast h[n]$ 的数值就是自相关的平移，因此可以用一个 FIR 卷积器完成相关运算，不必另外写相关程序。</p>
+
+<table>
+<thead>
+<tr><th><b>卷积</b></th><th><b>相关</b></th></tr>
+</thead>
+<tbody>
+<tr><td>满足交换律</td><td>一般不满足交换律，$r_{yx}[\ell]=r_{xy}^*[-\ell]$</td></tr>
+<tr><td>描述 LTI 系统的输入输出关系</td><td>度量两个信号的相似性</td></tr>
+<tr><td>计算形式为 $x[n]\ast h[n]$</td><td>计算形式为 $x[n]\ast y^*[-n]$</td></tr>
+<tr><td>结果长度为 $N_x+N_h-1$</td><td>结果长度为 $N_x+N_y-1$</td></tr>
+<tr><td colspan="2">联系：相关等于一个序列与另一个序列共轭反褶后的卷积。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">两者都可以用 FFT 加速，工程实现中经常把相关转成卷积后用同一段程序处理。</p>
+
+<h4 style="text-indent:0;">卷积矩阵与相关矩阵</h4>
+
+<p style="text-indent:2em;">有限长序列的卷积可以写成矩阵与向量的乘积。设 $x=\{x_0,x_1,x_2\}$，$h=\{h_0,h_1,h_2\}$，线性卷积长度为 $3+3-1=5$，写成</p>
+
+$$
+\begin{bmatrix}
+    y[0]\\ y[1]\\ y[2]\\ y[3]\\ y[4]
+    \end{bmatrix}
+    =
+    \underbrace{
+    \begin{bmatrix}
+    x_0 & 0 & 0\\
+    x_1 & x_0 & 0\\
+    x_2 & x_1 & x_0\\
+    0 & x_2 & x_1\\
+    0 & 0 & x_2
+    \end{bmatrix}
+    }_{\mathcal{T}(x)}
+    \begin{bmatrix}
+    h_0\\ h_1\\ h_2
+    \end{bmatrix}
+$$
+
+<p style="text-indent:2em;">矩阵元素是 $\mathcal{T}(x)_{mk}=x[m-k]$，同一条对角线上的元素相同，这类矩阵称为<b>Toeplitz 矩阵</b>。它的每一列是 $x$ 的一次移位，因此卷积矩阵也可以看成把 $x$ 的各个移位按列排开。</p>
+
+<p style="text-indent:2em;">相关写成矩阵形式时，矩阵由目标序列的共轭构成</p>
+
+$$
+\begin{bmatrix}
+    r_{xy}[-2]\\ r_{xy}[-1]\\ r_{xy}[0]\\ r_{xy}[1]\\ r_{xy}[2]
+    \end{bmatrix}
+    =
+    \underbrace{
+    \begin{bmatrix}
+    y_2^* & 0 & 0\\
+    y_1^* & y_2^* & 0\\
+    y_0^* & y_1^* & y_2^*\\
+    0 & y_0^* & y_1^*\\
+    0 & 0 & y_0^*
+    \end{bmatrix}
+    }_{\mathcal{C}(y)}
+    \begin{bmatrix}
+    x_0\\ x_1\\ x_2
+    \end{bmatrix}
+$$
+
+<p style="text-indent:2em;">矩阵元素是 $\mathcal{C}(y)_{\ell n}=y^*[n-\ell]$，第 $\ell$ 行对应时滞 $\ell$，第 $n$ 列对应 $x[n]$。</p>
+
+<p style="text-indent:2em;">两个矩阵的结构完全相同，都是 Toeplitz 矩阵，区别只在核序列。卷积用 $h[n]$，相关用 $y^*[-n]$，因此</p>
+
+$$
+\boxed{\mathcal{C}(y)=\mathcal{T}\left(y^*[-n]\right)}
+$$
+
+<p style="text-indent:2em;">这就是 $r_{xy}=x\ast y^*[-n]$ 的矩阵版本，与上一小节的等价条件完全对应。</p>
+
+<p style="text-indent:2em;">课件把目标序列放在矩阵中、把 $x$ 作为列向量，写成</p>
+
+$$
+\mathbf{r}_{xy}=\mathbf{Y}^*\mathbf{x},
+    \qquad
+    \mathbf{Y}=
+    \begin{bmatrix}
+    y[0] & y[1] & y[2]\\
+    y[-1] & y[0] & y[1]\\
+    y[-2] & y[-1] & y[0]
+    \end{bmatrix}
+$$
+
+<p style="text-indent:2em;">其中 $\mathbf{Y}^*$ 表示逐元素取共轭。第 $\ell$ 行对应时滞 $\ell$，元素同样是 $y^*[n-\ell]$，与本节的写法一致。</p>
+
+<p style="text-indent:2em;">循环卷积对应<b>循环矩阵</b>。$N$ 点循环卷积可以写成</p>
+
+$$
+y_c=\mathcal{C}_N(x)h
+$$
+
+<p style="text-indent:2em;">其中 $\mathcal{C}_N(x)$ 的每一行是上一行的循环右移。循环矩阵可以被 DFT 矩阵对角化</p>
+
+$$
+\mathcal{C}_N(x)=W^{-1}\operatorname{diag}\left(\mathrm{DFT}\{x\}\right)W
+$$
+
+<p style="text-indent:2em;">所以循环卷积在 DFT 域等价于逐点相乘，这就是用 FFT 快速计算卷积的矩阵解释。</p>
+
+<p style="text-indent:2em;">相关可以与 LTI 系统直接联系。设系统输入为 $x[n]$，输出为 $y[n]=x[n]\ast h[n]$，则输入与输出的互相关为</p>
+
+$$
+r_{yx}[\ell]=y[\ell]\ast x^*[-\ell]
+    =\left(x[\ell]\ast h[\ell]\right)\ast x^*[-\ell]
+    =h[\ell]\ast r_{xx}[\ell]
+$$
+
+<p style="text-indent:2em;">即</p>
+
+$$
+\boxed{r_{yx}[\ell]=h[\ell]\ast r_{xx}[\ell]}
+$$
+
+<p style="text-indent:2em;">如果输入是白噪声，自相关为冲激 $r_{xx}[\ell]=\sigma_x^2\delta[\ell]$，于是</p>
+
+$$
+r_{yx}[\ell]=\sigma_x^2h[\ell]
+$$
+
+<p style="text-indent:2em;">互相关直接给出系统的冲激响应，这是用白噪声做系统辨识和信道估计的依据。</p>
+
+<h3 style="text-indent:0;">相关定理与能量谱密度</h3>
+
+<p style="text-indent:2em;">对互相关序列取 DTFT</p>
+
+$$
+R_{xy}(e^{\mathrm{j}\omega})=\sum_{\ell}r_{xy}[\ell]e^{-\mathrm{j}\omega\ell}
+    =X(e^{\mathrm{j}\omega})Y^*(e^{\mathrm{j}\omega})
+$$
+
+<p style="text-indent:2em;">对自相关序列取 DTFT</p>
+
+$$
+\boxed{R_{xx}(e^{\mathrm{j}\omega})=\left|X(e^{\mathrm{j}\omega})\right|^2\ge0}
+$$
+
+<p style="text-indent:2em;">$R_{xx}(e^{\mathrm{j}\omega})$ 称为<b>能量谱密度</b>，是非负的实偶函数。自相关序列与能量谱密度构成一对 DTFT，这一结论称为 Wiener–Khinchin 定理。实际计算中可以先用 FFT 求频谱再取模平方，比逐点时移求和快得多。</p>
+
+<p style="text-indent:2em;">由 $r_{xx}[0]=E_x$ 和逆变换得到 Parseval 关系</p>
+
+$$
+E_x=\sum_{n=-\infty}^{+\infty}\left|x[n]\right|^2
+    =\frac{1}{2\pi}\int_{-\pi}^{\pi}\left|X(e^{\mathrm{j}\omega})\right|^2d\omega
+$$
+
+<p style="text-indent:2em;">即能量既可以在时域计算，也可以在频域计算，两种算法结果相同。互相关谱 $X(e^{\mathrm{j}\omega})Y^*(e^{\mathrm{j}\omega})$ 同时包含两个信号的幅度信息和二者的相位差，自相关谱只保留单个信号的幅度平方。</p>
+
+<h3 style="text-indent:0;">矩阵形式与数值计算</h3>
+
+<p style="text-indent:2em;">有限长序列的互相关也可以写成矩阵乘法。以长度为 3 的序列为例</p>
+
+$$
+\begin{bmatrix}
+    r_{xy}[0]\\ r_{xy}[1]\\ r_{xy}[2]
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+    y^*[0] & y^*[1] & y^*[2]\\
+    y^*[-1] & y^*[0] & y^*[1]\\
+    y^*[-2] & y^*[-1] & y^*[0]
+    \end{bmatrix}
+    \begin{bmatrix}
+    x[0]\\ x[1]\\ x[2]
+    \end{bmatrix}
+$$
+
+<p style="text-indent:2em;">矩阵由 $y^*[n]$ 的各次平移构成，与卷积的 Toeplitz 矩阵只差一次反转和共轭。</p>
+
+<p style="text-indent:2em;">MATLAB 中相关使用 <code>xcorr</code>，卷积使用 <code>conv</code>，两者之间可以互相转换</p>
+
+$$
+r_{xy}=\texttt{conv}\left(x,\ \texttt{fliplr}\left(\texttt{conj}(y)\right)\right)
+$$
+
+<p style="text-indent:2em;"><code>xcorr</code> 的第二个输出参数是时滞序号，绘图时应当以它为横坐标。用 FFT 计算相关时先补零到 $N\ge N_x+N_y-1$，再按 $R_{xy}[k]=X[k]Y^*[k]$ 相乘并取反变换，否则得到的是循环相关，会出现时域混叠。</p>
+
+<h4 style="text-indent:0;">相关算例</h4>
+
+<p style="text-indent:2em;">设 $x[n]=\{1,2,3\}$（$n=0,1,2$），$y[n]=\{0,1,2\}$（$n=0,1,2$），按定义计算互相关与自相关，结果如下。</p>
+
+$$
+\begin{array}{c|ccccc}
+    \ell & -2 & -1 & 0 & 1 & 2\\
+    \hline
+    r_{xy}[\ell] & 2 & 5 & 8 & 3 & 0\\
+    r_{yx}[\ell] & 0 & 3 & 8 & 5 & 2\\
+    r_{xx}[\ell] & 3 & 8 & 14 & 8 & 3
+    \end{array}
+$$
+
+<p style="text-indent:2em;">两组互相关数值关于 $\ell=0$ 成镜像关系，验证了 $r_{yx}[\ell]=r_{xy}[-\ell]$。自相关序列 $r_{xx}[\ell]$ 满足偶对称，其中 $r_{xx}[0]=1^2+2^2+3^2=14$ 等于序列能量，非零时滞处的值都小于 14。</p>
+
+<h3 style="text-indent:0;">时延估计与匹配滤波</h3>
+
+<p style="text-indent:2em;">设接收信号是发送信号的延迟与加噪版本</p>
+
+$$
+y[n]=x[n-\tau]+e[n]
+$$
+
+<p style="text-indent:2em;">把 $y[n]$ 代入互相关定义</p>
+
+$$
+\begin{aligned}
+r_{xy}[\ell]
+    &=\sum_{n}x[n]y[n-\ell]\\
+    &=\sum_{n}x[n]\left(x[n-\ell-\tau]+e[n-\ell]\right)\\
+    &=r_{xx}[\ell+\tau]+r_{xe}[\ell]
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">若噪声与发送信号不相关，$E\{r_{xe}[\ell]\}=0$，互相关近似等于自相关的平移</p>
+
+$$
+\left|r_{xy}[\ell]\right|\approx\left|r_{xx}[\ell+\tau]\right|
+$$
+
+<p style="text-indent:2em;">自相关在零时滞处最大，因此互相关峰值出现在</p>
+
+$$
+\boxed{\ell=-\tau}
+$$
+
+<p style="text-indent:2em;">峰值横坐标的相反数就是时延 $\tau$。取绝对值是为了兼容接收信号整体反相的情形。实际系统中噪声不可能完全与发送信号正交，峰值高度会低于 $r_{xx}[0]$，信噪比越低时延估计误差越大。</p>
+
+<p style="text-indent:2em;">匹配滤波器是相关运算的 LTI 实现。设发送波形有限长度为 $N$，取滤波器冲激响应为时间反转</p>
+
+$$
+h[n]=x[N-1-n]
+$$
+
+<p style="text-indent:2em;">则输出为</p>
+
+$$
+y[n]=x[n]\ast h[n]=\sum_{k}x[k]x\left[k-(n-N+1)\right]=r_{xx}[n-N+1]
+$$
+
+<p style="text-indent:2em;">输出峰值出现在 $n=N-1+\tau$ 处。在白噪声背景下，匹配滤波器给出的输出信噪比是所有线性滤波器中最大的，因此雷达、扩频通信和数字接收机普遍采用相关或匹配滤波完成检测与定时。</p>
+
+<h3 style="text-indent:0;">相关的应用</h3>
+
+<p style="text-indent:2em;">相关运算的核心用途是寻找相似性和估计时延。</p>
+
+<ul>
+<li><b>雷达信号检测</b>：脉冲压缩雷达发射线性调频信号，把回波与发射波形做互相关，峰值位置给出目标距离对应的时延，峰值高度反映目标反射强度；</li>
+<li><b>GPS 与扩频通信时延估计</b>：把本地伪随机码与接收信号做相关，峰值位置对应码相位和传播时延，伪随机码自相关在非零时滞处很小，因此抗干扰和多址能力强；</li>
+<li><b>BPSK 信号分类</b>：比较接收信号与候选波形的相关值，相关值较大者对应更可能的调制状态；</li>
+<li><b>同步与帧检测</b>：用已知训练序列或前导码做相关，峰值出现的位置用于位同步和帧同步；</li>
+<li><b>系统辨识与信道估计</b>：白噪声激励下输入输出的互相关正比于冲激响应；</li>
+<li><b>语音与图像处理</b>：基音周期估计、图像模板匹配和立体视觉视差估计都以相关为核心工具。</li>
+</ul>
+
+<p style="text-indent:2em;">使用相关运算要注意三点。第一，相关不满足交换律，交换序列顺序后要取反序并共轭。第二，比较不同能量或不同长度的信号应使用归一化相关系数。第三，时延估计中峰值位置的符号由定义式决定，本讲义采用 $r_{xy}[\ell]=\sum_nx[n]y^*[n-\ell]$，对应峰值在 $\ell=-\tau$ 处。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">典型序列</div>
+
+<h2 style="text-indent:0;">单位冲激序列与单位阶跃序列</h2>
+
+<h3 style="text-indent:0;">单位冲激序列</h3>
+
+<p style="text-indent:2em;">单位冲激序列定义为</p>
+
+$$
+\boxed{
+    \delta[n]=
+    \begin{cases}
+    1, & n=0\\
+    0, & n\ne0
+    \end{cases}
+    }
+$$
+
+<p style="text-indent:2em;">任意序列都可以表示为单位冲激序列的加权和。</p>
+
+$$
+\boxed{
+    x[n]=\sum_{k=-\infty}^{+\infty}x[k]\delta[n-k]
+    }
+$$
+
+<p style="text-indent:2em;">该式说明，一个序列可以看成一系列延迟单位冲激的叠加。</p>
+
+<h3 style="text-indent:0;">单位阶跃序列</h3>
+
+<p style="text-indent:2em;">单位阶跃序列定义为</p>
+
+$$
+\boxed{
+    u[n]=
+    \begin{cases}
+    1, & n\ge0\\
+    0, & n&lt;0
+    \end{cases}
+    }
+$$
+
+<p style="text-indent:2em;">单位阶跃序列与单位冲激序列满足</p>
+
+$$
+u[n]=\sum_{m=0}^{+\infty}\delta[n-m]=\sum_{k=-\infty}^{n}\delta[k]
+$$
+
+$$
+\delta[n]=u[n]-u[n-1]
+$$
+
+<p style="text-indent:2em;">利用 $u[n]$ 可以把序列限制在因果区间内。</p>
+
+<h2 style="text-indent:0;">矩形窗序列</h2>
+
+<p style="text-indent:2em;">长度为 $N$ 的矩形窗序列定义为</p>
+
+$$
+\boxed{
+    R_N[n]=
+    \begin{cases}
+    1, & 0\le n\le N-1\\
+    0, & \text{其他}
+    \end{cases}
+    }
+$$
+
+<p style="text-indent:2em;">也可以写成两个阶跃序列之差。</p>
+
+$$
+R_N[n]=u[n]-u[n-N]
+$$
+
+<p style="text-indent:2em;">把序列 $x[n]$ 与矩形窗相乘</p>
+
+$$
+x_w[n]=x[n]R_N[n]
+$$
+
+<p style="text-indent:2em;">称为加窗运算。加窗只保留指定区间的数据，在 DFT 分析和数字滤波器设计中具有重要作用。</p>
+
+<h2 style="text-indent:0;">正弦序列</h2>
+
+<p style="text-indent:2em;">离散正弦序列的一般形式为</p>
+
+$$
+\boxed{
+    x[n]=A\cos(\omega_0 n+\phi),
+    \qquad -\infty&lt;n&lt;+\infty
+    }
+$$
+
+<p style="text-indent:2em;">其中 $\omega_0$ 是归一化角频率，单位为 rad/sample。离散正弦序列不一定周期。只有</p>
+
+$$
+\omega_0=\frac{2\pi r}{N}
+$$
+
+<p style="text-indent:2em;">且 $r$、$N$ 为整数时，序列才是周期的。</p>
+
+<h2 style="text-indent:0;">指数序列</h2>
+
+<p style="text-indent:2em;">实指数序列为</p>
+
+$$
+x[n]=\alpha^n,\qquad \alpha\in\mathbb{R}
+$$
+
+<p style="text-indent:2em;">当 $|\alpha|&gt;1$ 时，序列幅度增大；当 $|\alpha|&lt;1$ 时，序列幅度衰减；当 $\alpha=-1$ 时，序列在正负之间交替。</p>
+
+<p style="text-indent:2em;">复指数序列为</p>
+
+$$
+\boxed{
+    x[n]=\alpha^n=A e^{j\omega n}
+    =A\cos(\omega n)+jA\sin(\omega n)
+    }
+$$
+
+<p style="text-indent:2em;">复指数序列是 LTI 系统的特征函数。若输入为 $e^{j\omega n}$，输出为</p>
+
+$$
+y[n]=H(e^{j\omega})e^{j\omega n}
+$$
+
+<p style="text-indent:2em;">其中 $H(e^{j\omega})$ 是系统的频率响应。</p>
+
+<h3 style="text-indent:0;">复指数序列的周期性</h3>
+
+<p style="text-indent:2em;">复指数序列与正弦序列的周期判据完全相同。当</p>
+
+$$
+\omega_0=\frac{2\pi r}{N},\qquad r,N\in\mathbb{Z}
+$$
+
+<p style="text-indent:2em;">时 $e^{j\omega_0n}$ 是周期序列，基本周期取使 $N$ 为最小正整数的那个值。若 $\omega_0/(2\pi)$ 不是有理数，序列非周期。</p>
+
+$$
+\begin{aligned}
+x[n]=e^{j\frac{2\pi}{3}n} &\quad\Rightarrow\quad N=3\\
+    x[n]=e^{j2n} &\quad\Rightarrow\quad \frac{2}{2\pi}=\frac{1}{\pi}\ \text{无理}\quad\Rightarrow\quad \text{非周期}
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">比较连续时间的复指数：$e^{j\Omega t}$ 对任意 $\Omega$ 都是周期的，而离散时间复指数的周期性要额外要求频率是有理数倍，这是离散时间与连续时间的一个重要差别。</p>
+
+<h3 style="text-indent:0;">MATLAB 生成基本序列</h3>
+
+<p style="text-indent:2em;">课件用 MATLAB 演示了基本序列的生成。下面这段代码把本章的典型序列一次画出来，可以直接在 MATLAB 或 Octave 里运行。</p>
+
+<div class="code-holder"><code><span class="code-line">n = -10:10;                     </span>
+<span class="code-line">delta = double(n == 0);         </span>
+<span class="code-line">step  = double(n &gt;= 0);         </span>
+<span class="code-line">N = 21;</span>
+<span class="code-line">rect  = double(n &gt;= 0 &amp; n &lt;= N-1);   </span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">w0 = pi/8;                      </span>
+<span class="code-line">xcos  = cos(w0*n);              </span>
+<span class="code-line">alpha = 0.8;</span>
+<span class="code-line">xexp  = alpha.^n .* (n &gt;= 0);   </span>
+<span class="code-line">xcexp = exp(1j*w0*n);           </span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">stem(n, xcos), xlabel('n'), ylabel('x[n]');</span></code></div>
+
+<p style="text-indent:2em;">绘图时用 <code>stem</code> 而不是 <code>plot</code>，因为离散时间信号的样本只在下标处有定义，<code>stem</code> 画出的竖线表示的正是这一点。</p>
+
+<h2 style="text-indent:0;">任意序列的表示</h2>
+
+<p style="text-indent:2em;">任意序列可以写成基本序列及其延迟版本的加权和。</p>
+
+$$
+\boxed{
+    x[n]=\sum_{k=-\infty}^{+\infty}x[k]\delta[n-k]
+    }
+$$
+
+<p style="text-indent:2em;">该式也可以解释为</p>
+
+$$
+x[n]=x[n]\ast\delta[n]
+$$
+
+<p style="text-indent:2em;">即任意序列与单位冲激序列的卷积等于序列本身。</p>
+
+<h4 style="text-indent:0;">用冲激序列分解序列的算例</h4>
+
+<p style="text-indent:2em;">课件给出的例子是三点序列</p>
+
+$$
+x[n]=\alpha_1\delta[n]+\alpha_2\delta[n-1]+\alpha_3\delta[n-2]
+$$
+
+<p style="text-indent:2em;">逐项读出样本值：$x[0]=\alpha_1$，$x[1]=\alpha_2$，$x[2]=\alpha_3$，其余下标处为零。反过来，任何有限长序列都可以用这种方法拆成若干个加权延迟冲激之和，这正是卷积和推导的出发点。若把这样的分解送进 LTI 系统，由线性与时不变性得到</p>
+
+$$
+y[n]=\alpha_1h[n]+\alpha_2h[n-1]+\alpha_3h[n-2]
+$$
+
+<p style="text-indent:2em;">即输出是冲激响应的加权平移叠加，权值就是输入样本值。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">LTI 系统与差分方程</div>
+
+<h2 style="text-indent:0;">线性时不变（LTI）系统</h2>
+
+<p style="text-indent:2em;">离散时间系统把输入序列映射为输出序列。LTI 系统完全由单位冲激响应 $h[n]$ 决定，输入输出关系即卷积和 $y[n]=x[n]\ast h[n]$。</p>
+
+<h3 style="text-indent:0;">因果性与稳定性</h3>
+
+$$
+\begin{aligned}
+\text{因果：}\quad & h[n]=0,\quad n&lt;0 \\
+    \text{稳定（BIBO）：}\quad & \sum_{n=-\infty}^{\infty}\left|h[n]\right|&lt;\infty
+\end{aligned}
+$$
+
+<h2 style="text-indent:0;">线性常系数差分方程（LCCDE）</h2>
+
+$$
+\sum_{k=0}^{N}a_k\,y[n-k] = \sum_{k=0}^{M}b_k\,x[n-k]
+$$
+
+<p style="text-indent:2em;">给定初始条件可逐点递推求解。</p>
+
+<h2 style="text-indent:0;">系统函数与频率响应概要</h2>
+
+$$
+H(z) = \mathcal{Z}\{h[n]\},\qquad H(e^{\mathrm{j}\omega}) = H(z)\big|_{z=e^{\mathrm{j}\omega}}
+$$
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">思考题、课堂练习与课后作业</div>
+
+<h2 style="text-indent:0;">课件思考题与课堂练习</h2>
+
+<h3 style="text-indent:0;">如何在变换域表示序列</h3>
+
+<p style="text-indent:2em;">课件提问：在时域用列表法表示离散时间信号，在变换域怎么表示？</p>
+
+<p style="text-indent:2em;">答：列表法的每一项就是样本值 $x[n]$。变换域把这些样本按 $z^{-n}$ 或 $e^{-j\omega n}$ 加权求和，得到</p>
+
+$$
+X(z)=\sum_{n=-\infty}^{+\infty}x[n]z^{-n},\qquad
+    X(e^{j\omega})=\sum_{n=-\infty}^{+\infty}x[n]e^{-j\omega n}
+$$
+
+<p style="text-indent:2em;">时域的列表与变换域是同一组样本的两种写法，第 3 章会详细展开。</p>
+
+<h3 style="text-indent:0;">离散时间正弦序列一定是周期序列吗</h3>
+
+<p style="text-indent:2em;">答：不一定。只有当 $\omega_0/(2\pi)$ 是有理数，也就是</p>
+
+$$
+\omega_0=\frac{2\pi r}{N},\qquad r,N\in\mathbb{Z}
+$$
+
+<p style="text-indent:2em;">时才是周期的。反例是 $x[n]=\cos(1.1n)$，其中 $1.1/(2\pi)$ 为无理数，序列不周期。</p>
+
+<p style="text-indent:2em;">基本周期的求法是解 $\omega_0N=2\pi r$，即</p>
+
+$$
+N=\frac{2\pi}{\omega_0}r
+$$
+
+<p style="text-indent:2em;">取使 $N$ 为正整数的最小 $r$。例如 $\omega_0=8\pi/31$ 时，$N=\frac{31}{4}r$，取 $r=4$ 得基本周期 $N=31$。</p>
+
+<h3 style="text-indent:0;">两个周期序列的和与积</h3>
+
+<p style="text-indent:2em;">设 $x_a[n]$ 与 $x_b[n]$ 的基本周期分别为 $N_a$ 与 $N_b$。</p>
+
+<p style="text-indent:2em;">答：$x_a[n]+x_b[n]$ 是周期序列，基本周期为</p>
+
+$$
+N=\operatorname{lcm}(N_a,N_b)
+$$
+
+<p style="text-indent:2em;">乘积 $x_a[n]x_b[n]$ 同样是周期序列，周期取两者的最小公倍数。理由是平移 $\operatorname{lcm}(N_a,N_b)$ 个样本后两个序列各自复原，和与积也随之一并复原。若 $N_a/N_b$ 为无理数，则最小公倍数不存在，和与积都不是周期序列。</p>
+
+<h3 style="text-indent:0;">抽样后序列的周期性</h3>
+
+<p style="text-indent:2em;">练习：连续时间信号 $x_a(t)=2\sin(2\pi f_0t+\pi/6)$ 以抽样间隔 $T$ 抽样，问 $T$ 取何值时 $x[n]$ 是周期序列；当 $f_0=18$ Hz、$T=1/6$ s 时基本周期是多少。</p>
+
+<p style="text-indent:2em;">解：抽样后</p>
+
+$$
+x[n]=2\sin(2\pi f_0Tn+\pi/6)=2\sin(\omega_0n+\pi/6),\qquad \omega_0=2\pi f_0T
+$$
+
+<p style="text-indent:2em;">只要 $f_0T$ 是有理数，$\omega_0/(2\pi)=f_0T$ 就是有理数，序列周期性成立。</p>
+
+<p style="text-indent:2em;">当 $f_0=18$ Hz、$T=1/6$ s 时 $f_0T=3$，$\omega_0=6\pi$，于是</p>
+
+$$
+x[n]=2\sin(6\pi n+\pi/6)=2\sin(\pi/6)=1
+$$
+
+<p style="text-indent:2em;">序列恒等于常数 1，基本周期为 $N=1$。抽样点恰好落在每个周期的同一相位上，正弦信号被采成了常数序列，这说明抽样频率的选择会影响序列的周期性。</p>
+
+<h3 style="text-indent:0;">绝对可和与能量信号</h3>
+
+<p style="text-indent:2em;">练习：判断 $x[n]=0.3^nu[n]$ 是否为绝对可和序列。</p>
+
+<p style="text-indent:2em;">解：</p>
+
+$$
+\sum_{n=-\infty}^{+\infty}\left|x[n]\right|=\sum_{n=0}^{+\infty}0.3^n=\frac{1}{1-0.3}=\frac{10}{7}&lt;\infty
+$$
+
+<p style="text-indent:2em;">所以该序列绝对可和，也是平方可和序列，属于能量信号，能量为</p>
+
+$$
+E_x=\sum_{n=0}^{+\infty}0.3^{2n}=\frac{1}{1-0.09}=\frac{100}{91}
+$$
+
+<h3 style="text-indent:0;">关于序列分类的五个判断</h3>
+
+<ol>
+<li>两个或两个以上的周期序列的积也是周期序列。<b>正确</b>，周期取各基本周期的最小公倍数。</li>
+<li>功率信号一定是周期信号。<b>错误</b>，例如 $u[n]$ 平均功率有限但不周期。功率有限只说明能量无限，与周期性没有必然联系。</li>
+<li>绝对可和信号一定平方可和。<b>正确</b>。绝对可和推出序列有界，设 $|x[n]|\le B$，则 $\sum_n|x[n]|^2\le B\sum_n|x[n]|&lt;\infty$。</li>
+<li>平方可和信号一定绝对可和。<b>错误</b>，反例 $x[n]=1/n\ (n\ge1)$，$\sum_n1/n^2&lt;\infty$ 而 $\sum_n1/n=\infty$。</li>
+<li>绝对可和信号一定是能量信号。<b>正确</b>。由第 3 条知平方可和，能量有限。</li>
+</ol>
+
+<h3 style="text-indent:0;">如何验证线性卷积的结果</h3>
+
+<p style="text-indent:2em;">答：做三项检查。</p>
+
+<ul>
+<li>长度检查：$y[n]$ 的长度应为 $N_x+N_h-1$；</li>
+<li>下标检查：起点等于两个序列起点之和，终点等于两个序列终点之和；</li>
+<li>数值检查：与 MATLAB 的 <code>conv</code> 结果对照；或取特例验证，例如令 $x[n]=\delta[n]$ 时应得到 $y[n]=h[n]$，令 $x[n]=\delta[n-n_0]$ 时应得到 $y[n]=h[n-n_0]$。</li>
+</ul>
+
+<h3 style="text-indent:0;">如何计算无限长序列的卷积和</h3>
+
+<p style="text-indent:2em;">答：按序列类型分情况处理。其中一个序列有限长时可以直接逐项求和；其中一个为 $a^nu[n]$ 这类因果指数序列时，可用等比级数求和得到闭式；两个都是双边无限长时，需要按 $n$ 的取值范围分段讨论，或者先做 z 变换相乘再反变换。</p>
+
+<h2 style="text-indent:0;">课后作业（习题 1 至 3）</h2>
+
+<h3 style="text-indent:0;">习题 1</h3>
+
+<p style="text-indent:2em;"><b>1（不定项选择）</b> 对下面哪些连续时间信号以频率 $f_s=10$ kHz 采样可以得到 $x[n]=\cos(n\pi/8)$？<br>
+A. $x_1(t)=\cos(3250\pi t)$ &nbsp;  B. $x_2(t)=\cos(1250\pi t)$ &nbsp;  C. $x_3(t)=\cos(16250\pi t)$ &nbsp;  D. $x_4(t)=\cos(7250\pi t)$</p>
+
+<p style="text-indent:2em;">解：采样后数字角频率为 $\omega=2\pi f/f_s$。要得到 $\cos(n\pi/8)$，需要</p>
+
+$$
+\frac{2\pi f}{f_s}\equiv\pm\frac{\pi}{8}\pmod{2\pi}
+    \quad\Longrightarrow\quad
+    f=625+10000k\quad \text{或}\quad f=9375+10000k
+$$
+
+<p style="text-indent:2em;">四个选项对应的频率依次是 1625 Hz、625 Hz、8125 Hz、3625 Hz，只有 625 Hz 满足。答案：<b>B</b>。8125 Hz 折算到基带是 $10000-8125=1875$ Hz，对应 $\omega=3\pi/8$，与目标序列不同。</p>
+
+<p style="text-indent:2em;"><b>2（不定项选择）</b> 下列关系正确的为（ &nbsp; ）<br>
+A. $u[n]=\sum_{k=0}^{n}\delta[k]$ &nbsp;  B. $u[n]=\sum_{k=0}^{\infty}\delta[k]$ &nbsp;  C. $u[n]=\sum_{k=-\infty}^{n}\delta[k]$ &nbsp;  D. $u[n]=\sum_{k=-\infty}^{\infty}\delta[k]$</p>
+
+<p style="text-indent:2em;">解：A 与 C 在 $n\ge0$ 时为 1、在 $n&lt;0$ 时为 0，与 $u[n]$ 一致；B 与 D 对一切 $n$ 都等于 1。答案：<b>A、C</b>。</p>
+
+<h3 style="text-indent:0;">习题 2</h3>
+
+<p style="text-indent:2em;"><b>3</b> 若正弦序列 $x[n]=\sin(30n\pi/120)$ 是周期的，则周期 $N=$（ &nbsp; ）<br>
+A. $2\pi$ &nbsp;  B. $4\pi$ &nbsp;  C. 2 &nbsp;  D. 8</p>
+
+<p style="text-indent:2em;">解：$\omega_0=30\pi/120=\pi/4=2\pi/8$，故 $N=8$。答案：<b>D</b>。</p>
+
+<p style="text-indent:2em;"><b>4</b> 下列序列中是周期序列的是（ &nbsp; ）<br>
+A. $x[n]=\delta[n]$ &nbsp;  B. $x[n]=u[n]$ &nbsp;  C. $x[n]=R_4[n]$ &nbsp;  D. $x[n]=1$</p>
+
+<p style="text-indent:2em;">解：$\delta[n]$、$u[n]$、$R_4[n]$ 都不是周期序列；常数序列 $x[n]=1$ 满足 $x[n]=x[n+N]$，对任意正整数 $N$ 成立。答案：<b>D</b>。</p>
+
+<p style="text-indent:2em;"><b>5</b> 下列序列中是周期序列的是（ &nbsp; ）<br>
+A. $x[n]=\sin(8n\pi)$ &nbsp;  B. $x[n]=\sin(30n\pi/120)$ &nbsp;  C. $x[n]=R_4[n]$ &nbsp;  D. $x[n]=u[n]$</p>
+
+<p style="text-indent:2em;">解：A 中 $\sin(8\pi n)=\sin 0=0$，序列恒为零，属于周期序列；B 中 $\omega_0=\pi/4$，周期 $N=8$；C、D 非周期。答案：<b>A、B</b>。</p>
+
+<h3 style="text-indent:0;">习题 3</h3>
+
+<p style="text-indent:2em;"><b>6</b> 以下 4 个离散信号中，（ &nbsp; ）是周期序列。<br>
+A. $\sin(100n)$ &nbsp;  B. $e^{j\frac{2\pi}{3}n}+e^{j\frac{4\pi}{5}n}$ &nbsp;  C. $\cos(\pi n)+\sin(30n)$ &nbsp;  D. $e^{j2n}$</p>
+
+<p style="text-indent:2em;">解：逐个判断 $\omega_0/(2\pi)$ 是否为有理数。</p>
+
+<ul>
+<li>A：$100/(2\pi)$ 为无理数，非周期；</li>
+<li>B：第一项周期 $N_1=3$，第二项周期 $N_2=5$，和的基本周期为 $\operatorname{lcm}(3,5)=15$，是周期序列；</li>
+<li>C：$\cos(\pi n)$ 的周期为 2，但 $\sin(30n)$ 的 $30/(2\pi)$ 为无理数，和不是周期序列；</li>
+<li>D：$2/(2\pi)=1/\pi$ 为无理数，非周期。</li>
+</ul>
+
+<p style="text-indent:2em;">答案：<b>B</b>。</p>
+
+<p style="text-indent:2em;"><b>二、</b> 已知 $x_1[n]=[2,1,1]$，$x_2[n]=[1,2,1,0,3,0,1]$，计算两者的线性卷积。</p>
+
+<p style="text-indent:2em;">解：结果长度为 $3+7-1=9$。按列表法用 $x_1$ 的每个系数乘 $x_2$，逐行右移后相加：</p>
+
+$$
+\begin{array}{c|ccccccccc}
+    n & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+    \hline
+    2x_2[n] & 2 & 4 & 2 & 0 & 6 & 0 & 2 & & \\
+    1\cdot x_2[n-1] & & 1 & 2 & 1 & 0 & 3 & 0 & 1 & \\
+    1\cdot x_2[n-2] & & & 1 & 2 & 1 & 0 & 3 & 0 & 1\\
+    \hline
+    y[n] & 2 & 5 & 5 & 3 & 7 & 3 & 5 & 1 & 1
+    \end{array}
+$$
+
+<p style="text-indent:2em;">即 $y[n]=\{2,5,5,3,7,3,5,1,1\}$。</p>
+
+<p style="text-indent:2em;"><b>三、</b> 已知 $x[n]=\{1,2,1\}$，$h[n]=\{1,1,1,1,2\}$，计算线性卷积 $y[n]=x[n]\ast h[n]$。</p>
+
+<p style="text-indent:2em;">解：结果长度为 $3+5-1=7$，列表法如下</p>
+
+$$
+\begin{array}{c|ccccccc}
+    n & 0 & 1 & 2 & 3 & 4 & 5 & 6\\
+    \hline
+    1\cdot h[n] & 1 & 1 & 1 & 1 & 2 & & \\
+    2\cdot h[n-1] & & 2 & 2 & 2 & 2 & 4 & \\
+    1\cdot h[n-2] & & & 1 & 1 & 1 & 1 & 2\\
+    \hline
+    y[n] & 1 & 3 & 4 & 4 & 5 & 5 & 2
+    \end{array}
+$$
+
+<p style="text-indent:2em;">即 $y[n]=\{1,3,4,4,5,5,2\}$。</p>
+
+<p style="text-indent:2em;"><b>四、</b> 课件课堂练习中的反卷积题要求由 $y[n]$ 与 $h[n]$ 反求 $x[n]$，并规定每个序列的第一个样本对应 $n=0$。以 $y[n]=\{-4,10,-15,8,0,1,-3,1\}$、$h[n]=\{-4,2,1,0,-1\}$ 为例，结果长度为 $8-5+1=4$，逐项长除得到</p>
+
+$$
+x[n]=\{1,\ -2,\ 3,\ -1\}
+$$
+
+<p style="text-indent:2em;">验证：$\{1,-2,3,-1\}\ast\{-4,2,1,0,-1\}=\{-4,10,-15,8,0,1,-3,1\}$，与已知的 $y[n]$ 一致。</p>
+
+<h2 style="text-indent:0;">课堂记录补充</h2>
+
+<ul>
+<li>离散正弦周期条件：$\omega_0=2\pi r/N$（归一化角频率为 $\pi$ 的有理倍数）；</li>
+<li>离散频率的分界点是 $\pi$，$\pi$ 附近高频、$2k\pi$ 附近低频；</li>
+<li>上采样插 0、下采样保留采样点其余置 0；</li>
+<li>卷积长度 $N+M-1$；列表法见算例；</li>
+<li>相关用于度量相似性，而卷积用于描述 LTI 系统；</li>
+<li>相关可以通过 $x[n]\ast y^*[-n]$ 转换为卷积；</li>
+<li>典型序列包括单位冲激、单位阶跃、矩形窗、正弦和指数序列；</li>
+<li>复指数序列是 LTI 系统的特征函数。</li>
+</ul>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000055.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数字信号处理学习笔记（一）：绪论与四种变换辨析</a></div>
+      <div><a href="../articles/000057.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数字信号处理学习笔记（三）：离散时间系统与卷积 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

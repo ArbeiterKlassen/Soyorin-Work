@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="MAP与ML统计判决准则、AWGN信道相关接收机、匹配滤波器最大输出信噪比推导及最佳误码率极限">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（九）：数字信号的最佳接收">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（九）：数字信号的最佳接收</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+<h1 style="text-indent:0;">通信原理学习笔记（九）：数字信号的最佳接收</h1>
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第九章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解最小错误概率准则、最大后验概率（MAP）准则与最大似然（ML）准则的关系；</li>
+<li>掌握加性高斯白噪声（AWGN）信道下相关接收机与最小欧氏距离准则的推导；</li>
+<li>掌握匹配滤波器的传输函数、冲激响应及最大输出信噪比 $(S/N)_{\max} = 2E/n_0$；</li>
+<li>理解匹配滤波器与相关接收机的等价性，会计算相干最佳接收时的误码率公式。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">一、统计判决准则与最大似然接收</h2>
+
+<h3 style="text-indent:0;">1.1 最小错误概率准则</h3>
+<p style="text-indent:2em;">在数字通信的接收端，发送端以先验概率 $P(s_i)$（$i=1,2,\dots,M$）发送信号 $s_i(t)$，经过加性高斯白噪声（AWGN）信道后，接收机在码元周期 $[0, T_B]$ 内观测到受损波形 $r(t) = s_i(t) + n(t)$。接收机的任务是根据 $r(t)$ 在信号空间上的投影（或采样向量 $\mathbf{r}$）将其判决为某一消息 $\hat{s}_k$，使平均错误概率 $P_e$ 最小。</p>
+<p style="text-indent:2em;">设将观测空间划分为 $M$ 个互不相交的判决域 $\{R_1,R_2,\dots,R_M\}$，平均正确接收概率为：</p>
+
+$$
+P_c = \sum_{i=1}^{M} \int_{R_i} P(s_i)\,f(\mathbf{r}\mid s_i)\,\mathrm{d}\mathbf{r} = \sum_{i=1}^{M} \int_{R_i} P(s_i\mid \mathbf{r})\,f(\mathbf{r})\,\mathrm{d}\mathbf{r}
+$$
+
+<p style="text-indent:2em;">为使 $P_c$ 最大（即 $P_e = 1 - P_c$ 最小），每一个观测点 $\mathbf{r}$ 都应当归入使联合概率密度 $P(s_i)f(\mathbf{r}\mid s_i)$ 最大的那个判决域 $R_i$。这就是<b>最大后验概率（MAP）准则</b>：</p>
+
+$$
+\hat{s} = \arg\max_{s_i} P(s_i)\,f(\mathbf{r}\mid s_i)
+$$
+
+<h3 style="text-indent:0;">1.2 最大似然准则与最小距离准则</h3>
+<p style="text-indent:2em;">当各发送信号等概率出现（$P(s_i)=1/M$）时，先验因子可消去，MAP 准则退化为<b>最大似然（ML）准则</b>：</p>
+
+$$
+\hat{s} = \arg\max_{s_i} f(\mathbf{r}\mid s_i)
+$$
+
+<p style="text-indent:2em;">对于双边功率谱密度为 $N_0/2$（单边功率谱密度为 $n_0$）的 AWGN 信道，噪声各正交分量独立且均服从零均值、方差为 $n_0/2$ 的高斯分布，故条件概率密度为：</p>
+
+$$
+f(\mathbf{r}\mid s_i) \propto \exp\!\left(-\frac{\|\mathbf{r}-\mathbf{s}_i\|^2}{n_0}\right) = \exp\!\left(-\frac{1}{n_0}\int_0^{T_B}\bigl[r(t)-s_i(t)\bigr]^2\mathrm{d}t\right)
+$$
+
+<p style="text-indent:2em;">因此最大化似然函数等价于最小化接收波形与候选发送波形之间的欧氏距离平方（<b>最小欧氏距离准则</b>）：</p>
+
+$$
+\hat{s} = \arg\min_{s_i} \int_0^{T_B}\bigl[r(t)-s_i(t)\bigr]^2\mathrm{d}t
+$$
+
+<h2 style="text-indent:0;">二、相关接收机</h2>
+<p style="text-indent:2em;">将上述最小欧氏距离积分展开：</p>
+
+$$
+\int_0^{T_B}\bigl[r(t)-s_i(t)\bigr]^2\mathrm{d}t = \int_0^{T_B}r^2(t)\,\mathrm{d}t - 2\int_0^{T_B}r(t)s_i(t)\,\mathrm{d}t + E_i
+$$
+
+<p style="text-indent:2em;">其中 $E_i = \int_0^{T_B} s_i^2(t)\,\mathrm{d}t$ 为第 $i$ 个信号的能量，而 $\int_0^{T_B} r^2(t)\,\mathrm{d}t$ 对所有候选信号完全相同。从而 ML 判决等价于计算接收信号与各已知波形的互相关并减去能量修正项，选取最大值：</p>
+
+$$
+\hat{s} = \arg\max_{s_i}\left[\int_0^{T_B} r(t)s_i(t)\,\mathrm{d}t - \frac{1}{2}E_i\right]
+$$
+
+<p style="text-indent:2em;">若各信号能量相等（例如 2PSK、2FSK），$E_i$ 项亦可略去，只需用一组乘以本地模板 $s_i(t)$ 后在 $[0,T_B]$ 内积分的支路并比较输出大小即可。若先验不等概，只需在比较量中再补加偏置项 $\frac{n_0}{2}\ln P(s_i)$。这种基于波形相关积分的接收结构称为<b>相关接收机</b>。</p>
+
+<h2 style="text-indent:0;">三、匹配滤波器</h2>
+
+<h3 style="text-indent:0;">3.1 最大输出信噪比准则</h3>
+<p style="text-indent:2em;">另一种最佳接收思路是从线性滤波的角度出发：给定输入信号 $s(t)$（频谱 $S(\omega)$）与加性白噪声 $n(t)$（双边功率谱密度 $n_0/2$），寻找一个线性时不变滤波器 $H(\omega)$，使得在某一指定抽样时刻 $t_0$ 上滤波器输出的瞬时信号功率与平均噪声功率之比达到最大。</p>
+<p style="text-indent:2em;">设滤波器输出信号为 $s_o(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} S(\omega)H(\omega)e^{\mathrm{j}\omega t}\,\mathrm{d}\omega$，输出噪声平均功率为 $N_o = \frac{n_0}{4\pi}\int_{-\infty}^{\infty} |H(\omega)|^2\,\mathrm{d}\omega$，则 $t_0$ 时刻的输出信噪比为：</p>
+
+$$
+\left(\frac{S}{N}\right)_{t=t_0} = \frac{\left|\frac{1}{2\pi}\int_{-\infty}^{\infty} S(\omega)H(\omega)e^{\mathrm{j}\omega t_0}\,\mathrm{d}\omega\right|^2}{\frac{n_0}{4\pi}\int_{-\infty}^{\infty}|H(\omega)|^2\,\mathrm{d}\omega}
+$$
+
+<h3 style="text-indent:0;">3.2 匹配滤波器的传输函数与冲激响应</h3>
+<p style="text-indent:2em;">对分子应用施瓦茨（Schwarz）不等式：</p>
+
+$$
+\left|\int_{-\infty}^{\infty} S(\omega)H(\omega)e^{\mathrm{j}\omega t_0}\,\mathrm{d}\omega\right|^2 \le \int_{-\infty}^{\infty}|S(\omega)|^2\,\mathrm{d}\omega \int_{-\infty}^{\infty}|H(\omega)|^2\,\mathrm{d}\omega
+$$
+
+<p style="text-indent:2em;">当且仅当两被积函数成共轭比例时取等号，由此直接得到<b>匹配滤波器</b>的频率响应与单位冲激响应：</p>
+
+$$
+H(\omega) = K\,S^*(\omega)\,e^{-\mathrm{j}\omega t_0} \qquad\Longleftrightarrow\qquad h(t) = K\,s(t_0 - t)
+$$
+
+<p style="text-indent:2em;">其中 $K$ 为任意非零实常数。由帕塞瓦尔定理 $\frac{1}{2\pi}\int_{-\infty}^{\infty}|S(\omega)|^2\mathrm{d}\omega = E$（信号能量），代入可得所能达到的理论最大输出信噪比：</p>
+
+$$
+\left(\frac{S}{N}\right)_{\max} = \frac{2E}{n_0}
+$$
+
+<p style="text-indent:2em;">可见，匹配滤波器的最大输出信噪比<b>只取决于信号能量 $E$ 与噪声功率谱密度 $n_0$ 之比</b>，而与信号波形的具体形状无关。此外，为了保证物理可实现性（因果性 $h(t)=0,\,t&lt;0$），抽样时刻 $t_0$ 必须不早于信号持续结束时刻（通常取 $t_0 = T_B$）。</p>
+
+<h3 style="text-indent:0;">3.3 匹配滤波器与相关接收机的等价性</h3>
+<p style="text-indent:2em;">将输入 $r(t)$ 送入匹配于 $s_i(t)$ 的滤波器 $h_i(t) = s_i(T_B - t)$，在 $t = T_B$ 时刻的抽样输出为：</p>
+
+$$
+y_i(T_B) = \int_0^{T_B} r(\tau)h_i(T_B - \tau)\,\mathrm{d}\tau = \int_0^{T_B} r(\tau)s_i(\tau)\,\mathrm{d}\tau
+$$
+
+<p style="text-indent:2em;">这与相关接收机在 $t=T_B$ 时刻的积分输出在数学上完全相同。两者的区别仅在于实现结构与适用范围：相关接收机需在每个码元周期末将积分器清零，且仅在抽样时刻输出有效值；匹配滤波器则始终输出连续波形，仅在 $t=T_B$ 瞬间与相关输出相等。</p>
+
+<h2 style="text-indent:0;">四、最佳接收性能与误码率</h2>
+<p style="text-indent:2em;">对于二进制确知信号 $\{s_1(t), s_2(t)\}$，若码元能量分别为 $E_1,E_2$、平均能量为 $E_b = (E_1+E_2)/2$、互相关系数为 $\rho = \frac{1}{\sqrt{E_1 E_2}}\int_0^{T_B} s_1(t)s_2(t)\,\mathrm{d}t$，则在等概输入下的最小平均误比特率统一由两个信号间的欧氏距离 $d_{12} = \|s_1 - s_2\|$ 决定：</p>
+
+$$
+P_e = Q\!\left(\sqrt{\frac{d_{12}^2}{2n_0}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\sqrt{\frac{d_{12}^2}{4n_0}}\right)
+$$
+
+<p style="text-indent:2em;">其中 $Q(x)=\frac{1}{\sqrt{2\pi}}\int_x^{\infty}e^{-u^2/2}\mathrm{d}u$。当两信号能量相等（$E_1=E_2=E_b$）时，$d_{12}^2 = 2E_b(1-\rho)$，带入即可得到各相干体制的理论最佳性能极限：</p>
+<table>
+<caption>二进制信号相干最佳接收误比特率对比</caption>
+<thead><tr><th>调制体制</th><th>信号相关性 $\rho$</th><th>误比特率 $P_e$</th><th>性能比较</th></tr></thead>
+<tbody>
+<tr><td>相干 2PSK（反极性）</td><td>$\rho = -1$</td><td>$Q\!\left(\sqrt{\frac{2E_b}{n_0}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\sqrt{\frac{E_b}{n_0}}\right)$</td><td>二进制最佳，抗噪最强</td></tr>
+<tr><td>相干 2FSK（正交）</td><td>$\rho = 0$</td><td>$Q\!\left(\sqrt{\frac{E_b}{n_0}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\sqrt{\frac{E_b}{2n_0}}\right)$</td><td>比相干 2PSK 差 $3\,\mathrm{dB}$</td></tr>
+<tr><td>相干 2ASK（通断 OOK）</td><td>$s_2(t)=0$（平均能量 $E_b = E_1/2$）</td><td>$Q\!\left(\sqrt{\frac{E_b}{n_0}}\right) = \frac{1}{2}\operatorname{erfc}\!\left(\sqrt{\frac{E_b}{2n_0}}\right)$</td><td>与正交 2FSK 相同，比 2PSK 差 $3\,\mathrm{dB}$</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">注意在部分教材记号中，单边噪声功率谱密度记作 $N_0$（与本文 $n_0$ 同义），则相干 2PSK 的误比特率常写为 $\boxed{P_e = Q\!\left(\sqrt{\frac{2E_b}{N_0}}\right)}$（若用 $\operatorname{erfc}$ 函数则写为 $\frac{1}{2}\operatorname{erfc}\!\left(\sqrt{\frac{E_b}{N_0}}\right)$，切勿将 $Q$ 函数与 $\operatorname{erfc}$ 函数的系数混用）。</p>
+<p style="text-indent:2em;">当信源先验不等概（设 $P(s_1) \neq P(s_2)$）时，最佳判决门限不再为零，而需向先验概率较小的一侧偏移，偏移量正比于 $\frac{n_0}{2}\ln\frac{P(s_2)}{P(s_1)}$，从而使高概率符号拥有更大的判决域。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000081.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（八）：新型数字带通调制技术</a></div>
+      <div><a href="../articles/000083.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（十）：信源编码 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

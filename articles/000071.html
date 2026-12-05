@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="同步/异步通信、UART全双工结构与SCON/PCON、方式0–3工作原理、波特率与T1初值计算">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="微处理器与系统设计学习笔记（七）：串行通信接口">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>微处理器与系统设计学习笔记（七）：串行通信接口</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（七）：串行通信接口</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第七章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>能比较并行通信与串行通信、异步通信与同步通信的差别。</li>
+<li>掌握波特率、比特率和帧格式的关系。</li>
+<li>了解 RS-232C、RS-422A 与 RS-485 的电气特点。</li>
+<li>掌握 SCON、PCON、SBUF 和串口中断相关的寄存器。</li>
+<li>掌握 51 串口方式 0、1、2、3 的帧格式、引脚用途和波特率。</li>
+<li>会由晶振频率和波特率计算 T1 的初值。</li>
+<li>能编写串口初始化、单字节收发、双机通信和多机通信程序。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">串行通信的基本概念</h2>
+
+<h3 style="text-indent:0;">并行通信与串行通信</h3>
+
+<p style="text-indent:2em;">并行通信使用多根数据线同时传送一个数据字的各位。8 位数据通常需要 8 根数据线，另加控制和地线。</p>
+
+<p style="text-indent:2em;">并行通信的优点是控制简单、单位时间内传送的数据多。缺点是线数多、成本高、线间串扰和同步问题明显。它适用于距离短、速度要求高的板内通信。</p>
+
+<p style="text-indent:2em;">串行通信把数据一位一位地放在同一根或一对数据线上传送。</p>
+
+<p style="text-indent:2em;">串行通信的优点是线数少、适合长距离、成本低，并能利用已有通信线路。缺点是收发双方必须约定位序、速率、帧格式和错误检测方法，传送控制较复杂。
+两类通信方式的比较见表 1。</p>
+
+<table>
+<caption>表 1：并行通信与串行通信的比较</caption>
+<thead>
+<tr><th>项目</th><th>并行通信</th><th>串行通信</th></tr>
+</thead>
+<tbody>
+<tr><td>数据线</td><td>多位同时传送</td><td>按时间顺序逐位传送</td></tr>
+<tr><td>速度</td><td>近距离时较高</td><td>单根线上较低，可依靠高速接口提高</td></tr>
+<tr><td>成本</td><td>线数和接口引脚多</td><td>线数和接口引脚少</td></tr>
+<tr><td>距离</td><td>适合短距离</td><td>适合中长距离</td></tr>
+<tr><td>同步</td><td>需要保持各数据线时序一致</td><td>依靠帧格式、时钟或编码同步</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">异步通信</h3>
+
+<p style="text-indent:2em;">异步通信以字符或字节为基本单位组成帧。收发双方不必共享连续的位时钟。接收方利用起始位确定一帧的起点，再按约定波特率对数据位采样。</p>
+
+<p style="text-indent:2em;">51 串口方式 1 的一帧有 10 位，由 1 位起始位、8 位数据位和 1 位停止位组成。起始位为 0，停止位为 1，数据位通常低位在前。</p>
+
+<p style="text-indent:2em;">异步帧需要额外的起始位和停止位。帧之间允许空闲，因此传输效率低于同步通信。它的优点是双方时钟只需在一个字符的持续时间内保持足够接近。</p>
+
+<h3 style="text-indent:0;">同步通信</h3>
+
+<p style="text-indent:2em;">同步通信要求收发双方保持位同步。同步方法有两类。第一类是单独传送时钟。第二类是把同步字符或特殊码型嵌入数据流，由接收方从数据中恢复时钟。</p>
+
+<p style="text-indent:2em;">同步通信没有逐字符的起始位和停止位开销，适合连续高速传输。代价是时钟分配、同步建立和失步恢复更复杂。</p>
+
+<p style="text-indent:2em;">51 串口方式 0 是同步移位寄存器方式。RXD 传送数据，TXD 输出同步移位脉冲。它主要用于连接外部移位寄存器，不用于常规远距离异步串口。
+异步通信与同步通信的比较见表 2。</p>
+
+<table>
+<caption>表 2：异步通信与同步通信的比较</caption>
+<thead>
+<tr><th>项目</th><th>异步通信</th><th>同步通信</th></tr>
+</thead>
+<tbody>
+<tr><td>同步依据</td><td>起始位、停止位和约定波特率</td><td>公共时钟或同步字符</td></tr>
+<tr><td>帧开销</td><td>每帧有起止位</td><td>连续数据块开销较小</td></tr>
+<tr><td>时钟要求</td><td>一个字符内保持足够接近</td><td>全程保持严格同步</td></tr>
+<tr><td>典型用途</td><td>键盘、终端、低中速设备</td><td>高速板间通信、连续数据流</td></tr>
+<tr><td>51 串口对应方式</td><td>方式 1、2、3</td><td>方式 0</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">波特率与比特率</h3>
+
+<p style="text-indent:2em;">波特率表示每秒传送的码元数，单位为 Baud。比特率表示每秒传送的信息位数，单位为 bit/s。</p>
+
+<p style="text-indent:2em;">在二进制基带传输中，一个码元携带 1 bit，因此波特率与比特率在数值上相等。51 串口的每个位时间只表示 0 或 1，所以课程中常把波特率直接写成 bit/s。</p>
+
+<p style="text-indent:2em;">设每秒传送 $N_c$ 个字符，每个字符的帧长为 $L$ 位，则比特率为</p>
+
+$$
+R_b=N_cL.
+$$
+
+<p style="text-indent:2em;">每一位的持续时间为</p>
+
+$$
+T_b=\frac{1}{R_b}.
+$$
+
+<p style="text-indent:2em;">例如每秒传送 120 个字符，每个字符由 1 位起始位、8 位数据位和 1 位停止位组成，则</p>
+
+$$
+R_b=120\times(1+8+1)=1200\ \mathrm{bit/s}.
+$$
+
+<p style="text-indent:2em;">对应位时间为</p>
+
+$$
+T_b=\frac{1}{1200}\ \mathrm{s}\approx0.833\ \mathrm{ms}.
+$$
+
+<p style="text-indent:2em;">如果采用多进制码元，波特率与比特率不再相等。这里讨论的 51 UART 是二进制串行接口，后续不再区分二者的数值。</p>
+
+<h3 style="text-indent:0;">单工、半双工与全双工</h3>
+
+<p style="text-indent:2em;">单工通信只允许一个固定方向传送数据。</p>
+
+<p style="text-indent:2em;">半双工通信允许双方轮流发送，但同一时刻只能有一方占用信道。RS-485 常用两线差分总线实现半双工。</p>
+
+<p style="text-indent:2em;">全双工通信允许双方同时发送和接收。51 串口有独立的发送和接收通路，可以全双工工作。</p>
+
+<h3 style="text-indent:0;">RS-232C、RS-422A 与 RS-485</h3>
+
+<p style="text-indent:2em;">RS-232C 是数据终端设备 DTE 与数据通信设备 DCE 之间的串行物理接口标准。它采用单端电压信号，逻辑电平和 TTL 不同。常见逻辑规定为负电压表示逻辑 1，正电压表示逻辑 0。51 的 TTL 串口与 RS-232C 设备连接时需要 MAX232 一类电平转换器。</p>
+
+<p style="text-indent:2em;">RS-232C 的传输距离和速率有限，单端信号抗共模干扰能力较弱。接口还可能出现电平偏移。</p>
+
+<p style="text-indent:2em;">RS-422A 采用平衡差分驱动，使用一对差分线传送一个方向的信号。发送端为双端平衡驱动器，接收端为差分接收器。传输距离为 1200 m 时，速率仍可达到 90 kbit/s。</p>
+
+<p style="text-indent:2em;">RS-485 是 RS-422A 的变型，常用于两线半双工多点总线。逻辑值由两根线之间的电压差表示。差分信道对共模干扰有较强抑制能力，传输距离可达 1200 m，速率可达 1 Mbit/s。
+三种接口的主要差异见表 3。</p>
+
+<table>
+<caption>表 3：三种常见串行物理接口</caption>
+<thead>
+<tr><th>标准</th><th>信号方式</th><th>常见工作方式</th><th>主要特点</th></tr>
+</thead>
+<tbody>
+<tr><td>RS-232C</td><td>单端电压</td><td>全双工点对点</td><td>距离短，需电平转换</td></tr>
+<tr><td>RS-422A</td><td>平衡差分</td><td>全双工</td><td>抗干扰强，可长距离</td></tr>
+<tr><td>RS-485</td><td>平衡差分</td><td>两线半双工多点</td><td>总线组网方便</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">51 串行口的结构与控制</h2>
+
+<h3 style="text-indent:0;">内部结构</h3>
+
+<p style="text-indent:2em;">51 串口包含发送控制器、接收控制器、发送数据缓冲器和接收数据缓冲器。发送与接收通路可以同时工作。</p>
+
+<p style="text-indent:2em;">发送缓冲器和接收缓冲器在物理上独立，但共用特殊功能寄存器地址 99H，符号都是 SBUF。写 SBUF 访问发送缓冲器，读 SBUF 访问接收缓冲器。</p>
+
+<p style="text-indent:2em;">接收器采用双缓冲结构。接收完前一字节后，CPU 尚未读走数据时，接收移位寄存器仍可继续接收下一位。双缓冲降低了高速接收时的数据丢失风险。</p>
+
+<h3 style="text-indent:0;">串口控制寄存器 SCON</h3>
+
+<p style="text-indent:2em;">SCON 地址为 98H，可位寻址。各位定义见表 4。</p>
+
+<table>
+<caption>表 4：SCON 位定义</caption>
+<thead>
+<tr><th><b>SCON.7</b></th><th><b>.6</b></th><th><b>.5</b></th><th><b>.4</b></th><th><b>.3</b></th><th><b>.2</b></th><th><b>.1</b></th><th><b>.0</b></th></tr>
+</thead>
+<tbody>
+<tr><td>SM0</td><td>SM1</td><td>SM2</td><td>REN</td><td>TB8</td><td>RB8</td><td>TI</td><td>RI</td></tr>
+</tbody>
+</table>
+
+<table>
+<thead>
+<tr><th><b>位</b></th><th><b>功能</b></th></tr>
+</thead>
+<tbody>
+<tr><td>SM0、SM1</td><td>工作方式选择位。四种组合对应方式 0、1、2、3</td></tr>
+<tr><td>SM2</td><td>多机通信控制位。方式 2、3 中控制是否只接收第 9 位为 1 的帧</td></tr>
+<tr><td>REN</td><td>接收允许位。REN=1 时允许接收，REN=0 时禁止接收</td></tr>
+<tr><td>TB8</td><td>方式 2、3 发送的第 9 位。可作奇偶校验位或地址与数据的标志</td></tr>
+<tr><td>RB8</td><td>方式 2、3 接收到的第 9 位。方式 1 中保存停止位</td></tr>
+<tr><td>TI</td><td>发送完成标志。发送完一帧后由硬件置 1，必须由软件清 0</td></tr>
+<tr><td>RI</td><td>接收完成标志。接收完一帧后由硬件置 1，必须由软件清 0</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">TI 和 RI 由硬件置位，由软件清零。查询方式通过检测 TI 或 RI 判断收发是否完成。中断方式把二者作为串口中断源。进入串口中断后，软件必须判断是 TI 还是 RI 引起中断，再分别清零。</p>
+
+<h3 style="text-indent:0;">PCON 与 SMOD</h3>
+
+<p style="text-indent:2em;">PCON 地址为 87H，不可位寻址。最高位 SMOD 控制方式 1、2、3 的波特率。其余位与掉电和空闲方式有关。
+SMOD 位的作用见表 5。</p>
+
+<table>
+<caption>表 5：PCON 中与串口有关的位</caption>
+<thead>
+<tr><th><b>位</b></th><th><b>名称</b></th><th><b>作用</b></th></tr>
+</thead>
+<tbody>
+<tr><td>PCON.7</td><td>SMOD</td><td>SMOD=1 时方式 1、2、3 的波特率加倍。复位后 SMOD=0</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">方式 0 的波特率不受 SMOD 影响，固定为 $f_{\mathrm{osc}}/12$。</p>
+
+<h3 style="text-indent:0;">串口中断</h3>
+
+<p style="text-indent:2em;">串口中断允许位是 IE 中的 ES，优先级位是 IP 中的 PS。中断矢量地址为 0023H。</p>
+
+<p style="text-indent:2em;">方式 0 中，第 8 位发送结束后 TI 置 1。方式 1 中，停止位开始发送时 TI 置 1。方式 2、3 中，第 9 位开始发送时 TI 置 1。</p>
+
+<p style="text-indent:2em;">接收方在接收到有效帧后置 RI。查询程序检测 RI 后读取 SBUF，再清 RI。若不清零，下一帧接收完成后无法用 RI 区分新旧事件。</p>
+
+<h2 style="text-indent:0;">51 串行口的工作方式</h2>
+
+<p style="text-indent:2em;">SM0 与 SM1 的组合决定工作方式。四种方式的特点见表 8。</p>
+
+<table>
+<caption>表 8：51 串口四种工作方式</caption>
+<thead>
+<tr><th><b>方式</b></th><th><b>SM1,SM0</b></th><th><b>帧长</b></th><th><b>同步方式</b></th><th><b>波特率</b></th><th><b>主要用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>方式 0</td><td>00</td><td>8 位</td><td>同步移位</td><td>$f_{\mathrm{osc}}/12$</td><td>扩展并行 I/O</td></tr>
+<tr><td>方式 1</td><td>01</td><td>10 位</td><td>异步</td><td>T1 溢出率</td><td>常用 UART，双机通信</td></tr>
+<tr><td>方式 2</td><td>10</td><td>11 位</td><td>异步</td><td>$2^{\mathrm{SMOD}}f_{\mathrm{osc}}/64$</td><td>固定高速，多机通信</td></tr>
+<tr><td>方式 3</td><td>11</td><td>11 位</td><td>异步</td><td>T1 溢出率</td><td>可变波特率，多机通信</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">方式 0</h3>
+
+<p style="text-indent:2em;">方式 0 是同步移位寄存器输入输出方式。RXD 引脚 P3.0 传送数据，TXD 引脚 P3.1 输出同步移位脉冲。</p>
+
+<p style="text-indent:2em;">发送和接收均为 8 位，低位先传。波特率固定为 $f_{\mathrm{osc}}/12$。</p>
+
+<p style="text-indent:2em;">写 SBUF 后开始发送。8 位发送结束时 TI 置 1。REN=1 后开始接收，8 位接收结束时 RI 置 1。</p>
+
+<p style="text-indent:2em;">方式 0 常与 74LS164 或 74LS165 配合，扩展并行输出或输入。74LS164 是串入并出移位寄存器，74LS165 是并入串出移位寄存器。</p>
+
+<h3 style="text-indent:0;">方式 1</h3>
+
+<p style="text-indent:2em;">方式 1 是常用异步 UART，帧长为 10 位，包括</p>
+
+$$
+\text{1 位起始位 0}+
+    \text{8 位数据位}+
+    \text{1 位停止位 1}.
+$$
+
+<p style="text-indent:2em;">数据低位先传。接收方检测下降沿后确认起始位，再按位时间采样 8 位数据和停止位。</p>
+
+<p style="text-indent:2em;">T1 作为波特率发生器。T1 常用方式 2 自动重装 8 位定时方式。这样每次溢出后 TH1 的值自动装入 TL1，波特率稳定，不受中断服务程序执行时间影响。</p>
+
+<h3 style="text-indent:0;">方式 2</h3>
+
+<p style="text-indent:2em;">方式 2 是 11 位异步通信方式。帧包括 1 位起始位、8 位数据位、1 位可编程第 9 位和 1 位停止位。</p>
+
+<p style="text-indent:2em;">发送的第 9 位来自 TB8。接收的第 9 位存入 RB8。第 9 位可作奇偶校验位，也可在多机通信中表示地址帧或数据帧。</p>
+
+<p style="text-indent:2em;">方式 2 的波特率由晶振直接分频得到，</p>
+
+$$
+R_{\mathrm{baud}}=2^{\mathrm{SMOD}}\frac{f_{\mathrm{osc}}}{64}.
+$$
+
+<p style="text-indent:2em;">它只有两个取值，不能由程序连续调节。</p>
+
+<h3 style="text-indent:0;">方式 3</h3>
+
+<p style="text-indent:2em;">方式 3 的帧格式与方式 2 相同，也是 11 位异步帧。区别在波特率来源。方式 3 使用 T1 溢出率，可由程序设置。</p>
+
+<p style="text-indent:2em;">在需要第 9 位、且波特率又要可调的场合，应选择方式 3。</p>
+
+<h2 style="text-indent:0;">波特率计算与 T1 初值</h2>
+
+<h3 style="text-indent:0;">四种方式的波特率</h3>
+
+<p style="text-indent:2em;">51 串口的四种工作方式对应三类波特率。</p>
+
+<p style="text-indent:2em;">方式 0 的波特率为</p>
+
+$$
+R_{\mathrm{baud}}=\frac{f_{\mathrm{osc}}}{12}.
+$$
+
+<p style="text-indent:2em;">方式 2 的波特率为</p>
+
+$$
+R_{\mathrm{baud}}=2^{\mathrm{SMOD}}\frac{f_{\mathrm{osc}}}{64}.
+$$
+
+<p style="text-indent:2em;">方式 1 和方式 3 的波特率为</p>
+
+$$
+R_{\mathrm{baud}}
+    =\frac{2^{\mathrm{SMOD}}}{32}R_{\mathrm{ovT1}}. \tag{1}
+$$
+
+<p style="text-indent:2em;">其中 $R_{\mathrm{ovT1}}$ 是 T1 的溢出率。</p>
+
+<h3 style="text-indent:0;">T1 方式 2 的初值</h3>
+
+<p style="text-indent:2em;">T1 方式 2 每经过</p>
+
+$$
+T_{\mathrm{ovT1}}=12(256-\mathrm{TH1})T_{\mathrm{osc}}
+$$
+
+<p style="text-indent:2em;">溢出一次。其中</p>
+
+$$
+T_{\mathrm{osc}}=\frac{1}{f_{\mathrm{osc}}}.
+$$
+
+<p style="text-indent:2em;">因此溢出率为</p>
+
+$$
+R_{\mathrm{ovT1}}
+    =\frac{f_{\mathrm{osc}}}{12(256-\mathrm{TH1})}. \tag{2}
+$$
+
+<p style="text-indent:2em;">把式 (2) 代入式 (1)，得到</p>
+
+$$
+R_{\mathrm{baud}}
+    =\frac{2^{\mathrm{SMOD}}f_{\mathrm{osc}}}
+          {384(256-\mathrm{TH1})}.
+$$
+
+<p style="text-indent:2em;">给定波特率和晶振频率，T1 初值为</p>
+
+$$
+\mathrm{TH1}
+    =256-\frac{2^{\mathrm{SMOD}}f_{\mathrm{osc}}}
+               {384R_{\mathrm{baud}}}. \tag{3}
+$$
+
+<p style="text-indent:2em;">结果必须是 0 到 255 之间的整数。四舍五入会造成波特率误差。串口对误差有容限，但多个字节连续传输时误差会累积。</p>
+
+<h3 style="text-indent:0;">11.0592 MHz 与 9600 bit/s</h3>
+
+<p style="text-indent:2em;">取</p>
+
+$$
+f_{\mathrm{osc}}=11.0592\ \mathrm{MHz},\qquad
+    R_{\mathrm{baud}}=9600\ \mathrm{bit/s},\qquad
+    \mathrm{SMOD}=0.
+$$
+
+<p style="text-indent:2em;">代入式 (3)，</p>
+
+$$
+\begin{aligned}
+\mathrm{TH1}
+    &=256-\frac{11059200}{384\times9600}
+      \\
+    &=256-3
+      =253
+      =0\mathrm{FDH}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">所以程序写</p>
+
+<div class="code-holder"><code><span class="code-line">TH1 = 0xFD;</span>
+<span class="code-line">TL1 = 0xFD;</span></code></div>
+
+<p style="text-indent:2em;">若晶振取 12 MHz，则</p>
+
+$$
+\mathrm{TH1}
+    =256-\frac{12000000}{384\times9600}
+    \approx252.74.
+$$
+
+<p style="text-indent:2em;">该值不能精确取整，实际波特率存在误差。这是串口实验和通信系统常选 11.0592 MHz 晶振的原因。</p>
+
+<h2 style="text-indent:0;">串口初始化</h2>
+
+<p style="text-indent:2em;">串口初始化按五步完成。</p>
+
+<ol>
+<li>设置 T1 的工作方式，编程 TMOD。</li>
+<li>计算并写入 TH1、TL1。</li>
+<li>启动 T1，置 TR1=1。</li>
+<li>设置 SCON，选择工作方式、接收允许位和多机控制位。</li>
+<li>若使用中断，设置 IE 中的 ES 与 EA，必要时设置 IP 中的 PS。</li>
+</ol>
+
+<p style="text-indent:2em;">以下程序采用方式 1、T1 方式 2、9600 bit/s，SMOD=0。</p>
+
+<div class="code-holder"><code><span class="code-line">#include &lt;reg51.h&gt;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void uart_init(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    TMOD = 0x20;      /* T1 mode 2, 8-bit auto reload */</span>
+<span class="code-line">    TH1  = 0xFD;      /* 11.0592 MHz, 9600 bit/s, SMOD=0 */</span>
+<span class="code-line">    TL1  = 0xFD;</span>
+<span class="code-line">    PCON = 0x00;      /* SMOD=0 */</span>
+<span class="code-line">    SCON = 0x50;      /* mode 1, REN=1 */</span>
+<span class="code-line">    TR1  = 1;</span>
+<span class="code-line">}</span></code></div>
+
+<h2 style="text-indent:0;">串口应用</h2>
+
+<h3 style="text-indent:0;">方式 0 扩展并行输出</h3>
+
+<p style="text-indent:2em;">74LS164 把串行输入转换为并行输出。51 的 RXD 接 74LS164 的数据输入，TXD 接移位时钟。8 位数据移完后，74LS164 的并行端同时输出。</p>
+
+<p style="text-indent:2em;">课件程序让 8 只发光二极管依次点亮。</p>
+
+<div class="code-holder"><code><span class="code-line">Assembler}]</span>
+<span class="code-line">MOV  SCON, #00H</span>
+<span class="code-line">CLR  ES</span>
+<span class="code-line">MOV  A, #80H</span>
+<span class="code-line">LED:</span>
+<span class="code-line">MOV  SBUF, A</span>
+<span class="code-line">JNB  TI, $</span>
+<span class="code-line">CLR  TI</span>
+<span class="code-line">ACALL DELAY</span>
+<span class="code-line">RR   A</span>
+<span class="code-line">SJMP LED</span></code></div>
+
+<p style="text-indent:2em;">写 SBUF 后开始串行移位。查询到 TI=1 表示 8 位已经输出，清零 TI 后可以发送下一字节。程序只覆盖输出过程，DELAY 子程序需要另行实现。</p>
+
+<h3 style="text-indent:0;">双机通信的硬件与协议</h3>
+
+<p style="text-indent:2em;">双机通信采用点对点连接。两机的 TXD 与 RXD 交叉连接，即甲机 TXD 接乙机 RXD，乙机 TXD 接甲机 RXD。两机必须共地。</p>
+
+<p style="text-indent:2em;">课件给出的条件是</p>
+
+<ul>
+<li>两机晶振均为 11.0592 MHz。</li>
+<li>串口方式 1，波特率 9600 bit/s。</li>
+<li>T1 方式 2 作为波特率发生器。</li>
+<li>1 号机发送片内 RAM 40H 到 4FH 的 16 字节。</li>
+<li>2 号机把数据存入片内 RAM 50H 到 5FH。</li>
+</ul>
+
+<p style="text-indent:2em;">通信协议如下。</p>
+
+<ol>
+<li>1 号机发送联络信号 E1H。</li>
+<li>2 号机收到 E1H 后回送 E2H。</li>
+<li>1 号机收到 E2H 后发送 16 个数据字节，同时计算 8 位累加和，溢出位丢弃。</li>
+<li>1 号机发送累加和字节。</li>
+<li>2 号机重新计算累加和。正确时回送 00H，错误时回送 FFH。</li>
+<li>1 号机收到 00H 后结束，收到 FFH 后重发数据块。</li>
+</ol>
+
+<h3 style="text-indent:0;">发送方程序</h3>
+
+<div class="code-holder"><code><span class="code-line">#include &lt;reg51.h&gt;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">typedef unsigned char uchar;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void uart_init(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    TMOD = 0x20;</span>
+<span class="code-line">    TH1  = 0xFD;</span>
+<span class="code-line">    TL1  = 0xFD;</span>
+<span class="code-line">    PCON = 0x00;</span>
+<span class="code-line">    SCON = 0x50;</span>
+<span class="code-line">    TR1  = 1;</span>
+<span class="code-line">}</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void send_byte(uchar dat)</span>
+<span class="code-line">{</span>
+<span class="code-line">    SBUF = dat;</span>
+<span class="code-line">    while (TI == 0) {</span>
+<span class="code-line">        ;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    TI = 0;</span>
+<span class="code-line">}</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">uchar recv_byte(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    uchar dat;</span>
+<span class="code-line">    while (RI == 0) {</span>
+<span class="code-line">        ;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    dat = SBUF;</span>
+<span class="code-line">    RI = 0;</span>
+<span class="code-line">    return dat;</span>
+<span class="code-line">}</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void main(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    uchar i;</span>
+<span class="code-line">    uchar sum;</span>
+<span class="code-line">    uchar ack;</span>
+<span class="code-line">    uchar data *src;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">    uart_init();</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">    while (1) {</span>
+<span class="code-line">        send_byte(0xE1);</span>
+<span class="code-line">        if (recv_byte() != 0xE2) {</span>
+<span class="code-line">            continue;</span>
+<span class="code-line">        }</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">        src = (uchar data *)0x40;</span>
+<span class="code-line">        sum = 0;</span>
+<span class="code-line">        for (i = 0; i &lt; 16; i++) {</span>
+<span class="code-line">            send_byte(*src);</span>
+<span class="code-line">            sum += *src;</span>
+<span class="code-line">            src++;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        send_byte(sum);</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">        ack = recv_byte();</span>
+<span class="code-line">        if (ack == 0x00) {</span>
+<span class="code-line">            break;</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">    while (1) {</span>
+<span class="code-line">        ;</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span></code></div>
+
+<h3 style="text-indent:0;">接收方程序</h3>
+
+<div class="code-holder"><code><span class="code-line">#include &lt;reg51.h&gt;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">typedef unsigned char uchar;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void uart_init(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    TMOD = 0x20;</span>
+<span class="code-line">    TH1  = 0xFD;</span>
+<span class="code-line">    TL1  = 0xFD;</span>
+<span class="code-line">    PCON = 0x00;</span>
+<span class="code-line">    SCON = 0x50;</span>
+<span class="code-line">    TR1  = 1;</span>
+<span class="code-line">}</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void send_byte(uchar dat)</span>
+<span class="code-line">{</span>
+<span class="code-line">    SBUF = dat;</span>
+<span class="code-line">    while (TI == 0) {</span>
+<span class="code-line">        ;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    TI = 0;</span>
+<span class="code-line">}</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">uchar recv_byte(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    uchar dat;</span>
+<span class="code-line">    while (RI == 0) {</span>
+<span class="code-line">        ;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    dat = SBUF;</span>
+<span class="code-line">    RI = 0;</span>
+<span class="code-line">    return dat;</span>
+<span class="code-line">}</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">void main(void)</span>
+<span class="code-line">{</span>
+<span class="code-line">    uchar i;</span>
+<span class="code-line">    uchar d;</span>
+<span class="code-line">    uchar sum;</span>
+<span class="code-line">    uchar check;</span>
+<span class="code-line">    uchar data *dst;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">    uart_init();</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">    while (1) {</span>
+<span class="code-line">        if (recv_byte() != 0xE1) {</span>
+<span class="code-line">            continue;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        send_byte(0xE2);</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">        dst = (uchar data *)0x50;</span>
+<span class="code-line">        sum = 0;</span>
+<span class="code-line">        for (i = 0; i &lt; 16; i++) {</span>
+<span class="code-line">            d = recv_byte();</span>
+<span class="code-line">            *dst = d;</span>
+<span class="code-line">            dst++;</span>
+<span class="code-line">            sum += d;</span>
+<span class="code-line">        }</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">        check = recv_byte();</span>
+<span class="code-line">        if (check == sum) {</span>
+<span class="code-line">            send_byte(0x00);</span>
+<span class="code-line">        } else {</span>
+<span class="code-line">            send_byte(0xFF);</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span></code></div>
+
+<p style="text-indent:2em;">这两个程序的收发都采用查询方式。等待 TI 或 RI 的循环会占用 CPU，但逻辑直观，适合低速通信和课程实验。中断方式可在后台收发，CPU 同时处理其他任务。</p>
+
+<h3 style="text-indent:0;">多机通信</h3>
+
+<p style="text-indent:2em;">51 多机系统常用总线型主从结构。一个主机与多个从机共用 TXD 和 RXD 总线。RS-485 收发器负责把 TTL 串口信号转换为差分总线信号。</p>
+
+<p style="text-indent:2em;">方式 2 或方式 3 的 11 位帧适合多机通信。第 9 位 TB8 用作地址与数据的标志。</p>
+
+<ol>
+<li>所有从机初始化 SM2=1，只响应第 9 位为 1 的地址帧。</li>
+<li>主机发送地址帧，令 TB8=1。</li>
+<li>所有从机收到地址帧后进入中断，并与本机地址比较。</li>
+<li>被寻址从机清 SM2，准备接收后续数据帧。未被寻址从机保持 SM2=1。</li>
+<li>主机发送数据或命令帧，令 TB8=0。只有被寻址从机会接收。</li>
+<li>通信结束后，被寻址从机重新置 SM2=1。</li>
+</ol>
+
+<p style="text-indent:2em;">课件给出的地址范围为 00H 到 FEH。FFH 用作广播命令，令所有从机恢复 SM2=1。控制命令中，00H 表示要求从机接收数据块，01H 表示要求从机发送数据块。</p>
+
+<p style="text-indent:2em;">从机状态字使用最低两位表示收发准备状态。
+状态位定义见表 6。</p>
+
+<table>
+<caption>表 6：多机通信中的从机状态位</caption>
+<thead>
+<tr><th><b>位</b></th><th><b>名称</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>D7</td><td>ERR</td><td>从机收到非法命令</td></tr>
+<tr><td>D1</td><td>TRDY</td><td>从机发送准备就绪</td></tr>
+<tr><td>D0</td><td>RRDY</td><td>从机接收准备就绪</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">多机通信还应有完整的通信规约。工程系统需要考虑帧同步、超时、重发、校验、地址冲突和总线故障恢复。仅靠第 9 位区分地址与数据，只能解决寻址问题，不能保证整个通信过程可靠。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>串行通信线数少，适合较长距离。并行通信线数多，近距离时速度高。</li>
+<li>异步通信依靠起始位和停止位划分字符，同步通信依靠公共时钟或同步字符。</li>
+<li>51 串口用两个共用地址 99H 的 SBUF 实现全双工收发，接收器具有双缓冲。</li>
+<li>SCON 决定工作方式、接收允许、多机控制和第 9 位。PCON 的最高位 SMOD 控制方式 1、2、3 的波特率倍增。</li>
+<li>方式 0 是同步移位寄存器方式。方式 1 是 10 位 UART。方式 2 和方式 3 是 11 位 UART，区别在波特率来源。</li>
+<li>方式 1、3 的波特率由 T1 溢出率决定。T1 方式 2 的初值公式为
+          $\mathrm{TH1}=256-2^{\mathrm{SMOD}}f_{\mathrm{osc}}/(384R_{\mathrm{baud}})$。</li>
+<li>11.0592 MHz 晶振配 TH1=FDH 可得到准确的 9600 bit/s。</li>
+<li>双机通信的关键是明确握手、数据块长度、校验和重发规则。多机通信还要正确使用 SM2 与第 9 位。</li>
+</ol>
+
+<h2 style="text-indent:0;">复习检查</h2>
+
+<p style="text-indent:2em;"><b>1. 为什么 TI 和 RI 必须由软件清零。</b></p>
+
+<p style="text-indent:2em;">TI 和 RI 是事件标志。硬件置位表示完成一次发送或接收。软件处理后清零，才能区分下一帧事件。若不清零，查询循环或中断都会重复响应同一事件。</p>
+
+<p style="text-indent:2em;"><b>2. 方式 1 与方式 3 的主要区别。</b></p>
+
+<p style="text-indent:2em;">方式 1 的帧长为 10 位，没有第 9 位。方式 3 的帧长为 11 位，包含可编程第 9 位。二者都由 T1 溢出率决定波特率。</p>
+
+<p style="text-indent:2em;"><b>3. 为什么串口实验常用 11.0592 MHz 晶振。</b></p>
+
+<p style="text-indent:2em;">这个频率能整除常用的 9600、4800、2400 bit/s 等波特率所对应的分频系数。12 MHz 晶振在 9600 bit/s 时会产生不可消除的取整误差。</p>
+
+<p style="text-indent:2em;"><b>4. 多机通信中被寻址从机为什么要清 SM2。</b></p>
+
+<p style="text-indent:2em;">SM2=1 时，从机只接收第 9 位为 1 的地址帧。寻址完成后清 SM2，才能接收主机随后发送的第 9 位为 0 的数据帧。</p>
+
+<p style="text-indent:2em;"><b>5. 双机通信为什么使用累加和校验。</b></p>
+
+<p style="text-indent:2em;">串行线路可能受到干扰或出现漏位。发送方和接收方分别计算数据块累加和并比较，可以检测一部分单字节错误和多位错误。累加和不能检测所有错误组合，因此工程中还可使用 CRC。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000070.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 微处理器与系统设计学习笔记（六）：定时器与计数器</a></div>
+      <div><a href="../articles/000072.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">微处理器与系统设计学习笔记（八）：单片机系统扩展 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,777 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（四）：信道</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第四章</p>
+
+<h2 style="text-indent:0;">信道的定义与分类</h2>
+
+<p style="text-indent:2em;">信道是连接发送设备和接收设备的传输通路。信道研究信号在传输过程中受到哪些变换和损伤，以及通信系统能够在什么条件下可靠传输。</p>
+
+<p style="text-indent:2em;">狭义信道指传输媒质本身。按媒质类型可以分为有线信道和无线信道。有线信道包括明线、电缆和光纤，信号沿导体或介质传播。无线信道利用自由空间或大气层传播电磁波，典型形式包括地波传播、短波电离层反射、超短波和微波视线传播、卫星中继、散射传播和移动无线电信道。</p>
+
+<p style="text-indent:2em;">广义信道把发送设备和接收设备中的部分电路也纳入信道。调制信道包括调制器、传输媒质和解调器，用来研究调制和解调问题。编码信道包括编码器、调制器、传输媒质、解调器和译码器，用来研究编码和译码问题。</p>
+
+<p style="text-indent:2em;">信道还可以按参数变化、噪声类型和输入输出形式分类。</p>
+
+<table>
+<thead>
+<tr><th><b>分类依据</b></th><th><b>典型类型</b></th></tr>
+</thead>
+<tbody>
+<tr><td>传输媒质</td><td>有线信道、无线信道</td></tr>
+<tr><td>参数变化</td><td>恒参信道、随参信道</td></tr>
+<tr><td>噪声类型</td><td>加性噪声信道、乘性干扰信道、混合信道</td></tr>
+<tr><td>输入输出形式</td><td>模拟信道、数字信道、连续输入离散输出信道、离散输入连续输出信道</td></tr>
+<tr><td>传输方向</td><td>单工信道、半双工信道、全双工信道</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">有线信道</h2>
+
+<p style="text-indent:2em;">有线信道利用导体或介质引导电磁波传输。常见形式包括明线、对称电缆、同轴电缆和光纤。</p>
+
+<table>
+<thead>
+<tr><th><b>类型</b></th><th><b>结构与特点</b></th><th><b>典型用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>明线</td><td>架空裸导线，结构简单，易受天气和外部干扰影响</td><td>早期电话和电报线路</td></tr>
+<tr><td>对称电缆</td><td>由多对双绞线组成。非屏蔽双绞线成本低、易弯曲、易安装；屏蔽双绞线增加屏蔽层，可减少外部干扰</td><td>电话用户线、局域网、短距离数据通信</td></tr>
+<tr><td>同轴电缆</td><td>内导体、绝缘层、外导体和护套同心排列。基带同轴电缆常为 $50\,\Omega$，用于数字基带传输，速率可达 10 Mbit/s，距离通常小于几千米；宽带同轴电缆常为 $75\,\Omega$，用于模拟信号和有线电视，距离可达几十千米</td><td>基带数据传输、有线电视、宽带接入</td></tr>
+<tr><td>光纤</td><td>由纤芯和包层组成。按折射率分布分为阶跃型和梯度型，按传播模式分为多模和单模</td><td>长距离、大容量、抗电磁干扰的骨干传输</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">光纤的优点是传输带宽大、损耗低、抗电磁干扰、保密性好。缺点是接口和熔接工艺要求较高，弯曲半径受限，施工和维修成本较高。光纤广泛用于骨干网、城域网、海底光缆和数据中心互连。</p>
+
+<h2 style="text-indent:0;">信道的数学模型</h2>
+
+<p style="text-indent:2em;">调制信道通常看成一个叠加有噪声的线性时变或时不变网络。设输入为 $s_i(t)$，信道冲激响应为 $c(t)$，信道输出为 $s_o(t)$，则</p>
+
+$$
+s_o(t)=c(t)*s_i(t),
+    \qquad
+    S_o(\omega)=C(\omega)S_i(\omega).
+$$
+
+<p style="text-indent:2em;">接收端信号为</p>
+
+$$
+r(t)=s_o(t)+n(t).
+$$
+
+<p style="text-indent:2em;">教材用 $C(\omega)$ 表示信道传输函数，用 $c(t)$ 表示信道冲激响应。本讲义为把它与信道容量 $C$ 区分开，后续统一写成 $H(\omega)$ 和 $h(t)$。两者含义相同。</p>
+
+<p style="text-indent:2em;">调制信道的共性包括：至少有一对输入输出端；多数信道满足线性叠加；信道对信号有固定或时变的延迟和损耗；没有输入信号时仍可能有噪声输出。若 $C(\omega)$ 为常数，通常取 1，则信道模型退化为加性高斯白噪声信道模型。</p>
+
+<p style="text-indent:2em;">调制信道常用乘性干扰和加性噪声描述。设输入信号为 $s(t)$，乘性干扰为 $k(t)$，加性噪声为 $n(t)$，则接收信号可以写成</p>
+
+$$
+r(t)=k(t)s(t)+n(t).
+$$
+
+<p style="text-indent:2em;">$k(t)$ 表示信道对信号的衰减、时延、相位变化和衰落。$n(t)$ 表示信道和接收机引入的噪声，它与输入信号相互独立。若 $k(t)$ 为常数或只在很慢的尺度上变化，则信道近似为恒参信道；若 $k(t)$ 随机时变，则信道为随参信道。</p>
+
+<p style="text-indent:2em;">线性时不变信道可以用冲激响应 $h(t)$ 或频率响应 $H(\omega)$ 描述：</p>
+
+$$
+r(t)=s(t)*h(t)+n(t),
+    \qquad
+    H(\omega)=\int_{-\infty}^{+\infty}h(t)e^{-j\omega t}\,\mathrm{d}t.
+$$
+
+<p style="text-indent:2em;">对于编码信道，输入和输出都是离散符号。信道用转移概率描述：</p>
+
+$$
+P(y_j\mid x_i)=P\{\text{输出为 }y_j\mid\text{输入为 }x_i\}.
+$$
+
+<p style="text-indent:2em;">二进制对称信道是最简单的编码信道。发送 0 和 1 时，错误概率都为 $p$，正确概率都为 $1-p$。转移矩阵为</p>
+
+$$
+\mathbf{P}=
+    \begin{bmatrix}
+    1-p & p\\
+    p & 1-p
+    \end{bmatrix}.
+$$
+
+<p style="text-indent:2em;">转移概率满足</p>
+
+$$
+P(0\mid0)+P(1\mid0)=1,\qquad
+    P(1\mid1)+P(0\mid1)=1.
+$$
+
+<p style="text-indent:2em;">若发送符号 0 和 1 的概率分别为 $P(0)$ 和 $P(1)$，则平均错误概率为</p>
+
+$$
+P_e=P(0)P(1\mid0)+P(1)P(0\mid1).
+$$
+
+<p style="text-indent:2em;">对于四进制无记忆编码信道，输入和输出都有四个状态。信道用 $4\times4$ 的转移概率矩阵描述：</p>
+
+$$
+\mathbf{P}=
+    \begin{bmatrix}
+    P(0\mid0) & P(1\mid0) & P(2\mid0) & P(3\mid0)\\
+    P(0\mid1) & P(1\mid1) & P(2\mid1) & P(3\mid1)\\
+    P(0\mid2) & P(1\mid2) & P(2\mid2) & P(3\mid2)\\
+    P(0\mid3) & P(1\mid3) & P(2\mid3) & P(3\mid3)
+    \end{bmatrix},
+$$
+
+<p style="text-indent:2em;">每一行的转移概率之和为 1。</p>
+
+<h2 style="text-indent:0;">地球大气层结构</h2>
+
+<p style="text-indent:2em;">无线电波在不同高度的大气层中传播机制不同。地球大气层可以分为对流层、平流层和电离层。</p>
+
+<table>
+<thead>
+<tr><th><b>层次</b></th><th><b>高度范围</b></th><th><b>主要特点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>对流层</td><td>约 $0\sim10$ km</td><td>靠近地面，包含云、雨、雾等天气现象。对流层散射可用于超视距传播，频率通常在超短波和微波范围</td></tr>
+<tr><td>平流层</td><td>约 $10\sim60$ km</td><td>大气稳定，臭氧层位于其中。对常用无线电波影响较小，卫星和航天器穿越该层时衰减有限</td></tr>
+<tr><td>电离层</td><td>约 $60\sim400$ km</td><td>太阳辐射使气体电离，存在大量自由电子。短波可被电离层反射或折射，实现远距离通信。电离层状态随昼夜、季节和太阳活动变化</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">对流层中的水汽和氧气会对高频信号产生吸收。降雨、雾和云会引起额外衰减。频率越高，雨衰通常越明显。电离层对短波有反射作用，对超短波和微波的穿透作用较强，因此不同频段需要选择不同的传播方式。</p>
+
+<h2 style="text-indent:0;">电磁波传播方式</h2>
+
+<p style="text-indent:2em;">无线信道中的电磁波传播方式主要包括地波、天波和视线传播。</p>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>频率</b></th><th><b>传播机制</b></th><th><b>典型距离</b></th><th><b>主要用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>地波</td><td>低于约 2 MHz</td><td>沿地表传播，具有绕射能力</td><td>数百到数千米</td><td>AM 广播、低频通信</td></tr>
+<tr><td>天波</td><td>约 2$\sim$30 MHz</td><td>经电离层反射或折射返回地面</td><td>一跳通常小于 4000 km</td><td>短波远程通信、广播</td></tr>
+<tr><td>视线传播</td><td>高于约 30 MHz</td><td>直线传播，可穿透电离层</td><td>与天线高度有关</td><td>超短波和微波中继、卫星通信</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">地波传播的衰减随频率升高而增大，因此适合较低频段。天波传播依靠电离层反射，传输距离远，但电离层状态变化会引起信号强度和相位起伏。视线传播需要收发天线之间没有遮挡，超短波和微波主要采用这种方式。</p>
+
+<h3 style="text-indent:0;">视线传播距离</h3>
+
+<p style="text-indent:2em;">地球表面近似为半径 $r$ 的球面。两天线高度相同且刚好建立视线时，天线高度与通信距离满足</p>
+
+$$
+h\approx\frac{D^2}{8r},
+$$
+
+<p style="text-indent:2em;">其中 $D$ 为收发天线间距离，$r$ 为地球半径。取 $r=6370$ km，并把 $D$ 的单位取为 km、$h$ 的单位取为 m，则有</p>
+
+$$
+\boxed{
+    h\approx\frac{D^2}{50}\ \text{(m)}.
+    }
+$$
+
+<p style="text-indent:2em;">因此视线传播距离为</p>
+
+$$
+\boxed{
+    D\approx\sqrt{50h}\ \text{(km)}.
+    }
+$$
+
+<p style="text-indent:2em;">例如收发天线高度都为 40 m 时，</p>
+
+$$
+D\approx\sqrt{50\times40}=\sqrt{2000}=44.7\ \text{km}.
+$$
+
+<p style="text-indent:2em;">若两天线高度不同，分别记为 $h_1$ 和 $h_2$，视线距离可以近似写成</p>
+
+$$
+D\approx3.57\left(\sqrt{h_1}+\sqrt{h_2}\right)\ \text{(km)},
+$$
+
+<p style="text-indent:2em;">其中高度单位为 m。实际链路还要考虑地球曲率、地形遮挡、建筑物和第一菲涅尔区。通常要求第一菲涅尔区至少有约 60% 的空间没有遮挡。</p>
+
+<h2 style="text-indent:0;">无线中继与散射传播</h2>
+
+<p style="text-indent:2em;">微波中继利用视距传播，把长距离链路分成若干段。相邻中继站之间的距离通常为几十千米，天线架设在高塔、山顶或建筑物上。中继站对信号进行放大、整形和转发，可以避开地球曲率和地形遮挡。</p>
+
+<p style="text-indent:2em;">卫星中继把中继站放在卫星上。静止卫星位于约 35786 km 的赤道上空，覆盖范围大，适合广播、导航、海洋通信和偏远地区通信。静止卫星链路的传播时延较大，单程约为 0.12 s 量级，双向通信时延更明显。低轨卫星时延较小，但需要多颗卫星组成星座才能实现连续覆盖。</p>
+
+<p style="text-indent:2em;">平流层通信平台（high-altitude platform，HAP）位于约 20 km 高空，可以长时间驻留，覆盖范围介于地面基站和卫星之间。平台可以承载通信载荷，用于临时通信、应急通信和区域覆盖。</p>
+
+<p style="text-indent:2em;">对流层散射通信利用对流层中不均匀介质对电磁波的散射。工作频率通常在超短波和微波范围，单跳距离可达数百千米，适合跨越海洋、沙漠和山区的通信。散射信号较弱，接收端通常需要较大的天线和分集接收。</p>
+
+<p style="text-indent:2em;">流星余迹散射利用流星进入大气层后留下的电离余迹反射电磁波。流星余迹高度约为 80$\sim$120 km，长度约为 15$\sim$40 km，存留时间从小于 1 s 到几分钟。工作频率约为 30$\sim$100 MHz，单跳距离可达 1000 km 以上。流星余迹散射适合低速存储、高速突发和断续传输。</p>
+
+<h2 style="text-indent:0;">恒参信道</h2>
+
+<p style="text-indent:2em;">恒参信道的参数随时间变化很慢，在观测时间内可以看作常数。有线信道、光纤信道和部分视线微波信道可以近似为恒参信道。</p>
+
+<p style="text-indent:2em;">恒参信道的传输特性可以写成</p>
+
+$$
+H(\omega)=\left|H(\omega)\right|e^{j\varphi(\omega)}.
+$$
+
+<p style="text-indent:2em;">其中 $|H(\omega)|$ 是幅频特性，$\varphi(\omega)$ 是相频特性。</p>
+
+<p style="text-indent:2em;">理想无失真信道的频率响应满足</p>
+
+$$
+H(\omega)=K e^{-j\omega t_d}, \tag{1}
+$$
+
+<p style="text-indent:2em;">即幅频响应为常数，相频响应是频率的线性函数：</p>
+
+$$
+|H(\omega)|=K,\qquad
+    \varphi(\omega)=-\omega t_d. \tag{2}
+$$
+
+<p style="text-indent:2em;">这时输出为</p>
+
+$$
+y(t)=K s(t-t_d)+n(t),
+$$
+
+<p style="text-indent:2em;">输出波形只是幅度缩放并整体延迟，没有波形失真。</p>
+
+<p style="text-indent:2em;">对式 (1) 作傅里叶逆变换，得到理想恒参信道的冲激响应</p>
+
+$$
+h(t)=K\delta(t-t_d).
+$$
+
+<p style="text-indent:2em;">它表示信道只对信号产生固定衰减 $K$ 和固定时延 $t_d$。</p>
+
+<p style="text-indent:2em;">实际信道不满足式 (2) 时，会产生两类失真。</p>
+
+<table>
+<thead>
+<tr><th><b>失真类型</b></th><th><b>表现</b></th><th><b>后果</b></th></tr>
+</thead>
+<tbody>
+<tr><td>幅频失真</td><td>通带内 $|H(\omega)|$ 不是常数</td><td>不同频率分量受到不同衰减，波形形状改变</td></tr>
+<tr><td>相频失真</td><td>通带内 $\varphi(\omega)$ 不是线性函数</td><td>不同频率分量延迟不同，产生相位失真和波形展宽</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">群延迟定义为</p>
+
+$$
+\tau_g(\omega)=-\frac{\mathrm{d}\varphi(\omega)}{\mathrm{d}\omega}.
+$$
+
+<p style="text-indent:2em;">无相频失真要求群延迟在信号频带内为常数。工程上可以使用幅度均衡器和相位均衡器补偿信道失真。均衡器使总频率响应接近式 (1)。</p>
+
+<p style="text-indent:2em;">典型音频电话信道在语音频带内存在幅度衰减和群延迟起伏。幅度失真使不同语音频率受到不同衰减，群延迟失真使不同频率分量到达时间不同。两者都会降低语音清晰度，需要通过均衡器或接收机滤波器补偿。</p>
+
+<h2 style="text-indent:0;">随参信道与多径衰落</h2>
+
+<p style="text-indent:2em;">随参信道的参数随时间随机变化。短波电离层信道、对流层散射信道和移动无线信道都属于随参信道。多径传播是随参信道最重要的特征。</p>
+
+<p style="text-indent:2em;">多径信道的冲激响应可以写成</p>
+
+$$
+h(\tau,t)=\sum_i a_i(t)\delta\left(\tau-\tau_i(t)\right),
+$$
+
+<p style="text-indent:2em;">接收信号为</p>
+
+$$
+r(t)=\sum_i a_i(t)s\left(t-\tau_i(t)\right)+n(t),
+$$
+
+<p style="text-indent:2em;">其中 $a_i(t)$ 是第 $i$ 条路径的复衰减，$\tau_i(t)$ 是第 $i$ 条路径的时延。</p>
+
+<p style="text-indent:2em;">若发送信号为 $s(t)=A\cos\omega_ct$，并忽略噪声，则接收信号可以写成</p>
+
+$$
+r(t)=\sum_{i=1}^{n}a_i(t)\cos\left[\omega_ct+\varphi_i(t)\right],
+$$
+
+<p style="text-indent:2em;">其中 $\varphi_i(t)=-\omega_c\tau_i(t)$。把各路径按载波的同相和正交分量展开，得到</p>
+
+$$
+r(t)=X(t)\cos\omega_ct-Y(t)\sin\omega_ct
+    =V(t)\cos\left[\omega_ct+\varphi(t)\right].
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+X(t)=\sum_{i=1}^{n}a_i(t)\cos\varphi_i(t),
+    \qquad
+    Y(t)=\sum_{i=1}^{n}a_i(t)\sin\varphi_i(t),
+$$
+
+$$
+V(t)=\sqrt{X^2(t)+Y^2(t)},
+    \qquad
+    \varphi(t)=\arctan\frac{Y(t)}{X(t)}.
+$$
+
+<p style="text-indent:2em;">当路径数 $n$ 足够大，且各路径的幅度和相位近似独立时，由中心极限定理，$X(t)$ 和 $Y(t)$ 都趋于高斯过程。没有直射路径时，包络 $V(t)$ 服从瑞利分布，相位 $\varphi(t)$ 近似均匀分布。</p>
+
+<p style="text-indent:2em;">多径传播会引起以下现象。</p>
+
+<ul>
+<li>信号到达时间和幅度随机变化，接收信号包络起伏，称为衰落；</li>
+<li>不同路径信号相互干涉，形成频率选择性衰落；</li>
+<li>路径时延差导致码元重叠，产生码间串扰；</li>
+<li>收发端相对运动引起多普勒频移。</li>
+</ul>
+
+<h4 style="text-indent:0;">两条路径模型</h4>
+
+<p style="text-indent:2em;">设发送信号为</p>
+
+$$
+f(t)=A\cos\omega_ct.
+$$
+
+<p style="text-indent:2em;">两条路径的传输衰减都为 $K$，时延分别为 $\tau_1$ 和 $\tau_2$，则接收信号为</p>
+
+$$
+f_o(t)=K f(t-\tau_1)+K f(t-\tau_2).
+$$
+
+<p style="text-indent:2em;">令相对时延差</p>
+
+$$
+\tau=\tau_2-\tau_1,
+$$
+
+<p style="text-indent:2em;">频域关系为</p>
+
+$$
+F_o(\omega)=KF(\omega)e^{-j\omega\tau_1}
+    +KF(\omega)e^{-j\omega(\tau_1+\tau)}.
+$$
+
+<p style="text-indent:2em;">信道传输函数为</p>
+
+$$
+H(\omega)=\frac{F_o(\omega)}{F(\omega)}
+    =Ke^{-j\omega\tau_1}\left(1+e^{-j\omega\tau}\right).
+$$
+
+<p style="text-indent:2em;">其幅频特性为</p>
+
+$$
+\left|H(\omega)\right|
+    =2K\left|\cos\frac{\omega\tau}{2}\right|.
+$$
+
+<p style="text-indent:2em;">不同频率分量受到不同衰减，形成频率选择性衰落。幅频特性零点满足</p>
+
+$$
+\frac{\omega\tau}{2}=\frac{(2k+1)\pi}{2},
+    \qquad
+    f=\frac{2k+1}{2\tau}.
+$$
+
+<p style="text-indent:2em;">相邻零点的频率间隔为</p>
+
+$$
+\Delta f=\frac{1}{\tau}.
+$$
+
+<p style="text-indent:2em;">在两条路径模型中，$\Delta f$ 就是相干带宽的近似值。若信号带宽为 $B_s$，工程上要求</p>
+
+$$
+B_s=\left(\frac13\sim\frac15\right)\Delta f.
+$$
+
+<p style="text-indent:2em;">对于数字信号，码元宽度应满足</p>
+
+$$
+T_s=(3\sim5)\tau_m, \tag{3}
+$$
+
+<p style="text-indent:2em;">其中 $\tau_m$ 是最大相对时延。式 (3) 说明为了减小频率选择性衰落，需要降低码元速率 $R_B$，代价是传输速率下降。</p>
+
+<p style="text-indent:2em;">最大时延扩展定义为</p>
+
+$$
+\tau_{\max}=\max_i\tau_i-\min_i\tau_i.
+$$
+
+<p style="text-indent:2em;">相干带宽与最大时延扩展成反比，数量级关系为</p>
+
+$$
+B_c\approx\frac{1}{\tau_{\max}}.
+$$
+
+<p style="text-indent:2em;">若信号带宽 $B_s$ 远小于相干带宽 $B_c$，信道在一个信号带宽内近似平坦，称为平坦衰落。若 $B_s$ 大于 $B_c$，不同频率分量经历不同衰落，称为频率选择性衰落。</p>
+
+<p style="text-indent:2em;">多普勒频移为</p>
+
+$$
+f_d=\frac{v}{\lambda}\cos\theta,
+$$
+
+<p style="text-indent:2em;">其中 $v$ 是相对速度，$\lambda$ 是载波波长，$\theta$ 是运动方向与入射波方向的夹角。多普勒扩展 $B_d$ 的倒数给出相干时间</p>
+
+$$
+T_c\approx\frac{1}{B_d}.
+$$
+
+<p style="text-indent:2em;">若码元周期 $T_s$ 远小于相干时间 $T_c$，信道在若干码元内变化很慢，称为慢衰落。若 $T_s$ 大于 $T_c$，信道在一个码元内显著变化，称为快衰落。</p>
+
+<p style="text-indent:2em;">没有直射路径时，复包络通常服从瑞利分布。存在稳定直射路径和多径分量时，包络服从莱斯分布。工程上通过分集、均衡、交织、信道编码、OFDM 和自适应调制抑制衰落。</p>
+
+<h2 style="text-indent:0;">信道噪声</h2>
+
+<h3 style="text-indent:0;">噪声类型</h3>
+
+<p style="text-indent:2em;">按来源划分，噪声可以分为人为噪声、自然噪声和内部噪声。人为噪声来自其他电气设备、开关动作和无线电干扰。自然噪声来自大气放电、宇宙辐射等外部源。内部噪声来自电阻热噪声、晶体管散弹噪声和闪烁噪声。</p>
+
+<p style="text-indent:2em;">按性质划分，噪声可以分为脉冲噪声、窄带或单频噪声、起伏噪声。脉冲噪声持续时间短、幅度大，常见于开关和点火系统。窄带噪声集中在某个频率附近，通常来自正弦干扰。起伏噪声在时间上连续随机，热噪声、散弹噪声和宇宙噪声都属于这一类。</p>
+
+<p style="text-indent:2em;">热噪声是导体中自由电子热运动产生的随机电压。电阻 $R$ 在温度 $T$ 下、带宽 $B$ 内的热噪声电压有效值为</p>
+
+$$
+V_n=\sqrt{4kTRB},
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+k=1.38\times10^{-23}\ \mathrm{J/K}
+$$
+
+<p style="text-indent:2em;">是玻尔兹曼常数。热噪声的统计特性接近高斯分布，功率谱在很宽频率范围内近似平坦，因此通常建模为高斯白噪声。</p>
+
+<h3 style="text-indent:0;">白噪声</h3>
+
+<p style="text-indent:2em;">若随机过程的功率谱密度在整个频率轴上为常数，则称它为白噪声。</p>
+
+$$
+\boxed{P_n(\omega)=\frac{n_0}{2}}
+$$
+
+<p style="text-indent:2em;">其中 $n_0$ 是单边功率谱密度，$n_0/2$ 是双边功率谱密度。白噪声的自相关函数为</p>
+
+$$
+\boxed{R_n(\tau)=\frac{n_0}{2}\delta(\tau)}.
+$$
+
+<p style="text-indent:2em;">白噪声在任意两个不同时刻的取值互不相关。理想白噪声的总功率为无穷大，实际系统不可能存在完全理想的白噪声。</p>
+
+<p style="text-indent:2em;">若白噪声同时服从高斯分布，则称为高斯白噪声。高斯白噪声在不同时刻的取值互不相关，又因为高斯性，所以不同时刻的取值统计独立。</p>
+
+<p style="text-indent:2em;">高斯白噪声的一维概率密度为</p>
+
+$$
+f_n(v)=\frac{1}{\sqrt{2\pi}\sigma_n}
+    \exp\left[-\frac{v^2}{2\sigma_n^2}\right].
+$$
+
+<p style="text-indent:2em;">热噪声、散弹噪声和宇宙噪声等起伏噪声在很宽的频率范围内都可以近似为高斯白噪声。白噪声通过带通滤波器后，形成窄带高斯噪声。窄带高斯噪声的包络服从瑞利分布，相位服从均匀分布。</p>
+
+<h3 style="text-indent:0;">低通带限白噪声</h3>
+
+<p style="text-indent:2em;">白噪声通过带宽为 $B$ 的理想低通滤波器后，输出功率谱在有限频带内为常数：</p>
+
+$$
+P_n(f)=
+    \begin{cases}
+    \dfrac{n_0}{2}, & |f|\le B,\\[6pt]
+    0, & |f|&gt;B.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">自相关函数为</p>
+
+$$
+\boxed{R_n(\tau)=n_0B\operatorname{Sa}(2\pi B\tau)}.
+$$
+
+<p style="text-indent:2em;">平均功率为</p>
+
+$$
+\boxed{R_n(0)=n_0B}.
+$$
+
+<p style="text-indent:2em;">自相关函数在</p>
+
+$$
+\tau=\frac{k}{2B},\qquad k=\pm1,\pm2,\ldots
+$$
+
+<p style="text-indent:2em;">处为零。以 $1/(2B)$ 的间隔抽样时，样值互不相关。高斯条件下，这些样值统计独立。</p>
+
+<h3 style="text-indent:0;">带通带限白噪声</h3>
+
+<p style="text-indent:2em;">白噪声通过中心频率为 $f_c$、带宽为 $B$ 的理想带通滤波器后，称为带通带限白噪声。其正频率部分的功率谱密度为</p>
+
+$$
+P_n(f)=
+    \begin{cases}
+    \dfrac{n_0}{2}, & f_c-\dfrac{B}{2}\le f\le f_c+\dfrac{B}{2},\\[8pt]
+    0, & \text{其他频率}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">负频率部分关于原点对称。自相关函数为</p>
+
+$$
+\boxed{
+    R_n(\tau)=n_0B\operatorname{Sa}(\pi B\tau)\cos(2\pi f_c\tau).
+    }
+$$
+
+<p style="text-indent:2em;">平均功率为</p>
+
+$$
+\boxed{R_n(0)=n_0B}.
+$$
+
+<p style="text-indent:2em;">当 $B\ll f_c$ 时，带通带限白噪声就是窄带高斯白噪声。</p>
+
+<p style="text-indent:2em;">把带通噪声写成同相和正交形式</p>
+
+$$
+n(t)=n_c(t)\cos\omega_ct-n_s(t)\sin\omega_ct,
+$$
+
+<p style="text-indent:2em;">则 $n_c(t)$ 和 $n_s(t)$ 都是均值为零、方差为 $\sigma^2=n_0B$ 的低通白噪声，其低通功率谱在 $|f|\le B/2$ 内等于 $n_0$。它们互不相关，在高斯条件下统计独立。</p>
+
+<h3 style="text-indent:0;">噪声等效带宽</h3>
+
+<p style="text-indent:2em;">实际接收滤波器的频率特性不是理想矩形。为了便于计算噪声功率，引入噪声等效带宽。设实际噪声功率谱为 $P_n(f)$，在参考频率 $f_0$ 处的值为 $P_n(f_0)$，则噪声等效带宽定义为</p>
+
+$$
+B_n=
+    \frac{\displaystyle\int_{-\infty}^{+\infty}P_n(f)\,\mathrm{d}f}
+    {2P_n(f_0)}
+    =
+    \frac{\displaystyle\int_0^{+\infty}P_n(f)\,\mathrm{d}f}
+    {P_n(f_0)}.
+$$
+
+<p style="text-indent:2em;">噪声平均功率为</p>
+
+$$
+N=\int_{-\infty}^{+\infty}P_n(f)\,\mathrm{d}f.
+$$
+
+<p style="text-indent:2em;">噪声等效带宽的物理意义是，用一个高度为 $P_n(f_0)$、宽度为 $B_n$ 的理想矩形滤波器代替实际接收滤波器，两者输出的噪声功率相同。通信系统计算噪声功率时，如果只知道接收机带宽，通常使用等效噪声带宽而不是 $-3$ dB 带宽。</p>
+
+<h3 style="text-indent:0;">噪声系数与等效噪声温度</h3>
+
+<p style="text-indent:2em;">实际接收机的内部噪声常用噪声系数描述。设输入信噪比为 $(S/N)_{\mathrm{in}}$，输出信噪比为 $(S/N)_{\mathrm{out}}$，则噪声系数为</p>
+
+$$
+F=\frac{(S/N)_{\mathrm{in}}}{(S/N)_{\mathrm{out}}}.
+$$
+
+<p style="text-indent:2em;">理想无噪声网络的 $F=1$。工程上也常用分贝表示：</p>
+
+$$
+NF=10\log_{10}F.
+$$
+
+<p style="text-indent:2em;">电阻热噪声的可用功率为</p>
+
+$$
+N=kTB,
+$$
+
+<p style="text-indent:2em;">其中 $k$ 是玻尔兹曼常数，$T$ 是等效噪声温度，$B$ 是等效噪声带宽。</p>
+
+<h2 style="text-indent:0;">信道容量与香农公式</h2>
+
+<p style="text-indent:2em;">信道容量指信道能够无差错传输时的最大平均信息速率。</p>
+
+<h3 style="text-indent:0;">离散信道容量</h3>
+
+<p style="text-indent:2em;">设发送符号为 $x_i$，出现概率为 $P(x_i)$，则发送端信源熵为</p>
+
+$$
+H(x)=-\sum_{i=1}^{n}P(x_i)\log_2P(x_i).
+$$
+
+<p style="text-indent:2em;">接收端收到 $y_j$ 后，对发送符号仍存在的不确定度称为条件熵：</p>
+
+$$
+H(x\mid y)
+    =-\sum_{j=1}^{m}P(y_j)\sum_{i=1}^{n}
+    P(x_i\mid y_j)\log_2P(x_i\mid y_j).
+$$
+
+<p style="text-indent:2em;">信道每秒传输的平均信息量为</p>
+
+$$
+R=r\left[H(x)-H(x\mid y)\right],
+$$
+
+<p style="text-indent:2em;">其中 $r$ 是每秒传输的符号数。信道容量是对所有可能的发送概率分布求最大值：</p>
+
+$$
+\boxed{
+    C_t=\max_{P(x)}R
+    =\max_{P(x)}r\left[H(x)-H(x\mid y)\right].
+    }
+$$
+
+<p style="text-indent:2em;">等价地，每个符号能够传输的最大平均信息量为</p>
+
+$$
+\boxed{
+    C=\max_{P(x)}\left[H(x)-H(x\mid y)\right]
+    \quad \text{(bit/symbol)}.
+    }
+$$
+
+<h3 style="text-indent:0;">连续信道容量与香农公式</h3>
+
+<p style="text-indent:2em;">加性高斯白噪声信道的信道容量为</p>
+
+$$
+\boxed{
+    C=B\log_2\left(1+\frac{S}{N}\right)
+    \quad \text{(bit/s)}.
+    }
+$$
+
+<p style="text-indent:2em;">其中 $B$ 是信道带宽，$S$ 是信号平均功率，$N$ 是噪声平均功率，$S/N$ 是信噪比。只要信息传输速率满足</p>
+
+$$
+R_b&lt;C,
+$$
+
+<p style="text-indent:2em;">理论上就存在一种编码方案，使误码率任意小。</p>
+
+<p style="text-indent:2em;">若噪声功率谱密度为 $N_0$，则</p>
+
+$$
+N=N_0B,
+    \qquad
+    C=B\log_2\left(1+\frac{S}{N_0B}\right).
+$$
+
+<p style="text-indent:2em;">当带宽趋向无穷时，</p>
+
+$$
+\lim_{B\to\infty}C
+    =\frac{S}{N_0}\log_2e
+    \approx1.4427\frac{S}{N_0}.
+$$
+
+<p style="text-indent:2em;">这说明无限增加带宽不能得到无限容量。带宽增大时，噪声功率也随 $B$ 增大，容量最终受信号功率与噪声功率谱密度之比限制。</p>
+
+<p style="text-indent:2em;">若信噪比用分贝表示，令</p>
+
+$$
+\mathrm{SNR}_{\mathrm{dB}}=10\log_{10}\frac{S}{N},
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+\frac{S}{N}=10^{\mathrm{SNR}_{\mathrm{dB}}/10}.
+$$
+
+<p style="text-indent:2em;">典型数值如下。</p>
+
+<table>
+<thead>
+<tr><th><b>信噪比</b></th><th><b>$S/N$</b></th><th><b>$C/B$</b></th></tr>
+</thead>
+<tbody>
+<tr><td>0 dB</td><td>1</td><td>1 bit/(s$\cdot$Hz)</td></tr>
+<tr><td>10 dB</td><td>10</td><td>3.4594 bit/(s$\cdot$Hz)</td></tr>
+<tr><td>20 dB</td><td>100</td><td>6.6582 bit/(s$\cdot$Hz)</td></tr>
+<tr><td>30 dB</td><td>1000</td><td>9.9672 bit/(s$\cdot$Hz)</td></tr>
+</tbody>
+</table>
+
+<h4 style="text-indent:0;">图像传输时间算例</h4>
+
+<p style="text-indent:2em;">设一幅图像有 $2.25\times10^6$ 个像素，每个像素有 12 个等概率灰度等级。每个像素的信息量为</p>
+
+$$
+I_i=\log_2\frac{1}{P(x_i)}
+    =\log_2 12=3.58\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">整幅图像的信息量为</p>
+
+$$
+I_{\text{图像}}
+    =2.25\times10^6\times3.58
+    =8.055\ \text{Mbit}.
+$$
+
+<p style="text-indent:2em;">若信道带宽为 3 kHz，信噪比为 30 dB，则</p>
+
+$$
+C=B\log_2\left(1+\frac{S}{N}\right)
+    =3\times10^3\log_2\left(1+10^3\right)
+    =29902\ \text{bit/s}.
+$$
+
+<p style="text-indent:2em;">理论最短传输时间为</p>
+
+$$
+t_{\min}=\frac{I_{\text{图像}}}{C}
+    =\frac{8.055\times10^6}{29902}
+    =269.4\ \text{s}.
+$$
+
+<p style="text-indent:2em;">该结果说明，在给定带宽和信噪比下，信道容量限制了单位时间能够可靠传输的信息量。</p>
+
+<h4 style="text-indent:0;">容量、带宽、信噪比和传输时间的折中</h4>
+
+<p style="text-indent:2em;">信道容量 $C$ 由带宽 $B$、信号平均功率 $S$ 和噪声单边功率谱密度 $n_0$ 共同决定。增大 $S$ 或减小 $n_0$ 都可以提高容量。增大 $B$ 也能提高容量，但当 $B\to\infty$ 时容量趋向</p>
+
+$$
+C_{\infty}\approx1.44\frac{S}{n_0},
+$$
+
+<p style="text-indent:2em;">不会无限增大。</p>
+
+<p style="text-indent:2em;">当信道容量 $C$ 固定时，带宽、信噪比和传输时间可以互相换算。增加带宽可以换取较低的信噪比。信噪比不变时，增加带宽可以缩短传输时间。若需要传输的信息量为 $I$，最短传输时间为</p>
+
+$$
+t_{\min}=\frac{I}{C}.
+$$
+
+<p style="text-indent:2em;">例如信道容量为 $12\times10^3$ bit/s 时，每传输 1 Mbit 信息至少需要约 83.3 s。</p>
+
+<p style="text-indent:2em;">香农公式给出可靠通信的理论上限。它不指定调制方式、编码方式和接收机结构，只说明在给定带宽和信噪比下容量能够达到多少。实际系统还需要考虑编码复杂度、译码时延、功率限制、带宽限制和器件噪声。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<table>
+<thead>
+<tr><th><b>内容</b></th><th><b>核心结论</b></th></tr>
+</thead>
+<tbody>
+<tr><td>信道分类</td><td>狭义信道按传输媒质划分，广义信道分为调制信道和编码信道</td></tr>
+<tr><td>信道模型</td><td>$s_o(t)=c(t)*s_i(t)$，$r(t)=s_o(t)+n(t)$；编码信道用转移概率描述，二进制错误概率为 $P_e=P(0)P(1\mid0)+P(1)P(0\mid1)$</td></tr>
+<tr><td>有线信道</td><td>明线、对称电缆、同轴电缆和光纤；光纤带宽大、损耗低、抗电磁干扰</td></tr>
+<tr><td>大气层结构</td><td>对流层 0$\sim$10 km，平流层 10$\sim$60 km，电离层 60$\sim$400 km</td></tr>
+<tr><td>传播方式</td><td>地波低于 2 MHz，天波 2$\sim$30 MHz，视线传播高于 30 MHz</td></tr>
+<tr><td>无线中继</td><td>微波中继、卫星中继、平流层平台 HAP、对流层散射和流星余迹散射</td></tr>
+<tr><td>视线距离</td><td>$h\approx D^2/50$，两天线高度不同时 $D\approx3.57(\sqrt{h_1}+\sqrt{h_2})$</td></tr>
+<tr><td>恒参信道</td><td>无失真条件为幅频响应为常数、相频响应为线性</td></tr>
+<tr><td>随参信道</td><td>两径模型 $H(\omega)=K e^{-j\omega\tau_1}(1+e^{-j\omega\tau})$，零点间隔 $\Delta f=1/\tau$；多径写成 $X(t),Y(t)$ 同相正交形式，中心极限定理给出瑞利包络和均匀相位</td></tr>
+<tr><td>噪声类型</td><td>按来源分为人为、自然和内部噪声；按性质分为脉冲、窄带和起伏噪声</td></tr>
+<tr><td>噪声等效带宽</td><td>用矩形滤波器等效实际滤波器，使输出噪声功率相同</td></tr>
+<tr><td>白噪声</td><td>功率谱为常数，自相关函数为冲激函数</td></tr>
+<tr><td>带限白噪声</td><td>低通平均功率为 $n_0B$，带通自相关为 $n_0B\operatorname{Sa}(\pi B\tau)\cos(2\pi f_c\tau)$</td></tr>
+<tr><td>离散信道容量</td><td>$R=r[H(x)-H(x\mid y)]$，$C_t=\max_{P(x)}R$</td></tr>
+<tr><td>连续信道容量</td><td>$C=B\log_2(1+S/N)$，$B\to\infty$ 时 $C\to1.44S/n_0$；$C$ 固定时可在 $B$、$S/N$ 和 $t$ 之间折中</td></tr>
+<tr><td>图像传输算例</td><td>一幅 $2.25\times10^6$ 像素、12 级灰度图像在 30 dB、3 kHz 信道下最短传输时间为 269.4 s</td></tr>
+</tbody>
+</table>
+
+</div>

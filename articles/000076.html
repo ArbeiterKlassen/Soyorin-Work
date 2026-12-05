@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="随机过程统计特性、严平稳与广义平稳、维纳-辛钦定理、高斯与窄带随机过程及瑞利/莱斯分布">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（三）：随机过程">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（三）：随机过程</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（三）：随机过程</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第三章</p>
+
+<h2 style="text-indent:0;">随机过程的基本概念</h2>
+
+<p style="text-indent:2em;">随机过程是一族依赖时间参数的随机变量。对一次完整观测得到的一条确定波形，称为一个样本函数或一次实现。全部可能样本函数的集合构成随机过程。换一个角度看，固定某一时刻 $t_1$，随机过程退化为一个随机变量 $\xi(t_1)$；固定某一次实现，得到一条确定的时间函数 $x(t)$。</p>
+
+<p style="text-indent:2em;">随机过程同时具有随机变量和时间函数的特征，既不能只用一组随机变量的分布描述，也不能像确知信号一样直接写出确定表达式。常用的描述方法是有限维联合分布函数和数字特征。</p>
+
+<h3 style="text-indent:0;">概率分布描述</h3>
+
+<p style="text-indent:2em;">随机过程 $\xi(t)$ 的一维分布函数定义为</p>
+
+$$
+F_1(x_1,t_1)=P\{\xi(t_1)\le x_1\}
+$$
+
+<p style="text-indent:2em;">若偏导数存在，则一维概率密度为</p>
+
+$$
+f_1(x_1,t_1)=\frac{\partial F_1(x_1,t_1)}{\partial x_1}
+$$
+
+<p style="text-indent:2em;">一维分布只能描述随机过程在单个时刻的统计特性，不能反映不同时刻之间的关联。描述更完整的统计规律，需要引入 $n$ 维联合分布。</p>
+
+$$
+F_n(x_1,\ldots,x_n;t_1,\ldots,t_n)
+    =P\{\xi(t_1)\le x_1,\ldots,\xi(t_n)\le x_n\}
+$$
+
+<p style="text-indent:2em;">对应的 $n$ 维概率密度为</p>
+
+$$
+f_n(x_1,\ldots,x_n;t_1,\ldots,t_n)
+    =\frac{\partial^nF_n}{\partial x_1\cdots\partial x_n}
+$$
+
+<p style="text-indent:2em;">$n$ 越大，描述越完整，但计算也越复杂。通信系统中更常使用均值、方差、相关函数和功率谱密度等数字特征。</p>
+
+<h3 style="text-indent:0;">数字特征</h3>
+
+<p style="text-indent:2em;">随机过程的均值定义为</p>
+
+$$
+\boxed{
+    a(t)=\mathbb{E}\left[\xi(t)\right]
+    =\int_{-\infty}^{+\infty}x f_1(x,t)\,\mathrm{d}x
+    }
+$$
+
+<p style="text-indent:2em;">均值是随机过程所有样本在同一时刻的统计平均，表示样本波形的摆动中心。一般情况下，均值是时间 $t$ 的确定函数。</p>
+
+<p style="text-indent:2em;">方差定义为随机过程围绕均值的偏离程度。</p>
+
+$$
+\boxed{
+    D[\xi(t)]=\mathbb{E}\left[[\xi(t)-a(t)]^2\right]
+    =\mathbb{E}\left[\xi^2(t)\right]-a^2(t)
+    }
+$$
+
+<p style="text-indent:2em;">方差也可记为 $\sigma^2(t)$。均值和方差只描述单个时刻的一维特性，无法说明不同时刻取值的关联程度。</p>
+
+<p style="text-indent:2em;">自相关函数定义为同一随机过程在两个时刻取值的二阶联合矩。</p>
+
+$$
+\boxed{
+    R(t_1,t_2)=\mathbb{E}\left[\xi(t_1)\xi(t_2)\right]
+    =\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}
+    x_1x_2f_2(x_1,x_2;t_1,t_2)\,\mathrm{d}x_1\mathrm{d}x_2
+    }
+$$
+
+<p style="text-indent:2em;">令 $\tau=t_2-t_1$，则</p>
+
+$$
+R(t_1,t_2)=R(t_1,t_1+\tau)
+$$
+
+<p style="text-indent:2em;">自相关函数描述同一随机过程在两个不同时刻取值之间的关联。若两个时刻的取值完全无关，自相关函数通常较小；若波形变化缓慢，两个时刻的取值相似，自相关函数较大。</p>
+
+<p style="text-indent:2em;">互相关函数描述两个随机过程之间的关联程度。</p>
+
+$$
+\boxed{
+    R_{\xi\eta}(t_1,t_2)=\mathbb{E}\left[\xi(t_1)\eta(t_2)\right]
+    }
+$$
+
+<p style="text-indent:2em;">若</p>
+
+$$
+R_{\xi\eta}(t_1,t_2)=0
+$$
+
+<p style="text-indent:2em;">则称 $\xi(t)$ 与 $\eta(t)$ 在同一对时刻上正交。若</p>
+
+$$
+\mathbb{E}\left[\xi(t_1)\eta(t_2)\right]
+    =\mathbb{E}\left[\xi(t_1)\right]\mathbb{E}\left[\eta(t_2)\right]
+$$
+
+<p style="text-indent:2em;">则称两个过程在这些时刻上互不相关。统计独立一定能推出互不相关，互不相关一般不能推出统计独立。对高斯过程，互不相关与统计独立等价。</p>
+
+<h3 style="text-indent:0;">随机过程的分类</h3>
+
+<table>
+<thead>
+<tr><th><b>分类依据</b></th><th><b>典型类型</b></th></tr>
+</thead>
+<tbody>
+<tr><td>时间和状态</td><td>连续时间随机过程、离散时间随机过程、连续状态、离散状态</td></tr>
+<tr><td>统计特性</td><td>平稳过程、非平稳过程、各态历经过程</td></tr>
+<tr><td>概率分布</td><td>高斯过程、瑞利过程、莱斯过程、均匀过程</td></tr>
+<tr><td>频带结构</td><td>窄带过程、宽带过程、白噪声、带限噪声</td></tr>
+<tr><td>时间相关性</td><td>马尔可夫过程、独立过程、相关过程</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">马尔可夫过程是一类重要的相关过程。对于马尔可夫过程，已知当前状态后，未来状态与更早的历史状态无关。</p>
+
+$$
+P\{\xi(t_n)\le x_n\mid \xi(t_{n-1}),\ldots,\xi(t_1)\}
+    =P\{\xi(t_n)\le x_n\mid \xi(t_{n-1})\}
+$$
+
+<p style="text-indent:2em;">这一性质称为马尔可夫性，又称无后效性。</p>
+
+<p style="text-indent:2em;">对离散状态、离散时间的马尔可夫链，记状态空间为 $\{0,1,2,\ldots\}$，一步转移概率为</p>
+
+$$
+p_{ij}(n)=P\{X_{n+1}=j\mid X_n=i\}.
+$$
+
+<p style="text-indent:2em;">若 $p_{ij}(n)$ 与时刻 $n$ 无关，则称为时齐马尔可夫链，并简记</p>
+
+$$
+p_{ij}=P\{X_{n+1}=j\mid X_n=i\}.
+$$
+
+<p style="text-indent:2em;">一步转移矩阵为</p>
+
+$$
+\mathbf{P}=
+    \begin{bmatrix}
+    p_{00} & p_{01} & p_{02} & \cdots\\
+    p_{10} & p_{11} & p_{12} & \cdots\\
+    p_{20} & p_{21} & p_{22} & \cdots\\
+    \vdots & \vdots & \vdots & \ddots
+    \end{bmatrix},
+    \qquad
+    \sum_j p_{ij}=1.
+$$
+
+<p style="text-indent:2em;">从状态 $i$ 经过 $m+n$ 步转移到状态 $j$ 的概率，可以分解为先经过 $m$ 步到达中间状态 $k$，再经过 $n$ 步到达状态 $j$。于是得到 Chapman–Kolmogorov 方程</p>
+
+$$
+p_{ij}^{(m+n)}=\sum_k p_{ik}^{(m)}p_{kj}^{(n)}.
+$$
+
+<p style="text-indent:2em;">写成矩阵形式为</p>
+
+$$
+\mathbf{P}^{(m+n)}=\mathbf{P}^{(m)}\mathbf{P}^{(n)}.
+$$
+
+<h2 style="text-indent:0;">平稳随机过程</h2>
+
+<h3 style="text-indent:0;">狭义平稳</h3>
+
+<p style="text-indent:2em;">若随机过程的任意 $n$ 维分布都不随时间起点变化，则称它为狭义平稳随机过程，也称为严平稳随机过程。</p>
+
+$$
+\boxed{
+    f_n(x_1,\ldots,x_n;t_1,\ldots,t_n)
+    =f_n(x_1,\ldots,x_n;t_1+\Delta,\ldots,t_n+\Delta)
+    }
+$$
+
+<p style="text-indent:2em;">对任意时间间隔 $\Delta$ 都成立。对一维分布，狭义平稳要求</p>
+
+$$
+f_1(x_1,t_1)=f_1(x_1)
+$$
+
+<p style="text-indent:2em;">即一维分布与时间 $t$ 无关。对二维分布，只与时间间隔 $\tau$ 有关。</p>
+
+$$
+f_2(x_1,x_2;t_1,t_2)=f_2(x_1,x_2;\tau)
+$$
+
+<p style="text-indent:2em;">狭义平稳对任意阶分布都提出要求，条件很强。通信中更常用限制较弱的广义平稳。</p>
+
+<h3 style="text-indent:0;">广义平稳</h3>
+
+<p style="text-indent:2em;">若随机过程的均值为常数，方差有限，自相关函数只与时间间隔 $\tau$ 有关，则称它为广义平稳随机过程，也称为宽平稳随机过程。</p>
+
+$$
+\boxed{
+    \mathbb{E}\left[\xi(t)\right]=a=\text{常数}
+    }
+$$
+
+$$
+\boxed{
+    R(t_1,t_2)=R(\tau),\qquad \tau=t_2-t_1
+    }
+$$
+
+<p style="text-indent:2em;">广义平稳只约束一、二阶矩，便于用均值和自相关函数分析。若狭义平稳过程的二阶矩有限，则它一定是广义平稳的。广义平稳过程不一定狭义平稳。对高斯过程，广义平稳可以推出狭义平稳，因为高斯过程的所有有限维分布都由均值和协方差完全确定。</p>
+
+<table>
+<thead>
+<tr><th><b>类型</b></th><th><b>约束范围</b></th><th><b>关系</b></th></tr>
+</thead>
+<tbody>
+<tr><td>狭义平稳</td><td>任意有限维分布</td><td>二阶矩存在时推广义平稳</td></tr>
+<tr><td>广义平稳</td><td>均值、方差、自相关函数</td><td>一般不能推狭义平稳</td></tr>
+<tr><td>高斯广义平稳</td><td>一、二阶矩</td><td>可以推狭义平稳</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">各态历经性</h3>
+
+<p style="text-indent:2em;">设 $x(t)$ 是平稳随机过程的一个样本实现。它的时间均值定义为</p>
+
+$$
+\boxed{
+    \overline{x(t)}
+    =\lim_{T\to\infty}\frac{1}{T}
+    \int_{-T/2}^{T/2}x(t)\,\mathrm{d}t
+    }
+$$
+
+<p style="text-indent:2em;">样本的时间自相关函数定义为</p>
+
+$$
+\boxed{
+    \overline{x(t)x(t+\tau)}
+    =\lim_{T\to\infty}\frac{1}{T}
+    \int_{-T/2}^{T/2}x(t)x(t+\tau)\,\mathrm{d}t
+    }
+$$
+
+<p style="text-indent:2em;">如果随机过程的统计平均等于任意一个样本的时间平均，则称它具有各态历经性，也称遍历性。</p>
+
+$$
+\boxed{
+    \overline{x(t)}=\mathbb{E}\left[\xi(t)\right]
+    }
+$$
+
+$$
+\boxed{
+    \overline{x(t)x(t+\tau)}=\mathbb{E}\left[\xi(t)\xi(t+\tau)\right]
+    }
+$$
+
+<p style="text-indent:2em;">各态历经性的物理含义是，一个样本函数在时间上经历了随机过程的各种可能状态。实际测量中通常无法获得大量样本，只能观测一条或少数几条样本波形。若过程具有遍历性，就可以用一条样本的时间平均估计整个过程的统计平均，计算会大大简化。</p>
+
+<p style="text-indent:2em;">遍历过程一定是平稳过程，平稳过程不一定具有遍历性。例如，随机过程</p>
+
+$$
+\xi(t)=A
+$$
+
+<p style="text-indent:2em;">其中 $A$ 是随机变量，该过程是平稳的。但一次观测得到的时间平均恒为 $A$，不同样本的统计均值一般不同，因此不遍历。实际分析中通常先检验过程的平稳性，再判断均值、自相关函数等统计量是否遍历。</p>
+
+<h4 style="text-indent:0;">随机相位正弦波的遍历性</h4>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+\xi(t)=A\cos(\omega_ct+\theta)
+$$
+
+<p style="text-indent:2em;">其中 $A$ 和 $\omega_c$ 为常数，$\theta$ 在 $[0,2\pi]$ 上均匀分布。其统计均值为</p>
+
+$$
+\mathbb{E}\left[\xi(t)\right]
+    =\frac{1}{2\pi}\int_0^{2\pi}A\cos(\omega_ct+\theta)\,\mathrm{d}\theta
+    =0
+$$
+
+<p style="text-indent:2em;">自相关函数为</p>
+
+$$
+\begin{aligned}
+    R(\tau)
+    &=\mathbb{E}\left[\xi(t)\xi(t+\tau)\right]\\
+    &=\frac{A^2}{2\pi}\int_0^{2\pi}
+    \cos(\omega_ct+\theta)\cos[\omega_c(t+\tau)+\theta]\,\mathrm{d}\theta\\
+    &=\frac{A^2}{2}\cos(\omega_c\tau)
+    \end{aligned}
+$$
+
+<p style="text-indent:2em;">因此该过程广义平稳。对任意一个固定相位 $\theta$ 的样本，其时间平均也为零。样本的时间自相关函数在长时间平均下同样得到</p>
+
+$$
+\overline{x(t)x(t+\tau)}=\frac{A^2}{2}\cos(\omega_c\tau)
+$$
+
+<p style="text-indent:2em;">所以在均值和自相关函数意义上，该过程具有遍历性。</p>
+
+<h3 style="text-indent:0;">平稳随机过程自相关函数的性质</h3>
+
+<p style="text-indent:2em;">广义平稳随机过程的自相关函数 $R(\tau)$ 具有以下重要性质。</p>
+
+<ol>
+<li>$R(0)$ 等于平均功率。
+    
+
+$$
+\boxed{R(0)=\mathbb{E}\left[\xi^2(t)\right]=P}
+$$</li>
+<li>若 $\lim_{\tau\to\infty}R(\tau)$ 存在，则它等于直流功率。
+    
+
+$$
+\boxed{R(\infty)=\mathbb{E}\left[\xi(t)\right]^2=a^2}
+$$</li>
+<li>平均功率与直流功率之差等于交流功率，也就是方差。
+    
+
+$$
+\boxed{R(0)-R(\infty)=\sigma^2}
+$$</li>
+<li>自相关函数是偶函数。
+    
+
+$$
+\boxed{R(\tau)=R(-\tau)}
+$$</li>
+<li>自相关函数有上界。
+    
+
+$$
+\boxed{|R(\tau)|\le R(0)}
+$$</li>
+</ol>
+
+<p style="text-indent:2em;">上界性质可以由非负均方值证明。对任意实数 $\tau$，</p>
+
+$$
+\mathbb{E}\left[[\xi(t)\pm\xi(t+\tau)]^2\right]\ge0
+$$
+
+<p style="text-indent:2em;">展开得</p>
+
+$$
+R(0)\pm2R(\tau)+R(0)\ge0
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+R(0)+R(\tau)\ge0,\qquad R(0)-R(\tau)\ge0
+$$
+
+<p style="text-indent:2em;">即</p>
+
+$$
+-R(0)\le R(\tau)\le R(0)
+$$
+
+<p style="text-indent:2em;">所以 $|R(\tau)|\le R(0)$。</p>
+
+<h3 style="text-indent:0;">平稳随机过程的功率谱密度</h3>
+
+<p style="text-indent:2em;">随机过程的样本能量通常无限，不能直接使用能量谱密度。对样本 $x(t)$ 先做时间截短。</p>
+
+$$
+x_T(t)=
+    \begin{cases}
+    x(t), & |t|\le T/2\\
+    0, & |t|&gt;T/2
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">截短样本的频谱为</p>
+
+$$
+X_T(\omega)=\int_{-T/2}^{T/2}x(t)e^{-j\omega t}\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">单个截短样本的功率谱为</p>
+
+$$
+P_x(\omega)=\lim_{T\to\infty}\frac{|X_T(\omega)|^2}{T}
+$$
+
+<p style="text-indent:2em;">随机过程的功率谱密度是对样本功率谱再作统计平均。</p>
+
+$$
+\boxed{
+    P(\omega)=\lim_{T\to\infty}\frac{1}{T}\mathbb{E}\left[|X_T(\omega)|^2\right]
+    =\mathbb{E}\left[P_x(\omega)\right]
+    }
+$$
+
+<p style="text-indent:2em;">这里的平均既包含样本之间的统计平均，也包含长时间极限。对于遍历过程，任意一个样本的时间平均功率谱就等于过程的功率谱密度。</p>
+
+<p style="text-indent:2em;">平稳随机过程的自相关函数和功率谱密度构成傅里叶变换对。</p>
+
+$$
+\boxed{
+    P(\omega)=\int_{-\infty}^{+\infty}R(\tau)e^{-j\omega\tau}\,\mathrm{d}\tau
+    }
+$$
+
+$$
+\boxed{
+    R(\tau)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}P(\omega)e^{j\omega\tau}\,\mathrm{d}\omega
+    }
+$$
+
+<p style="text-indent:2em;">该关系称为维纳–辛钦定理。令 $\tau=0$，可以得到平均功率。</p>
+
+$$
+\boxed{
+    P=R(0)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}P(\omega)\,\mathrm{d}\omega
+    }
+$$
+
+<p style="text-indent:2em;">对实随机过程，$R(\tau)$ 是实偶函数，因此 $P(\omega)$ 也是实偶函数，并且</p>
+
+$$
+P(\omega)\ge0
+$$
+
+<p style="text-indent:2em;">功率谱密度完整描述平均功率在频率上的分布。</p>
+
+<h4 style="text-indent:0;">维纳–辛钦定理的证明</h4>
+
+<p style="text-indent:2em;">设样本 $x(t)$ 的截短频谱为</p>
+
+$$
+X_T(\omega)=\int_{-T/2}^{T/2}x(t)e^{-j\omega t}\,\mathrm{d}t.
+$$
+
+<p style="text-indent:2em;">其模平方可以写成</p>
+
+$$
+|X_T(\omega)|^2
+    =\int_{-T/2}^{T/2}\int_{-T/2}^{T/2}
+    x(t)x(s)e^{-j\omega(t-s)}\,\mathrm{d}t\,\mathrm{d}s. \tag{1}
+$$
+
+<p style="text-indent:2em;">对式 (1) 取统计平均。输入是广义平稳过程时，</p>
+
+$$
+\mathbb{E}\left[x(t)x(s)\right]=R(t-s).
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+\frac{1}{T}\mathbb{E}\left[|X_T(\omega)|^2\right]
+    =\frac{1}{T}\int_{-T/2}^{T/2}\int_{-T/2}^{T/2}
+    R(t-s)e^{-j\omega(t-s)}\,\mathrm{d}t\,\mathrm{d}s.
+$$
+
+<p style="text-indent:2em;">令 $\tau=t-s$。对固定的 $\tau$，变量 $t$ 的积分长度为 $T-|\tau|$，于是</p>
+
+$$
+\frac{1}{T}\mathbb{E}\left[|X_T(\omega)|^2\right]
+    =\int_{-T}^{T}
+    \left(1-\frac{|\tau|}{T}\right)
+    R(\tau)e^{-j\omega\tau}\,\mathrm{d}\tau.
+$$
+
+<p style="text-indent:2em;">当 $T\to\infty$ 时，三角窗因子趋向 1。在 $R(\tau)$ 绝对可积或相应极限存在的条件下，可以交换极限和积分，得到</p>
+
+$$
+\boxed{
+    P(\omega)
+    =\lim_{T\to\infty}\frac{1}{T}\mathbb{E}\left[|X_T(\omega)|^2\right]
+    =\int_{-\infty}^{+\infty}R(\tau)e^{-j\omega\tau}\,\mathrm{d}\tau.
+    } \tag{2}
+$$
+
+<p style="text-indent:2em;">对式 (2) 作傅里叶逆变换，即得到</p>
+
+$$
+R(\tau)=\frac{1}{2\pi}
+    \int_{-\infty}^{+\infty}P(\omega)e^{j\omega\tau}\,\mathrm{d}\omega.
+$$
+
+<p style="text-indent:2em;">所以 $R(\tau)$ 与 $P(\omega)$ 构成傅里叶变换对。</p>
+
+<h2 style="text-indent:0;">高斯随机过程</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+<p style="text-indent:2em;">若随机过程 $\xi(t)$ 的任意 $n$ 维分布都服从正态分布，则称它为高斯随机过程，也称正态随机过程。</p>
+
+<p style="text-indent:2em;">高斯过程的一维概率密度为</p>
+
+$$
+\boxed{
+    f(x)=\frac{1}{\sqrt{2\pi}\sigma}
+    \exp\left[-\frac{(x-a)^2}{2\sigma^2}\right]
+    }
+$$
+
+<p style="text-indent:2em;">其中 $a$ 是均值，$\sigma^2$ 是方差，通常记作</p>
+
+$$
+X\sim N(a,\sigma^2)
+$$
+
+<p style="text-indent:2em;">高斯概率密度曲线具有以下特点。</p>
+
+<ul>
+<li>关于 $x=a$ 对称；</li>
+<li>在 $x=a$ 处取得最大值；</li>
+<li>在 $x=a\pm\sigma$ 处出现拐点；</li>
+<li>曲线下的总面积等于 1；</li>
+<li>$\sigma$ 越小，曲线越尖锐，随机变量越集中；</li>
+<li>$\sigma$ 越大，曲线越平坦，随机变量越分散。</li>
+</ul>
+
+<p style="text-indent:2em;">若把高斯变量标准化，</p>
+
+$$
+Y=\frac{X-a}{\sigma}
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+Y\sim N(0,1)
+$$
+
+<p style="text-indent:2em;">其分布函数可以写成</p>
+
+$$
+\Phi(y)=\frac{1}{\sqrt{2\pi}}
+    \int_{-\infty}^{y}e^{-t^2/2}\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">工程中常用 $Q$ 函数表示尾部概率。</p>
+
+$$
+Q(y)=\frac{1}{\sqrt{2\pi}}
+    \int_{y}^{+\infty}e^{-t^2/2}\,\mathrm{d}t
+    =1-\Phi(y)
+$$
+
+<h4 style="text-indent:0;">误差函数和互补误差函数</h4>
+
+<p style="text-indent:2em;">误差函数定义为</p>
+
+$$
+\operatorname{erf}(x)
+    =\frac{2}{\sqrt{\pi}}\int_0^x e^{-t^2}\,\mathrm{d}t.
+$$
+
+<p style="text-indent:2em;">互补误差函数定义为</p>
+
+$$
+\operatorname{erfc}(x)
+    =1-\operatorname{erf}(x)
+    =\frac{2}{\sqrt{\pi}}\int_x^{+\infty}e^{-t^2}\,\mathrm{d}t.
+$$
+
+<p style="text-indent:2em;">二者满足</p>
+
+$$
+\operatorname{erfc}(x)=1-\operatorname{erf}(x),\qquad
+    \operatorname{erf}(-x)=-\operatorname{erf}(x),\qquad
+    \operatorname{erfc}(-x)=2-\operatorname{erfc}(x).
+$$
+
+<p style="text-indent:2em;">典型取值如下。</p>
+
+$$
+\operatorname{erf}(0)=0,\qquad
+    \operatorname{erf}(+\infty)=1,\qquad
+    \operatorname{erfc}(0)=1,\qquad
+    \operatorname{erfc}(+\infty)=0.
+$$
+
+<p style="text-indent:2em;">高斯随机变量 $X\sim N(a,\sigma^2)$ 的分布函数可以统一写成</p>
+
+$$
+\boxed{
+    F(x)
+    =\frac12+\frac12\operatorname{erf}
+    \left(\frac{x-a}{\sqrt{2}\sigma}\right)
+    =1-\frac12\operatorname{erfc}
+    \left(\frac{x-a}{\sqrt{2}\sigma}\right).
+    } \tag{3}
+$$
+
+<p style="text-indent:2em;">式 (3) 对任意实数 $x$ 都成立，不需要按 $x\ge a$ 和 $x&lt;a$ 分段。因为在 $x=a$ 处有 $\operatorname{erf}(0)=0$，所以 $F(a)=1/2$。$Q$ 函数与互补误差函数的关系为</p>
+
+$$
+\boxed{
+    Q(y)=\frac{1}{2}\operatorname{erfc}
+    \left(\frac{y}{\sqrt{2}}\right).
+    }
+$$
+
+<h3 style="text-indent:0;">重要性质</h3>
+
+<ol>
+<li>若高斯过程广义平稳，则它也是狭义平稳的。</li>
+<li>若高斯过程在不同时刻的取值互不相关，则它们统计独立。</li>
+<li>高斯过程经过线性系统后仍然是高斯过程。</li>
+<li>高斯过程的任意有限维分布都由均值和协方差函数完全确定。</li>
+<li>高斯过程的高阶矩可以由一、二阶矩求出。</li>
+</ol>
+
+<p style="text-indent:2em;">前两条性质是高斯过程最重要的结论。互不相关一般不能推出统计独立，在高斯条件下二者等价；广义平稳一般不能推出狭义平稳，在高斯条件下也可以成立。</p>
+
+<h2 style="text-indent:0;">窄带随机过程</h2>
+
+<h3 style="text-indent:0;">窄带过程的表示</h3>
+
+<p style="text-indent:2em;">若随机过程的功率谱密度集中在某一中心角频率 $\pm\omega_c$ 附近，并且带宽满足</p>
+
+$$
+\Delta\omega\ll\omega_c
+$$
+
+<p style="text-indent:2em;">则称它为窄带随机过程。窄带过程的样本波形包络变化缓慢，载波变化很快。</p>
+
+<p style="text-indent:2em;">窄带过程可以写成</p>
+
+$$
+\boxed{
+    n(t)=n_c(t)\cos\omega_ct-n_s(t)\sin\omega_ct
+    }
+$$
+
+<p style="text-indent:2em;">其中 $n_c(t)$ 和 $n_s(t)$ 分别称为同相分量和正交分量，它们都是低频随机过程。</p>
+
+<p style="text-indent:2em;">也可以写成包络和相位的形式。</p>
+
+$$
+\boxed{
+    n(t)=\rho(t)\cos[\omega_ct+\varphi(t)]
+    }
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+\rho(t)=\sqrt{n_c^2(t)+n_s^2(t)}
+$$
+
+$$
+\varphi(t)=\arctan\frac{n_s(t)}{n_c(t)}
+$$
+
+<p style="text-indent:2em;">$\rho(t)$ 是包络，$\varphi(t)$ 是相位。</p>
+
+<h3 style="text-indent:0;">窄带高斯噪声</h3>
+
+<p style="text-indent:2em;">若窄带过程 $n(t)$ 是均值为零、方差为 $\sigma^2$ 的平稳高斯过程，则在相同时刻，$n_c(t)$ 和 $n_s(t)$ 都是均值为零、方差为 $\sigma^2$ 的高斯随机变量，并且互不相关，因此统计独立。</p>
+
+<p style="text-indent:2em;">包络 $\rho$ 服从瑞利分布。</p>
+
+$$
+\boxed{
+    f(\rho)=
+    \begin{cases}
+    \dfrac{\rho}{\sigma^2}\exp\left(-\dfrac{\rho^2}{2\sigma^2}\right), & \rho\ge0\\[6pt]
+    0, & \rho&lt;0
+    \end{cases}
+    }
+$$
+
+<p style="text-indent:2em;">相位 $\varphi$ 在 $[0,2\pi]$ 上均匀分布。</p>
+
+$$
+f(\varphi)=\frac{1}{2\pi},\qquad 0\le\varphi&lt;2\pi
+$$
+
+<p style="text-indent:2em;">包络和相位在同一时刻相互独立。</p>
+
+<h4 style="text-indent:0;">同相分量和正交分量的统计特性</h4>
+
+<p style="text-indent:2em;">设窄带过程 $n(t)$ 是均值为零、方差为 $\sigma^2$ 的平稳高斯过程。把</p>
+
+$$
+n(t)=n_c(t)\cos\omega_ct-n_s(t)\sin\omega_ct
+$$
+
+<p style="text-indent:2em;">分别乘以 $\cos\omega_ct$ 和 $-\sin\omega_ct$，再通过低通滤波，可以得到</p>
+
+$$
+n_c(t)=n(t)\cos\omega_ct,\qquad
+    n_s(t)=-n(t)\sin\omega_ct
+$$
+
+<p style="text-indent:2em;">的低频部分。</p>
+
+<p style="text-indent:2em;">由于 $n(t)$ 均值为零，所以</p>
+
+$$
+\mathbb{E}\left[n_c(t)\right]=0,\qquad \mathbb{E}\left[n_s(t)\right]=0.
+$$
+
+<p style="text-indent:2em;">窄带高斯过程的功率谱关于 $\pm\omega_c$ 对称。利用三角恒等式展开 $n(t)$ 的二阶矩，可以得到</p>
+
+$$
+\mathbb{E}\left[n_c^2(t)\right]=\mathbb{E}\left[n_s^2(t)\right]=\sigma^2.
+$$
+
+<p style="text-indent:2em;">在同一时刻，同相分量和正交分量满足</p>
+
+$$
+\mathbb{E}\left[n_c(t)n_s(t)\right]=0.
+$$
+
+<p style="text-indent:2em;">$n_c(t)$ 和 $n_s(t)$ 都是高斯变量，且均值为零、方差相同、互不相关，因此它们在同一时刻统计独立。联合概率密度为</p>
+
+$$
+f_{n_c,n_s}(n_c,n_s)
+    =\frac{1}{2\pi\sigma^2}
+    \exp\left[-\frac{n_c^2+n_s^2}{2\sigma^2}\right]. \tag{4}
+$$
+
+<h4 style="text-indent:0;">包络和相位分布的推导</h4>
+
+<p style="text-indent:2em;">包络和相位与同相、正交分量的关系为</p>
+
+$$
+n_c=\rho\cos\varphi,\qquad
+    n_s=\rho\sin\varphi,\qquad
+    \rho\ge0,\quad 0\le\varphi&lt;2\pi.
+$$
+
+<p style="text-indent:2em;">从直角坐标 $(n_c,n_s)$ 到极坐标 $(\rho,\varphi)$ 的雅可比行列式为</p>
+
+$$
+J=
+    \begin{vmatrix}
+    \dfrac{\partial n_c}{\partial \rho} & \dfrac{\partial n_c}{\partial \varphi}\\[6pt]
+    \dfrac{\partial n_s}{\partial \rho} & \dfrac{\partial n_s}{\partial \varphi}
+    \end{vmatrix}
+    =
+    \begin{vmatrix}
+    \cos\varphi & -\rho\sin\varphi\\
+    \sin\varphi & \rho\cos\varphi
+    \end{vmatrix}
+    =\rho. \tag{5}
+$$
+
+<p style="text-indent:2em;">由联合概率密度的变量替换公式，</p>
+
+$$
+f_{\rho,\varphi}(\rho,\varphi)
+    =f_{n_c,n_s}(\rho\cos\varphi,\rho\sin\varphi)|J|.
+$$
+
+<p style="text-indent:2em;">代入式 (4) 和式 (5) 得</p>
+
+$$
+\boxed{
+    f_{\rho,\varphi}(\rho,\varphi)
+    =\frac{\rho}{2\pi\sigma^2}
+    \exp\left[-\frac{\rho^2}{2\sigma^2}\right],
+    \qquad \rho\ge0,\quad 0\le\varphi&lt;2\pi.
+    }
+$$
+
+<p style="text-indent:2em;">对相位积分，得到包络的边际分布</p>
+
+$$
+\boxed{
+    f_\rho(\rho)
+    =\frac{\rho}{\sigma^2}
+    \exp\left[-\frac{\rho^2}{2\sigma^2}\right],
+    \qquad \rho\ge0.
+    }
+$$
+
+<p style="text-indent:2em;">对包络积分，得到相位的边际分布</p>
+
+$$
+\boxed{
+    f_\varphi(\varphi)=\frac{1}{2\pi},
+    \qquad 0\le\varphi&lt;2\pi.
+    }
+$$
+
+<p style="text-indent:2em;">联合密度可以分解为</p>
+
+$$
+f_{\rho,\varphi}(\rho,\varphi)
+    =f_\rho(\rho)f_\varphi(\varphi),
+$$
+
+<p style="text-indent:2em;">因此包络和相位在同一时刻统计独立。</p>
+
+<h3 style="text-indent:0;">正弦波加窄带高斯噪声</h3>
+
+<p style="text-indent:2em;">设接收信号为一个确定的正弦波和窄带高斯噪声之和。</p>
+
+$$
+r(t)=A\cos\omega_ct+n(t)
+$$
+
+<p style="text-indent:2em;">将 $n(t)$ 写成同相和正交形式，可得</p>
+
+$$
+r(t)=z_c(t)\cos\omega_ct-z_s(t)\sin\omega_ct
+    =z(t)\cos[\omega_ct+\varphi(t)].
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+z_c(t)=A\cos\theta+n_c(t),\qquad
+    z_s(t)=A\sin\theta+n_s(t).
+$$
+
+<p style="text-indent:2em;">给定相位 $\theta$ 时，$A\cos\theta$ 和 $A\sin\theta$ 都是常数。$n_c(t)$ 和 $n_s(t)$ 是均值为零、方差为 $\sigma^2$ 的独立高斯变量，因此</p>
+
+$$
+z_c\mid\theta\sim N(A\cos\theta,\sigma^2),\qquad
+    z_s\mid\theta\sim N(A\sin\theta,\sigma^2).
+$$
+
+<p style="text-indent:2em;">其条件联合概率密度为</p>
+
+$$
+f_{z_c,z_s\mid\theta}(z_c,z_s\mid\theta)
+    =\frac{1}{2\pi\sigma^2}
+    \exp\left[
+    -\frac{(z_c-A\cos\theta)^2+(z_s-A\sin\theta)^2}
+    {2\sigma^2}
+    \right].
+$$
+
+<p style="text-indent:2em;">作极坐标变换</p>
+
+$$
+z_c=z\cos\varphi,\qquad
+    z_s=z\sin\varphi,\qquad
+    |J|=z,
+$$
+
+<p style="text-indent:2em;">得到</p>
+
+$$
+f_{z,\varphi\mid\theta}(z,\varphi\mid\theta)
+    =\frac{z}{2\pi\sigma^2}
+    \exp\left[
+    -\frac{z^2+A^2-2Az\cos(\varphi-\theta)}
+    {2\sigma^2}
+    \right].
+$$
+
+<p style="text-indent:2em;">对相位 $\varphi$ 在 $[0,2\pi]$ 上积分。利用</p>
+
+$$
+\frac{1}{2\pi}\int_0^{2\pi}
+    e^{\gamma\cos(\varphi-\theta)}\,\mathrm{d}\varphi
+    =I_0(\gamma),
+$$
+
+<p style="text-indent:2em;">其中 $\gamma=Az/\sigma^2$，得到包络的概率密度</p>
+
+$$
+\boxed{
+    f_z(z)=
+    \begin{cases}
+    \dfrac{z}{\sigma^2}
+    \exp\left[-\dfrac{z^2+A^2}{2\sigma^2}\right]
+    I_0\left(\dfrac{Az}{\sigma^2}\right), & z\ge0,\\[8pt]
+    0, & z&lt;0.
+    \end{cases}
+    } \tag{6}
+$$
+
+<p style="text-indent:2em;">这就是莱斯分布。$I_0(\cdot)$ 是零阶修正贝塞尔函数。莱斯分布是正弦波加窄带高斯噪声时包络的普遍分布。</p>
+
+<p style="text-indent:2em;">相位分布不再是均匀分布。对包络 $z$ 积分，可以得到条件相位概率密度</p>
+
+$$
+f_{\varphi\mid\theta}(\varphi\mid\theta)
+    =\frac{1}{2\pi}e^{-A^2/(2\sigma^2)}
+    \left[
+    1+\frac{A\cos(\varphi-\theta)}{\sigma}
+    \sqrt{\frac{\pi}{2}}
+    e^{A^2\cos^2(\varphi-\theta)/(2\sigma^2)}
+    \operatorname{erfc}
+    \left(
+    -\frac{A\cos(\varphi-\theta)}{\sqrt{2}\sigma}
+    \right)
+    \right]. \tag{7}
+$$
+
+<p style="text-indent:2em;">当 $A=0$ 时，式 (7) 退化为 $1/(2\pi)$。当 $A/\sigma$ 很大时，相位集中在 $\theta$ 附近。式 (7) 的具体形式不如莱斯包络分布常用，通信中通常只需要知道相位非均匀以及两种极限情况。</p>
+
+<ul>
+<li>当 $A=0$ 时，式 (6) 中的 $I_0(0)=1$，莱斯分布退化为瑞利分布。</li>
+<li>当 $A/\sigma$ 很大时，正弦波占主导，包络集中在 $A$ 附近，分布近似高斯分布。</li>
+<li>当 $A/\sigma$ 很小时，噪声占主导，包络分布接近瑞利分布。</li>
+<li>包络平方的均值为 $\mathbb{E}\left[z^2\right]=A^2+2\sigma^2$，所以平均功率为 $\mathbb{E}\left[z^2\right]/2=A^2/2+\sigma^2$，等于正弦波平均功率与噪声平均功率之和。</li>
+</ul>
+
+<h2 style="text-indent:0;">随机过程通过线性系统</h2>
+
+<p style="text-indent:2em;">设线性时不变系统的冲激响应为 $h(t)$，频率响应为</p>
+
+$$
+H(\omega)=\int_{-\infty}^{+\infty}h(t)e^{-j\omega t}\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">输入随机过程为 $\xi(t)$，输出过程为</p>
+
+$$
+\eta(t)=\xi(t)*h(t)
+    =\int_{-\infty}^{+\infty}h(\alpha)\xi(t-\alpha)\,\mathrm{d}\alpha
+$$
+
+<p style="text-indent:2em;">若输入是广义平稳过程，则经过线性时不变系统达到稳态后，输出也是广义平稳过程。</p>
+
+<h3 style="text-indent:0;">输出的均值</h3>
+
+$$
+\boxed{
+    \mathbb{E}\left[\eta(t)\right]
+    =\mathbb{E}\left[\xi(t)\right]\int_{-\infty}^{+\infty}h(t)\,\mathrm{d}t
+    =\mathbb{E}\left[\xi(t)\right]H(0)
+    }
+$$
+
+<p style="text-indent:2em;">若输入均值为零，则输出均值也为零。</p>
+
+<h3 style="text-indent:0;">输入输出互相关函数</h3>
+
+<p style="text-indent:2em;">输入和输出的互相关函数定义为</p>
+
+$$
+R_{\xi\eta}(\tau)=\mathbb{E}\left[\xi(t)\eta(t+\tau)\right]. \tag{8}
+$$
+
+<p style="text-indent:2em;">把</p>
+
+$$
+\eta(t+\tau)=\int_{-\infty}^{+\infty}
+    h(\alpha)\xi(t+\tau-\alpha)\,\mathrm{d}\alpha
+$$
+
+<p style="text-indent:2em;">代入式 (8)，得到</p>
+
+$$
+\begin{aligned}
+    R_{\xi\eta}(\tau)
+    &=\mathbb{E}\left[\xi(t)\int_{-\infty}^{+\infty}
+    h(\alpha)\xi(t+\tau-\alpha)\,\mathrm{d}\alpha\right]\\
+    &=\int_{-\infty}^{+\infty}h(\alpha)
+    \mathbb{E}\left[\xi(t)\xi(t+\tau-\alpha)\right]\,\mathrm{d}\alpha\\
+    &=\int_{-\infty}^{+\infty}h(\alpha)R_\xi(\tau-\alpha)\,\mathrm{d}\alpha.
+    \end{aligned}
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+\boxed{R_{\xi\eta}(\tau)=R_\xi(\tau)*h(\tau)}. \tag{9}
+$$
+
+<p style="text-indent:2em;">反过来，</p>
+
+$$
+\boxed{R_{\eta\xi}(\tau)=R_\xi(\tau)*h(-\tau)}.
+$$
+
+<p style="text-indent:2em;">对式 (9) 作傅里叶变换，得到互功率谱密度</p>
+
+$$
+P_{\xi\eta}(\omega)=H(\omega)P_\xi(\omega),
+    \qquad
+    P_{\eta\xi}(\omega)=H^*(\omega)P_\xi(\omega).
+$$
+
+<h3 style="text-indent:0;">输出的自相关函数</h3>
+
+<p style="text-indent:2em;">输出自相关函数定义为</p>
+
+$$
+R_\eta(\tau)=\mathbb{E}\left[\eta(t)\eta(t+\tau)\right]. \tag{10}
+$$
+
+<p style="text-indent:2em;">把输出写成输入与冲激响应的卷积：</p>
+
+$$
+\eta(t)=\int_{-\infty}^{+\infty}
+    h(\alpha)\xi(t-\alpha)\,\mathrm{d}\alpha,
+$$
+
+$$
+\eta(t+\tau)=\int_{-\infty}^{+\infty}
+    h(\beta)\xi(t+\tau-\beta)\,\mathrm{d}\beta.
+$$
+
+<p style="text-indent:2em;">代入式 (10)：</p>
+
+$$
+\begin{aligned}
+    R_\eta(\tau)
+    &=\mathbb{E}\left[
+    \int_{-\infty}^{+\infty}h(\alpha)\xi(t-\alpha)\,\mathrm{d}\alpha
+    \int_{-\infty}^{+\infty}h(\beta)\xi(t+\tau-\beta)\,\mathrm{d}\beta\right]\\
+    &=\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}
+    h(\alpha)h(\beta)
+    \mathbb{E}\left[\xi(t-\alpha)\xi(t+\tau-\beta)\right]\,\mathrm{d}\alpha\,\mathrm{d}\beta\\
+    &=\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}
+    h(\alpha)h(\beta)
+    R_\xi(\tau+\alpha-\beta)\,\mathrm{d}\alpha\,\mathrm{d}\beta.
+    \end{aligned}
+$$
+
+<p style="text-indent:2em;">整理成卷积形式，得到</p>
+
+$$
+\boxed{
+    R_\eta(\tau)=R_\xi(\tau)*h(\tau)*h(-\tau)
+    }
+$$
+
+<p style="text-indent:2em;">其中 $*$ 表示卷积。该式说明，输入自相关函数经过系统冲激响应两次卷积后得到输出自相关函数。</p>
+
+<h3 style="text-indent:0;">输出的功率谱密度</h3>
+
+<p style="text-indent:2em;">对自相关关系作傅里叶变换，可以得到</p>
+
+$$
+\boxed{
+    P_\eta(\omega)=|H(\omega)|^2P_\xi(\omega)
+    }
+$$
+
+<p style="text-indent:2em;">系统只改变输入过程各频率分量的功率大小和相位关系，输出功率谱等于输入功率谱乘以系统幅频响应的平方。</p>
+
+<p style="text-indent:2em;">输出的平均功率为</p>
+
+$$
+\boxed{
+    P_\eta=R_\eta(0)
+    =\frac{1}{2\pi}\int_{-\infty}^{+\infty}
+    |H(\omega)|^2P_\xi(\omega)\,\mathrm{d}\omega
+    }
+$$
+
+<p style="text-indent:2em;">如果输入是高斯过程，则输出仍然是高斯过程。如果输入是白噪声，则输出功率谱等于</p>
+
+$$
+P_\eta(\omega)=\frac{n_0}{2}|H(\omega)|^2
+$$
+
+<h2 style="text-indent:0;">白噪声与带限白噪声的章节归属</h2>
+
+<p style="text-indent:2em;">按本课程章节安排，白噪声、高斯白噪声、低通带限白噪声和带通白噪声放在第 4 章“信道”的噪声部分。第 3 章只保留随机过程本身的结论。白噪声的功率谱、自相关函数、带限白噪声和带通白噪声将在第 4 章完整整理。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<table>
+<thead>
+<tr><th><b>内容</b></th><th><b>核心结论</b></th></tr>
+</thead>
+<tbody>
+<tr><td>随机过程描述</td><td>用有限维分布或均值、方差、相关函数描述</td></tr>
+<tr><td>狭义平稳</td><td>任意有限维分布不随时间起点变化</td></tr>
+<tr><td>广义平稳</td><td>均值为常数，自相关函数仅与时间差有关</td></tr>
+<tr><td>各态历经性</td><td>统计平均可用单条样本的时间平均代替</td></tr>
+<tr><td>自相关函数</td><td>$R(0)$ 为平均功率，$R(\tau)=R(-\tau)$，$|R(\tau)|\le R(0)$</td></tr>
+<tr><td>功率谱密度</td><td>与自相关函数构成维纳–辛钦变换对，定理证明使用截短频谱和二重积分</td></tr>
+<tr><td>高斯过程</td><td>高斯广义平稳等价于狭义平稳，互不相关等价于独立；$F(x)$ 用 erf 和 erfc 表示</td></tr>
+<tr><td>窄带过程</td><td>同相分量和正交分量均为零均值、方差 $\sigma^2$ 的高斯过程，联合密度经雅可比变换得到瑞利包络和均匀相位</td></tr>
+<tr><td>正弦波加窄带噪声</td><td>包络服从莱斯分布；相位非均匀，$A=0$ 时退化为均匀分布</td></tr>
+<tr><td>线性系统</td><td>$R_\eta=R_\xi*h*h(-)$，$P_\eta=|H|^2P_\xi$，输入输出互相关为 $R_\xi*h$</td></tr>
+<tr><td>白噪声与带限白噪声</td><td>按课程安排放在第 4 章“信道”中整理</td></tr>
+</tbody>
+</table>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000075.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（二）：确知信号</a></div>
+      <div><a href="../articles/000077.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（四）：信道 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

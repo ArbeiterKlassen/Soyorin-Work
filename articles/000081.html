@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="MQAM星座结构与带宽效率、MSK正交最小频差与相位连续性、GMSK高斯滤波及OFDM子载波正交与IFFT实现">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（八）：新型数字带通调制技术">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（八）：新型数字带通调制技术</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+<h1 style="text-indent:0;">通信原理学习笔记（八）：新型数字带通调制技术</h1>
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第八章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>掌握正交振幅调制（MQAM）的信号表示、星座图特点与谱零点带宽计算；</li>
+<li>理解最小频移键控（MSK）的正交最小频差条件、相位连续性、正交表示法及功率谱优势；</li>
+<li>掌握高斯最小频移键控（GMSK）的预调制滤波思想及归一化带宽 $BT_b$ 的工程意义；</li>
+<li>理解正交频分复用（OFDM）克服频率选择性衰落的原理、子载波正交条件、频带利用率及基于 IFFT/FFT 的实现结构。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">一、正交振幅调制（QAM）</h2>
+
+<h3 style="text-indent:0;">1.1 从 MPSK 到 QAM</h3>
+<p style="text-indent:2em;">在 $M$ 进制相移键控（MPSK）中，所有信号点均分布在同一个圆周上，信号振幅恒定。当进制数 $M$ 增大时，相邻信号点之间的角度迅速减小，最小欧氏距离急剧缩小，抗噪声性能随之恶化；若单纯通过增大发射功率来拉开点间距离，往往会受限于发射机的峰值功率与线性范围。</p>
+<p style="text-indent:2em;">正交振幅调制（QAM）采用<b>振幅与相位联合键控</b>的思想，使信号点在二维平面上按方形或星形星座分布，从而在相同峰值功率或平均功率约束下获得更大的最小信号距离（噪声容限）。例如，在最大振幅同为 $A_M$ 的条件下：</p>
+<ul>
+<li><b>方形 16QAM</b> 的最小距离为 $d_1 = \frac{\sqrt{2}}{3}A_M \approx 0.47\,A_M$；</li>
+<li><b>16PSK</b> 的最小距离为 $d_2 = 2A_M\sin\left(\frac{\pi}{16}\right) \approx 0.39\,A_M$。</li>
+</ul>
+<p style="text-indent:2em;">在峰值功率相等时，16QAM 相比 16PSK 具有约 $1.6\,\mathrm{dB}$ 的噪声容限优势；在平均功率相等条件下，优势进一步扩大到约 $4.1\,\mathrm{dB}$。特别地，当 $M=4$ 时，QPSK 可以看作最简单的方形 4QAM。</p>
+
+<h3 style="text-indent:0;">1.2 QAM 信号的表示与产生/解调</h3>
+<p style="text-indent:2em;">在第 $k$ 个码元周期 $kT_B &lt; t \le (k+1)T_B$ 内，QAM 信号可表示为：</p>
+
+$$
+e_k(t) = A_k \cos(\omega_c t + \theta_k) = X_k \cos\omega_c t + Y_k \sin\omega_c t
+$$
+
+<p style="text-indent:2em;">其中同相与正交分量为 $X_k = A_k\cos\theta_k$、$Y_k = -A_k\sin\theta_k$，分别取多个离散电平（如方形 16QAM 中 $X_k, Y_k \in \{\pm 1, \pm 3\}$，各对应一组 4ASK 信号）。</p>
+<ul>
+<li><b>产生方法</b>：既可以采用正交调幅法（两路独立的多电平基带信号分别对 $\cos\omega_c t$ 和 $\sin\omega_c t$ 调制后相加），也可以采用复合相移法（将两路振幅比为 $2:1$ 的独立 QPSK 矢量直接叠加生成 16QAM）。</li>
+<li><b>解调方法</b>：采用<b>正交相干解调</b>，分别用本地同频同相的 $\cos\omega_c t$ 与 $\sin\omega_c t$ 相乘、低通滤波并多电平判决，再经并/串变换恢复二进制数据。</li>
+</ul>
+
+<h3 style="text-indent:0;">1.3 星座结构对比与带宽利用率</h3>
+<p style="text-indent:2em;">方形 16QAM 包含 3 种振幅和 12 种相位，产生与接收电路规整，最易工程实现；星形 16QAM 仅包含 2 种振幅和 8 种相位，在多径衰落信道下对非线性失真和幅度波动的敏感度更低。</p>
+<p style="text-indent:2em;">采用矩形基带成形脉冲时，MQAM 信号的谱零点带宽与频带利用率为：</p>
+
+$$
+B_{\mathrm{MQAM}} = 2R_B = \frac{2R_b}{\log_2 M},\qquad \eta_b = \frac{R_b}{B_{\mathrm{MQAM}}} = \frac{1}{2}\log_2 M\ \text{bps/Hz}
+$$
+
+<p style="text-indent:2em;">若结合滚降系数为 $\alpha$ 的奈奎斯特成形滤波，带宽可压缩至 $B = (1+\alpha)R_B$。由于包络非恒定，高阶 QAM 对功放线性度要求较高。</p>
+
+<h2 style="text-indent:0;">二、最小频移键控（MSK）与 GMSK</h2>
+
+<h3 style="text-indent:0;">2.1 正交 2FSK 的最小频率间隔</h3>
+<p style="text-indent:2em;">普通 2FSK 信号在码元转换时刻往往存在相位跳变，导致带外频谱滚降缓慢、邻道干扰严重。为此需要采用<b>包络恒定、相位连续</b>的连续相位频移键控（CPFSK）。设两个载频的码元波形互相关系数为：</p>
+
+$$
+\rho = \int_0^{T_B} \cos(\omega_1 t + \varphi_1)\cos(\omega_0 t + \varphi_0)\,\mathrm{d}t = 0
+$$
+
+<p style="text-indent:2em;">在高频近似（$\omega_1+\omega_0 \gg 2\pi/T_B$）下：</p>
+<ul>
+<li>若 $\varphi_1,\varphi_0$ 任意且接收端未知（<b>非相干正交</b>），需同时满足 $\sin(\omega_1-\omega_0)T_B=0$ 与 $\cos(\omega_1-\omega_0)T_B=1$，要求最小频差 $|f_1-f_0| = \frac{m}{T_B}$；</li>
+<li>若已知相位相等或采用<b>相干检测</b>，仅需 $\sin(\omega_1-\omega_0)T_B=0$，最小频率间隔可减半为：</li>
+</ul>
+
+$$
+\Delta f_{\min} = |f_1 - f_0| = \frac{1}{2T_B}
+$$
+
+<h3 style="text-indent:0;">2.2 MSK 的数学表达与相位连续性</h3>
+<p style="text-indent:2em;">最小频移键控（MSK）正是满足上述最小正交频差且相位连续的 2FSK，其调制指数 $h = |f_1-f_0|T_B = \frac{1}{2}$。第 $k$ 个码元（$kT_B \le t \le (k+1)T_B$）的波形表示为：</p>
+
+$$
+e_k(t) = \cos\!\left(\omega_c t + \frac{a_k \pi}{2T_B}t + \varphi_k\right),\qquad a_k \in \{+1,-1\}
+$$
+
+<p style="text-indent:2em;">对应的两个瞬间载频分别为 $f_1 = f_c + \frac{1}{4T_B}$ 和 $f_0 = f_c - \frac{1}{4T_B}$，在一个码元宽度 $T_B$ 内两者包含的正弦波周期数恰好相差 $1/2$ 个周期。</p>
+<p style="text-indent:2em;">为保证在码元转换边界 $t = kT_B$ 处相位连续，相邻码元的初始附加相位 $\varphi_k$ 必须满足相位约束方程：</p>
+
+$$
+\varphi_k = \varphi_{k-1} + \frac{(a_{k-1}-a_k)\pi}{2}k \pmod{2\pi}
+$$
+
+<p style="text-indent:2em;">若取初始参考 $\varphi_0 = 0$，则任意时刻 $\varphi_k$ 仅能取 $0$ 或 $\pi \pmod{2\pi}$。附加相位 $\theta_k(t) = \frac{a_k\pi}{2T_B}t + \varphi_k$ 呈连续折线状：当 $a_k=+1$ 时，一个码元内线性增加 $\pi/2$；当 $a_k=-1$ 时，线性减小 $\pi/2$。</p>
+
+<h3 style="text-indent:0;">2.3 MSK 的正交表示、产生与解调</h3>
+<p style="text-indent:2em;">利用三角恒等式及 $\sin\varphi_k = 0$、$\cos\varphi_k = \pm 1$，可将 $e_k(t)$ 展开为频率为 $f_c$ 的同相与正交两路：</p>
+
+$$
+e_k(t) = p_k \cos\!\left(\frac{\pi t}{2T_B}\right)\cos\omega_c t - q_k \sin\!\left(\frac{\pi t}{2T_B}\right)\sin\omega_c t
+$$
+
+<p style="text-indent:2em;">其中 $p_k = \cos\varphi_k = \pm 1$，$q_k = a_k\cos\varphi_k = a_k p_k = \pm 1$。可见 MSK 等价于一种采用<b>半周期正弦加权脉冲</b>成形的错位正交相移键控（OQPSK），且 $p_k$ 与 $q_k$ 不会在同一码元边界同时跳变，保证合成包络恒定。</p>
+<ul>
+<li><b>产生方法</b>：正交调制法（按正交展开式构造 $I/Q$ 两路正弦加权后调制正交载波）或直接压控振荡器（VCO）调频法。</li>
+<li><b>解调方法</b>：除鉴频器非相干解调外，常采用<b>延时判决相干解调法</b>（上下两支路积分时间为 $2T_B$、彼此错开 $T_B$，利用前后两个码元的相位轨迹共同判决当前码元），在匹配滤波接收下，MSK 的误比特率性能与 2PSK、QPSK、OQPSK 相同。</li>
+</ul>
+
+<h3 style="text-indent:0;">2.4 MSK 功率谱与 GMSK 改进</h3>
+<p style="text-indent:2em;">平均功率归一化为 $1\,\mathrm{W}$ 时，MSK 信号的等效基带单边功率谱密度为：</p>
+
+$$
+P_s(f) = \frac{32 T_B}{\pi^2}\left[\frac{\cos 2\pi(f-f_c)T_B}{1 - 16(f-f_c)^2 T_B^2}\right]^2
+$$
+
+<p style="text-indent:2em;">MSK 谱旁瓣以 $(f-f_c)^{-4}$ 衰减（远快于 QPSK/BPSK 的 $(f-f_c)^{-2}$）：包含 $90\%$ 功率的带宽约为 $1/T_B$，包含 $99\%$ 功率的带宽仅约 $1.2/T_B$（而 QPSK 约为 $6/T_B$）。</p>
+<p style="text-indent:2em;">尽管 MSK 在码元转换时刻相位连续，但相位折线的斜率仍有突变（即瞬时频率存在阶跃）。<b>高斯最小频移键控（GMSK）</b>在 MSK 调频器前级联一个高斯低通预滤波器：</p>
+
+$$
+H(f) = \exp(-\alpha^2 f^2),\qquad \alpha = \frac{\sqrt{\ln 2}}{\sqrt{2}\,B} \approx \frac{0.5887}{B}
+$$
+
+<p style="text-indent:2em;">矩形基带脉冲经高斯滤波后边缘变得圆滑，从而消除了相位路径在转换时刻的折点，使频率变化连续，带外辐射进一步压缩。代价是脉冲展宽引入了码间串扰（ISI），工程上通过归一化带宽 $BT_b$ 折中，例如第二代移动通信 GSM 系统采用 $BT_b = 0.3$。</p>
+
+<h2 style="text-indent:0;">三、正交频分复用（OFDM）</h2>
+
+<h3 style="text-indent:0;">3.1 多载波思想与抗多径原理</h3>
+<p style="text-indent:2em;">在高速单载波传输中，当码元持续时间 $T_B$ 小于无线信道的最大多径时延扩展 $\tau_{\max}$（即信号带宽大于信道相干带宽）时，会产生严重的频率选择性衰落，接收端需要极其复杂的时域均衡器。</p>
+<p style="text-indent:2em;">多载波调制通过串/并变换将高速数据流分流到 $N$ 个并行子信道中传输。每个子信道带宽缩窄为 $B_i = B/N$（小于相干带宽，接近平坦衰落），码元周期拉长为 $T_i = NT_B \gg \tau_{\max}$，从而大幅减轻码间串扰、简化均衡。</p>
+
+<h3 style="text-indent:0;">3.2 正交条件与频带利用率</h3>
+<p style="text-indent:2em;">正交频分复用（OFDM）允许各子载波的频谱互相重叠，同时在码元周期 $T_B$ 内保持严格正交，使得接收端能够无串扰地分离各路信号。设第 $k$ 路子载波为 $x_k(t) = B_k\cos(2\pi f_k t + \varphi_k)$，正交条件要求任意两子载波在 $[0, T_B]$ 内互相关为零，推出最小子载波频率间隔为：</p>
+
+$$
+\Delta f_{\min} = \frac{1}{T_B}
+$$
+
+<p style="text-indent:2em;">此时相邻子载波的频谱主瓣重叠 $1/2$，既消除了保护带宽浪费，又保证在各自中心频点处其余子载波的谱值恰好过零（无子载波间干扰 ICI）。若 $N$ 路子载波均采用 $M$ 进制调制，总带宽为 $B = \frac{N+1}{T_B}$，总比特率为 $R_b = \frac{N\log_2 M}{T_B}$，当 $N$ 较大时频带利用率趋近于：</p>
+
+$$
+\eta_{\mathrm{OFDM}} = \frac{N}{N+1}\log_2 M \approx \log_2 M\ \text{bps/Hz}
+$$
+
+<p style="text-indent:2em;">这相当于传统单载波调制频带利用率（$\frac{1}{2}\log_2 M$）的约两倍。</p>
+
+<h3 style="text-indent:0;">3.3 基于 IFFT/FFT 的实现与优缺点</h3>
+<p style="text-indent:2em;">若用 $N$ 对独立振荡器与相干解调器实现 OFDM，硬件代价难以承受。将复基带 OFDM 信号按间隔 $T_B/N$ 采样：</p>
+
+$$
+s[n] = \sum_{k=0}^{N-1} B_k e^{\mathrm{j}\frac{2\pi}{N}kn},\qquad n = 0,1,\dots,N-1
+$$
+
+<p style="text-indent:2em;">上式恰好就是输入符号序列 $\{B_k\}$ 的离散傅里叶反变换（IDFT）。因此发送端只需一次 <b>IFFT</b> 运算即可完成多载波调制，接收端只需一次 <b>FFT</b> 即可完成解调与分路。</p>
+<table>
+<caption>OFDM 系统的主要特点与工程限制</caption>
+<thead><tr><th>优势</th><th>限制与代价</th></tr></thead>
+<tbody>
+<tr><td>子载波频谱半重叠，频带利用率接近 $\log_2 M$ bps/Hz；<br>符号周期拉长配合循环前缀（CP），强抗多径衰落与 ISI；<br>各子载波可按信道质量独立分配调制阶数（自适应调制）；<br>IFFT/FFT 实现使基带数字处理高度集成。</td><td>对载波频率偏移与相位噪声敏感（破坏正交性产生 ICI）；<br>多路子载波同相叠加导致峰值平均功率比（PAPR）较高，降低功放效率；<br>对定时和频率同步精度要求严格。</td></tr>
+</tbody>
+</table>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000080.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（七）：数字带通传输系统</a></div>
+      <div><a href="../articles/000082.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（九）：数字信号的最佳接收 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

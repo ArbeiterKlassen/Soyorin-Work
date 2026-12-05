@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="通阻带容差指标换算、Butterworth与Chebyshev原型、双线性变换预畸变及数字频谱变换">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数字信号处理学习笔记（十）：IIR 数字滤波器设计">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数字信号处理学习笔记（十）：IIR 数字滤波器设计</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（十）：IIR 数字滤波器设计</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第十章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>会把通带波纹 $\alpha_p$、最小阻带衰减 $\alpha_s$ 与参数 $\epsilon$、$A$ 互相换算，
+          并把 Hz 指标折算成归一化数字频率。</li>
+<li>掌握 IIR 设计的主线：数字指标 $\to$（预畸变）$\to$ 模拟指标 $\to$
+          模拟低通原型 $\to$（双线性）$\to$ 数字传输函数。</li>
+<li>会算 Butterworth 的阶数 $N$ 与 $3\,\mathrm{dB}$ 截止频率 $\Omega_c$，
+          知道 Chebyshev I/II 与椭圆滤波器的取舍。</li>
+<li>掌握双线性变换 $s=\frac{2}{T}\frac{1-z^{-1}}{1+z^{-1}}$ 的两条基本性质
+          （虚轴 $\to$ 单位圆、左半平面 $\to$ 圆内）与频率畸变公式。</li>
+<li>会用模拟谱变换或数字谱变换把低通原型搬到高通、带通、带阻。</li>
+<li>能完整走一遍"指标 $\to$ 原型 $\to$ 双线性 $\to$ 系数"的数值流程，并验证指标是否满足。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">设计指标</div>
+
+<h2 style="text-indent:0;">两条指标：通带波纹与阻带衰减</h2>
+
+<p style="text-indent:2em;">滤波器设计的输入是一组容差要求，而不是一条理想曲线。
+设通带内幅度最大值为 1，则：</p>
+
+<p style="text-indent:2em;"><b>通带</b> 允许幅度在 $[1/\sqrt{1+\epsilon^2},\,1]$ 内波动，
+$\epsilon$ 称为通带波纹参数。最大通带衰减</p>
+
+$$
+\alpha_p=20\lg\sqrt{1+\epsilon^2}=10\lg(1+\epsilon^2)\ \ \mathrm{dB}. \tag{1}
+$$
+
+<p style="text-indent:2em;"><b>阻带</b> 允许幅度不超过 $1/A$，</p>
+
+$$
+\alpha_s=-20\lg\frac{1}{A}=20\lg A\ \ \mathrm{dB}. \tag{2}
+$$
+
+<p style="text-indent:2em;">由式 (1)、式 (2) 反解</p>
+
+$$
+\epsilon=\sqrt{10^{\alpha_p/10}-1},\qquad
+    A=10^{\alpha_s/20}. \tag{3}
+$$
+
+<p style="text-indent:2em;">两个边界频率给出过渡带宽度：$\Delta\omega=\omega_s-\omega_p$（低通）。
+三项指标互相牵制：过渡带越窄、波纹越小、衰减越大，所需阶数越高。
+唯一能同时改善三者的手段是<em>提高阶数</em>，这就是"性能折衷"的含义。</p>
+
+<table>
+<caption>表 1：设计指标符号</caption>
+<thead>
+<tr><th>符号</th><th>含义</th><th>单位</th><th>与其它量的关系</th></tr>
+</thead>
+<tbody>
+<tr><td>$\omega_p,\omega_s$</td><td>通带/阻带边界（归一化数字频率）</td><td>rad</td><td>$\omega=2\pi F/F_s\in(0,\pi)$</td></tr>
+<tr><td>$F_p,F_s$</td><td>同上，物理频率</td><td>Hz</td><td>$F=\omega F_s/2\pi$</td></tr>
+<tr><td>$\alpha_p$</td><td>最大通带衰减（通带波纹）</td><td>dB</td><td>$10\lg(1+\epsilon^2)$</td></tr>
+<tr><td>$\alpha_s$</td><td>最小阻带衰减</td><td>dB</td><td>$20\lg A$</td></tr>
+<tr><td>$\epsilon$</td><td>通带波纹参数</td><td>—</td><td>$\sqrt{10^{\alpha_p/10}-1}$</td></tr>
+<tr><td>$A$</td><td>阻带/通带幅度比</td><td>—</td><td>$10^{\alpha_s/20}$</td></tr>
+<tr><td>$N$</td><td>滤波器阶数</td><td>—</td><td>由 $\alpha_p,\alpha_s,\omega_s/\omega_p$ 定</td></tr>
+<tr><td>$\Omega_c$</td><td>模拟 $3\,\mathrm{dB}$ 截止频率</td><td>rad/s</td><td>由通带（或阻带）边界定</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">频率换算</h3>
+
+<p style="text-indent:2em;">工程指标常以 Hz 给出。归一化数字频率与物理频率的关系为</p>
+
+$$
+\omega_p=\Omega_pT=\frac{2\pi F_p}{F_s},\qquad
+    \omega_s=\Omega_sT=\frac{2\pi F_s}{F_s}\ \ \text{(此处 }F_s\text{ 为采样率)}. \tag{4}
+$$
+
+<p style="text-indent:2em;">例如采样率 $2000\,\mathrm{Hz}$、通带边界 $700\,\mathrm{Hz}$，则
+$\omega_p=2\pi\cdot700/2000=0.7\pi$。
+注意式 (4) 中的 $\Omega_p$ 是<em>物理</em>角频率，
+与后面双线性变换里<em>预畸变后</em>的模拟频率 $\Omega_p=\frac{2}{T}\tan(\omega_p/2)$
+不是同一个量，这是初学最容易混的地方。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">设计路线</div>
+
+<h2 style="text-indent:0;">为什么绕道模拟域</h2>
+
+<p style="text-indent:2em;">IIR 滤波器的直接设计（在 $z$ 平面上直接配置零极点满足指标）很困难，
+而模拟滤波器的逼近理论从 1940 年代起就已成熟，有闭式解、有表可查。
+于是采用"借道"策略：</p>
+
+<ol>
+<li>把数字指标换算成<em>模拟低通原型</em>的指标（必要时先做数字谱变换）；</li>
+<li>设计满足指标的模拟低通 $H_a(s)$（Butterworth / Chebyshev / 椭圆）；</li>
+<li>用双线性变换把 $H_a(s)$ 映成数字传输函数 $G(z)$。</li>
+</ol>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch10_fig1.svg" alt="IIR 设计的四步主线" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：IIR 设计的四步主线</figcaption></figure>
+
+<p style="text-indent:2em;">另一种方法是冲激响应不变法（$h[n]=Th_a(nT)$），它在时域模仿模拟滤波器，
+但频谱会以 $\Omega_s$ 为周期混叠，只适合低通或带通且指标不严的场合。
+双线性变换没有混叠，代价是频率轴的非线性压缩，故本章以它为主线。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">模拟低通原型</div>
+
+<h2 style="text-indent:0;">四种原型</h2>
+
+<table>
+<caption>表 2：四种模拟低通原型的比较</caption>
+<thead>
+<tr><th>类型</th><th>通带</th><th>阻带</th><th>过渡带</th></tr>
+</thead>
+<tbody>
+<tr><td>Butterworth</td><td>平坦（单调）</td><td>平坦（单调）</td><td>最宽</td></tr>
+<tr><td>Chebyshev I</td><td>等波纹</td><td>平坦（单调）</td><td>较窄</td></tr>
+<tr><td>Chebyshev II</td><td>平坦（单调）</td><td>等波纹</td><td>较窄</td></tr>
+<tr><td>椭圆（Cauer）</td><td>等波纹</td><td>等波纹</td><td>最窄</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">规律：<em>允许的波纹越多，过渡带越窄</em>。同样的指标下，
+椭圆滤波器阶数最低，但相位最差、极点靠近虚轴、对系数量化最敏感；
+Butterworth 阶数最高，但相位最平、最鲁棒。工程上按"阶数/相位/灵敏度"三者权衡。</p>
+
+<h2 style="text-indent:0;">Butterworth 滤波器</h2>
+
+<p style="text-indent:2em;">幅度平方响应</p>
+
+$$
+\bigl|H_a(\mathrm{j}\Omega)\bigr|^2=\frac{1}{1+\Bigl(\dfrac{\Omega}{\Omega_c}\Bigr)^{2N}}. \tag{5}
+$$
+
+<p style="text-indent:2em;">由式 (5)：
+$\Omega\ll\Omega_c$ 时 $|H_a|\to1$（最大平坦）；
+$\Omega=\Omega_c$ 时 $|H_a|=1/\sqrt2$，即 $-3\,\mathrm{dB}$；
+$\Omega\gg\Omega_c$ 时按 $-20N\,\mathrm{dB/dec}$ 衰减。
+阶数由两个边界条件定：</p>
+
+$$
+\begin{aligned}
+1+\Bigl(\frac{\Omega_p}{\Omega_c}\Bigr)^{2N}&=10^{\alpha_p/10},
+    \\
+    1+\Bigl(\frac{\Omega_s}{\Omega_c}\Bigr)^{2N}&=A^{2}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">两式相除消去 $\Omega_c$：</p>
+
+$$
+\Bigl(\frac{\Omega_s}{\Omega_p}\Bigr)^{2N}=\frac{A^2-1}{10^{\alpha_p/10}-1}
+    =\frac{A^2-1}{\epsilon^2}
+    \;\Longrightarrow\;
+    \boxed{\;N\ge\frac{\lg\bigl(\sqrt{A^2-1}/\epsilon\bigr)}{\lg(\Omega_s/\Omega_p)}\;} \tag{6}
+$$
+
+<p style="text-indent:2em;">$N$ 取上取整。$\Omega_c$ 由通带或阻带任一边界回代得到：</p>
+
+$$
+\Omega_c=\frac{\Omega_p}{\bigl(10^{\alpha_p/10}-1\bigr)^{1/(2N)}}
+    \quad\text{或}\quad
+    \Omega_c=\frac{\Omega_s}{\bigl(A^2-1\bigr)^{1/(2N)}} . \tag{7}
+$$
+
+<p style="text-indent:2em;">用通带定 $\Omega_c$ 会恰好用满通带指标、阻带超额；用阻带定则相反。
+习惯上用通带定，因为通带波纹是硬指标。</p>
+
+<p style="text-indent:2em;">极点全部落在左半平面的 Butterworth 圆上：</p>
+
+$$
+p_i=\Omega_c\exp\Bigl(\mathrm{j}\pi\frac{N+2i-1}{2N}\Bigr),\qquad i=1,2,\dots,N,
+$$
+
+<p style="text-indent:2em;">传输函数</p>
+
+$$
+H_a(s)=\frac{\Omega_c^{N}}{\prod_{i=1}^{N}(s-p_i)}
+    \quad\text{或归一化形式}\quad
+    H_a(s)=H_{an}\Bigl(\frac{s}{\Omega_c}\Bigr).
+$$
+
+<p style="text-indent:2em;">低阶的归一化多项式可直接查表：
+$N=1$：$s+1$；$N=2$：$s^2+\sqrt2 s+1$；
+$N=3$：$(s+1)(s^2+s+1)$；$N=4$：$(s^2+0.7654s+1)(s^2+1.8478s+1)$。</p>
+
+<h3 style="text-indent:0;">例题：Butterworth 指标</h3>
+
+<p style="text-indent:2em;">设计 Butterworth 低通，要求 $1\,\mathrm{kHz}$ 处衰减 $1\,\mathrm{dB}$、
+$5\,\mathrm{kHz}$ 处衰减 $40\,\mathrm{dB}$。</p>
+
+<p style="text-indent:2em;">由式 (3)：</p>
+
+$$
+\epsilon^2=10^{0.1}-1=0.2589,\qquad A=10^{40/20}=100 .
+$$
+
+<p style="text-indent:2em;">由式 (6)：</p>
+
+$$
+N\ge\frac{\lg\bigl(\sqrt{9999}/0.5089\bigr)}{\lg 5}
+    =\frac{\lg 196.5}{0.6990}=3.28
+    \;\Longrightarrow\;N=4 .
+$$
+
+<p style="text-indent:2em;">由式 (7) 用通带定截止频率：</p>
+
+$$
+\Omega_c=\frac{2\pi\cdot1000}{(10^{0.1}-1)^{1/8}}
+    =\frac{2\pi\cdot1000}{0.8445}=2\pi\times1.184\,\mathrm{kHz}.
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H_a(s)=\frac{1}{B_4(s/\Omega_c)},\qquad
+    B_4(u)=\bigl(u^2+0.7654u+1\bigr)\bigl(u^2+1.8478u+1\bigr).
+$$
+
+<p style="text-indent:2em;">验算：$\Omega=\Omega_p$ 时 $|H_a|^2=1/(1+0.8445^{8})=1/1.2589$，
+即 $-1.000\,\mathrm{dB}$；$\Omega=5\Omega_p$ 时
+$1/(1+(5\times0.8445)^8)=1/(1+9999)$，即 $-40.0\,\mathrm{dB}$，两端都恰好用满。</p>
+
+<h2 style="text-indent:0;">Chebyshev 与椭圆（查阅式）</h2>
+
+<p style="text-indent:2em;">Chebyshev I 型的幅度平方</p>
+
+$$
+\bigl|H_a(\mathrm{j}\Omega)\bigr|^2=\frac{1}{1+\epsilon^2T_N^2(\Omega/\Omega_p)},
+$$
+
+<p style="text-indent:2em;">其中 $T_N(\cdot)$ 为第一类 Chebyshev 多项式。通带内等波纹，阻带单调。
+阶数</p>
+
+$$
+N\ge\frac{\operatorname{arcosh}\bigl(\sqrt{A^2-1}/\epsilon\bigr)}{\operatorname{arcosh}(\Omega_s/\Omega_p)} . \tag{8}
+$$
+
+<p style="text-indent:2em;">Chebyshev II 型把波纹放到阻带，椭圆滤波器两端都等波纹，阶数最低。
+三者的极点位置都有闭式表达或表可查，工程上直接用
+<code>cheb1ord</code>/<code>cheb2ord</code>/<code>ellipord</code> 求阶，
+再用 <code>cheby1</code>/<code>cheby2</code>/<code>ellip</code> 求系数。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">模拟谱变换</div>
+
+<h2 style="text-indent:0;">低通原型怎么变成高通、带通、带阻</h2>
+
+<p style="text-indent:2em;">四种原型只能设计<em>低通</em>。要设计其它类型，先在 $s$ 平面做频率变换，
+把目标指标<em>映回</em>低通原型，设计完再变换回去。设原型变量为 $s$，
+目标滤波器变量为 $\hat s$，变换 $s=F(\hat s)$ 必须满足：
+$s$ 平面的虚轴 $\mathrm{j}\Omega$ 映到 $\hat s$ 平面的虚轴 $\mathrm{j}\hat\Omega$，
+且左半平面映到左半平面（保稳定）。</p>
+
+<table>
+<caption>表 3：模拟谱变换（教材附录 B）</caption>
+<thead>
+<tr><th>类型</th><th>映射 $s=F(\hat s)$</th><th>参数</th></tr>
+</thead>
+<tbody>
+<tr><td>低通 $\to$ 低通</td><td>$s=\dfrac{\hat s}{\hat\Omega_p}$</td><td>原型截止归一到 1</td></tr>
+<tr><td>低通 $\to$ 高通</td><td>$s=\dfrac{\Omega_p\hat\Omega_p}{\hat s}$</td><td>$\Omega_p$ 为原型截止，$\hat\Omega_p$ 为目标通带边</td></tr>
+<tr><td>低通 $\to$ 带通</td><td>$s=\dfrac{\hat s^2+\hat\Omega_0^2}{B\hat s}$</td><td>$\hat\Omega_0=\sqrt{\hat\Omega_{p1}\hat\Omega_{p2}}$，$B=\hat\Omega_{p2}-\hat\Omega_{p1}$</td></tr>
+<tr><td>低通 $\to$ 带阻</td><td>$s=\dfrac{B\hat s}{\hat s^2+\hat\Omega_0^2}$</td><td>同上</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">以高通为例。映射 $s=\Omega_p\hat\Omega_p/\hat s$ 把 $\hat s=\mathrm{j}\hat\Omega$
+映到 $s=-\mathrm{j}\Omega_p\hat\Omega_p/\hat\Omega$，仍为纯虚数；
+$\hat\Omega$ 从 $0^+$ 增到 $+\infty$ 时 $s$ 从 $-\mathrm{j}\infty$ 变到 $0$，
+即高通的高频段对应原型的低频段、高通的低频段对应原型的高频段，
+正是"高""低"互换。使用时三步：</p>
+
+<ol>
+<li>用 $s=\Omega_p\hat\Omega_p/\hat s$ 把高通指标 $(\hat\Omega_p,\hat\Omega_s)$
+          换成低通指标 $(\Omega_p,\Omega_s)$；</li>
+<li>设计低通原型 $H_{LP}(s)$；</li>
+<li>把 $s$ 换回 $\Omega_p\hat\Omega_p/\hat s$，整理得 $H_{HP}(\hat s)$。</li>
+</ol>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">双线性变换</div>
+
+<h2 style="text-indent:0;">映射函数</h2>
+
+$$
+s=F(z)=\frac{2}{T}\frac{1-z^{-1}}{1+z^{-1}},
+    \qquad
+    z=F^{-1}(s)=\frac{1+\frac{T}{2}s}{1-\frac{T}{2}s}. \tag{9}
+$$
+
+<p style="text-indent:2em;">数字传输函数由代入得到：</p>
+
+$$
+G(z)=H_a(s)\Big|_{s=\frac{2}{T}\frac{1-z^{-1}}{1+z^{-1}}} .
+$$
+
+<h3 style="text-indent:0;">两条基本性质</h3>
+
+<p style="text-indent:2em;"><b>性质 1：左半平面映到单位圆内。</b>
+令 $s=\sigma_0+\mathrm{j}\Omega_0$，代入式 (9) 的逆映射：</p>
+
+$$
+|z|^2=\frac{\bigl(1+\frac{T}{2}\sigma_0\bigr)^2+\bigl(\frac{T}{2}\Omega_0\bigr)^2}
+               {\bigl(1-\frac{T}{2}\sigma_0\bigr)^2+\bigl(\frac{T}{2}\Omega_0\bigr)^2}
+    \begin{cases}
+        &lt;1, & \sigma_0&lt;0,\\
+        =1, & \sigma_0=0,\\
+        &gt;1, & \sigma_0&gt;0.
+    \end{cases} \tag{10}
+$$
+
+<p style="text-indent:2em;">分子分母只差 $\sigma_0$ 的符号，故 $\sigma_0&lt;0$ 时分子小于分母。
+于是<em>因果稳定的模拟滤波器一定映成因果稳定的数字滤波器</em>，
+这条是双线性变换最重要的保证。</p>
+
+<p style="text-indent:2em;"><b>性质 2：虚轴单值映到单位圆。</b>
+取 $z=e^{\mathrm{j}\omega}$，则</p>
+
+$$
+\mathrm{j}\Omega=\frac{2}{T}\frac{1-e^{-\mathrm{j}\omega}}{1+e^{-\mathrm{j}\omega}}
+    =\frac{2}{T}\cdot\mathrm{j}\tan\frac{\omega}{2}
+    \;\Longrightarrow\;
+    \Omega=\frac{2}{T}\tan\frac{\omega}{2},
+    \qquad
+    \omega=2\arctan\frac{\Omega T}{2}. \tag{11}
+$$
+
+<p style="text-indent:2em;">$\Omega$ 从 $-\infty$ 到 $+\infty$ 时 $\omega$ 单调地从 $-\pi$ 到 $\pi$，
+一一对应、无混叠；但映射是<em>非线性</em>的：$\Omega$ 越大，
+同样的 $\Omega$ 增量占的 $\omega$ 越少，频率轴被"压缩"。
+这种压缩称为频率畸变（warping）。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch10_fig2.svg" alt="双线性变换的频率畸变：$\Omega T/2=1$ 时 $\omega=\pi/2$，
+$\Omega T/2\to\infty$ 时 $\omega\to\pi$" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：双线性变换的频率畸变：$\Omega T/2=1$ 时 $\omega=\pi/2$，
+$\Omega T/2\to\infty$ 时 $\omega\to\pi$</figcaption></figure>
+
+<h2 style="text-indent:0;">预畸变</h2>
+
+<p style="text-indent:2em;">因为映射非线性，<em>不能</em>直接把数字边界频率当成模拟边界频率。
+要让数字滤波器在 $\omega_p$ 处恰好是 $-\,3\,\mathrm{dB}$（或恰好用满波纹），
+必须先把 $\omega_p$ 按式 (11) 反算成模拟频率，这一步叫预畸变：</p>
+
+$$
+\Omega_p=\frac{2}{T}\tan\frac{\omega_p}{2},
+    \qquad
+    \Omega_s=\frac{2}{T}\tan\frac{\omega_s}{2}.
+$$
+
+<p style="text-indent:2em;">由式 (11) 的单调性，预畸变后设计出的模拟滤波器在
+$\Omega_p,\Omega_s$ 处满足指标，变换回数字域后在 $\omega_p,\omega_s$ 处
+恰好满足同样的指标——<em>边界点</em>被精确校正。
+但两个边界点之间的频率响应仍然按 $\tan$ 曲线弯曲，
+所以预畸变不能"完美补偿"整条曲线，只是把关键点钉住。</p>
+
+<h2 style="text-indent:0;">设计步骤与完整例题</h2>
+
+<p style="text-indent:2em;">把前面各节串起来，低通 IIR 的标准流程是四步：</p>
+
+<ol>
+<li>定数字指标 $\omega_p,\omega_s,\alpha_p,\alpha_s$，算出 $\epsilon,A$；</li>
+<li>预畸变得模拟指标 $\Omega_p=\frac{2}{T}\tan\frac{\omega_p}{2}$、
+          $\Omega_s=\frac{2}{T}\tan\frac{\omega_s}{2}$（常取 $T=2$ 使系数简洁）；</li>
+<li>设计模拟原型 $H_a(s)$（定阶、定 $\Omega_c$、写因式）；</li>
+<li>代入 $s=\frac{1-z^{-1}}{1+z^{-1}}$（$T=2$ 时）整理成 $G(z)$。</li>
+</ol>
+
+<p style="text-indent:2em;"><b>例题</b> 设计数字低通，$T=2$，$\omega_p=0.25\pi$ 处通带波纹 $0.5\,\mathrm{dB}$，
+$\omega_s=0.55\pi$ 处阻带衰减 $\ge15\,\mathrm{dB}$，通带阻带均单调（选 Butterworth）。</p>
+
+<p style="text-indent:2em;"><b>第一步</b> 定指标：</p>
+
+$$
+\epsilon=\sqrt{10^{0.05}-1}=0.3493,\qquad
+    A=10^{15/20}=5.6234,\quad A^2=31.62 .
+$$
+
+<p style="text-indent:2em;"><b>第二步</b> 预畸变（$T=2$，故系数 $2/T=1$）：</p>
+
+$$
+\Omega_p=\tan\frac{0.25\pi}{2}=\tan 0.125\pi=0.41421,\qquad
+    \Omega_s=\tan\frac{0.55\pi}{2}=\tan0.275\pi=1.17085 .
+$$
+
+<p style="text-indent:2em;"><b>第三步</b> 定阶与截止频率：</p>
+
+$$
+N\ge\frac{\lg\bigl(\sqrt{A^2-1}/\epsilon\bigr)}{\lg(\Omega_s/\Omega_p)}
+    =\frac{\lg(5.5335/0.3493)}{\lg 2.8267}
+    =\frac{1.1998}{0.4513}=2.659
+    \;\Longrightarrow\;N=3 .
+$$
+
+<p style="text-indent:2em;">用通带定 $\Omega_c$：</p>
+
+$$
+1+\Bigl(\frac{\Omega_p}{\Omega_c}\Bigr)^{6}=10^{0.05}
+    \;\Longrightarrow\;
+    \Omega_c=\frac{0.41421}{(0.12202)^{1/6}}=0.58815 .
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H_a(s)=\frac{1}{\bigl(\frac{s}{\Omega_c}+1\bigr)
+    \Bigl[\bigl(\frac{s}{\Omega_c}\bigr)^{2}+\frac{s}{\Omega_c}+1\Bigr]} .
+$$
+
+<p style="text-indent:2em;"><b>第四步</b> 代入 $s=\frac{1-z^{-1}}{1+z^{-1}}$。记
+$k=1/\Omega_c=1.70025$、$D=1+z^{-1}$、$N_1=1-z^{-1}$，则</p>
+
+$$
+G(z)=\frac{D^{3}}{(D+kN_1)\bigl(k^{2}N_1^{2}+kN_1D+D^{2}\bigr)} ,
+$$
+
+<p style="text-indent:2em;">把分子分母都按 $z^{-1}$ 的升幂展开：</p>
+
+$$
+\begin{aligned}
+D^{3}&=1+3z^{-1}+3z^{-2}+z^{-3},\\
+    D+kN_1&=(1+k)+(1-k)z^{-1}=2.70025-0.70025z^{-1},\\
+    k^{2}N_1^{2}+kN_1D+D^{2}&=5.59105-3.78160z^{-1}+2.19055z^{-2}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">归一化（除以常数项 $2.70025\times5.59105=15.0983$）：</p>
+
+$$
+\boxed{\;
+    G(z)=\frac{0.066237\bigl(1+3z^{-1}+3z^{-2}+z^{-3}\bigr)}
+    {1-0.935708z^{-1}+0.567206z^{-2}-0.101605z^{-3}}\;}
+$$
+
+<p style="text-indent:2em;"><b>验算</b> 计算幅频响应：</p>
+
+<ul>
+<li>$\omega=0.25\pi$：$20\lg|G|=-0.500\,\mathrm{dB}$，与通带指标完全吻合；</li>
+<li>$\omega=0.55\pi$：$20\lg|G|=-18.01\,\mathrm{dB}$，比 $15\,\mathrm{dB}$
+          的要求多出 $3\,\mathrm{dB}$。这是"阶数上取整 $+$ 用通带定 $\Omega_c$"的必然结果：
+          多出来的余量全部落在阻带。</li>
+<li>极点：$z=0.2593$ 与 $z=0.3382\pm\mathrm{j}0.5267$，模分别为 $0.259$ 与 $0.625$，
+          全在单位圆内，稳定；分子为 $(1+z^{-1})^3$，三重零点在 $z=-1$，
+          即 $\omega=\pi$ 处强制传输为零（这是三阶 Butterworth 经双线性变换后的固有结构）。</li>
+</ul>
+
+<table>
+<caption>表 4：例题各步骤的数值汇总</caption>
+<thead>
+<tr><th>步骤</th><th>量</th><th>数值</th></tr>
+</thead>
+<tbody>
+<tr><td>指标</td><td>$\epsilon$，$A$</td><td>$0.3493$，$5.6234$</td></tr>
+<tr><td>预畸变</td><td>$\Omega_p$，$\Omega_s$</td><td>$0.41421$，$1.17085$</td></tr>
+<tr><td>定阶</td><td>$N$</td><td>$3$</td></tr>
+<tr><td>截止</td><td>$\Omega_c$</td><td>$0.58815$</td></tr>
+<tr><td>模拟</td><td>$H_a(s)$</td><td>三阶 Butterworth，$s/\Omega_c$ 归一</td></tr>
+<tr><td>数字</td><td>分子系数</td><td>$0.066237\times(1,3,3,1)$</td></tr>
+<tr><td>数字</td><td>分母系数</td><td>$(1,\,-0.935708,\,0.567206,\,-0.101605)$</td></tr>
+<tr><td>验算</td><td>$\omega_p$ / $\omega_s$ 处增益</td><td>$-0.500\,\mathrm{dB}$ / $-18.01\,\mathrm{dB}$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">数字谱变换</div>
+
+<h2 style="text-indent:0;">在 $z$ 平面之间搬移</h2>
+
+<p style="text-indent:2em;">若想从数字低通 $G_L(z)$ 直接得到数字高通、带通、带阻，可在 $z$ 平面做映射：</p>
+
+$$
+G_D(\hat z)=G_L(z)\Big|_{z=F(\hat z)}=G_L\bigl(F(\hat z)\bigr).
+$$
+
+<p style="text-indent:2em;">映射 $z=F(\hat z)$ 要满足两条：</p>
+
+<ol>
+<li>单位圆映到单位圆：$|\hat z|=1\Rightarrow|F(\hat z)|=1$；</li>
+<li>圆内映到圆内：$|\hat z|&lt;1\Rightarrow|F(\hat z)|&lt;1$。</li>
+</ol>
+
+<p style="text-indent:2em;">满足这两条的 $F$ 必为<em>稳定全通函数</em>的倒数形式，即
+$1/F(\hat z)$ 是全通。低通到低通与低通到高通的两个最常用映射是</p>
+
+$$
+\begin{aligned}
+\text{LP}\to\text{LP：}\quad & z^{-1}=\frac{\hat z^{-1}-\alpha}{1-\alpha\hat z^{-1}},
+    & \alpha&=\frac{\sin\frac{\omega_p-\hat\omega_p}{2}}{\sin\frac{\omega_p+\hat\omega_p}{2}},
+    \\[3pt]
+    \text{LP}\to\text{HP：}\quad & z^{-1}=-\frac{\hat z^{-1}+\alpha}{1+\alpha\hat z^{-1}},
+    & \alpha&=-\frac{\cos\frac{\omega_p+\hat\omega_p}{2}}{\cos\frac{\omega_p-\hat\omega_p}{2}}.
+\end{aligned} \tag{12}
+$$
+
+<p style="text-indent:2em;">带通、带阻用二阶全通映射（教材表 9.1），形式较长，实质相同：
+先把带通的上下边界折算成低通的单一边界，再用一阶映射。</p>
+
+<h2 style="text-indent:0;">例题一：Chebyshev I 型高通</h2>
+
+<p style="text-indent:2em;">采样率 $F_T=2000\,\mathrm{Hz}$，要求高通：$F_p=700\,\mathrm{Hz}$ 处衰减
+$\alpha_p=1\,\mathrm{dB}$，$F_s=500\,\mathrm{Hz}$ 处衰减 $\alpha_s=32\,\mathrm{dB}$。</p>
+
+<p style="text-indent:2em;"><b>第一步</b> 数字指标与数字谱变换。</p>
+
+$$
+\omega_p=\frac{2\pi\cdot700}{2000}=0.7\pi,\qquad
+    \omega_s=\frac{2\pi\cdot500}{2000}=0.5\pi .
+$$
+
+<p style="text-indent:2em;">高通的通带在高频，映射到低通原型时上下界互换：
+$\hat\omega_p=\omega_s=0.5\pi$（原型通带边界）、
+$\hat\omega_s=\omega_p=0.7\pi$（原型阻带边界）。</p>
+
+<p style="text-indent:2em;"><b>第二步</b> 预畸变（取 $T=2$）：</p>
+
+$$
+\hat\Omega_p=\tan\frac{0.5\pi}{2}=1,\qquad
+    \hat\Omega_s=\tan\frac{0.7\pi}{2}=1.9626 .
+$$
+
+<p style="text-indent:2em;"><b>第三步</b> 设计 Chebyshev I 原型。$\alpha_p=1\,\mathrm{dB}$ 给
+$\epsilon=\sqrt{10^{0.1}-1}=0.5089$，$\alpha_s=32\,\mathrm{dB}$ 给
+$A=10^{1.6}=39.81$。由式 (8)：</p>
+
+$$
+N\ge\frac{\operatorname{arcosh}\bigl(\sqrt{39.81^2-1}/0.5089\bigr)}{\operatorname{arcosh} 1.9626}
+    =\frac{\operatorname{arcosh} 78.2}{\operatorname{arcosh} 1.9626}
+    =\frac{5.053}{1.295}=3.90
+    \;\Longrightarrow\;N=4 .
+$$
+
+<p style="text-indent:2em;">四阶 Chebyshev I 的通带波纹全部分配在 $0\le\hat\Omega\le1$。</p>
+
+<p style="text-indent:2em;"><b>第四步</b> 数字谱变换回高通：</p>
+
+$$
+\alpha=-\frac{\cos\frac{0.5\pi+0.7\pi}{2}}{\cos\frac{0.5\pi-0.7\pi}{2}}
+    =-\frac{\cos0.6\pi}{\cos(-0.1\pi)}
+    =\frac{0.30902}{0.95106}=0.32492 ,
+$$
+
+$$
+z^{-1}=-\frac{\hat z^{-1}+0.32492}{1+0.32492\hat z^{-1}} .
+$$
+
+<p style="text-indent:2em;">校验：取 $\hat z=e^{\mathrm{j}0.5\pi}$，代入得
+$z^{-1}=\dfrac{\mathrm{j}-0.32492}{1-0.32492\mathrm{j}}=e^{\mathrm{j}0.7\pi}$，模为 1，
+说明原型通带边界 $\hat\omega=0.5\pi$ 精确映到目标通带边界 $\omega=0.7\pi$。
+MATLAB 四行即可完成：</p>
+
+<div style="text-align:center;margin:0.8em 0;"><code>[N,Wn]=cheb1ord(1,1.9626,1,32,'s');</code><br>
+<code>[B,A]=cheby1(N,1,Wn,'s');</code><br>
+<code>[num,den]=bilinear(B,A,0.5);</code><br>
+<code>[n0,d0]=iirlp2hp(num,den,0.7,0.5);</code></div>
+
+<p style="text-indent:2em;">前两行设计模拟原型，第三行双线性（<code>0.5</code> 即 $1/T$，
+对应 $T=2$），第四行做数字谱变换，参数依次为目标通带边界与原型通带边界。</p>
+
+<h2 style="text-indent:0;">例题二：Butterworth 带通</h2>
+
+<p style="text-indent:2em;">指标（$T=1$）：通带 $\omega_{p1}=0.45\pi$、$\omega_{p2}=0.65\pi$；
+阻带 $\omega_{s1}=0.3\pi$、$\omega_{s2}=0.75\pi$；通带波纹 $&lt;1\,\mathrm{dB}$，
+阻带衰减 $&gt;40\,\mathrm{dB}$。</p>
+
+<p style="text-indent:2em;">带通设计的关键是<em>几何对称</em>。做法：</p>
+
+<ol>
+<li>四个边界频率全部预畸变：$\Omega_i=\frac{2}{T}\tan\frac{\omega_i}{2}$；</li>
+<li>取几何中心 $\Omega_0=\sqrt{\Omega_{p1}\Omega_{p2}}$，
+          带宽 $B=\Omega_{p2}-\Omega_{p1}$；</li>
+<li><b>调整下阻带边界</b>使阻带也关于 $\Omega_0$ 几何对称：
+          $\Omega_{s1}\leftarrow\Omega_0^2/\Omega_{s2}$。
+          不调整的话映射回低通后上下阻带不对称，指标会算错；</li>
+<li>折算成低通原型指标
+          $\Omega_p=1$，$\Omega_s=\dfrac{\Omega_0^2-\Omega_{s1}^2}{\Omega_{s1}B}$；</li>
+<li><code>buttord</code> 定阶、<code>butter</code> 设计原型、
+          <code>lp2bp</code> 变换成模拟带通、<code>bilinear</code> 离散化。</li>
+</ol>
+
+<p style="text-indent:2em;">对应的 MATLAB 片段（课件原样）：</p>
+
+<div style="text-align:center;margin:0.8em 0;"><code>omega=[0.3 0.45 0.65 0.75]*pi;</code><br>
+<code>Omega=(2/T)*tan(omega/2);</code><br>
+<code>Omega0=sqrt(Omega(2)*Omega(3)); BW=Omega(3)-Omega(2);</code><br>
+<code>Omega(1)=Omega0\^{}2/Omega(4);</code><br>
+<code>Os=(Omega0\^{}2-Omega(1)\^{}2)/(Omega(1)*BW);</code><br>
+<code>[N,Wn]=buttord(1,Os,1,40,'s'); [B,A]=butter(N,Wn,'s');</code><br>
+<code>[BT,AT]=lp2bp(B,A,Omega0,BW); [num,den]=bilinear(BT,AT,T);</code></div>
+
+<p style="text-indent:2em;">第 3 步的 $\Omega_0^2/\Omega_{s2}$ 是整段代码里唯一"不显然"的地方，
+漏掉它是最常见的错误。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">课堂练习与小结</div>
+
+<h2 style="text-indent:0;">课堂练习</h2>
+
+<h3 style="text-indent:0;">练习 1</h3>
+
+<p style="text-indent:2em;">关于双线性变换法设计 IIR，正确的论述是哪一条。</p>
+
+<ul>
+<li>[(A)] 低通、高通、带通、带阻都可以用预畸变补偿频率畸变。<b>正确</b>：
+          预畸变是对边界频率做的，四类滤波器都有边界频率，都适用。</li>
+<li>[(B)] 可能把稳定模拟滤波器映成不稳定数字滤波器。<b>错误</b>：
+          式 (10) 保证左半平面必映到圆内，
+          稳定性不可能被破坏。</li>
+<li>[(C)] 会带来频率响应的混叠。<b>错误</b>：$\Omega$ 与 $\omega$
+          一一对应，不存在多值折叠，这正是双线性相对冲激响应不变法的优势。</li>
+<li>[(D)] 模拟滤波器线性相位，则数字滤波器也线性相位。<b>错误</b>：
+          映射 $\Omega=\frac{2}{T}\tan(\omega/2)$ 是非线性的，
+          线性相位（相位正比于 $\Omega$）经非线性换元后不再是 $\omega$ 的线性函数。</li>
+</ul>
+
+<p style="text-indent:2em;">答案 A。</p>
+
+<h3 style="text-indent:0;">练习 2</h3>
+
+<p style="text-indent:2em;">关于 IIR 设计，正确的说法是哪一条。</p>
+
+<ul>
+<li>[(A)] 双线性变换是一种线性变换。<b>错误</b>："双线性"指
+          $s$ 与 $z^{-1}$ 之间是双线性（分式线性）关系，
+          作为 $\omega\mapsto\Omega$ 的映射它是非线性的。</li>
+<li>[(B)] 双线性变换把 $s$ 平面虚轴单值映到 $z$ 平面单位圆。<b>正确</b>：
+          $\Omega\in(-\infty,\infty)$ 与 $\omega\in(-\pi,\pi)$ 一一对应。</li>
+<li>[(C)] 因果稳定的模拟滤波器总会映成因果稳定的数字滤波器。<b>正确</b>：
+          即式 (10)。</li>
+<li>[(D)] 预畸变可以完美补偿双线性变换带来的频率畸变。<b>错误</b>：
+          预畸变只把有限个边界频率点钉准，点与点之间的响应仍按 $\tan$ 弯曲。</li>
+</ul>
+
+<p style="text-indent:2em;">B、C 均正确。若为单选，取 C：它是设计流程能成立的<em>前提</em>，
+B 只是映射的几何性质；D 的"完美"二字是这类题最常用的干扰项。</p>
+
+<h2 style="text-indent:0;">常见错误清单</h2>
+
+<table>
+<caption>表 5：IIR 设计中的典型错误</caption>
+<thead>
+<tr><th>错误</th><th>后果与纠正</th></tr>
+</thead>
+<tbody>
+<tr><td>把 Hz 指标直接当模拟 $\Omega$ 用</td><td>漏掉预畸变，边界频率偏移；
+应用 $\Omega=\frac{2}{T}\tan(\omega/2)$</td></tr>
+<tr><td>用阻带定 $\Omega_c$ 又要求通带指标</td><td>通带波纹超标；
+一般用通带定 $\Omega_c$，让阻带留余量</td></tr>
+<tr><td>$N$ 取整时四舍五入</td><td>取整必须向上，否则指标不满足</td></tr>
+<tr><td>带通设计不调整下阻带边界</td><td>原型指标算错；
+须令 $\Omega_{s1}=\Omega_0^2/\Omega_{s2}$</td></tr>
+<tr><td>认为双线性变换保线性相位</td><td>相位特性被 $\tan$ 扭曲；
+需要线性相位就选 FIR</td></tr>
+<tr><td>用冲激响应不变法设计高通</td><td>高频混叠严重；
+该方法只适合低通/带通</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>指标换算：$\alpha_p=10\lg(1+\epsilon^2)$，$\alpha_s=20\lg A$；
+          Hz 与归一化频率的关系 $\omega=2\pi F/F_s$。</li>
+<li>主线四步：数字指标 $\to$ 预畸变 $\to$ 模拟原型 $\to$ 双线性 $\to G(z)$。</li>
+<li>Butterworth 阶数式 (6)、截止式 (7)；
+          Chebyshev 用式 (8)，同指标下阶数更低但相位更差。</li>
+<li>双线性变换的两条保证（虚轴 $\to$ 单位圆、左半平面 $\to$ 圆内）
+          与一条代价（频率畸变，式 (11)）。</li>
+<li>高通/带通/带阻既可在模拟域变换（表 3），
+          也可在数字域变换（式 (12)），后者更便于直接复用低通系数。</li>
+</ol>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000063.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数字信号处理学习笔记（九）：变换域中的 LTI 系统（相位特性与群延迟）</a></div>
+      <div><a href="../articles/000065.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">微处理器与系统设计学习笔记（一）：绪论与单片机概述 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>
