@@ -12,6 +12,7 @@
   <link rel="shortcut icon" href="../img/user.jpeg">
   <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/font.css">
@@ -49,9 +50,19 @@
     function hasadmission() {
       return localStorage.getItem('soyorin-admission') !== null;
     }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+        'https://giscus.app'
+      );
+    }
     function pagereload(colormode) {
+      var isDark = colormode === 2;
       localStorage.setItem('soyorin-mode', colormode);
-      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
     }
   </script>
 </head>

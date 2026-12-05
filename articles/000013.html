@@ -12,6 +12,7 @@
   <link rel="shortcut icon" href="../img/user.jpeg">
   <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/font.css">
@@ -52,9 +53,19 @@
     function hasadmission() {
       return localStorage.getItem('soyorin-admission') !== null;
     }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+        'https://giscus.app'
+      );
+    }
     function pagereload(colormode) {
+      var isDark = colormode === 2;
       localStorage.setItem('soyorin-mode', colormode);
-      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
     }
   </script>
 </head>
@@ -229,41 +240,55 @@
     <div class="article-container" id="comment-box" style="margin-top:10px;">
       <div class="article-content markdown-body">
         <h2 style="margin:10px 0">评论</h2>
-        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
-          <p id="lv-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载评论组件...</p>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
           <script type="text/javascript">
-            (function(d, s) {
+            (function(d) {
               var loaded = false;
-              function loadLivere() {
-                if (loaded || typeof LivereTower === 'function') return;
+              function loadGiscus() {
+                if (loaded) return;
                 loaded = true;
-                var tip = d.getElementById('lv-loading-tip');
-                if (tip) tip.textContent = '评论加载中...';
-                var j = d.createElement(s);
-                j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
-                j.async = true;
-                j.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
-                var e = d.getElementsByTagName(s)[0];
-                e.parentNode.insertBefore(j, e);
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
               }
-              var target = d.getElementById('comment-box') || d.getElementById('lv-container');
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
               if ('IntersectionObserver' in window && target) {
                 var io = new IntersectionObserver(function(entries) {
                   for (var i = 0; i < entries.length; i++) {
                     if (entries[i].isIntersecting) {
                       io.disconnect();
-                      loadLivere();
+                      loadGiscus();
                       break;
                     }
                   }
                 }, { rootMargin: '400px 0px' });
                 io.observe(target);
               } else {
-                window.addEventListener('load', loadLivere);
+                window.addEventListener('load', loadGiscus);
               }
-            })(document, 'script');
+            })(document);
           </script>
-          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
         </div>
       </div>
     </div>
