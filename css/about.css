@@ -1,31 +1,30 @@
 .about .about_title {
-text-align: center;
+    text-align: center;
     display: block;
-    font-size:x-large;
-    color:var(--text-tertiary);
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: x-large;
+    color: var(--text-tertiary);
+    font-family: var(--font-serif);
 }
 
 .about .about_line {
-color: var(--text-tertiary);
+    color: var(--text-tertiary);
     text-align: left;
     font-style: italic;
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--font-serif);
 }
 
 /* Dark Mode Overrides */
 [data-theme="dark"] .about .about_title {
-text-align: center;
+    text-align: center;
     display: block;
-    font-size:x-large;
+    font-size: x-large;
     color: var(--text-secondary);
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--font-serif);
 }
 
 [data-theme="dark"] .about .about_line {
-color: var(--text-secondary);
+    color: var(--text-secondary);
     text-align: left;
     font-style: italic;
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--font-serif);
 }
-

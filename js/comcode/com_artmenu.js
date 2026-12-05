@@ -299,7 +299,7 @@ function print_category(cate,authornum){
 }
 function print_content(){
     insertHtml('<li class="column-title">');
-    insertHtml('<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: Georgia, Times New Roman, Times, serif;">文章</a></span>');
+    insertHtml('<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: var(--font-serif);">文章</a></span>');
     insertHtml('</li>');
     var lastYear = 0;
     for(var i = artmenu.length - 1; i >= 0; i--){
@@ -314,7 +314,7 @@ function print_content(){
 function print_content_to(target){
     var h = '';
     h += '<li class="column-title">';
-    h += '<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: Georgia, Times New Roman, Times, serif;">文章</a></span>';
+    h += '<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: var(--font-serif);">文章</a></span>';
     h += '</li>';
     var lastYear = 0;
     for(var i = artmenu.length - 1; i >= 0; i--){
