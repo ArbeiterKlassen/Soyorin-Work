@@ -8,6 +8,11 @@ function insertHtml(html) {
   }
 }
 var artmenu = [
+    {number:91,type:"art",class:"rec",subtype:"normal",links:"../articles/000091.html",time:"2026-12-06",author:"AKlassen",name:"武汉三年吃喝图鉴：从信部南二门到马湖烧麦",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"不抄网帖的武大周边亲测觅食记录：信部南二门、银泰群光、工学部大盘鸡、本部食堂判词与马湖呼市烧麦"},
+    {number:90,type:"art",class:"rec",subtype:"normal",links:"../articles/000090.html",time:"2026-12-06",author:"AKlassen",name:"往事拾遗（四）：珞珈山下与那六十小时",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"2024–2026 大学回忆：志愿考察、130页LaTeX进组、五台县道百公里骑行自救、电赛重构与年末六十小时"},
+    {number:89,type:"art",class:"rec",subtype:"normal",links:"../articles/000089.html",time:"2026-12-06",author:"AKlassen",name:"往事拾遗（三）：包九中与 1016 号小屋",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"2021–2024 高中回忆：踩线进清北班、众诚豆浆传单、赛罕塔拉十公里长跑、1016小屋与660分的终场"},
+    {number:88,type:"art",class:"rec",subtype:"normal",links:"../articles/000088.html",time:"2026-12-06",author:"AKlassen",name:"往事拾遗（二）：昆区九年",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"2012–2021 小学与初中回忆：两小时周末公交、钢三小的分数进度条、包三十五中的前排战线与万年老四"},
+    {number:87,type:"art",class:"rec",subtype:"normal",links:"../articles/000087.html",time:"2026-12-06",author:"AKlassen",name:"往事拾遗（一）：北京与糖厂",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"2005–2012 童年回忆：红庙北里的红福娃、姥姥的前半生、糖厂一楼老钟与热牛奶、天津话与厂区旧亲"},
     {number:86,type:"art",class:"tec",subtype:"normal",links:"../articles/000086.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十三）：同步原理",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"载波同步（导频法/平方环/科斯塔斯环）、码元同步、巴克码群同步假同步与漏同步概率分析"},
     {number:85,type:"art",class:"tec",subtype:"normal",links:"../articles/000085.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十二）：伪随机序列",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"伪随机序列概念、线性反馈移位寄存器与本原多项式、m序列双值自相关特性与加扰/扩频应用"},
     {number:84,type:"art",class:"tec",subtype:"normal",links:"../articles/000084.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十一）：差错控制编码",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"纠检错基本概念与最小码距、线性分组码监督矩阵与伴随式译码、汉明码、循环码生成多项式与CRC"},

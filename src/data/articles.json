@@ -61,6 +61,61 @@
   },
   "articles": [
     {
+      "number": 91,
+      "class": "rec",
+      "links": "../articles/000091.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "武汉三年吃喝图鉴：从信部南二门到马湖烧麦",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "不抄网帖的武大周边亲测觅食记录：信部南二门、银泰群光、工学部大盘鸡、本部食堂判词与马湖呼市烧麦",
+      "hasToc": true
+    },
+    {
+      "number": 90,
+      "class": "rec",
+      "links": "../articles/000090.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "往事拾遗（四）：珞珈山下与那六十小时",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "2024–2026 大学回忆：志愿考察、130页LaTeX进组、五台县道百公里骑行自救、电赛重构与年末六十小时",
+      "hasToc": true
+    },
+    {
+      "number": 89,
+      "class": "rec",
+      "links": "../articles/000089.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "往事拾遗（三）：包九中与 1016 号小屋",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "2021–2024 高中回忆：踩线进清北班、众诚豆浆传单、赛罕塔拉十公里长跑、1016小屋与660分的终场",
+      "hasToc": true
+    },
+    {
+      "number": 88,
+      "class": "rec",
+      "links": "../articles/000088.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "往事拾遗（二）：昆区九年",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "2012–2021 小学与初中回忆：两小时周末公交、钢三小的分数进度条、包三十五中的前排战线与万年老四",
+      "hasToc": true
+    },
+    {
+      "number": 87,
+      "class": "rec",
+      "links": "../articles/000087.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "往事拾遗（一）：北京与糖厂",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "2005–2012 童年回忆：红庙北里的红福娃、姥姥的前半生、糖厂一楼老钟与热牛奶、天津话与厂区旧亲",
+      "hasToc": true
+    },
+    {
       "number": 86,
       "class": "tec",
       "links": "../articles/000086.html",
