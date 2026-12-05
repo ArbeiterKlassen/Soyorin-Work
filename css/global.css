@@ -9,7 +9,7 @@ margin: 0;
 
 body {
     background: var(--bg-body);
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-size: 14px;
     color: var(--text-primary);
     margin: 0 auto;
@@ -17,6 +17,10 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
 }
 
 a {
@@ -465,7 +469,7 @@ overflow: hidden;
 }
 
 pre {
-font-family: "Microsoft Yahei", "微软雅黑", verdana, serif;;
+    font-family: var(--font-mono);
 }
 
 .mobile-nav {
@@ -606,7 +610,7 @@ line-height: 30px;
 /* Dark Mode Overrides */
 [data-theme="dark"] body {
     background: var(--bg-body);
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-size: 14px;
     color: var(--text-primary);
     margin: 0 auto;
@@ -636,7 +640,7 @@ padding: 15px;
     transition:ease-in-out 0.3s;
     box-shadow: var(--shadow-card);
     overflow: hidden;
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: var(--font-serif);
 }
 
 [data-theme="dark"] .topsign-text {
@@ -739,7 +743,7 @@ font-size: 16px;
     opacity: 0;
     pointer-events: none;
     transform: translateY(8px);
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-weight: 600;
 }
 
