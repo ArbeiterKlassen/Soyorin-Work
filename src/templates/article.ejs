@@ -21,14 +21,37 @@
       <div class="article-content markdown-body">
         <h2 style="margin:10px 0">评论</h2>
         <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <p id="lv-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载评论组件...</p>
           <script type="text/javascript">
             (function(d, s) {
-              var j, e = d.getElementsByTagName(s)[0];
-              if (typeof LivereTower === 'function') { return; }
-              j = d.createElement(s);
-              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
-              j.async = true;
-              e.parentNode.insertBefore(j, e);
+              var loaded = false;
+              function loadLivere() {
+                if (loaded || typeof LivereTower === 'function') return;
+                loaded = true;
+                var tip = d.getElementById('lv-loading-tip');
+                if (tip) tip.textContent = '评论加载中...';
+                var j = d.createElement(s);
+                j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+                j.async = true;
+                j.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                var e = d.getElementsByTagName(s)[0];
+                e.parentNode.insertBefore(j, e);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('lv-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadLivere();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadLivere);
+              }
             })(document, 'script');
           </script>
           <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>

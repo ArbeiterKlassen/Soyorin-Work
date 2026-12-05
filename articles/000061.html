@@ -10,10 +10,10 @@
   <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
   <title>数字信号处理学习笔记（七）：连续时间信号的采样与重建</title>
   <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
-  <link rel="stylesheet" href="../css/pace-theme-flash.css">
-  <link rel="stylesheet" href="../css/d-audio.css">
   <link rel="stylesheet" href="../css/font.css">
   
   <link rel="stylesheet" href="../css/article-detail.css">
@@ -98,8 +98,6 @@
     <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
   </div>
 
-  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
-
   
 
   <div class="headpage"><div class="headpage-cover"></div></div>
@@ -133,7 +131,7 @@
 把它们送进处理器之前必须先离散化，处理完再还原成模拟量。
 一个完整的链路包含六个环节，缺一不可。</p>
 
-<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch07_fig1.svg" alt="模数混合的 DSP 链路" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：模数混合的 DSP 链路</figcaption></figure>
+<figure style="text-align:center;margin:1.2em auto;"><img loading="lazy" decoding="async" src="../img/notes/dsp_ch07_fig1.svg" alt="模数混合的 DSP 链路" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：模数混合的 DSP 链路</figcaption></figure>
 
 <p style="text-indent:2em;">各环节职责见表 1。这张表是理解后面所有讨论的骨架：
 采样定理约束的是第二个方框，而第一个方框决定了采样定理能否被满足。</p>
@@ -235,7 +233,7 @@ $$
 $\Omega=\pm\Omega_s/2$ 对应 $\omega=\pm\pi$，$\Omega=\Omega_s$ 又回到 $\omega=0$。
 <em>模拟频率轴是无限长的，数字频率轴是卷起来的</em>，这是混叠的几何根源。</p>
 
-<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch07_fig2.svg" alt="采样前后频谱：以 $\Omega_s$ 为周期复制，幅度缩放 $1/T$" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：采样前后频谱：以 $\Omega_s$ 为周期复制，幅度缩放 $1/T$</figcaption></figure>
+<figure style="text-align:center;margin:1.2em auto;"><img loading="lazy" decoding="async" src="../img/notes/dsp_ch07_fig2.svg" alt="采样前后频谱：以 $\Omega_s$ 为周期复制，幅度缩放 $1/T$" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：采样前后频谱：以 $\Omega_s$ 为周期复制，幅度缩放 $1/T$</figcaption></figure>
 
 <h2 style="text-indent:0;">采样定理与混叠</h2>
 
@@ -398,7 +396,7 @@ $$
 采样，搬移后各副本首尾相接而不重叠，如图 3 所示。
 此时采样率只由带宽决定，与中心频率无关。</p>
 
-<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch07_fig3.svg" alt="带通采样：副本间隔 $\Omega_s=2\Delta\Omega$ 时首尾相切不重叠" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 3：带通采样：副本间隔 $\Omega_s=2\Delta\Omega$ 时首尾相切不重叠</figcaption></figure>
+<figure style="text-align:center;margin:1.2em auto;"><img loading="lazy" decoding="async" src="../img/notes/dsp_ch07_fig3.svg" alt="带通采样：副本间隔 $\Omega_s=2\Delta\Omega$ 时首尾相切不重叠" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 3：带通采样：副本间隔 $\Omega_s=2\Delta\Omega$ 时首尾相切不重叠</figcaption></figure>
 
 <h3 style="text-indent:0;">一般情形：两步法</h3>
 
@@ -696,14 +694,37 @@ $$
       <div class="article-content markdown-body">
         <h2 style="margin:10px 0">评论</h2>
         <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <p id="lv-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载评论组件...</p>
           <script type="text/javascript">
             (function(d, s) {
-              var j, e = d.getElementsByTagName(s)[0];
-              if (typeof LivereTower === 'function') { return; }
-              j = d.createElement(s);
-              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
-              j.async = true;
-              e.parentNode.insertBefore(j, e);
+              var loaded = false;
+              function loadLivere() {
+                if (loaded || typeof LivereTower === 'function') return;
+                loaded = true;
+                var tip = d.getElementById('lv-loading-tip');
+                if (tip) tip.textContent = '评论加载中...';
+                var j = d.createElement(s);
+                j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+                j.async = true;
+                j.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                var e = d.getElementsByTagName(s)[0];
+                e.parentNode.insertBefore(j, e);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('lv-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadLivere();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadLivere);
+              }
             })(document, 'script');
           </script>
           <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
@@ -799,14 +820,10 @@ $$
     </div>
   </footer>
 
-  <script src="../js/jquery-3.4.1.min.js"></script>
-  <script src="../js/sweetalert.min.js"></script>
-  <script src="../js/pace.min.js"></script>
-  <script src="../js/base.js"></script>
-  <script src="../js/d-audio.js"></script>
-  <script src="../js/myPagination.js"></script>
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
   
-  <script src="../js/article-detail.js"></script>
+  <script src="../js/article-detail.js" defer></script>
   <script type="text/x-mathjax-config">
     MathJax.Hub.Config({
       showProcessingMessages: false,
@@ -830,19 +847,58 @@ $$
       }
     });
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
   
-  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <div id="copy-toast" role="status" aria-live="polite"></div>
   <script>
-    document.body.oncopy = function() {
-      if (typeof layer !== 'undefined' && layer.msg) {
-        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
       }
-    };
-    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
-  </script>
-  <script>
-    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
   </script>
 
 </body>

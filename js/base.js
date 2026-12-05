@@ -1,234 +1,124 @@
 $(function () {
-    // getParentSort();
-
     border_change($(".at-sort-comment-a"), 10);
 
-    //搜索框回车事件
-    $('#search-input').bind('keypress', function (event) {
-        if (event.keyCode === 13) {
-            search_by_key();
-        }
+    // 隐藏/显示移动端侧边栏
+    $("#mobile_cate").on("click", function (event) {
+        $("#nav-m-list").stop(true).animate({ right: "0" }, 320);
+        $(document).one("click.mobileNav", function () {
+            $("#nav-m-list").stop(true).animate({ right: "-280px" }, 320);
+        });
+        event.stopPropagation();
     });
 
-    //首页搜索栏聚焦事件
-    $("#search-input").focus(function () {
-        $(".search-s").addClass("search-on"); //改变边框和icon的颜色
-        $(".search-icon").addClass("icon-on");
+    $("#nav-m-list").on("click", function (event) {
+        event.stopPropagation();
     });
 
-    //首页搜索栏失去焦点事件
-    $("#search-input").blur(function () {
-        $(".search-s").removeClass("search-on"); //恢复边框和icon的颜色
-        $(".search-icon").removeClass("icon-on");
+    $("#cancel").on("click", function () {
+        $("#nav-m-list").stop(true).animate({ right: "-280px" }, 320);
     });
 
-    //首页搜索栏聚焦事件
-    $("#search-input-m").focus(function () {
-        $(".search-s").addClass("search-on"); //改变边框和icon的颜色
-        $(".search-icon").addClass("icon-on");
-    });
-
-    //首页搜索栏失去焦点事件
-    $("#search-input-m").blur(function () {
-        $(".search-s").removeClass("search-on"); //恢复边框和icon的颜色
-        $(".search-icon").removeClass("icon-on");
-    });
-
-    $(".a-login").hover(
-        function () { //鼠标移入显示下拉栏
-            $(this).next(".nav-ul-m").stop(true, false).toggle(); {
-                $(this).addClass('nb-a-hover');
-            }
+    $(".nb-a").hover(
+        function () {
+            $(this).next(".nav-ul").stop(true, false).show();
+            $(this).addClass("nb-a-hover");
         },
-        function () { //鼠标移出隐藏下拉栏
-            $(this).next(".nav-ul-m").stop(true, false).toggle(); {
-                $(this).removeClass('nb-a-hover');
-            }
+        function () {
+            $(this).next(".nav-ul").stop(true, false).hide();
+            $(this).removeClass("nb-a-hover");
         }
     );
 
-    $(".nav-li-m").hover(
-        function () { //鼠标移入下拉栏显示下拉栏，并改变下拉栏背景色和字体色
-            $(this).parent(".nav-ul-m").stop(true, false).toggle(); {
-                $(this).parent(".nav-ul").prev('.nb-a').addClass('nb-a-hover');
-            } {
-                $(this).addClass('li-hover');
-            }
+    $(".nav-li").hover(
+        function () {
+            $(this).parent(".nav-ul").stop(true, false).show();
+            $(this).parent(".nav-ul").prev(".nb-a").addClass("nb-a-hover");
+            $(this).addClass("li-hover");
         },
-        function () { //鼠标移出下拉栏隐藏下拉栏
-            $(this).parent(".nav-ul-m").stop(true, false).toggle(); {
-                $(this).parent(".nav-ul").prev('.nb-a').removeClass('nb-a-hover');
-            } {
-                $(this).removeClass('li-hover');
-            }
+        function () {
+            $(this).parent(".nav-ul").stop(true, false).hide();
+            $(this).parent(".nav-ul").prev(".nb-a").removeClass("nb-a-hover");
+            $(this).removeClass("li-hover");
         }
     );
-
-    //隐藏/显示移动端侧边栏
-    $("#mobile_cate").click(function (event) {
-        $("#nav-m-list").delay(100).animate({
-            right: '0'
-        }, 500);
-        $(document).one("click", function () { //对document绑定一个影藏Div方法
-            $("#nav-m-list").delay(100).animate({
-                right: '-280px'
-            }, 500);
-        });
-        event.stopPropagation(); //阻止事件向上冒泡
-        $("#nav-m-list").click(function (event) {
-            event.stopPropagation(); //阻止事件向上冒泡
-        });
-    });
-
-    $("#cancel").click(function () {
-        $("#nav-m-list").delay(100).animate({
-            right: '-280px'
-        }, 500);
-    });
-
-    //加载进度条
-    var paceOptions = {
-        ajax: false, // disabled
-        document: false, // disabled
-        eventLag: false, // disabled
-        elements: {
-            selectors: ['body']
-        }
-    };
 });
 
-//关键字搜索
-function search_by_key() {
-    if ($("#search-input").val() === "" || $("#search-input").val() == null) {
-        swal("请输入关键词！");
-        return;
-    }
-    swal($("#search-input").val());
-}
-
-function m_search() {
-    if ($("#search-input-m").val() === "" || $("#search-input-m").val() == null) {
-        swal("请输入关键词！");
-        return;
-    }
-    swal($("#search-input-m").val());
-}
-
-$(".nb-a").hover(
-    function () { //鼠标移入显示下拉栏
-        $(this).next(".nav-ul").stop(true, false).show();
-        $(this).addClass('nb-a-hover');
-    },
-    function () { //鼠标移出隐藏下拉栏
-        $(this).next(".nav-ul").stop(true, false).hide();
-        $(this).removeClass('nb-a-hover');
-    }
-);
-
-$(".nav-li").hover(
-    function () { //鼠标移入下拉栏显示下拉栏，并改变下拉栏背景色和字体色
-        $(this).parent(".nav-ul").stop(true, false).show();
-        $(this).parent(".nav-ul").prev('.nb-a').addClass('nb-a-hover');
-        $(this).addClass('li-hover');
-    },
-    function () { //鼠标移出下拉栏隐藏下拉栏
-        $(this).parent(".nav-ul").stop(true, false).hide();
-        $(this).parent(".nav-ul").prev('.nb-a').removeClass('nb-a-hover');
-        $(this).removeClass('li-hover');
-    }
-);
-
-
-/*标题栏底部边框长度变化动画*/
+/* 标题栏底部边框长度变化动画 */
 function border_change(obj, length) {
-    const old_width = $(obj).width();
-    const changed_width = old_width + length;
-    //鼠标移入底部边框增大
-    $(obj).mouseenter(
-        function () {
-            $(this).animate({
-                width: changed_width
-            });
+    if (!obj || !obj.length) return;
+    obj.each(function () {
+        var $el = $(this);
+        var oldWidth = $el.width();
+        var changedWidth = oldWidth + length;
+        $el.on("mouseenter", function () {
+            $el.stop(true).animate({ width: changedWidth }, 200);
+        }).on("mouseleave", function () {
+            $el.stop(true).animate({ width: oldWidth }, 200);
         });
-    //鼠标移出恢复原长度
-    $(obj).mouseleave(function () {
-        $(this).animate({
-            width: old_width
-        });
-    })
+    });
 }
 
 class LazyImage {
     constructor(selector) {
-        // 懒记载图片列表，将伪数组转为数组，以便可以使用数组的api
         this.lazyImages = Array.prototype.slice.call(document.querySelectorAll(selector));
-        this.init()
+        this.init();
     }
 
     inViewShow() {
-        // 不支持IntersectionObserver api的情况下判断图片是否出现在可视区域内
-        let len = this.lazyImages.length;
-        for (let i = 0; i < len; i++) {
-            let lazyImage = this.lazyImages[i];
-            const rect = lazyImage.getBoundingClientRect();
-            // 出现在视野的时候加载图片
+        var len = this.lazyImages.length;
+        for (var i = 0; i < len; i++) {
+            var lazyImage = this.lazyImages[i];
+            var rect = lazyImage.getBoundingClientRect();
             if (rect.top < document.documentElement.clientHeight) {
                 if (lazyImage.dataset.src) lazyImage.src = lazyImage.dataset.src;
-                // 移除掉已经显示的
                 this.lazyImages.splice(i, 1);
                 len--;
                 i--;
                 if (this.lazyImages.length === 0) {
-                    // 如果全部都加载完 则去掉滚动事件监听
-                    document.removeEventListener('scroll', this._throttleFn)
+                    document.removeEventListener("scroll", this._throttleFn);
                 }
             }
         }
     }
 
     throttle(fn, delay = 600, mustRun = 1200) {
-        let t_start = null;
-        let timer = null;
-        let context = this;
+        var t_start = null;
+        var timer = null;
+        var context = this;
         return function () {
-            let t_current = +(new Date());
-            let args = Array.prototype.slice.call(arguments);
+            var t_current = +new Date();
+            var args = Array.prototype.slice.call(arguments);
             clearTimeout(timer);
-            if (!t_start) {
-                t_start = t_current
-            }
+            if (!t_start) t_start = t_current;
             if (t_current - t_start > mustRun) {
                 fn.apply(context, args);
-                t_start = t_current
+                t_start = t_current;
             } else {
-                timer = setTimeout(() => {
-                    fn.apply(context, args)
-                }, delay)
+                timer = setTimeout(function () {
+                    fn.apply(context, args);
+                }, delay);
             }
-        }
+        };
     }
 
     init() {
-        // 通过IntersectionObserver api判断图片是否出现在可视区域内，不需要监听Scroll来判断
         if ("IntersectionObserver" in window) {
-            let lazyImageObserver = new IntersectionObserver((entries, observer) => {
-                entries.forEach((entry, index) => {
-                    // 如果元素可见
+            var lazyImageObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
                     if (entry.isIntersecting) {
-                        let lazyImage = entry.target;
+                        var lazyImage = entry.target;
                         if (lazyImage.dataset.src) lazyImage.src = lazyImage.dataset.src;
-                        lazyImageObserver.unobserve(lazyImage)
-                        // this.lazyImages.splice(index, 1)
+                        lazyImageObserver.unobserve(lazyImage);
                     }
-                })
+                });
             });
             this.lazyImages.forEach(function (lazyImage) {
                 lazyImageObserver.observe(lazyImage);
-            })
+            });
         } else {
             this.inViewShow();
             this._throttleFn = this.throttle(this.inViewShow);
-            document.addEventListener('scroll', this._throttleFn)
+            document.addEventListener("scroll", this._throttleFn);
         }
     }
 }
