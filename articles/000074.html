@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="通信系统一般模型、模拟与数字通信特点、信息量与信源熵、有效性（频带利用率）与可靠性指标">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（一）：绪论">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（一）：绪论</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（一）：绪论</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第一章</p>
+
+<h2 style="text-indent:0;">通信的基本概念</h2>
+
+<p style="text-indent:2em;">通信的最终目的是把消息从发送端传递到接收端。通信系统研究的是消息如何被转换为适合信道传输的信号，信号经过信道后如何受到噪声和干扰影响，以及接收端如何从受损信号中恢复消息。</p>
+
+<p style="text-indent:2em;">消息、信息和信号是三个相互联系但含义不同的概念。消息是信息的载体，例如文字、语音、图像和数据文件。信息是消息中包含的、能够减少接收者不确定性的内容。信号是消息在传输过程中的物理表现形式，例如电压、电流、电磁波或光强。发送端把消息映射为信号，接收端再从信号中恢复消息。</p>
+
+<h2 style="text-indent:0;">通信系统的一般模型</h2>
+
+<p style="text-indent:2em;">点对点通信系统可以抽象为五个基本环节。</p>
+
+$$
+\boxed{
+    \text{信源}
+    \rightarrow
+    \text{发送设备}
+    \rightarrow
+    \text{信道}
+    \rightarrow
+    \text{接收设备}
+    \rightarrow
+    \text{信宿}
+    }
+$$
+
+<p style="text-indent:2em;">信道中不可避免地存在噪声与干扰。若用 $s(t)$ 表示到达信道输入端的已调信号，用 $n(t)$ 表示加性噪声，则接收端得到的信号可以写为</p>
+
+$$
+r(t)=s(t)+n(t)
+$$
+
+<p style="text-indent:2em;">模拟通信系统的主要环节是信源、调制器、信道、解调器和信宿。数字通信系统在此基础上增加了信源编码、信道编码、同步和加密等模块。</p>
+
+$$
+\boxed{
+    \begin{aligned}
+    \text{信源}
+    &\rightarrow \text{信源编码}
+    \rightarrow \text{信道编码}
+    \rightarrow \text{数字调制}\\
+    &\rightarrow \text{信道}
+    \rightarrow \text{数字解调}
+    \rightarrow \text{信道译码}
+    \rightarrow \text{信源译码}
+    \rightarrow \text{信宿}
+    \end{aligned}
+    }
+$$
+
+<p style="text-indent:2em;">信源编码的主要作用是压缩冗余，提高有效性。信道编码的主要作用是加入可控冗余，使接收端能够检测或纠正错误，提高可靠性。调制的作用是把数字基带信号搬移到适合信道传输的频带。同步则为载波恢复、位同步、帧同步和采样判决提供时间基准。</p>
+
+<h2 style="text-indent:0;">模拟通信与数字通信</h2>
+
+<table>
+<thead>
+<tr><th><b>比较项</b></th><th><b>模拟通信</b></th><th><b>数字通信</b></th></tr>
+</thead>
+<tbody>
+<tr><td>传输信号</td><td>连续取值、连续时间的模拟波形</td><td>离散取值、离散时间的数字码元</td></tr>
+<tr><td>典型调制</td><td>AM、DSB、SSB、FM、PM</td><td>ASK、FSK、PSK、QAM</td></tr>
+<tr><td>主要优点</td><td>系统结构简单，占用带宽可能较小</td><td>抗噪能力强，便于纠错、加密、压缩和存储</td></tr>
+<tr><td>主要缺点</td><td>传输过程中噪声会逐级累积，难以再生</td><td>需要同步和编码，电路和算法复杂度较高</td></tr>
+<tr><td>质量指标</td><td>信噪比、失真、带宽</td><td>误码率、信息速率、频带利用率</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">现代通信系统通常采用数字方式。数字信号可以在中继站进行判决再生，只要判决正确，噪声就不会像模拟中继那样逐级累积。数字处理还便于采用大规模集成电路、数字信号处理器和软件定义无线电。代价是数字系统通常需要更宽的带宽，并且必须解决同步、量化和编码等问题。</p>
+
+<h2 style="text-indent:0;">通信系统的分类</h2>
+
+<p style="text-indent:2em;">通信系统可以按照多种标准分类。</p>
+
+<table>
+<thead>
+<tr><th><b>分类依据</b></th><th><b>典型类型</b></th></tr>
+</thead>
+<tbody>
+<tr><td>传输媒介</td><td>有线通信、无线通信、光纤通信、水声通信</td></tr>
+<tr><td>信号形式</td><td>模拟通信、数字通信</td></tr>
+<tr><td>调制方式</td><td>线性调制、非线性调制、幅度键控、频率键控、相位键控</td></tr>
+<tr><td>传输方向</td><td>单工、半双工、全双工</td></tr>
+<tr><td>复用方式</td><td>频分复用、时分复用、码分复用、波分复用、空分复用</td></tr>
+<tr><td>通信范围</td><td>点对点通信、多点通信、广播通信、计算机网络通信</td></tr>
+<tr><td>信道特征</td><td>恒参信道、随参信道、加性噪声信道、衰落信道</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">按传输方向划分时，单工通信只能单向传输，半双工通信可以双向传输但不能同时进行，全双工通信允许双方同时收发。按复用方式划分时，频分复用把不同信号安排到不同频段，时分复用把不同信号安排到不同时隙，码分复用则让用户共享同一频段和同一时间，通过正交码区分用户。</p>
+
+<h2 style="text-indent:0;">信息的概念与度量</h2>
+
+<p style="text-indent:2em;">信息论部分已经在《信息论基础》第一章详细整理。通信原理第 1 章与其存在较大重叠，因此这里直接沿用信息论中的定义和公式，并把它们放回通信系统中理解。</p>
+
+<p style="text-indent:2em;">本课程采用的信息定义为：信息是事物运动状态或存在方式的不确定性的描述。接收者在收到消息之前，对事件存在先验不确定性。收到消息后，这种不确定性被部分或全部消除，被消除的部分就是信息。</p>
+
+<p style="text-indent:2em;">历史上对信息有代表性的三种定义如下。</p>
+
+<table>
+<thead>
+<tr><th><b>人物</b></th><th><b>定义</b></th><th><b>侧重点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>哈莱特（Hartley）</td><td>信息是选择通信符号的方式</td><td>从符号选择的角度描述信息</td></tr>
+<tr><td>香农（Shannon）</td><td>信息是用来减少随机不确定性的东西</td><td>从不确定性消除的角度描述信息</td></tr>
+<tr><td>维纳（Wiener）</td><td>信息是人与外部世界交换内容的名称</td><td>从控制论和认识过程的角度描述信息</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">消息、信息、信号的关系可以概括为</p>
+
+$$
+\boxed{\text{信息}\longrightarrow\text{消息}\longrightarrow\text{信号}}
+$$
+
+<p style="text-indent:2em;">消息是信息的载体，信号是消息的运载工具。信源产生消息，发送设备把消息变换成适合信道传输的信号，接收设备再从信号中恢复消息。接收者最终需要的是消息中承载的信息，而不是信号波形本身。</p>
+
+<p style="text-indent:2em;">按照研究层次，信息可以分为语法信息、语义信息和语用信息。语法信息只研究符号和结构，语义信息研究符号所表达的含义，语用信息研究信息对接收者的价值和效用。按照取值方式，信息还可以分为离散信息和连续信息。本课程主要讨论离散、概率型信息。</p>
+
+<p style="text-indent:2em;">设离散信源符号 $x_i$ 的出现概率为 $P(x_i)$。该符号的自信息量定义为</p>
+
+$$
+\boxed{I(x_i)=-\log_2 P(x_i)\quad \text{(bit)}}
+$$
+
+<p style="text-indent:2em;">自信息量具有非负性和单调递减性。事件概率越小，发生时提供的信息量越大。两个相互独立事件同时发生的信息量等于各自信息量之和，即</p>
+
+$$
+I(P_AP_B)=I(P_A)+I(P_B)
+$$
+
+<p style="text-indent:2em;">在连续性和单调性的约束下，满足可加性的函数只能是</p>
+
+$$
+I(p)=-K\ln p
+$$
+
+<p style="text-indent:2em;">令两个等概率事件对应的信息量为 1 bit，即 $I(1/2)=1$，可以得到 $K=1/\ln2$。因此</p>
+
+$$
+I(p)=-\log_2p
+$$
+
+<p style="text-indent:2em;">更完整的函数方程和柯西方程推导见《信息论基础》第 1 章。通信原理中只需要掌握结论及其物理意义。</p>
+
+<p style="text-indent:2em;">条件自信息量表示已知 $y_j$ 后，对 $x_i$ 仍然存在的不确定度。</p>
+
+$$
+I(x_i|y_j)=-\log_2P(x_i|y_j)
+$$
+
+<p style="text-indent:2em;">接收端收到 $y_j$ 后，关于 $x_i$ 的不确定度减少量称为互信息量。</p>
+
+$$
+\boxed{
+    I(x_i;y_j)
+    =\log_2\frac{P(x_i|y_j)}{P(x_i)}
+    =I(x_i)-I(x_i|y_j)
+    }
+$$
+
+<p style="text-indent:2em;">若 $x_i$ 与 $y_j$ 相互独立，则 $P(x_i|y_j)=P(x_i)$，互信息量为零。若收到 $y_j$ 后能够完全确定 $x_i$，则互信息量等于 $x_i$ 的自信息量。</p>
+
+<p style="text-indent:2em;">对全部取值求统计平均，得到平均互信息量。</p>
+
+$$
+\boxed{
+    I(X;Y)=\sum_i\sum_jP(x_i,y_j)
+    \log_2\frac{P(x_i|y_j)}{P(x_i)}
+    }
+$$
+
+<p style="text-indent:2em;">平均互信息量与熵之间满足</p>
+
+$$
+\boxed{
+    I(X;Y)
+    =H(X)-H(X|Y)
+    =H(Y)-H(Y|X)
+    =H(X)+H(Y)-H(XY)
+    }
+$$
+
+<p style="text-indent:2em;">平均互信息量具有非负性和对称性。$I(X;Y)\ge0$，当且仅当 $X$ 与 $Y$ 相互独立时等号成立。$I(X;Y)=I(Y;X)$，说明互信息不区分谁观测谁。其取值范围为</p>
+
+$$
+0\le I(X;Y)\le\min\{H(X),H(Y)\}
+$$
+
+<p style="text-indent:2em;">离散信源的平均信息量称为信源熵。</p>
+
+$$
+\boxed{H(X)=-\sum_i P(x_i)\log_2 P(x_i)\quad \text{(bit/symbol)}}
+$$
+
+<p style="text-indent:2em;">熵表示信源的平均不确定度。对于二元信源，若两个符号概率分别为 $p$ 和 $1-p$，则</p>
+
+$$
+H_2(p)=-p\log_2 p-(1-p)\log_2(1-p)
+$$
+
+<p style="text-indent:2em;">当 $p=1/2$ 时熵取得最大值 1 bit/symbol。当 $p=0$ 或 $p=1$ 时，信源没有不确定性，熵为零。</p>
+
+<p style="text-indent:2em;">若信源每秒发送 $R_B$ 个符号，每个符号的平均信息量为 $H(X)$，则平均信息速率为</p>
+
+$$
+\boxed{R_b=R_B H(X)\quad \text{(bit/s)}}
+$$
+
+<p style="text-indent:2em;">对于 $M$ 进制等概率符号，$H(X)=\log_2M$，此时 $R_b=R_B\log_2M$。这一关系把信源的统计特性与通信系统的传输速率联系起来。信源编码的任务是在允许的失真范围内尽量减小冗余，使编码后的平均码长接近信源熵。</p>
+
+<h2 style="text-indent:0;">通信系统的主要性能指标</h2>
+
+<p style="text-indent:2em;">通信系统的性能通常从有效性和可靠性两个方面衡量。</p>
+
+<table>
+<thead>
+<tr><th><b>系统类型</b></th><th><b>有效性指标</b></th><th><b>可靠性指标</b></th></tr>
+</thead>
+<tbody>
+<tr><td>模拟通信</td><td>有效传输带宽、频带利用率</td><td>输出信噪比、非线性失真、信号失真度</td></tr>
+<tr><td>数字通信</td><td>码元速率、信息速率、频带利用率</td><td>误码率、误信率、同步性能</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">数字通信中需要区分两个速率。码元传输速率 $R_B$ 表示每秒传输的码元数，单位为 Baud（波特），因此 $R_B$ 就是通常所说的<b>波特率</b>，也称为符号速率或调制速率。信息传输速率 $R_b$ 表示每秒传输的比特数，单位为 bit/s，通常称为<b>比特率</b>。</p>
+
+<table>
+<thead>
+<tr><th><b>名称</b></th><th><b>符号</b></th><th><b>含义</b></th><th><b>单位</b></th></tr>
+</thead>
+<tbody>
+<tr><td>码元传输速率</td><td>$R_B$</td><td>每秒传输的码元数，又称波特率</td><td>Baud</td></tr>
+<tr><td>信息传输速率</td><td>$R_b$</td><td>每秒传输的比特数，又称比特率</td><td>bit/s</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">若每个码元有 $M$ 个可能状态，并且各状态等概率出现，则每个码元包含 $\log_2 M$ 个比特，因此</p>
+
+$$
+\boxed{R_b=R_B\log_2 M}
+$$
+
+<p style="text-indent:2em;">当 $M=2$ 时，$\log_2M=1$，所以 $R_b=R_B$。这只是二进制情况下数值相等，二者的物理含义和单位并不相同。当 $M=4$ 时，每个码元携带 2 bit，$R_b=2R_B$。</p>
+
+<p style="text-indent:2em;">反过来，码元间隔和码元速率满足</p>
+
+$$
+R_B=\frac{1}{T_s}
+$$
+
+<p style="text-indent:2em;">其中 $T_s$ 是一个码元的持续时间。信息速率决定单位时间传送的信息量，码元速率决定波形的符号节拍。提高 $M$ 可以提高每个码元携带的比特数，但会减小不同码元之间的欧氏距离，使抗噪性能下降。</p>
+
+<h4 style="text-indent:0;">网络带宽与通信带宽的区别</h4>
+
+<p style="text-indent:2em;">网络工程中常说的“带宽”通常用 bit/s、kbit/s、Mbit/s 或 Gbit/s 表示。例如“100 Mbps 网络带宽”描述的是链路每秒能够传输的比特数，它和信息速率 $R_b$ 的量纲相同，数值含义也很接近。严格来说，网络带宽通常指链路的名义速率或可用速率，$R_b$ 指系统实际传输的信息速率。协议开销、重传、拥塞和误码都会使实际吞吐量低于网络标称带宽。</p>
+
+<p style="text-indent:2em;">通信原理中的带宽 $B$ 是频带宽度，表示信号或信道占用的频率范围，单位是 Hz。若采用角频率表示，则记为 $B_\omega$，单位是 rad/s，并且</p>
+
+$$
+\boxed{B_\omega=2\pi B}
+$$
+
+<p style="text-indent:2em;">因此，“网络带宽”和“通信带宽”不是同一个物理量。前者描述数据传输快慢，单位 bit/s；后者描述频率范围大小，单位 Hz 或 rad/s。</p>
+
+<table>
+<thead>
+<tr><th><b>名称</b></th><th><b>符号</b></th><th><b>单位</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>信息传输速率</td><td>$R_b$</td><td>bit/s</td><td>每秒实际传输的信息量</td></tr>
+<tr><td>网络带宽</td><td>$R_{\mathrm{link}}$ 或 $C_{\mathrm{net}}$</td><td>bit/s</td><td>链路名义速率或可用速率</td></tr>
+<tr><td>通信带宽</td><td>$B$</td><td>Hz</td><td>信号或信道占用的频率范围</td></tr>
+<tr><td>角频率带宽</td><td>$B_\omega$</td><td>rad/s</td><td>满足 $B_\omega=2\pi B$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">若数字信号占用带宽为 $B$，频带利用率有两种常用定义。第一种按码元速率定义，称为码元频带利用率</p>
+
+$$
+\boxed{\eta_B=\frac{R_B}{B}\quad \text{(Baud/Hz)}}
+$$
+
+<p style="text-indent:2em;">第二种按信息速率定义，称为信息频带利用率</p>
+
+$$
+\boxed{\eta_b=\frac{R_b}{B}\quad \text{(bit/(s}\cdot\text{Hz))}}
+$$
+
+<p style="text-indent:2em;">对于每码元有 $M$ 个等概率状态的系统，两种频带利用率满足</p>
+
+$$
+\boxed{\eta_b=\eta_B\log_2M}
+$$
+
+<p style="text-indent:2em;">教材或论文如果没有特别说明，频带利用率通常指信息频带利用率 $\eta_b$。分析调制方式和码型时，也经常使用码元频带利用率 $\eta_B$，因为它直接反映单位频带内能够传输多少个码元。</p>
+
+<p style="text-indent:2em;">如果使用角频率带宽 $B_\omega$，则</p>
+
+$$
+\eta_B=\frac{2\pi R_B}{B_\omega},\qquad
+    \eta_b=\frac{2\pi R_b}{B_\omega}
+$$
+
+<p style="text-indent:2em;">错误概率也要区分误符号率和误比特率。误符号率定义为错误码元数与传输总码元数之比，误比特率定义为错误比特数与传输总比特数之比。通信原理中常说的误码率通常指误符号率，数字通信系统更关心误比特率。</p>
+
+$$
+\boxed{
+    P_s=\frac{\text{错误码元数}}{\text{传输总码元数}},\qquad
+    P_b=\frac{\text{错误比特数}}{\text{传输总比特数}}
+    }
+$$
+
+<p style="text-indent:2em;">可靠性分析中还经常使用每比特能量与噪声功率谱密度之比 $E_b/N_0$。$E_b/N_0$ 越大，接收端区分不同信号的能力越强，误码率通常越低。</p>
+
+<p style="text-indent:2em;">有效性和可靠性往往存在矛盾。提高调制阶数可以提高单位带宽内的信息速率，但相邻信号点之间的距离减小，抗噪性能下降。增加纠错编码可以提高可靠性，但会加入冗余比特，降低有效信息速率。通信系统设计的目标是在给定带宽、功率和复杂度条件下取得合适的折中。</p>
+
+<p style="text-indent:2em;">信道容量给出了可靠传输的理论上限。对于带宽为 $B$、信噪比为 $S/N$ 的加性高斯白噪声信道，香农公式为</p>
+
+$$
+\boxed{C=B\log_2\left(1+\frac{S}{N}\right)}
+$$
+
+<p style="text-indent:2em;">只要信息传输速率满足 $R_b&lt;C$，理论上就可以找到编码方案，使误码率任意小。信道容量不限制调制方式，也不给出具体编码构造，但给出了所有通信系统都无法突破的理论边界。</p>
+
+<h2 style="text-indent:0;">课程内容与学习重点</h2>
+
+<p style="text-indent:2em;">本课程后续内容按照信号与系统、信道、调制解调、编码和同步的顺序展开。确知信号和随机过程提供数学工具，信道模型描述传输环境，模拟调制和数字调制研究信号设计，最佳接收研究判决准则，信源编码和差错控制编码分别解决有效性与可靠性问题，伪随机序列与同步为扩频、加扰和接收机同步提供基础。</p>
+
+<p style="text-indent:2em;">学习时应把每条公式放回通信系统模型中理解。例如，$R_b=R_B\log_2 M$ 联系了码元速率与信息速率，香农公式联系了带宽、信噪比与可靠传输上限，误码率公式则把接收机判决结果与系统可靠性联系起来。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000073.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 微处理器与系统设计学习笔记（九）：I/O 接口与数模/模数转换</a></div>
+      <div><a href="../articles/000075.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（二）：确知信号 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

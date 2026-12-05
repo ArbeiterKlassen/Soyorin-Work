@@ -1,79 +1,86 @@
 :root {
-  /* 背景 */
-  --bg-body: #fff;
+  /* 排版字体栈 (纯本地/系统优先，预留 Newsreader / Noto Serif SC / JetBrains Mono 挂载位) */
+  --font-serif: 'Newsreader', 'Georgia', 'Charter', 'Palatino Linotype', 'Palatino', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Courierfont', 'Liberation Mono', Menlo, monospace;
+
+  /* 浅色：温润米白纸张主题 */
+  --bg-body: #faf9f5;
   --bg-primary: #ffffff;
-  --bg-secondary: #f2f2f2;
+  --bg-secondary: #f3f1ea;
   --bg-card: #ffffff;
-  --bg-dark-trans: #0000006c;
-  --bg-code: #f8f8f8;
-  --bg-toc: #f6f8fa;
-  --bg-input: #fff;
+  --bg-dark-trans: rgba(20, 20, 19, 0.55);
+  --bg-code: #f5f3ec;
+  --bg-toc: rgba(255, 255, 255, 0.92);
+  --bg-input: #ffffff;
+  --bg-glass: rgba(250, 249, 245, 0.86);
 
   /* 文字 */
-  --text-primary: #000;
-  --text-secondary: #292929;
-  --text-tertiary: #4e4e4e;
-  --text-muted: #666;
-  --text-light: #999;
-  --text-on-dark: #fff;
-  --text-link: #1a6aec;
-  --text-link-hover: #3aa4ff;
-  --text-danger: #ff1f30;
-  --text-accent: rgb(255, 97, 97);
+  --text-primary: #1f1e1c;
+  --text-secondary: #3d3b37;
+  --text-tertiary: #5c5852;
+  --text-muted: #736f68;
+  --text-light: #9e9990;
+  --text-on-dark: #f7f6f2;
+  --text-link: #1d5fd6;
+  --text-link-hover: #3b7cf5;
+  --text-danger: #d93025;
+  --text-accent: #c96442;
 
   /* 边框 & 阴影 */
-  --border-color: rgba(0, 0, 0, 0.616);
-  --border-light: #ebebeb;
-  --shadow-card: 0 0 10px rgba(184, 197, 214, .5);
-  --shadow-card-hover: 0 0 10px #767676;
-  --shadow-img: 0 0 10px rgba(0,0,0,0.38);
+  --border-color: rgba(31, 30, 28, 0.16);
+  --border-light: #e7e3d8;
+  --shadow-card: 0 2px 14px rgba(31, 30, 28, 0.06);
+  --shadow-card-hover: 0 8px 24px rgba(31, 30, 28, 0.11);
+  --shadow-img: 0 6px 20px rgba(31, 30, 28, 0.18);
 
   /* 组件特定 */
-  --nav-bg: #40485b;
-  --nav-text: #ffffff;
+  --nav-bg: rgba(34, 33, 31, 0.88);
+  --nav-text: #f7f6f2;
   --footer-bg: transparent;
-  --footer-text: #666;
+  --footer-text: #736f68;
   --box-border: dashed;
-  --markdown-heading: #1b1f23;
-  --markdown-blockquote: #6a737d;
-  --markdown-table-border: #dfe2e5;
-  --markdown-code-bg: rgba(27,31,35,0.05);
+  --markdown-heading: #191816;
+  --markdown-blockquote: #615d56;
+  --markdown-table-border: #e2ddd0;
+  --markdown-code-bg: rgba(31, 30, 28, 0.06);
 }
 
 [data-theme="dark"] {
-  --bg-body: #21252b;
-  --bg-primary: #2b2b2cf4;
-  --bg-secondary: #161728;
-  --bg-card: #161728a0;
-  --bg-dark-trans: #0000006c;
-  --bg-code: #2d2d2d;
-  --bg-toc: #1d2125;
-  --bg-input: #2b2b2b;
+  --bg-body: #191816;
+  --bg-primary: #21201d;
+  --bg-secondary: #2b2925;
+  --bg-card: #242320;
+  --bg-dark-trans: rgba(0, 0, 0, 0.65);
+  --bg-code: #171614;
+  --bg-toc: rgba(36, 35, 32, 0.92);
+  --bg-input: #2b2925;
+  --bg-glass: rgba(33, 32, 29, 0.86);
 
-  --text-primary: #fff;
-  --text-secondary: #ededed;
-  --text-tertiary: #ededed;
-  --text-muted: #aaa;
-  --text-light: #888;
-  --text-on-dark: #fff;
-  --text-link: #58a6ff;
-  --text-link-hover: #79b8ff;
-  --text-danger: #ff4444;
-  --text-accent: #ff8181;
+  --text-primary: #edeae2;
+  --text-secondary: #d5d0c5;
+  --text-tertiary: #beb8ac;
+  --text-muted: #9a9488;
+  --text-light: #757066;
+  --text-on-dark: #f5f2eb;
+  --text-link: #6fa3ff;
+  --text-link-hover: #96bcff;
+  --text-danger: #ff6b6b;
+  --text-accent: #e07a58;
 
-  --border-color: rgba(255, 255, 255, 0.2);
-  --border-light: #444;
-  --shadow-card: 0 0 10px rgba(115, 115, 115, .5);
-  --shadow-card-hover: 0 0 10px rgba(115, 115, 115, .5);
-  --shadow-img: 0 0 10px rgba(255,255,255,0.1);
+  --border-color: rgba(237, 234, 226, 0.14);
+  --border-light: #35332e;
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 8px 28px rgba(0, 0, 0, 0.42);
+  --shadow-img: 0 8px 28px rgba(0, 0, 0, 0.5);
 
-  --nav-bg: #2d333b;
-  --nav-text: #e0e0e0;
+  --nav-bg: rgba(25, 24, 22, 0.9);
+  --nav-text: #edeae2;
   --footer-bg: transparent;
-  --footer-text: #aaa;
+  --footer-text: #9a9488;
   --box-border: dashed;
-  --markdown-heading: #c9d1d9;
-  --markdown-blockquote: #8b949e;
-  --markdown-table-border: #30363d;
-  --markdown-code-bg: rgba(66,133,244,0.15);
+  --markdown-heading: #f5f2eb;
+  --markdown-blockquote: #a6a095;
+  --markdown-table-border: #3a3731;
+  --markdown-code-bg: rgba(237, 234, 226, 0.09);
 }

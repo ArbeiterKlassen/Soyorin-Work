@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="理想采样时频模型、奈奎斯特采样定理与混叠、带通采样两步法、Sinc插值与DAC重建">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数字信号处理学习笔记（七）：连续时间信号的采样与重建">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数字信号处理学习笔记（七）：连续时间信号的采样与重建</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（七）：连续时间信号的采样与重建</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第七章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>说清一个完整 DSP 链路中抗混叠滤波器、采样保持、ADC、DAC 与重构滤波器各自的作用。</li>
+<li>由冲激串的傅里叶级数推出采样信号的频谱是原频谱以 $\Omega_s$ 为周期的搬移叠加。</li>
+<li>掌握 Nyquist 条件 $\Omega_s\ge 2\Omega_M$，能判断过采样、临界采样与欠采样，并会计算折叠后的频率。</li>
+<li>理解 Nyquist 条件只是<em>低通</em>带限信号的充分条件，会用它解释正弦混叠的不可分辨性。</li>
+<li>掌握带通采样的两步法：$M=\lfloor \Omega_H/\Delta\Omega\rfloor$，$\Omega_s^{\min}=2\Omega_H/M$。</li>
+<li>会由频域理想低通重建推出时域 $\operatorname{Sinc}$ 插值公式，并说明实际 DAC 的重建误差来源。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">采样在 DSP 系统中的位置</div>
+
+<h2 style="text-indent:0;">从模拟世界到数字世界</h2>
+
+<p style="text-indent:2em;">数字信号处理系统处理的物理量几乎都是模拟的：声压、电压、温度。
+把它们送进处理器之前必须先离散化，处理完再还原成模拟量。
+一个完整的链路包含六个环节，缺一不可。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch07_fig1.svg" alt="模数混合的 DSP 链路" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：模数混合的 DSP 链路</figcaption></figure>
+
+<p style="text-indent:2em;">各环节职责见表 1。这张表是理解后面所有讨论的骨架：
+采样定理约束的是第二个方框，而第一个方框决定了采样定理能否被满足。</p>
+
+<table>
+<caption>表 1：DSP 链路各模块的功能</caption>
+<thead>
+<tr><th>模块</th><th>作用</th><th>不做的后果</th></tr>
+</thead>
+<tbody>
+<tr><td>抗混叠滤波器</td><td>采样前把 $|\Omega|&gt;\Omega_s/2$ 的分量压到可忽略</td><td>高频折叠进基带，事后无法去除</td></tr>
+<tr><td>采样与保持</td><td>等间隔抽样并保持幅度，给 ADC 建立时间</td><td>转换期间输入变化，量化错误</td></tr>
+<tr><td>ADC</td><td>幅度量化、编码</td><td>量化噪声、过载削顶</td></tr>
+<tr><td>离散时间系统</td><td>滤波、变换、检测</td><td>—</td></tr>
+<tr><td>DAC</td><td>把数字序列变成阶梯状模拟量</td><td>高频镜像分量</td></tr>
+<tr><td>重构滤波器</td><td>滤除镜像、平滑阶梯</td><td>输出带毛刺、频谱不干净</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">为什么必须抗混叠</h3>
+
+<p style="text-indent:2em;">设输入含一个 $1.2\,\mathrm{kHz}$ 的分量，采样率 $f_s=2\,\mathrm{kHz}$。
+采样后它落在 $|1.2-2|=0.8\,\mathrm{kHz}$ 处，与真实存在的 $0.8\,\mathrm{kHz}$
+分量完全重合。任何后续的数字滤波都无法把两者分开：折叠是<em>信息的合并</em>，
+不是<em>信息的丢失</em>。因此抗混叠滤波器必须放在采样器<em>之前</em>，
+且必须是模拟滤波器。这条结论在本章第 采样定理与混叠 节会用频谱图严格说明。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">低通采样定理</div>
+
+<h2 style="text-indent:0;">理想采样的时域模型</h2>
+
+<p style="text-indent:2em;">设连续信号 $g_a(t)$ 的频谱为 $G_a(\mathrm{j}\Omega)$，且当 $|\Omega|&gt;\Omega_M$ 时
+$G_a(\mathrm{j}\Omega)=0$，称为<em>带限信号</em>，$\Omega_M$ 为其最高频率。
+用周期为 $T$ 的单位冲激串采样：</p>
+
+$$
+p(t)=\sum_{n=-\infty}^{\infty}\delta(t-nT),
+    \qquad \Omega_s=\frac{2\pi}{T},
+$$
+
+<p style="text-indent:2em;">采样信号是两者之积</p>
+
+$$
+g_p(t)=g_a(t)\,p(t)=\sum_{n=-\infty}^{\infty}g_a(nT)\,\delta(t-nT). \tag{1}
+$$
+
+<p style="text-indent:2em;">式 (1) 说明采样信号仍是连续时间信号，
+它的全部信息就是样本值 $g_a(nT)$，但形式上保留了冲激的位置。</p>
+
+<h2 style="text-indent:0;">采样信号的频谱</h2>
+
+<p style="text-indent:2em;">$p(t)$ 是周期信号，可以展成傅里叶级数</p>
+
+$$
+p(t)=\sum_{k=-\infty}^{\infty}c_k e^{\mathrm{j} k\Omega_s t},
+    \qquad
+    c_k=\frac{1}{T}\int_{-T/2}^{T/2}\delta(t)e^{-\mathrm{j} k\Omega_s t}\mathrm{d} t=\frac{1}{T}. \tag{2}
+$$
+
+<p style="text-indent:2em;">每个系数的模都是 $1/T$，与 $k$ 无关，这一点决定了搬移后的每个副本幅度相同。
+对式 (2) 逐项作傅里叶变换，并用频移性质
+$\mathcal{F}\{g(t)e^{\mathrm{j}\Omega_0 t}\}=G(\mathrm{j}(\Omega-\Omega_0))$，得</p>
+
+$$
+P(\mathrm{j}\Omega)=\frac{2\pi}{T}\sum_{k=-\infty}^{\infty}\delta(\Omega-k\Omega_s)
+    =\Omega_s\sum_{k=-\infty}^{\infty}\delta(\Omega-k\Omega_s).
+$$
+
+<p style="text-indent:2em;">时域相乘对应频域卷积（系数 $1/2\pi$）：</p>
+
+$$
+\begin{aligned}
+G_p(\mathrm{j}\Omega)
+    &=\frac{1}{2\pi}G_a(\mathrm{j}\Omega)*P(\mathrm{j}\Omega)
+     =\frac{1}{2\pi}\int_{-\infty}^{\infty}G_a(\mathrm{j}\theta)P(\mathrm{j}(\Omega-\theta))\mathrm{d}\theta
+     \\
+    &=\frac{1}{T}\sum_{k=-\infty}^{\infty}G_a\bigl(\mathrm{j}(\Omega-k\Omega_s)\bigr).
+\end{aligned} \tag{3}
+$$
+
+<p style="text-indent:2em;">式 (3) 是本章最重要的一条：
+<em>采样使频谱以 $\Omega_s$ 为周期无限复制，幅度乘以 $1/T$</em>。
+复制不产生新信息，只是把同一份谱沿频率轴平移。</p>
+
+<p style="text-indent:2em;">顺便得到采样与离散序列的联系。把式 (1) 直接作傅里叶变换，</p>
+
+$$
+G_p(\mathrm{j}\Omega)=\sum_{n=-\infty}^{\infty}g_a(nT)e^{-\mathrm{j}\Omega nT}
+    =X(e^{\mathrm{j}\omega})\Big|_{\omega=\Omega T}, \tag{4}
+$$
+
+<p style="text-indent:2em;">即采样信号的频谱就是样本序列的 DTFT，只要把数字频率按</p>
+
+$$
+\omega=\Omega T=\frac{2\pi F}{F_s} \tag{5}
+$$
+
+<p style="text-indent:2em;">换算。式 (5) 把模拟频率轴压缩到 $[-\pi,\pi]$：
+$\Omega=\pm\Omega_s/2$ 对应 $\omega=\pm\pi$，$\Omega=\Omega_s$ 又回到 $\omega=0$。
+<em>模拟频率轴是无限长的，数字频率轴是卷起来的</em>，这是混叠的几何根源。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch07_fig2.svg" alt="采样前后频谱：以 $\Omega_s$ 为周期复制，幅度缩放 $1/T$" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：采样前后频谱：以 $\Omega_s$ 为周期复制，幅度缩放 $1/T$</figcaption></figure>
+
+<h2 style="text-indent:0;">采样定理与混叠</h2>
+
+<h3 style="text-indent:0;">Nyquist 条件</h3>
+
+<p style="text-indent:2em;">由图 2，相邻副本不重叠的条件是原谱的右边缘
+$\Omega_M$ 不超过第一个副本的左边缘 $\Omega_s-\Omega_M$：</p>
+
+$$
+\Omega_M\le\frac{\Omega_s}{2}
+    \quad\Longleftrightarrow\quad
+    \boxed{\;\Omega_s\ge 2\Omega_M\;}
+    \quad\Longleftrightarrow\quad
+    f_s\ge 2f_M. \tag{6}
+$$
+
+<p style="text-indent:2em;">式 (6) 称为 Nyquist 采样定理，$2\Omega_M$ 称为 Nyquist 率，
+$\Omega_s/2$ 称为折叠频率。按 $\Omega_s$ 与 $2\Omega_M$ 的关系分三种情形：</p>
+
+<table>
+<caption>表 2：三种采样情形</caption>
+<thead>
+<tr><th>情形</th><th>条件</th><th>频谱</th><th>能否无失真恢复</th></tr>
+</thead>
+<tbody>
+<tr><td>过采样</td><td>$\Omega_s&gt;2\Omega_M$</td><td>副本之间有间隙</td><td>能，理想低通即可</td></tr>
+<tr><td>临界采样</td><td>$\Omega_s=2\Omega_M$</td><td>副本恰好相切</td><td>一般不能，见 “临界采样为什么不可靠”一节</td></tr>
+<tr><td>欠采样</td><td>$\Omega_s&lt;2\Omega_M$</td><td>副本重叠（混叠）</td><td>不能</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">折叠频率的计算</h3>
+
+<p style="text-indent:2em;">欠采样时，频率 $F$ 的分量落到</p>
+
+$$
+F_{\mathrm{alias}}=\Bigl|\,F-kF_s\,\Bigr|_{\min},\qquad k\in\mathbb{Z},
+$$
+
+<p style="text-indent:2em;">即减去整数倍采样率使结果落进 $[0,F_s/2]$。若把 $F$ 写成 $kF_s\pm F_0$
+（$0\le F_0\le F_s/2$），则采样后只剩 $F_0$，$k$ 的信息彻底丢失。
+注意 $F_s/2$ 处的分量最特殊：它采到的样本是
+$\cos(\pi n)=(-1)^n$ 或 $\sin(\pi n)=0$，相位信息被完全抹平。</p>
+
+<h3 style="text-indent:0;">例题：多分量信号的采样</h3>
+
+<p style="text-indent:2em;">对</p>
+
+$$
+x_a(t)=3\sin(32\pi t)-2\cos(24\pi t)+4\sin(120\pi t)+8\cos(144\pi t)
+$$
+
+<p style="text-indent:2em;">以 $f_s=40\,\mathrm{Hz}$ 采样，求 $x[n]$。</p>
+
+<p style="text-indent:2em;">按式 (5)，$T=1/40$，逐项换算：</p>
+
+$$
+\begin{aligned}
+3\sin(32\pi nT)&=3\sin(0.8\pi n), & f_1&=16\,\mathrm{Hz}&lt;20\,\mathrm{Hz},\\
+    -2\cos(24\pi nT)&=-2\cos(0.6\pi n), & f_2&=12\,\mathrm{Hz}&lt;20\,\mathrm{Hz},\\
+    4\sin(120\pi nT)&=4\sin(3\pi n)=0, & f_3&=60\,\mathrm{Hz}&gt;20\,\mathrm{Hz},\\
+    8\cos(144\pi nT)&=8\cos(3.6\pi n)=8\cos(0.4\pi n), & f_4&=72\,\mathrm{Hz}&gt;20\,\mathrm{Hz}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">第三项落在 $f_s/2=20\,\mathrm{Hz}$ 的整数倍上，因此恒为零；
+第四项折叠：$72-80=-8$，取绝对值得 $8\,\mathrm{Hz}$，对应数字频率
+$2\pi\cdot 8/40=0.4\pi$，与 $\cos(3.6\pi n)=\cos(-0.4\pi n)$ 一致。于是</p>
+
+$$
+x[n]=3\sin\!\Bigl(\frac{4\pi n}{5}\Bigr)
+          -2\cos\!\Bigl(\frac{3\pi n}{5}\Bigr)
+          +8\cos\!\Bigl(\frac{2\pi n}{5}\Bigr).
+$$
+
+<p style="text-indent:2em;">三个保留分量的数字频率 $0.8\pi$、$0.6\pi$、$0.4\pi$ 都在 $(-\pi,\pi)$ 内，
+但其中 $0.4\pi$ 是折叠来的赝像。若只看 $x[n]$，无法判断 $0.4\pi$ 对应
+$8\,\mathrm{Hz}$ 还是 $72\,\mathrm{Hz}$。</p>
+
+<h3 style="text-indent:0;">例题：过采样间隙</h3>
+
+<p style="text-indent:2em;">某信号最高频率 $6\,\mathrm{kHz}$，要求相邻两个重复频谱之间
+（前一副本的最高频率到后一副本的最低频率）留出 $16\,\mathrm{kHz}$ 的间隙，
+求采样率。</p>
+
+<p style="text-indent:2em;">间隙等于 $f_s-2f_M$，故</p>
+
+$$
+f_s=2f_M+16=12+16=28\,\mathrm{kHz},
+$$
+
+<p style="text-indent:2em;">选 D。这道题的关键是把"间隙"翻译成 $f_s-2f_M$：
+过采样的余量全部变成了保护带。</p>
+
+<h3 style="text-indent:0;">临界采样为什么不可靠</h3>
+
+<p style="text-indent:2em;">取 $\Omega_s=2\Omega_M$，副本恰好相切，理想低通要在 $\Omega_M$ 处
+从 $T$ 突降到 $0$，任何实际滤波器都不可能做到。
+更本质的问题是：当信号含 $\Omega_M$ 分量时，采样点恰好落在该分量的
+零点上（正弦情形），样本全为零，原信号的幅度信息一点没留下。
+课件用"音乐加正弦"的试听对比说明：过采样时能听出正弦，
+临界采样时正弦被"吃掉"。所以工程上取 $f_s=(2.5\sim 5)f_M$，
+既留过渡带，也留相位信息的余量。</p>
+
+<h3 style="text-indent:0;">正弦混叠：三个不同的信号，同一组样本</h3>
+
+<p style="text-indent:2em;">取 $T=0.1\,\mathrm{s}$，$\Omega_s=20\pi$，三个信号</p>
+
+$$
+g_1(t)=\cos(6\pi t),\qquad
+    g_2(t)=\cos(14\pi t),\qquad
+    g_3(t)=\cos(26\pi t).
+$$
+
+<p style="text-indent:2em;">它们的频谱分别是 $\pi[\delta(\Omega\mp 6\pi)]$、$\pi[\delta(\Omega\mp 14\pi)]$、
+$\pi[\delta(\Omega\mp 26\pi)]$，互不相同。但按式 (3)，
+以 $20\pi$ 为周期搬移后，冲激位置集合都是</p>
+
+$$
+\{\pm 6\pi+20k\pi\}=\{\dots,-26\pi,-14\pi,-6\pi,6\pi,14\pi,26\pi,\dots\},
+$$
+
+<p style="text-indent:2em;">三者的采样谱完全重合。时域验证更直接：</p>
+
+$$
+\begin{aligned}
+g_1(nT)&=\cos(0.6\pi n),\\
+    g_2(nT)&=\cos(1.4\pi n)=\cos(1.4\pi n-2\pi n)=\cos(-0.6\pi n),\\
+    g_3(nT)&=\cos(2.6\pi n)=\cos(2.6\pi n-2\pi n)=\cos(0.6\pi n).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">余弦是偶函数，三者的样本序列逐点相等。
+这就是混叠的严格含义：<em>不同的连续信号可以产生完全相同的样本</em>，
+映射 $g_a(t)\mapsto g_a(nT)$ 不是单射，逆映射不存在。</p>
+
+<p style="text-indent:2em;">反过来看也有用处：既然样本相同，用一个中心在 $\Omega=(20k\pm 6)\pi$ 的
+理想<em>带通</em>滤波器，就能从同一组样本里取出
+$\cos[(20k\pm 6)\pi t]$ 中的任意一个，包括 $g_1$、$g_2$、$g_3$。
+带通采样（下一部分）正是把这一事实变成设计方法。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">带通采样定理</div>
+
+<h2 style="text-indent:0;">带通信号与采样率的自由度</h2>
+
+<p style="text-indent:2em;">低通带限要求信号占据 $[0,\Omega_M]$。若信号只占据</p>
+
+$$
+\Omega_L\le|\Omega|\le\Omega_H,\qquad \Omega_L&gt;0,
+$$
+
+<p style="text-indent:2em;">称为带通信号，带宽 $\Delta\Omega=\Omega_H-\Omega_L$。
+此时 $\Omega_s\ge 2\Omega_H$ 当然可以，但往往高得不可实现
+（例如中频 $22.5\,\mathrm{MHz}$、带宽 $5\,\mathrm{MHz}$，直接采样要 $45\,\mathrm{MHz}$）。
+带通采样利用"频谱搬移后只要不重叠就行"这一条，把采样率降到与<em>带宽</em>同量级。</p>
+
+<h3 style="text-indent:0;">理想情形：$\Omega_H=M\Delta\Omega$</h3>
+
+<p style="text-indent:2em;">若最高频率恰是带宽的整数倍，把频带 $[\Omega_L,\Omega_H]$ 以 $\Omega_s=2\Delta\Omega$
+采样，搬移后各副本首尾相接而不重叠，如图 3 所示。
+此时采样率只由带宽决定，与中心频率无关。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch07_fig3.svg" alt="带通采样：副本间隔 $\Omega_s=2\Delta\Omega$ 时首尾相切不重叠" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 3：带通采样：副本间隔 $\Omega_s=2\Delta\Omega$ 时首尾相切不重叠</figcaption></figure>
+
+<h3 style="text-indent:0;">一般情形：两步法</h3>
+
+<p style="text-indent:2em;">若 $\Omega_H\ne M\Delta\Omega$，可把频带"看成"更窄的带通信号，
+令等效最高频率落在整数倍上。课件给出两步：</p>
+
+<p style="text-indent:2em;"><b>第一步</b> 计算整数 $M$：</p>
+
+$$
+M=\left\lfloor\frac{\Omega_H}{\Delta\Omega}\right\rfloor
+     =\left\lfloor\frac{\Omega_H}{\Omega_H-\Omega_L}\right\rfloor .
+$$
+
+<p style="text-indent:2em;"><b>第二步</b> 令 $\Omega_H=M(\Omega_H-\Omega_0)$，解出等效下限 $\Omega_0$，
+最小采样率为</p>
+
+$$
+\Omega_s^{\min}=2\Delta\Omega'=2(\Omega_H-\Omega_0)=\frac{2\Omega_H}{M}. \tag{7}
+$$
+
+<p style="text-indent:2em;">式 (7) 可以这样理解：把 $M$ 个"半带宽"的区间
+塞进一个周期，每个区间占 $\Omega_H/M$，采样率取其两倍。</p>
+
+<h3 style="text-indent:0;">无混叠的完整条件</h3>
+
+<p style="text-indent:2em;">式 (7) 只给最小值。允许的采样率是一个区间集合：</p>
+
+$$
+\frac{2\Omega_H}{k+1}\le\Omega_s\le\frac{2\Omega_L}{k},
+    \qquad k=1,2,\dots,\left\lfloor\frac{\Omega_H}{\Delta\Omega}\right\rfloor . \tag{8}
+$$
+
+<p style="text-indent:2em;">取 $k=M$ 得到的下界即式 (7)。
+校验方法：把各次搬移的频带区间列出来，检查两两不交。</p>
+
+<h3 style="text-indent:0;">例题：中频带通信号</h3>
+
+<p style="text-indent:2em;">设 $f_L=17.5\,\mathrm{MHz}$，$f_H=22.5\,\mathrm{MHz}$，带宽 $B=5\,\mathrm{MHz}$。</p>
+
+$$
+\begin{aligned}
+M&=\left\lfloor 22.5/5\right\rfloor=4,\\
+    f_s^{\min}&=\frac{2\times 22.5}{4}=11.25\,\mathrm{MHz}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">校验：搬移后的频带为 $[17.5,22.5]$、$[6.25,11.25]$、$[-5,0]$、$[28.75,33.75]$
+（单位 $\mathrm{MHz}$），两两不交，故 $11.25\,\mathrm{MHz}$ 可用，
+只有直接采样的四分之一。注意此时 $f_H=2f_s$，最高频率处的分量落在直流附近，
+是临界点，工程上取略大一点更安全。</p>
+
+<h3 style="text-indent:0;">数字频率下的带通信号</h3>
+
+<p style="text-indent:2em;">带通信号采样后，其 DTFT 只在主值区间 $[-\pi,\pi]$ 的一段上有能量。
+把模拟频率按 $\omega=2\pi F/F_s$ 折算即可定位。以
+$200\,\mathrm{Hz}\sim 2.4\,\mathrm{kHz}$、$f_s=6\,\mathrm{kHz}$ 为例：</p>
+
+$$
+\omega_1=\frac{2\pi\cdot 200}{6000}=0.0667\pi,\qquad
+    \omega_2=\frac{2\pi\cdot 2400}{6000}=0.8\pi, \tag{9}
+$$
+
+<p style="text-indent:2em;">故主值区间内的占据范围是 $[0.0667\pi,\,0.8\pi]$。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">信号重建</div>
+
+<h2 style="text-indent:0;">频域重建：理想低通</h2>
+
+<p style="text-indent:2em;">采样把频谱复制了无穷多份，重建就是只留基带那一份。取理想低通</p>
+
+$$
+H(\mathrm{j}\Omega)=
+    \begin{cases}
+        T, & |\Omega|\le \Omega_s/2,\\[2pt]
+        0, & |\Omega|&gt;\Omega_s/2,
+    \end{cases} \tag{10}
+$$
+
+<p style="text-indent:2em;">则输出</p>
+
+$$
+\hat G_a(\mathrm{j}\Omega)=H(\mathrm{j}\Omega)G_p(\mathrm{j}\Omega)=G_a(\mathrm{j}\Omega),
+    \qquad |\Omega|\le\Omega_M,
+$$
+
+<p style="text-indent:2em;">在带内与原始频谱逐点相等。乘 $T$ 是为了抵掉式 (3)
+中的 $1/T$。这一步是"重建"的全部频域内容，剩下的问题是它对应什么样的时域运算。</p>
+
+<h2 style="text-indent:0;">时域重建：$\operatorname{Sinc}$ 插值</h2>
+
+<p style="text-indent:2em;">由傅里叶逆变换</p>
+
+$$
+\hat g_a(t)=\frac{1}{2\pi}\int_{-\Omega_s/2}^{\Omega_s/2}
+        T\,G_p(\mathrm{j}\Omega)e^{\mathrm{j}\Omega t}\mathrm{d}\Omega ,
+$$
+
+<p style="text-indent:2em;">代入式 (4) 的级数形式并交换求和与积分：</p>
+
+$$
+\begin{aligned}
+\hat g_a(t)
+    &=\frac{T}{2\pi}\sum_{n=-\infty}^{\infty}x[n]
+      \int_{-\Omega_s/2}^{\Omega_s/2}e^{\mathrm{j}\Omega(t-nT)}\mathrm{d}\Omega
+      \\
+    &=\frac{T}{2\pi}\sum_{n=-\infty}^{\infty}x[n]\cdot
+      \frac{2\sin\!\bigl[\Omega_s(t-nT)/2\bigr]}{t-nT}
+      \\
+    &=\sum_{n=-\infty}^{\infty}x[n]\,
+      \frac{\sin\!\bigl[\pi(t-nT)/T\bigr]}{\pi(t-nT)/T}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">记 $\operatorname{Sinc}(u)=\sin u/u$（未归一化，$\operatorname{Sinc}(0)=1$），则</p>
+
+$$
+\boxed{\;\hat g_a(t)=\sum_{n=-\infty}^{\infty}
+      x[n]\,\operatorname{Sinc}\!\Bigl(\frac{\pi}{T}(t-nT)\Bigr)\;} \tag{11}
+$$
+
+<p style="text-indent:2em;">式 (11) 说明重建是一个<em>插值</em>运算：
+每个样本乘以一个以自身为中心、按 $\operatorname{Sinc}$ 衰减的核，再全部叠加。
+插值核有两个关键性质：</p>
+
+$$
+\operatorname{Sinc}\!\Bigl(\frac{\pi}{T}(mT-nT)\Bigr)=\operatorname{Sinc}\bigl(\pi(m-n)\bigr)
+    =\delta[m-n],
+$$
+
+<p style="text-indent:2em;">即在别的采样时刻取零、在本时刻取一，因此重建曲线严格穿过所有样本点；
+同时它的频谱正好是式 (10) 的矩形，
+两者是同一件事的两种说法。</p>
+
+<h2 style="text-indent:0;">实际 DAC 的重建误差</h2>
+
+<p style="text-indent:2em;">式 (10) 要求矩形幅频与无限长 $\operatorname{Sinc}$，两者都不可实现。
+实际 DAC 用零阶保持：每个样本保持 $T$ 秒，等价于用宽度 $T$ 的矩形脉冲作插值核，
+其频率响应为</p>
+
+$$
+H_{\mathrm{ZOH}}(\mathrm{j}\Omega)=T\,e^{-\mathrm{j}\Omega T/2}\,
+    \frac{\sin(\Omega T/2)}{\Omega T/2},
+$$
+
+<p style="text-indent:2em;">即一个 $\operatorname{Sinc}$ 包络（孔径效应）加半样本延迟。包络在
+$\Omega_s$ 处衰减到 $2/\pi\approx 0.64$，在 $2\Omega_s$ 处为零，
+所以零阶保持本身就在压制镜像，但压制得不干净，通带内也有下垂。
+工程上的处理是：</p>
+
+<ol>
+<li>用重构滤波器（模拟低通）滤除 $\Omega_s/2$ 以上的镜像与阶梯毛刺；</li>
+<li>需要平坦通带时，在数字域预先补偿 $\operatorname{Sinc}$ 包络（反 $\operatorname{Sinc}$ 滤波）；</li>
+<li>需要更低抖动时用过采样加噪声整形，把量化噪声推到带外。</li>
+</ol>
+
+<table>
+<caption>表 3：重建环节的误差来源与对策</caption>
+<thead>
+<tr><th>误差来源</th><th>表现</th><th>对策</th></tr>
+</thead>
+<tbody>
+<tr><td>零阶保持的 $\operatorname{Sinc}$ 包络</td><td>通带高端下垂，镜像残留</td><td>反 $\operatorname{Sinc}$ 预补偿、提高 $f_s$</td></tr>
+<tr><td>重构滤波器过渡带不足</td><td>镜像混入输出</td><td>过采样，让镜像远离基带</td></tr>
+<tr><td>时钟抖动</td><td>采样时刻随机偏移，信噪比下降</td><td>低抖动时钟，或过采样</td></tr>
+<tr><td>量化噪声</td><td>底噪抬高</td><td>增加位数、$\Sigma\Delta$ 调制</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">工程结论与习题</div>
+
+<h2 style="text-indent:0;">采样率怎么定</h2>
+
+<p style="text-indent:2em;">把本章结论压缩成一张表。表中 $B$ 为带宽，$f_M$ 为最高频率。</p>
+
+<table>
+<caption>表 4：不同信号类型的采样率选择</caption>
+<thead>
+<tr><th>信号</th><th>最低采样率</th><th>常用取值</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>低通，$[0,f_M]$</td><td>$2f_M$</td><td>$(2.5\sim5)f_M$</td><td>留过渡带，避开临界</td></tr>
+<tr><td>带通，$[f_L,f_H]$</td><td>$2f_H/M$</td><td>略大于最小值</td><td>$M=\lfloor f_H/B\rfloor$</td></tr>
+<tr><td>带通，$f_H=MB$</td><td>$2B$</td><td>$(2.5\sim3)B$</td><td>与中心频率无关</td></tr>
+<tr><td>基带复信号</td><td>$B$</td><td>$1.2B$</td><td>I/Q 两路，单边谱</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三条容易踩的坑：</p>
+
+<ol>
+<li>把 Nyquist 条件当成"任意信号的充分条件"。它只对低通带限信号成立；</li>
+<li>只在正频率上检查不重叠，忘了负频率副本同样会搬移进来；</li>
+<li>认为临界采样"理论上可以"，忽略了实际滤波器没有理想矩形，
+          以及 $\Omega_s/2$ 处分量相位信息丢失。</li>
+</ol>
+
+<h2 style="text-indent:0;">课堂作业与解答</h2>
+
+<h3 style="text-indent:0;">习题 1</h3>
+
+<p style="text-indent:2em;">模拟信号经带通滤波后占据 $200\,\mathrm{Hz}\sim2.4\,\mathrm{kHz}$，
+采样率 $6\,\mathrm{kHz}$，求 DTFT 在主值区间内的频率范围。</p>
+
+<p style="text-indent:2em;">由式 (9)，范围是 $[0.0667\pi,\,0.8\pi]$。
+$2.4\,\mathrm{kHz}$ 未超过 $f_s/2=3\,\mathrm{kHz}$，因此<em>不存在</em>混叠，
+这个范围就是原信号的直接折算。答案 D。</p>
+
+<h3 style="text-indent:0;">习题 2</h3>
+
+<p style="text-indent:2em;">$x_a(t)=2\cos(400\pi t)-5\sin(900\pi t)$，以 $f_s$ 采样后经截止
+$500\,\mathrm{Hz}$ 的理想低通重构，输出含 $400\,\mathrm{Hz}$ 与 $450\,\mathrm{Hz}$
+分量，求 $f_s$。</p>
+
+<p style="text-indent:2em;">原信号两个分量分别在 $200\,\mathrm{Hz}$ 与 $450\,\mathrm{Hz}$。
+要让 $450\,\mathrm{Hz}$ 折叠到 $400\,\mathrm{Hz}$，需要</p>
+
+$$
+|450-f_s|=400\quad\Longrightarrow\quad f_s=850\ \text{或}\ 50\,\mathrm{Hz},
+$$
+
+<p style="text-indent:2em;">取 $850\,\mathrm{Hz}$（$50\,\mathrm{Hz}$ 会把 $200\,\mathrm{Hz}$ 也折叠掉）。
+故答案 B。</p>
+
+<p style="text-indent:2em;">需要指出：按严格计算，$f_s=850\,\mathrm{Hz}$ 时 $200\,\mathrm{Hz}$ 分量
+位于通带内、原样保留，所以重构信号的实际成分是 $200\,\mathrm{Hz}$ 与
+$400\,\mathrm{Hz}$，而不是字面上的"$400$ 与 $450$"。
+题目显然是以"$450$ 折叠到 $400$"为考点，$200\,\mathrm{Hz}$ 一项未计入。
+做题时按折叠关系选 B；若要求输出<em>只</em>含 $400$ 与 $450$，
+任何 $f_s$ 都做不到（$200\,\mathrm{Hz}$ 无法同时被移到 $400$ 且不产生别的分量）。</p>
+
+<h3 style="text-indent:0;">习题 3</h3>
+
+<p style="text-indent:2em;">$X_a(\mathrm{j}\Omega)$ 占据 $\Omega_L=150\pi$ 到 $\Omega_H=190\pi$，
+求最小采样频率。</p>
+
+<p style="text-indent:2em;">带宽 $\Delta\Omega=40\pi$，</p>
+
+$$
+M=\left\lfloor\frac{190\pi}{40\pi}\right\rfloor=4,\qquad
+    \Omega_s^{\min}=\frac{2\cdot190\pi}{4}=95\pi\ \mathrm{rad/s},
+$$
+
+<p style="text-indent:2em;">即 $f_s^{\min}=95\pi/2\pi=47.5\,\mathrm{Hz}$，答案 C。
+校验：$f_s=47.5\,\mathrm{Hz}$ 时搬移后的频带为
+$[75,95]$、$[27.5,47.5]$、$[-20,0]$、$[122.5,142.5]\,\mathrm{Hz}$，两两不交。</p>
+
+<h3 style="text-indent:0;">习题 4</h3>
+
+<p style="text-indent:2em;">单频信号频率 $f_0$，以 $3f_0$ 理想冲激采样，求 $x[n]$ 的频谱。</p>
+
+<p style="text-indent:2em;">采样后 $x[n]=\cos(2\pi f_0 n/(3f_0))=\cos(2\pi n/3)$，其 DTFT 为</p>
+
+$$
+X(e^{\mathrm{j}\omega})=2\pi\!\!\sum_{k=-\infty}^{\infty}\!
+    \Bigl[\tfrac12\delta\bigl(\omega-\tfrac{2\pi}{3}-2\pi k\bigr)
+    +\tfrac12\delta\bigl(\omega+\tfrac{2\pi}{3}-2\pi k\bigr)\Bigr],
+$$
+
+<p style="text-indent:2em;">在主值区间内是 $\omega=\pm2\pi/3$ 两根谱线，幅度各为 $\pi$。
+这也说明"采样率是信号频率的整数倍"时，谱线落在 $2\pi/3$ 而不是 $0$，
+并不会因为 $f_s=3f_0$ 就出现直流分量。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>采样的频域本质是<em>以 $\Omega_s$ 为周期复制频谱并乘 $1/T$</em>
+          （式 (3)），一切混叠现象都是这句话的推论。</li>
+<li>低通带限信号的充分条件是 $\Omega_s\ge2\Omega_M$；
+          欠采样时频率按 $|F-kF_s|$ 折叠，$F_s/2$ 处相位信息丢失。</li>
+<li>混叠是不可逆的信息合并：不同连续信号可以有完全相同的样本，
+          所以抗混叠滤波器必须放在采样之前，且必须是模拟滤波器。</li>
+<li>带通采样把采样率从 $2f_H$ 降到 $2f_H/M$，
+          $M=\lfloor f_H/B\rfloor$；允许的采样率是一族区间，
+          用式 (8) 校验。</li>
+<li>重建 = 理想低通（频域）= $\operatorname{Sinc}$ 插值（时域），
+          两者由式 (11) 统一；
+          实际 DAC 的零阶保持带 $\operatorname{Sinc}$ 包络与半样本延迟。</li>
+</ol>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000060.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数字信号处理学习笔记（六）：Z 变换</a></div>
+      <div><a href="../articles/000062.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数字信号处理学习笔记（八）：变换域中的 LTI 系统（幅度特性） →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

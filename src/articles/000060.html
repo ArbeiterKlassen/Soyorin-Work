@@ -1,0 +1,1125 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（六）：Z 变换</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第六章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解引入 Z 变换的动机，掌握 Z 变换的定义及其与 DTFT 的关系；</li>
+<li>掌握收敛域的概念，会求序列的收敛域，掌握四类序列收敛域的形状；</li>
+<li>掌握收敛域与单位圆的关系，理解 Z 变换存在与 DTFT 存在之间没有必然的蕴含关系；</li>
+<li>掌握有理 Z 变换的零点与极点，会在 $z$ 平面上画零极点图；</li>
+<li>掌握有理 Z 变换在不同极点分布下的全部可能收敛域；</li>
+<li>掌握逆 Z 变换的三种求法，即长除法、部分分式展开法与查表法；</li>
+<li>掌握 Z 变换的八条主要定理，特别是时移定理与卷积定理；</li>
+<li>会用 Z 域方法判定 LTI 系统的因果性与稳定性，会由差分方程写出传输函数；</li>
+<li>能完成本章的判断题、课堂练习与课后作业。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">Z 变换的定义与收敛域</div>
+
+<h2 style="text-indent:0;">为什么引入 Z 变换</h2>
+
+<p style="text-indent:2em;">课程此前已经建立了三种变换。连续时间傅里叶变换把连续时间信号分解为 $e^{\mathrm{j}\Omega t}$ 的叠加，离散时间傅里叶变换把序列分解为 $e^{\mathrm{j}\omega n}$ 的叠加，离散傅里叶变换把有限长序列分解为 $W_N^{kn}$ 的叠加。三者都在频率轴上描述信号，差别只在时间是否离散、是否有限。</p>
+
+<p style="text-indent:2em;">DTFT 在使用上受两条限制。</p>
+
+<ol>
+<li>收敛条件较强。DTFT 要求序列绝对可和或平方可和。像 $x[n]=\alpha^nu[n]$ 这样当 $|\alpha|&gt;1$ 时发散增长的序列，DTFT 不存在。</li>
+<li>只能反映单位圆上的信息。DTFT 把序列映射成单位圆上的函数 $X(e^{\mathrm{j}\omega})$，只给出 $|z|=1$ 这一条曲线上的取值。</li>
+</ol>
+
+<p style="text-indent:2em;">第二条限制可以用一个具体例子说明。序列 $x[n]=\alpha^nu[n]$ 与 $y[n]=-\alpha^nu[-n-1]$ 是两支完全不同的序列，一支向右延伸，一支向左延伸，然而它们的 DTFT 都是 $\dfrac{1}{1-\alpha e^{-\mathrm{j}\omega}}$。只看单位圆上的取值，二者无法分辨。</p>
+
+<p style="text-indent:2em;">Z 变换把变换核 $e^{\mathrm{j}\omega}$ 换成复变量 $z=re^{\mathrm{j}\omega}$，在频率轴之外增加了一个实变量 $r$。$r$ 的作用是给序列乘上收敛因子，把发散的序列压回可求和的范围；$r$ 的取值本身也携带了序列沿时间轴向哪一侧延伸的信息。原来的一维频率轴由此扩展为二维复平面。</p>
+
+<h2 style="text-indent:0;">Z 变换的定义</h2>
+
+<h3 style="text-indent:0;">双边 Z 变换</h3>
+
+<p style="text-indent:2em;">序列 $x[n]$ 的（双边）Z 变换定义为</p>
+
+$$
+X(z)=\mathcal{Z}\{x[n]\}=\sum_{n=-\infty}^{\infty}x[n]z^{-n},\qquad z\in\mathbb{C}. \tag{1}
+$$
+
+<p style="text-indent:2em;">这个无穷级数不一定对所有的 $z$ 收敛。使级数收敛的那些 $z$ 组成的集合称为收敛域。</p>
+
+<p style="text-indent:2em;">把 $z=re^{\mathrm{j}\omega}$ 代入定义式，</p>
+
+$$
+X(re^{\mathrm{j}\omega})=\sum_{n=-\infty}^{\infty}x[n]r^{-n}e^{-\mathrm{j}\omega n}=\operatorname{DTFT}\{x[n]r^{-n}\}. \tag{2}
+$$
+
+<p style="text-indent:2em;">式 (2) 是 Z 变换与 DTFT 之间的桥，它说明两件事。$x[n]$ 的 Z 变换就是序列 $x[n]r^{-n}$ 的 DTFT；同时取 $r=1$ 即 $|z|=1$ 时，$x[n]r^{-n}$ 退化为 $x[n]$，Z 变换退化为 DTFT，</p>
+
+$$
+X(z)\big|_{z=e^{\mathrm{j}\omega}}=X(e^{\mathrm{j}\omega})=\operatorname{DTFT}\{x[n]\}.
+$$
+
+<p style="text-indent:2em;">Z 变换可以看成 DTFT 的推广。收敛因子 $r$ 既是让级数收敛的工具，又是区分因果与反因果序列的参数。这使得同一支有理函数在不同收敛域下对应完全不同的序列，而这一点正是讨论因果性与稳定性的基础。</p>
+
+<h3 style="text-indent:0;">$z$ 平面与单位圆</h3>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch06_fig1.svg" alt="$z$ 平面上的单位圆，圆上各点的辐角对应数字频率 $\omega$" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：$z$ 平面上的单位圆，圆上各点的辐角对应数字频率 $\omega$</figcaption></figure>
+
+<p style="text-indent:2em;">图 1 给出 $z$ 平面的几何。单位圆 $|z|=1$ 上的一点写成 $z=e^{\mathrm{j}\omega}$，辐角 $\omega$ 就是数字频率。单位圆把 $z$ 平面分成圆内与圆外两部分，一个序列的 Z 变换在圆内还是圆外收敛，正好对应它在时间轴上向左还是向右延伸。</p>
+
+<p style="text-indent:2em;">把 $|X(z)|$ 画成 $z$ 平面上的三维曲面，再取它与单位圆柱面的截线，得到的就是 DTFT 的幅度谱 $|X(e^{\mathrm{j}\omega})|$。这是从 Z 变换观察频率响应最直观的方式。极点使曲面在附近隆起，零点使曲面凹陷，曲面上沿单位圆的起伏就是频率响应的形状。</p>
+
+<h2 style="text-indent:0;">收敛域</h2>
+
+<h3 style="text-indent:0;">收敛域的定义</h3>
+
+<p style="text-indent:2em;">使无穷级数式 (1) 收敛的所有 $z$ 组成的集合 $S$ 称为 Z 变换的收敛域，记作 $\operatorname{ROC}$。</p>
+
+<p style="text-indent:2em;">把 $z=re^{\mathrm{j}\omega}$ 代入，级数写成 $\sum_n x[n]r^{-n}e^{-\mathrm{j}\omega n}$。它的收敛性只由模决定，因此收敛条件只与 $r=|z|$ 有关，</p>
+
+$$
+\sum_{n=-\infty}^{\infty}\big|x[n]\big|\,\big|z\big|^{-n}&lt;\infty. \tag{3}
+$$
+
+<p style="text-indent:2em;">式 (3) 是只含 $|z|$ 的不等式，据此可以解出收敛域。</p>
+
+<p style="text-indent:2em;">收敛域的意义在于放宽了对序列的要求。即使 $x[n]$ 不绝对可和、DTFT 不存在，只要能选到合适的 $r=|z|$ 使 $x[n]r^{-n}$ 绝对可和，Z 变换依然存在。</p>
+
+<h3 style="text-indent:0;">收敛域是环形区域</h3>
+
+<p style="text-indent:2em;">由式 (3)，收敛域的形状只依赖于 $|z|$，与辐角无关。因此收敛域在 $z$ 平面上一定是以原点为中心的环形区域，</p>
+
+$$
+0\le R_{g-}\le|z|\le R_{g+}\le\infty,
+$$
+
+<p style="text-indent:2em;">其中 $R_{g-}$ 与 $R_{g+}$ 分别为内外半径，两者都可能取 $0$、有限值或 $\infty$。环形区域可以退化为整个平面、圆外、圆内、一条圆或空集，但不会出现更复杂的形状。</p>
+
+<h3 style="text-indent:0;">四类序列的收敛域</h3>
+
+<p style="text-indent:2em;">收敛域的具体形状由序列在时间轴上的位置决定。</p>
+
+<table>
+<thead>
+<tr><th><b>序列类型</b></th><th><b>非零取值范围</b></th><th><b>收敛域</b></th></tr>
+</thead>
+<tbody>
+<tr><td>有限长序列</td><td>$N_1\le n\le N_2$</td><td>整个 $z$ 平面，可能除去 $z=0$ 或 $z=\infty$</td></tr>
+<tr><td>右边序列</td><td>$n\ge M$</td><td>$|z|&gt;R_{g-}$；若 $M\ge0$（因果序列）则写到 $|z|=\infty$</td></tr>
+<tr><td>左边序列</td><td>$n\le N$</td><td>$|z|&lt;R_{g+}$；若 $N\le0$（反因果序列）则从 $|z|=0$ 起</td></tr>
+<tr><td>双边序列</td><td>$-\infty&lt;n&lt;\infty$</td><td>圆环 $R_{g-}&lt;|z|&lt;R_{g+}$，也可能为空集</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;"><b>有限长序列。</b> 求和只有有限项，每一项 $z^{-n}$ 在 $z\ne0$ 时都有限。若存在 $n&gt;0$ 的项，$z=0$ 使 $z^{-n}$ 发散；若存在 $n&lt;0$ 的项，$z=\infty$ 使 $z^{-n}$ 发散。以 $x[n]=\delta[n-k]$ 为例，$X(z)=z^{-k}$，</p>
+
+$$
+\operatorname{ROC}=
+\begin{cases}
+\mathbb{C}, & k=0,\\[2pt]
+\mathbb{C}-\{0\}, & k&gt;0,\\[2pt]
+\mathbb{C}-\{\infty\}, & k&lt;0.
+\end{cases}
+$$
+
+<p style="text-indent:2em;">$x[n]=\{4,3,0,\pi\}$（首项在 $n=-1$）的 Z 变换为 $X(z)=4z+3+\pi z^{-2}$，收敛域为 $\mathbb{C}-\{0\}-\{\infty\}$。</p>
+
+<p style="text-indent:2em;"><b>右边序列。</b> $n$ 的下界有限，求和从 $M$ 起。$|z|$ 足够大时 $z^{-n}$ 衰减得足够快，级数收敛；$|z|$ 太小时发散。收敛域是最外边界以外的区域。若 $M\ge0$，序列从 $n=0$ 或更晚开始，$z=\infty$ 处也收敛。</p>
+
+<p style="text-indent:2em;"><b>左边序列。</b> 与右边序列关于虚轴对称。求和的上界有限，$|z|$ 足够小时收敛，收敛域是最内边界以内的区域。若 $N\le0$，序列在 $n\le0$ 结束，$z=0$ 处也收敛。</p>
+
+<p style="text-indent:2em;"><b>双边序列。</b> 可以拆成一支右边序列与一支左边序列之和。两部分都要收敛，收敛域是两者的交集，即圆环。当右边序列的内半径不小于左边序列的外半径时交集为空，序列的 Z 变换不存在。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch06_fig2.svg" alt="三类无限长序列的收敛域，灰色部分为收敛域" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：三类无限长序列的收敛域，灰色部分为收敛域</figcaption></figure>
+
+<h3 style="text-indent:0;">收敛域与单位圆</h3>
+
+<p style="text-indent:2em;">收敛域与单位圆之间有一条充要条件。序列 $x[n]$ 的 DTFT 一致收敛，当且仅当它的 Z 变换收敛域包含单位圆。</p>
+
+<p style="text-indent:2em;"><b>证明。</b> 在式 (3) 中取 $|z|=1$，得到</p>
+
+$$
+\sum_{n=-\infty}^{\infty}|x[n]|&lt;\infty,
+$$
+
+<p style="text-indent:2em;">这正是 DTFT 一致收敛的绝对可和条件。收敛域在 $z$ 平面上是环形区域，只要包含单位圆上一点就包含整条单位圆，两者等价。$\square$</p>
+
+<p style="text-indent:2em;">由此得到两条判断。</p>
+
+<ol>
+<li>收敛域包含单位圆 $\Longrightarrow$ DTFT 存在。</li>
+<li>DTFT 存在 $\nRightarrow$ Z 变换存在。</li>
+</ol>
+
+<p style="text-indent:2em;">第二条方向容易看错。以 $x[n]=\dfrac{\sin\omega_cn}{\pi n}$ 这类 $Sa$ 型序列为例。它的 DTFT 是理想低通特性，在平方可和意义下存在；但 $|x[n]|\sim1/|n|$ 在两侧衰减都太慢，对任何 $r$ 都有一侧发散，式 (3) 无法成立，Z 变换不存在。</p>
+
+<h3 style="text-indent:0;">常用序列的 Z 变换</h3>
+
+<table>
+<thead>
+<tr><th><b>序列</b></th><th><b>Z 变换</b></th><th><b>收敛域</b></th></tr>
+</thead>
+<tbody>
+<tr><td>$\delta[n]$</td><td>$1$</td><td>全平面 $\mathbb{C}$</td></tr>
+<tr><td>$u[n]$</td><td>$\dfrac{1}{1-z^{-1}}$</td><td>$|z|&gt;1$</td></tr>
+<tr><td>$\alpha^nu[n]$</td><td>$\dfrac{1}{1-\alpha z^{-1}}$</td><td>$|z|&gt;|\alpha|$</td></tr>
+<tr><td>$n\alpha^nu[n]$</td><td>$\dfrac{\alpha z^{-1}}{(1-\alpha z^{-1})^2}$</td><td>$|z|&gt;|\alpha|$</td></tr>
+<tr><td>$(n+1)\alpha^nu[n]$</td><td>$\dfrac{1}{(1-\alpha z^{-1})^2}$</td><td>$|z|&gt;|\alpha|$</td></tr>
+<tr><td>$\dfrac{(n+1)(n+2)}{2}\alpha^nu[n]$</td><td>$\dfrac{1}{(1-\alpha z^{-1})^3}$</td><td>$|z|&gt;|\alpha|$</td></tr>
+<tr><td>$r^n\cos(\omega_0n)u[n]$</td><td>$\dfrac{1-(r\cos\omega_0)z^{-1}}{1-(2r\cos\omega_0)z^{-1}+r^2z^{-2}}$</td><td>$|z|&gt;r$</td></tr>
+<tr><td>$r^n\sin(\omega_0n)u[n]$</td><td>$\dfrac{(r\sin\omega_0)z^{-1}}{1-(2r\cos\omega_0)z^{-1}+r^2z^{-2}}$</td><td>$|z|&gt;r$</td></tr>
+<tr><td>$-\alpha^nu[-n-1]$</td><td>$\dfrac{1}{1-\alpha z^{-1}}$</td><td>$|z|&lt;|\alpha|$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">表末一行与第三行的 Z 变换完全相同，收敛域却相反。两行放在一起就是本节开头那条结论的例证。</p>
+
+<h2 style="text-indent:0;">有理 Z 变换</h2>
+
+<h3 style="text-indent:0;">从差分方程到传输函数</h3>
+
+<p style="text-indent:2em;">工程中出现的传输函数几乎都是 $z^{-1}$ 的有理函数。原因在于 LTI 系统的输入输出关系可以由线性常系数差分方程描述，</p>
+
+$$
+\sum_{l=0}^{N}d_l\,y[n-l]=\sum_{l=0}^{M}p_l\,x[n-l],
+$$
+
+<p style="text-indent:2em;">两边作 Z 变换，利用后文的时移定理</p>
+
+$$
+Y(z)\sum_{l=0}^{N}d_lz^{-l}=X(z)\sum_{l=0}^{M}p_lz^{-l},
+$$
+
+<p style="text-indent:2em;">于是传输函数</p>
+
+$$
+H(z)\triangleq\frac{Y(z)}{X(z)}=\frac{P(z)}{D(z)}
+=\frac{\sum_{l=0}^{M}p_lz^{-l}}{\sum_{l=0}^{N}d_lz^{-l}}, \tag{4}
+$$
+
+<p style="text-indent:2em;">它是 $z^{-1}$ 的有理分式，$z^{-1}$ 的次数分别为 $M$ 与 $N$。</p>
+
+<h3 style="text-indent:0;">零点与极点</h3>
+
+<p style="text-indent:2em;">把分子分母都按 $z$ 的正幂次写出，</p>
+
+$$
+H(z)=\frac{p_0\prod_{l=1}^{M}(1-\varepsilon_lz^{-1})}{d_0\prod_{l=1}^{N}(1-\lambda_lz^{-1})}
+=z^{\,N-M}\cdot\frac{p_0\prod_{l=1}^{M}(z-\varepsilon_l)}{d_0\prod_{l=1}^{N}(z-\lambda_l)}. \tag{5}
+$$
+
+<p style="text-indent:2em;"><b>零点</b>是分子多项式的根 $z=\varepsilon_l$，在该点 $H(z)=0$。<b>极点</b>是分母多项式的根 $z=\lambda_l$，在该点 $H(z)\to\infty$。</p>
+
+<p style="text-indent:2em;">式 (5) 中的因子 $z^{N-M}$ 给出一类容易漏掉的零点与极点。$N&gt;M$ 时 $z=0$ 处有 $N-M$ 个零点，$N&lt;M$ 时 $z=0$ 处有 $M-N$ 个极点。</p>
+
+<table>
+<thead>
+<tr><th><b>情形</b></th><th><b>原点处的零极点</b></th><th><b>例</b></th></tr>
+</thead>
+<tbody>
+<tr><td>$M=N$</td><td>无</td><td>$H(z)=\dfrac{1-2.4z^{-1}+2.88z^{-2}}{1-0.8z^{-1}+0.64z^{-2}}$，零点 $1.2\pm\mathrm{j}1.2$，极点 $0.4\pm\mathrm{j}0.6928$</td></tr>
+<tr><td>$M&lt;N$</td><td>$N-M$ 个零点</td><td>$H(z)=\dfrac{1-2.4z^{-1}}{1-0.8z^{-1}+0.64z^{-2}}$，零点 $2.4$ 与 $0$，极点 $0.4\pm\mathrm{j}0.6928$</td></tr>
+<tr><td>$M&gt;N$</td><td>$M-N$ 个极点</td><td>$H(z)=\dfrac{1-2.4z^{-1}+2.88z^{-2}}{1-0.8z^{-1}}$，零点 $1.2\pm\mathrm{j}1.2$，极点 $0.8$ 与 $0$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三条例题的零极点都可以用 MATLAB 的 <code>tf2zp(num,den)</code> 核对，画零极点图用 <code>zplane</code>。第一例的零点与极点都成共轭对出现，这是因为分子分母的系数都是实数。</p>
+
+<h3 style="text-indent:0;">两个极点的四种收敛域</h3>
+
+<p style="text-indent:2em;">同一支有理 Z 变换可以对应多支序列，具体是哪一支由收敛域决定。设 $H(z)$ 有两个单极点 $z=\alpha$ 与 $z=\beta$，且 $|\alpha|&lt;|\beta|$。每个一阶因子都有因果与反因果两种展开方式，组合起来共四种收敛域。</p>
+
+<table>
+<thead>
+<tr><th><b>情形</b></th><th><b>两支的展开</b></th><th><b>收敛域</b></th><th><b>对应的 $h[n]$</b></th><th><b>系统性质</b></th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>因果 $+$ 因果</td><td>$|z|&gt;|\beta|$</td><td>全为右边序列</td><td>因果系统</td></tr>
+<tr><td>2</td><td>反因果 $+$ 反因果</td><td>$|z|&lt;|\alpha|$</td><td>全为左边序列</td><td>反因果系统</td></tr>
+<tr><td>3</td><td>反因果 $+$ 因果</td><td>空集</td><td>不存在</td><td>该 Z 变换不成立</td></tr>
+<tr><td>4</td><td>因果 $+$ 反因果</td><td>$|\alpha|&lt;|z|&lt;|\beta|$</td><td>双边序列</td><td>非因果系统</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">情形 3 值得留意。第一支取圆内、第二支取圆外，两个收敛域没有交集，这一组展开方式在 $z$ 平面上无处成立，对应的序列不存在。四种情形中哪些能成为稳定系统，取决于单位圆落在哪一个收敛域里。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch06_fig3.svg" alt="两个极点时四种可能的收敛域，$|\alpha|&lt;|\beta|$，灰色为收敛域" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 3：两个极点时四种可能的收敛域，$|\alpha|&lt;|\beta|$，灰色为收敛域</figcaption></figure>
+
+<h3 style="text-indent:0;">多个极点</h3>
+
+<p style="text-indent:2em;">结论可以推广。若有理 Z 变换有 $N$ 个极点，这 $N$ 个极点的模只有 $R$ 个互不相同的取值，则可能的收敛域有 $R+1$ 个，因而有 $R+1$ 支不同的序列具有相同的有理 Z 变换。</p>
+
+<p style="text-indent:2em;">理由与两个极点时相同。$N$ 个极点的模把正实半轴分成 $R+1$ 个区间，收敛域必须落在其中某一个区间内，每个区间对应一种取法。</p>
+
+<p style="text-indent:2em;"><b>例。</b> 给定四阶有理 Z 变换</p>
+
+$$
+G(z)=\frac{2z^4+16z^3+44z^2+56z+32}{3z^4+3z^3-15z^2+18z-12}.
+$$
+
+<p style="text-indent:2em;">用 <code>tf2zp</code> 求得分母的四个根</p>
+
+$$
+\lambda_1=-3.2361,\quad\lambda_2=1.2361,\quad\lambda_{3,4}=0.5000\pm\mathrm{j}0.8660.
+$$
+
+<p style="text-indent:2em;">四个模分别是 $3.2361$、$1.2361$、$1.0000$、$1.0000$，只有三个互不相同的取值，因此有四种可能的收敛域。</p>
+
+<h2 style="text-indent:0;">逆 Z 变换</h2>
+
+<h3 style="text-indent:0;">定义与推导</h3>
+
+<p style="text-indent:2em;">逆 Z 变换由围线积分给出</p>
+
+$$
+x[n]=\mathcal{Z}^{-1}\{X(z)\}=\frac{1}{2\pi\mathrm{j}}\oint_{C}X(z)z^{\,n-1}\,\mathrm{d}z,
+$$
+
+<p style="text-indent:2em;">其中 $C$ 是收敛域内任意一条以原点为中心的逆时针闭合曲线。</p>
+
+<p style="text-indent:2em;"><b>推导。</b> 在 $X(z)=\sum_lx[l]z^{-l}$ 两边同乘 $z^{n-1}$ 并沿 $C$ 作逆时针积分，交换求和与积分次序，</p>
+
+$$
+\frac{1}{2\pi\mathrm{j}}\oint_{C}X(z)z^{\,n-1}\,\mathrm{d}z
+=\sum_{l=-\infty}^{\infty}x[l]\left[\frac{1}{2\pi\mathrm{j}}\oint_{C}z^{\,n-1-l}\,\mathrm{d}z\right].
+$$
+
+<p style="text-indent:2em;">方括号内是柯西积分定理的结果</p>
+
+$$
+\frac{1}{2\pi\mathrm{j}}\oint_{C}z^{\,n-1-l}\,\mathrm{d}z=\delta[n-l]
+=\begin{cases}1,&l=n,\\0,&l\ne n,\end{cases}
+$$
+
+<p style="text-indent:2em;">求和只剩 $l=n$ 一项，得到 $x[n]$。$\square$</p>
+
+<p style="text-indent:2em;">围线积分不易直接计算。常用的替代方法有三条，长除法、部分分式展开法加查表法、留数法。工程计算中前两条最常用。</p>
+
+<h3 style="text-indent:0;">部分分式展开法</h3>
+
+<p style="text-indent:2em;">有理 Z 变换的一般形式是式 (4)，按分子分母的次数分两种情形。</p>
+
+<p style="text-indent:2em;"><b>真分式（$M&lt;N$）。</b> 展开为</p>
+
+$$
+X(z)=\sum_{k=1}^{N-L}\frac{\rho_k}{1-\lambda_kz^{-1}}+\sum_{k=1}^{L}\frac{\gamma_k}{(1-\nu z^{-1})^{k}},
+$$
+
+<p style="text-indent:2em;">前一项对应单极点，后一项对应重极点。</p>
+
+<p style="text-indent:2em;"><b>假分式（$M\ge N$）。</b> 先用长除法提出多项式部分，</p>
+
+$$
+X(z)=\sum_{l=0}^{M-N}\eta_lz^{-l}+\frac{P_1(z)}{D(z)},
+$$
+
+<p style="text-indent:2em;">多项式部分对应一串冲激，余下的真分式再作部分分式展开。</p>
+
+<p style="text-indent:2em;">单极点处的留数由下式给出</p>
+
+$$
+\rho_k=\Big[(1-\lambda_kz^{-1})X(z)\Big]_{z=\lambda_k}.
+$$
+
+<p style="text-indent:2em;">MATLAB 中用 <code>[r,p,k] = residuez(num,den)</code> 一次求出留数、极点与多项式部分。</p>
+
+<h3 style="text-indent:0;">例题一 长除法处理假分式</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+X(z)=\frac{2+8z^{-1}+5z^{-2}+3z^{-3}}{1+8z^{-1}+2z^{-2}}.
+$$
+
+<p style="text-indent:2em;">分母次数为 $2$，分子次数为 $3$，属于假分式，先作长除法。令 $x=z^{-1}$，用 $2x^2+8x+1$ 除 $3x^3+5x^2+8x+2$。</p>
+
+<p style="text-indent:2em;">首项 $3x^3/(2x^2)=1.5x$，乘回得 $3x^3+12x^2+1.5x$，相减余 $-7x^2+6.5x+2$。次项 $-7x^2/(2x^2)=-3.5$，乘回得 $-7x^2-28x-3.5$，相减余 $34.5x+5.5$。于是</p>
+
+$$
+X(z)=-3.5+1.5z^{-1}+\frac{5.5+34.5z^{-1}}{1+8z^{-1}+2z^{-2}}.
+$$
+
+<p style="text-indent:2em;">多项式部分 $-3.5+1.5z^{-1}$ 对应的序列是 $-3.5\delta[n]+1.5\delta[n-1]$。余下的真分式分母为 $2z^2+8z+1$，两个极点为</p>
+
+$$
+z=-2\pm\sqrt{3.5}\approx-0.1292,\ -3.8708,
+$$
+
+<p style="text-indent:2em;">都是单重实极点，按 $\dfrac{1}{1-\lambda z^{-1}}\leftrightarrow\lambda^nu[n]$ 逐项展开即可。</p>
+
+<h3 style="text-indent:0;">例题二 指明收敛域的部分分式展开</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+X(z)=\frac{1+2z^{-1}+z^{-2}}{1-1.5z^{-1}+0.5z^{-2}}=\frac{(1+z^{-1})^2}{(1-0.5z^{-1})(1-z^{-1})},\qquad |z|&gt;1.
+$$
+
+<p style="text-indent:2em;">按 $B_0+\dfrac{A_1}{1-0.5z^{-1}}+\dfrac{A_2}{1-z^{-1}}$ 展开。分母有两个单极点 $z=0.5$ 与 $z=1$，收敛域 $|z|&gt;1$ 在两个极点的外侧，两支都取因果展开。</p>
+
+<p style="text-indent:2em;">三个系数为</p>
+
+$$
+A_1=\Big[(1-0.5z^{-1})X(z)\Big]_{z=0.5}=-9,\qquad
+A_2=\Big[(1-z^{-1})X(z)\Big]_{z=1}=8,\qquad B_0=2.
+$$
+
+<p style="text-indent:2em;">$B_0$ 取自 $X(z)$ 在 $z\to0$ 处的极限，此时两个分式项都趋于零。于是</p>
+
+$$
+X(z)=2-\frac{9}{1-0.5z^{-1}}+\frac{8}{1-z^{-1}},
+$$
+
+<p style="text-indent:2em;">逆变换为</p>
+
+$$
+x[n]=2\delta[n]-9(0.5)^nu[n]+8u[n].
+$$
+
+<p style="text-indent:2em;">核对 $n=0$ 处，$x[0]=2-9+8=1$，与 $x[0]=\lim_{z\to\infty}X(z)=1$ 一致。再核对 $z=2$ 处的取值，两边数值差别在 $10^{-15}$ 量级，展开式正确。</p>
+
+<h3 style="text-indent:0;">例题三 未指明收敛域的部分分式展开</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+X(z)=\frac{10+z^{-1}-z^{-2}}{1-0.25z^{-2}}=\frac{10+z^{-1}-z^{-2}}{(1-0.5z^{-1})(1+0.5z^{-1})}.
+$$
+
+<p style="text-indent:2em;">题目未指明收敛域，默认对所有可能的收敛域求反变换。分母有两个单极点 $z=0.5$ 与 $z=-0.5$，两者模相同，因此只有两个可能的收敛域。</p>
+
+<p style="text-indent:2em;">展开系数为</p>
+
+$$
+\begin{aligned}
+A_0&=\Big[X(z)\Big]_{z=0}=\frac{-1}{-0.25}=4,\\
+A_1&=\Big[(1-0.5z^{-1})X(z)\Big]_{z=0.5}=4,\\
+A_2&=\Big[(1+0.5z^{-1})X(z)\Big]_{z=-0.5}=2,
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+X(z)=4+\frac{4}{1-0.5z^{-1}}+\frac{2}{1+0.5z^{-1}}.
+$$
+
+<p style="text-indent:2em;">当 $|z|&gt;0.5$ 时两支都取因果展开，</p>
+
+$$
+x[n]=4\delta[n]+4(0.5)^nu[n]+2(-0.5)^nu[n].
+$$
+
+<p style="text-indent:2em;">当 $|z|&lt;0.5$ 时两支都取反因果展开。利用 $-\alpha^nu[-n-1]\leftrightarrow\dfrac{1}{1-\alpha z^{-1}}$（$|z|&lt;|\alpha|$），</p>
+
+$$
+x[n]=4\delta[n]-4(0.5)^nu[-n-1]-2(-0.5)^nu[-n-1].
+$$
+
+<p style="text-indent:2em;">两个解在 $|z|=0.5$ 处都不收敛，这与极点不能落在收敛域内一致。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">Z 变换定理</div>
+
+<h2 style="text-indent:0;">基本定理</h2>
+
+<h3 style="text-indent:0;">线性定理</h3>
+
+<p style="text-indent:2em;">设 $g[n]\leftrightarrow G(z)$，收敛域 $R_g$；$h[n]\leftrightarrow H(z)$，收敛域 $R_h$，则</p>
+
+$$
+\alpha g[n]+\beta h[n]\;\longleftrightarrow\;\alpha G(z)+\beta H(z),\qquad \operatorname{ROC}\supseteq R_g\cap R_h.
+$$
+
+<p style="text-indent:2em;">收敛域可能比交集大，原因是两个函数的零极点可能相消。</p>
+
+<p style="text-indent:2em;"><b>例。</b> 取 $x[n]=u[n]$，$y[n]=u[n-1]=x[n-1]$，两者满足</p>
+
+$$
+X(z)=\frac{1}{1-z^{-1}}\ (|z|&gt;1),\qquad Y(z)=\frac{z^{-1}}{1-z^{-1}}\ (|z|&gt;1).
+$$
+
+<p style="text-indent:2em;">相减得</p>
+
+$$
+U(z)=X(z)-Y(z)=\frac{1-z^{-1}}{1-z^{-1}}=1.
+$$
+
+<p style="text-indent:2em;">对应的序列是 $u[n]-u[n-1]=\delta[n]$，收敛域扩大为整个 $z$ 平面。$z=1$ 处的公零点与公极点相消，交集 $|z|&gt;1$ 被扩大。这说明收敛域要用至少包含交集来表述。</p>
+
+<h3 style="text-indent:0;">时移定理</h3>
+
+$$
+g[n-n_0]\;\longleftrightarrow\;z^{-n_0}G(z),\qquad \operatorname{ROC}=R_g\ \text{可能除去}\ z=0\ \text{或}\ z=\infty.
+$$
+
+<p style="text-indent:2em;"><b>证明。</b> 按定义展开并凑出 $G(z)$ 的形式</p>
+
+$$
+\sum_{n=-\infty}^{\infty}g[n-n_0]z^{-n}=\sum_{n=-\infty}^{\infty}g[n-n_0]z^{-(n-n_0)}z^{-n_0}=z^{-n_0}G(z).\qquad\square
+$$
+
+<p style="text-indent:2em;">这一条是把差分方程化为代数方程的关键。$z^{-1}$ 在系统框图中读作延迟一个样本，因此式 (4) 中的 $z^{-l}$ 直接对应延迟 $l$ 拍。</p>
+
+<p style="text-indent:2em;">收敛域的变化来自 $z^{-n_0}$ 这个因子。$n_0&gt;0$ 时它引入 $z=0$ 处的极点，$n_0&lt;0$ 时引入 $z=0$ 处的零点，原先的收敛域可能因此被削掉 $z=0$ 或 $z=\infty$。</p>
+
+<h3 style="text-indent:0;">时间反转定理</h3>
+
+$$
+g[-n]\;\longleftrightarrow\;G(1/z),\qquad \operatorname{ROC}=\frac{1}{R_g}.
+$$
+
+<p style="text-indent:2em;"><b>证明。</b></p>
+
+$$
+\sum_{n=-\infty}^{\infty}g[-n]z^{-n}=\sum_{m=-\infty}^{\infty}g[m](z^{-1})^{-m}=G(1/z).\qquad\square
+$$
+
+<p style="text-indent:2em;">收敛域按半径取倒数。若 $G(z)$ 的收敛域是 $r_1&lt;|z|&lt;r_2$，则 $G(1/z)$ 的收敛域是 $\dfrac{1}{r_2}&lt;|z|&lt;\dfrac{1}{r_1}$。圆内与圆外互换，这与时间反转把右边序列变成左边序列一致。</p>
+
+<h3 style="text-indent:0;">共轭定理</h3>
+
+$$
+g^*[n]\;\longleftrightarrow\;G^*(z^*),\qquad \operatorname{ROC}=R_g.
+$$
+
+<p style="text-indent:2em;"><b>证明。</b></p>
+
+$$
+\sum_{n=-\infty}^{\infty}g^*[n]z^{-n}=\left[\sum_{n=-\infty}^{\infty}g[n](z^*)^{-n}\right]^*=G^*(z^*).\qquad\square
+$$
+
+<p style="text-indent:2em;">收敛域不变，因为取模之后 $|z^*|=|z|$。</p>
+
+<h3 style="text-indent:0;">微分定理</h3>
+
+$$
+n\,g[n]\;\longleftrightarrow\;-z\frac{\mathrm{d}G(z)}{\mathrm{d}z},\qquad \operatorname{ROC}=R_g\ \text{可能除去}\ z=0\ \text{或}\ z=\infty.
+$$
+
+<p style="text-indent:2em;"><b>证明。</b> 对定义式求导</p>
+
+$$
+\frac{\mathrm{d}G(z)}{\mathrm{d}z}=\sum_{n=-\infty}^{\infty}g[n]\frac{\mathrm{d}(z^{-n})}{\mathrm{d}z}
+=\sum_{n=-\infty}^{\infty}g[n]\big(-nz^{-n-1}\big)=-z^{-1}\sum_{n=-\infty}^{\infty}n\,g[n]z^{-n},
+$$
+
+<p style="text-indent:2em;">两边同乘 $-z$ 即得结论。$\square$</p>
+
+<p style="text-indent:2em;">这一条与常用序列表中的 $n\alpha^nu[n]$ 一行对应。对它取 $\alpha^n u[n]$ 的变换再乘 $-z$ 求导，正好得到表中那一行。</p>
+
+<h3 style="text-indent:0;">卷积定理</h3>
+
+$$
+g[n]\circledast h[n]\;\longleftrightarrow\;G(z)H(z),\qquad \operatorname{ROC}\supseteq R_g\cap R_h.
+$$
+
+<p style="text-indent:2em;"><b>证明。</b> 把卷积定义代入 Z 变换并交换求和次序</p>
+
+$$
+\begin{aligned}
+\sum_{n=-\infty}^{\infty}\left(\sum_{k=-\infty}^{\infty}g[k]h[n-k]\right)z^{-n}
+&=\sum_{k=-\infty}^{\infty}g[k]\left(\sum_{n=-\infty}^{\infty}h[n-k]z^{-n}\right)\\
+&=\sum_{k=-\infty}^{\infty}g[k]z^{-k}H(z)=G(z)H(z).\qquad\square
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">收敛域同样可能因零极点相消而扩大。</p>
+
+<h3 style="text-indent:0;">调制定理</h3>
+
+$$
+g[n]h^*[n]\;\longleftrightarrow\;\frac{1}{2\pi\mathrm{j}}\oint_{C}G(\nu)H^*\!\left(\frac{z^*}{\nu^*}\right)\nu^{-1}\,\mathrm{d}\nu,\qquad \operatorname{ROC}=R_gR_h.
+$$
+
+<p style="text-indent:2em;"><b>证明。</b> 把 $h^*[n]$ 按逆变换写成围线积分再代入，</p>
+
+$$
+\begin{aligned}
+\sum_{n=-\infty}^{\infty}g[n]h^*[n]z^{-n}
+&=\sum_{n=-\infty}^{\infty}g[n]\left[\frac{1}{2\pi\mathrm{j}}\oint_{C}G(\nu)\nu^{\,n-1}\,\mathrm{d}\nu\right]^*z^{-n}\\
+&=\frac{1}{2\pi\mathrm{j}}\oint_{C}G(\nu)\left[\sum_{n=-\infty}^{\infty}h^*[n](z/\nu)^{-n}\right]\nu^{-1}\,\mathrm{d}\nu,
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">方括号内即 $H^*(z^*/\nu^*)$。收敛域半径相乘，因为时域相乘对应两侧序列的半径相乘。在单位圆上取 $z=e^{\mathrm{j}\omega}$、$\nu=e^{\mathrm{j}\theta}$，该式化为频谱的周期卷积。</p>
+
+<h3 style="text-indent:0;">帕塞瓦尔定理</h3>
+
+$$
+\sum_{n=-\infty}^{\infty}g[n]h^*[n]=\frac{1}{2\pi\mathrm{j}}\oint_{C}G(\nu)H^*\!\left(\frac{1}{\nu^*}\right)\nu^{-1}\,\mathrm{d}\nu,\qquad \operatorname{ROC}=R_gR_h.
+$$
+
+<p style="text-indent:2em;">若收敛域包含单位圆，令 $\nu=e^{\mathrm{j}\omega}$ 得</p>
+
+$$
+\sum_{n=-\infty}^{\infty}g[n]h^*[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}G(e^{\mathrm{j}\omega})H^*(e^{\mathrm{j}\omega})\,\mathrm{d}\omega.
+$$
+
+<p style="text-indent:2em;">取 $h=g$ 即得能量关系 $\sum_n|g[n]|^2=\dfrac{1}{2\pi}\int_{-\pi}^{\pi}|G(e^{\mathrm{j}\omega})|^2\mathrm{d}\omega$。Z 变换的帕塞瓦尔定理在收敛域包含单位圆时退化为 DTFT 的帕塞瓦尔定理。</p>
+
+<h3 style="text-indent:0;">定理汇总</h3>
+
+<table>
+<thead>
+<tr><th><b>性质</b></th><th><b>时域</b></th><th><b>$z$ 域</b></th></tr>
+</thead>
+<tbody>
+<tr><td>线性</td><td>$\alpha g[n]+\beta h[n]$</td><td>$\alpha G(z)+\beta H(z)$，$\operatorname{ROC}\supseteq R_g\cap R_h$</td></tr>
+<tr><td>时移</td><td>$g[n-n_0]$</td><td>$z^{-n_0}G(z)$，可能除去 $z=0$ 或 $\infty$</td></tr>
+<tr><td>时间反转</td><td>$g[-n]$</td><td>$G(1/z)$，$\operatorname{ROC}=1/R_g$</td></tr>
+<tr><td>共轭</td><td>$g^*[n]$</td><td>$G^*(z^*)$，$\operatorname{ROC}=R_g$</td></tr>
+<tr><td>微分</td><td>$n\,g[n]$</td><td>$-z\dfrac{\mathrm{d}G(z)}{\mathrm{d}z}$</td></tr>
+<tr><td>卷积</td><td>$g[n]\circledast h[n]$</td><td>$G(z)H(z)$，$\operatorname{ROC}\supseteq R_g\cap R_h$</td></tr>
+<tr><td>调制</td><td>$g[n]h^*[n]$</td><td>围线积分，$\operatorname{ROC}=R_gR_h$</td></tr>
+<tr><td>帕塞瓦尔</td><td>$\sum_n g[n]h^*[n]$</td><td>围线积分，$\operatorname{ROC}=R_gR_h$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">因果性与稳定性的 Z 域判定</div>
+
+<h2 style="text-indent:0;">因果性</h2>
+
+<p style="text-indent:2em;">时域判据在第 3 章已经给出。LTI 系统因果的充要条件是冲激响应为因果序列，</p>
+
+$$
+h[n]=0,\qquad\forall n&lt;0.
+$$
+
+<p style="text-indent:2em;">因果序列是右边序列且从 $n=0$ 起，收敛域是过模最大的那个极点的圆外，</p>
+
+$$
+\operatorname{ROC}:\ |z|&gt;\max_l|\lambda_l|.
+$$
+
+<p style="text-indent:2em;">反过来也成立，若传输函数的收敛域是过最大幅度极点的圆外，则该系统因果。</p>
+
+<p style="text-indent:2em;">零点不影响这条判据。收敛域由极点位置决定，与零点无关。因此说因果系统的收敛域与零极点的位置有关是错的，正确说法是只与极点位置有关。</p>
+
+<h2 style="text-indent:0;">稳定性</h2>
+
+<p style="text-indent:2em;">时域判据是冲激响应绝对可和，</p>
+
+$$
+\sum_{n=-\infty}^{\infty}|h[n]|&lt;\infty.
+$$
+
+<p style="text-indent:2em;">对 IIR 系统逐项求和很麻烦，Z 域给出一个等价而容易检验的条件。</p>
+
+<p style="text-indent:2em;"><b>定理。</b> LTI 系统 BIBO 稳定的充要条件是传输函数的收敛域包含单位圆。</p>
+
+<p style="text-indent:2em;"><b>证明。</b> 在 $\sum_n|h[n]||z|^{-n}&lt;\infty$ 中取 $|z|=1$ 得 $\sum_n|h[n]|&lt;\infty$，这正是绝对可和条件。收敛域是环形区域，包含单位圆上一点即包含整条单位圆，两者等价。$\square$</p>
+
+<p style="text-indent:2em;">由此得到三条便于使用的推论。</p>
+
+<ol>
+<li>传输函数的收敛域包含单位圆，则系统稳定，这是充要条件；</li>
+<li>因果系统稳定的充要条件是全部极点都在单位圆内；</li>
+<li>反因果系统稳定的充要条件是全部极点都在单位圆外。</li>
+</ol>
+
+<p style="text-indent:2em;">第二条的几何含义很直接。因果系统的收敛域是 $|z|&gt;\max_l|\lambda_l|$，它包含单位圆等价于 $\max_l|\lambda_l|&lt;1$。反因果系统的收敛域是 $|z|&lt;\min_l|\lambda_l|$，包含单位圆等价于 $\min_l|\lambda_l|&gt;1$。</p>
+
+<p style="text-indent:2em;">把因果与稳定两条合起来看，得到工程中最常用的一句判据。<b>若系统既因果又稳定，则全部极点必须在单位圆内。</b></p>
+
+<h2 style="text-indent:0;">例题</h2>
+
+<h3 style="text-indent:0;">例题一 由收敛域判稳定性</h3>
+
+<p style="text-indent:2em;">已知</p>
+
+$$
+H(z)=\frac{1}{1-2z^{-1}},\qquad \operatorname{ROC}:\ |z|&lt;2.
+$$
+
+<p style="text-indent:2em;">判断 BIBO 稳定性并求冲激响应。</p>
+
+<p style="text-indent:2em;">极点只有 $z=2$。收敛域 $|z|&lt;2$ 落在极点的圆内，是反因果展开，</p>
+
+$$
+h[n]=-2^nu[-n-1].
+$$
+
+<p style="text-indent:2em;">这个序列在 $n\to-\infty$ 时按 $2^{|n|}$ 增长，</p>
+
+$$
+\sum_{n=-\infty}^{-1}2^{-n}=\sum_{m=1}^{\infty}2^m=\infty,
+$$
+
+<p style="text-indent:2em;">不绝对可和，系统不稳定。从收敛域看，$|z|&lt;2$ 不含单位圆，结论相同。两条判据一致。</p>
+
+<h3 style="text-indent:0;">例题二 因果系统的稳定性</h3>
+
+<p style="text-indent:2em;">已知因果 IIR 系统的传输函数</p>
+
+$$
+H(z)=\frac{(1-z^{-1})(1-2z^{-1})}{(1-0.5z^{-1})(1+0.8z^{-1})}=\frac{(z-1)(z-2)}{(z-0.5)(z+0.8)}.
+$$
+
+<p style="text-indent:2em;">零点为 $z_1=1$、$z_2=2$，极点为 $z=0.5$ 与 $z=-0.8$。</p>
+
+<p style="text-indent:2em;">系统因果，收敛域为 $|z|&gt;0.8$。两个极点的模分别是 $0.5$ 与 $0.8$，都在单位圆内，收敛域包含单位圆，系统稳定。</p>
+
+<p style="text-indent:2em;">这个例子还说明零点可以落在单位圆上甚至圆外而不影响稳定性。$z=1$ 处的零点使频率响应在 $\omega=0$ 处为零，$z=2$ 处的零点在单位圆外，两者都属于幅频特性的问题，与稳定性无关。</p>
+
+<h3 style="text-indent:0;">例题三 由差分方程判稳定性</h3>
+
+<p style="text-indent:2em;">已知因果 LTI 系统的差分方程</p>
+
+$$
+y[n]=x[n-1]-1.2x[n-2]+x[n-3]+1.3y[n-1]-1.04y[n-2]+0.222y[n-3].
+$$
+
+<p style="text-indent:2em;">判断系统是否稳定。</p>
+
+<p style="text-indent:2em;">对两边作 Z 变换并整理，移位项按 $z^{-1}$ 的幂次排列，</p>
+
+$$
+H(z)=\frac{Y(z)}{X(z)}=\frac{z^{-1}-1.2z^{-2}+z^{-3}}{1-1.3z^{-1}+1.04z^{-2}-0.222z^{-3}}.
+$$
+
+<p style="text-indent:2em;">分子分母同乘 $z^3$，分母多项式为 $z^3-1.3z^2+1.04z-0.222$。把分子提出 $z^{-1}$ 后分解，</p>
+
+$$
+H(z)=\frac{z^{-1}\big(1-\zeta_0z^{-1}\big)\big(1-\zeta_0^*z^{-1}\big)}
+{\big(1-\lambda_0z^{-1}\big)\big(1-\lambda_1z^{-1}\big)\big(1-\lambda_1^*z^{-1}\big)},
+$$
+
+<p style="text-indent:2em;">三个极点为 $\lambda_0=0.3$ 与 $\lambda_1=0.5\pm\mathrm{j}0.7$。
+核对分解，$(z-0.3)\big[(z-0.5)^2+0.7^2\big]=(z-0.3)(z^2-z+0.74)=z^3-1.3z^2+1.04z-0.222$，与分母一致。</p>
+
+<p style="text-indent:2em;">极点的模分别为 $0.3$ 与 $\sqrt{0.5^2+0.7^2}=\sqrt{0.74}\approx0.860$。系统因果，收敛域为 $|z|&gt;0.860$，包含单位圆，故系统稳定。</p>
+
+<p style="text-indent:2em;">三个实系数极点中出现一对共轭复极点，这与差分方程系数为实数一致。共轭复极点对应冲激响应中的振荡成分，模 $0.860$ 小于 $1$ 保证振荡衰减。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">课堂练习与课后作业</div>
+
+<h2 style="text-indent:0;">判断题</h2>
+
+<p style="text-indent:2em;">课件在收敛域一节给出六条判断。逐条分析如下，$\checkmark$ 表示正确，$\times$ 表示错误。</p>
+
+<table>
+<thead>
+<tr><th><b>命题</b></th><th><b>判定</b></th><th><b>理由</b></th></tr>
+</thead>
+<tbody>
+<tr><td>总能通过赋值单位圆上的 Z 变换 $G(z)$ 得到频率响应</td><td>$\times$</td><td>收敛域必须包含单位圆，$G(z)$ 才是 DTFT</td></tr>
+<tr><td>因果系统的收敛域与零极点的位置有关</td><td>$\times$</td><td>收敛域只由极点位置决定，与零点无关</td></tr>
+<tr><td>有理 Z 变换的收敛域一定以极点的位置为界</td><td>$\checkmark$</td><td>收敛域不能跨过极点</td></tr>
+<tr><td>一个有理 Z 变换的收敛域不能包含任何极点</td><td>$\checkmark$</td><td>极点处函数发散，不属于收敛域</td></tr>
+<tr><td>一个序列的 Z 变换存在，它的 DTFT 不一定存在</td><td>$\checkmark$</td><td>收敛域可以不包含单位圆</td></tr>
+<tr><td>一个序列的 DTFT 存在，它的 Z 变换也一定存在</td><td>$\times$</td><td>$Sa$ 型序列是反例</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">第一条与第六条最容易看错。第一条把在单位圆上取值与在单位圆上收敛混为一谈，前者只是代入，后者才要求单位圆落在收敛域内。第六条的方向与第五条相反，需要单独构造反例。$x[n]=\dfrac{\sin\omega_cn}{\pi n}$ 的 DTFT 是理想低通，但它对任何 $r$ 都有一侧不收敛，Z 变换不存在。</p>
+
+<h2 style="text-indent:0;">课堂练习解答</h2>
+
+<h3 style="text-indent:0;">习题一</h3>
+
+<p style="text-indent:2em;"><b>(1)</b> 求 $x[n]=r^ne^{-\mathrm{j}\omega_0n}u[n]$ 的 Z 变换。</p>
+
+<p style="text-indent:2em;">按定义展开，</p>
+
+$$
+X(z)=\sum_{n=0}^{\infty}r^ne^{-\mathrm{j}\omega_0n}z^{-n}=\sum_{n=0}^{\infty}\big(re^{-\mathrm{j}\omega_0}z^{-1}\big)^n.
+$$
+
+<p style="text-indent:2em;">这是公比为 $re^{-\mathrm{j}\omega_0}z^{-1}$ 的几何级数，收敛条件为 $\big|re^{-\mathrm{j}\omega_0}z^{-1}\big|&lt;1$，即 $|z|&gt;r$。在收敛域内有</p>
+
+$$
+X(z)=\frac{1}{1-re^{-\mathrm{j}\omega_0}z^{-1}},\qquad |z|&gt;r.
+$$
+
+<p style="text-indent:2em;">乘上 $e^{-\mathrm{j}\omega_0n}$ 相当于把极点从 $\alpha=r$ 搬到 $\alpha=re^{-\mathrm{j}\omega_0}$，这就是第 4 章频移性质在 $z$ 域中的表现。</p>
+
+<p style="text-indent:2em;"><b>(2)</b> 求 $X(z)=\dfrac{4-\frac{11}{6}z^{-1}}{1-\frac{5}{6}z^{-1}+\frac{1}{6}z^{-2}}$ 的逆 Z 变换。</p>
+
+<p style="text-indent:2em;">先分解分母。令 $x=z^{-1}$，解 $1-\frac{5}{6}x+\frac{1}{6}x^2=0$，即 $x^2-5x+6=0$，得 $x=2$ 或 $x=3$，对应极点为 $z=\dfrac{1}{2}$ 与 $z=\dfrac{1}{3}$。于是</p>
+
+$$
+X(z)=\frac{4-\frac{11}{6}z^{-1}}{\big(1-\frac{1}{2}z^{-1}\big)\big(1-\frac{1}{3}z^{-1}\big)}.
+$$
+
+<p style="text-indent:2em;">分子次数低于分母次数，直接作部分分式展开</p>
+
+$$
+X(z)=\frac{A}{1-\frac{1}{2}z^{-1}}+\frac{B}{1-\frac{1}{3}z^{-1}},
+$$
+
+$$
+A=\frac{4-\frac{11}{6}\cdot2}{1-\frac{1}{3}\cdot2}=\frac{\frac{1}{3}}{\frac{1}{3}}=1,
+\qquad
+B=\frac{4-\frac{11}{6}\cdot3}{1-\frac{1}{2}\cdot3}=\frac{-\frac{3}{2}}{-\frac{1}{2}}=3.
+$$
+
+<p style="text-indent:2em;">两个极点的模分别为 $0.5$ 与 $0.333$，取收敛域 $|z|&gt;0.5$ 时两支都取因果展开，</p>
+
+$$
+x[n]=\left[\left(\frac{1}{2}\right)^n+3\left(\frac{1}{3}\right)^n\right]u[n].
+$$
+
+<p style="text-indent:2em;">核对 $n=0$ 处，$x[0]=1+3=4$，与 $x[0]=\lim_{z\to\infty}X(z)=4$ 一致。题目未指明收敛域，若取 $|z|&lt;0.333$ 则两支都取反因果展开，得到的是另一支序列。</p>
+
+<h3 style="text-indent:0;">习题二</h3>
+
+<p style="text-indent:2em;">题目问下列 LTI 系统中不是因果系统的有哪些。</p>
+
+<table>
+<thead>
+<tr><th><b>选项</b></th><th><b>判定</b></th><th><b>理由</b></th></tr>
+</thead>
+<tbody>
+<tr><td>A &nbsp;  $h[n]=u[n]-u[n+1]$</td><td>非因果</td><td>逐段求值，$n\le-2$ 时为 $0$；$n=-1$ 时为 $0-1=-1$；$n\ge0$ 时为 $1-1=0$。即 $h[n]=-\delta[n+1]$，$h[-1]\ne0$</td></tr>
+<tr><td>B &nbsp;  $h[n]=\sum_{m=-\infty}^{n}\delta[m]$</td><td>因果</td><td>求和即 $u[n]$，$n&lt;0$ 处为零</td></tr>
+<tr><td>C &nbsp;  $h[n]=\delta[n]$</td><td>因果</td><td>只在 $n=0$ 处非零</td></tr>
+<tr><td>D &nbsp;  $h[n]=2^nu[-n-1]$</td><td>非因果</td><td>$n\le-1$ 时非零，是反因果序列</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">答案是 $A$ 与 $D$。判据只看 $n&lt;0$ 时 $h[n]$ 是否为零，与序列是否有界、是否衰减都无关。</p>
+
+<h3 style="text-indent:0;">判断分析题</h3>
+
+<p style="text-indent:2em;">题目给出八张零极点图与一个冲激响应序列，问哪一个系统对应给出的 $h[n]$。</p>
+
+<p style="text-indent:2em;">先读 $h[n]$ 的三条特征。$n&lt;0$ 各点全部为零，说明序列因果；各点单调衰减趋于零，说明系统稳定；各点同号，没有正负交替，说明冲激响应中不含振荡成分。</p>
+
+<p style="text-indent:2em;">再看八张图。因果与稳定同时要求，全部极点必须在单位圆内，据此排除 $H_1$、$H_3$、$H_4$、$H_6$ 四张图中极点模大于 $1$ 的那些。剩下的候选之中，$H_5$ 有两个符号相反的实极点，$H_7$ 与 $H_8$ 有共轭复极点对。符号相反的实极点会使冲激响应交替变号，共轭复极点会带来振荡，都与第三条特征矛盾，因此一并排除。</p>
+
+<p style="text-indent:2em;">逐一核对余下的两张。$H_2$ 的极点在负实轴上（约 $z=-0.6$），冲激响应 $h[n]\propto(-0.6)^n$ 会交替变号；$H_3$ 的极点在正实轴上（约 $z=0.6$），冲激响应为 $h[n]=A(0.6)^nu[n]$，恒正且单调衰减。</p>
+
+<p style="text-indent:2em;">答案是 $H_3(z)$。三条特征分别对应极点在单位圆内、极点为单重实极点、极点在正实轴。读零极点图时按先看圆内圆外、再看实轴复轴、最后看正负的顺序，可以最快锁定答案。</p>
+
+<h3 style="text-indent:0;">习题三</h3>
+
+<p style="text-indent:2em;">已知 $h[n]=\delta[n]+2\delta[n-1]+3\delta[n-2]$，判断系统的因果性与稳定性。</p>
+
+<p style="text-indent:2em;">因果性方面，$n&lt;0$ 时 $h[n]=0$，系统因果。</p>
+
+<p style="text-indent:2em;">稳定性方面，冲激响应只有三项，$\sum_{n=-\infty}^{\infty}|h[n]|=1+2+3=6&lt;\infty$，绝对可和，系统稳定。从传输函数看，$H(z)=1+2z^{-1}+3z^{-2}$ 是多项式，极点只能出现在 $z=0$ 处（由 $z^{-2}$ 提出），模为 $0$，在单位圆内。</p>
+
+<p style="text-indent:2em;">答案是 $C$（因果、稳定的）。有限长序列一定因果吗？不一定。把这三项平移到 $n=-1,-2,-3$ 就变成非因果，本题首项在 $n=0$ 才保证了因果性。</p>
+
+<h3 style="text-indent:0;">习题四</h3>
+
+<p style="text-indent:2em;">已知因果 LTI 系统的差分方程 $y[n]=y[n-1]+y[n-2]+x[n-1]$。</p>
+
+<p style="text-indent:2em;"><b>(a) 系统函数与收敛域。</b> 两边作 Z 变换，</p>
+
+$$
+Y(z)\big(1-z^{-1}-z^{-2}\big)=X(z)z^{-1},
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H(z)=\frac{z^{-1}}{1-z^{-1}-z^{-2}}=\frac{z}{z^2-z-1}.
+$$
+
+<p style="text-indent:2em;">分母的根为</p>
+
+$$
+p_1=\frac{1+\sqrt5}{2}\approx1.6180,\qquad p_2=\frac{1-\sqrt5}{2}\approx-0.6180.
+$$
+
+<p style="text-indent:2em;">系统因果，收敛域为 $|z|&gt;1.6180$。</p>
+
+<p style="text-indent:2em;"><b>(b) 设计稳定系统。</b> 因果条件下收敛域不含单位圆（$1.6180&gt;1$），原系统不稳定。</p>
+
+<p style="text-indent:2em;">要让同一个差分方程对应稳定系统，只需改取收敛域使单位圆落进去，即</p>
+
+$$
+0.6180&lt;|z|&lt;1.6180.
+$$
+
+<p style="text-indent:2em;">把传输函数作部分分式展开。由 $p_1+p_2=1$ 与 $p_1p_2=-1$，</p>
+
+$$
+H(z)=\frac{z^{-1}}{(1-p_1z^{-1})(1-p_2z^{-1})}=\frac{A}{1-p_1z^{-1}}+\frac{B}{1-p_2z^{-1}},
+$$
+
+$$
+A=\frac{z^{-1}}{1-p_2z^{-1}}\bigg|_{z=p_1}=\frac{1}{p_1-p_2}=\frac{1}{\sqrt5},\qquad B=-A=-\frac{1}{\sqrt5}.
+$$
+
+<p style="text-indent:2em;">在新收敛域内，第一支因 $|z|&lt;p_1$ 取反因果展开，第二支因 $|z|&gt;|p_2|$ 取因果展开，</p>
+
+$$
+h[n]=\frac{1}{\sqrt5}\Big[-p_1^{\,n}u[-n-1]-\big(-p_2\big)^nu[n]\Big]
+=-\frac{1}{\sqrt5}\Big[p_1^{\,n}u[-n-1]+(-p_2)^nu[n]\Big].
+$$
+
+<p style="text-indent:2em;">代入数值检验，$h[0]=-\dfrac{1}{\sqrt5}\approx-0.4472$，$h[-1]=-\dfrac{1}{\sqrt5}\cdot\dfrac{1}{1.6180}\approx-0.2764$，$h[1]=-\dfrac{1}{\sqrt5}\cdot(-0.6180)\approx0.2764$。把它们代回差分方程，在 $n=1$ 处得到 $0.2764+0.4472+0.2764=1$，与右端的 $\delta[0]$ 相符。</p>
+
+<p style="text-indent:2em;">新系统是非因果的，$h[n]$ 在 $n&lt;0$ 处非零。这是用稳定性换来的一支序列。两个要求不能同时满足，原因就是存在模大于 $1$ 的极点。</p>
+
+<h2 style="text-indent:0;">课后作业解答</h2>
+
+<h3 style="text-indent:0;">作业一</h3>
+
+<p style="text-indent:2em;">已知 IIR 系统的差分方程 $y[n]=2y[n-1]+y[n-2]+x[n-1]$。</p>
+
+<p style="text-indent:2em;"><b>(a) 传输函数。</b> 两边作 Z 变换，</p>
+
+$$
+H(z)=\frac{Y(z)}{X(z)}=\frac{z^{-1}}{1-2z^{-1}-z^{-2}}=\frac{z}{z^2-2z-1}.
+$$
+
+<p style="text-indent:2em;"><b>(b) 因果情形。</b> 分母的根为</p>
+
+$$
+p_1=1+\sqrt2\approx2.4142,\qquad p_2=1-\sqrt2\approx-0.4142.
+$$
+
+<p style="text-indent:2em;">收敛域为 $|z|&gt;2.4142$。</p>
+
+<p style="text-indent:2em;">部分分式展开的系数为</p>
+
+$$
+A=\frac{1}{p_1-p_2}=\frac{1}{2\sqrt2},\qquad B=-A=-\frac{1}{2\sqrt2},
+$$
+
+<p style="text-indent:2em;">两支都取因果展开，</p>
+
+$$
+h[n]=\frac{1}{2\sqrt2}\Big[p_1^{\,n}-p_2^{\,n}\Big]u[n]
+=\frac{1}{2\sqrt2}\Big[(1+\sqrt2)^{n}-(1-\sqrt2)^{n}\Big]u[n].
+$$
+
+<p style="text-indent:2em;">前几项为 $h[0]=0$，$h[1]=1$，$h[2]=2$，$h[3]=5$，$h[4]=12$，都是整数，可用来核对展开是否正确。</p>
+
+<p style="text-indent:2em;">稳定性方面，极点 $2.4142$ 在单位圆外，收敛域 $|z|&gt;2.4142$ 不含单位圆，系统不稳定。</p>
+
+<p style="text-indent:2em;"><b>(c) 稳定情形。</b> 改取收敛域</p>
+
+$$
+0.4142&lt;|z|&lt;2.4142,
+$$
+
+<p style="text-indent:2em;">第一支取反因果展开、第二支取因果展开，</p>
+
+$$
+h[n]=-\frac{1}{2\sqrt2}\Big[p_1^{\,n}u[-n-1]+p_2^{\,n}u[n]\Big].
+$$
+
+<p style="text-indent:2em;">数值核对，$h[0]=-\dfrac{1}{2\sqrt2}\approx-0.3536$，$h[-1]\approx-0.1464$，$h[1]=-\dfrac{p_2}{2\sqrt2}\approx0.1464$。代回差分方程，在 $n=0$ 处 $-0.3536-2\times(-0.1464)-(-0.0607)\approx0$，与右端相符。</p>
+
+<p style="text-indent:2em;">因果性方面，$h[n]$ 在 $n&lt;0$ 处非零，系统非因果。</p>
+
+<h3 style="text-indent:0;">作业二</h3>
+
+<p style="text-indent:2em;">已知 $h[n]=\delta[n]+0.2(0.8)^{n-1}u[n-1]$。</p>
+
+<p style="text-indent:2em;"><b>(a) 传输函数。</b> 第二项是延迟一拍的指数序列，先算它的变换</p>
+
+$$
+\sum_{n=1}^{\infty}0.2(0.8)^{n-1}z^{-n}=0.2z^{-1}\sum_{m=0}^{\infty}(0.8z^{-1})^{m}=\frac{0.2z^{-1}}{1-0.8z^{-1}},\qquad |z|&gt;0.8.
+$$
+
+<p style="text-indent:2em;">再加上 $\delta[n]$ 的变换，</p>
+
+$$
+H(z)=1+\frac{0.2z^{-1}}{1-0.8z^{-1}}=\frac{1-0.8z^{-1}+0.2z^{-1}}{1-0.8z^{-1}}=\frac{1-0.6z^{-1}}{1-0.8z^{-1}},\qquad |z|&gt;0.8.
+$$
+
+<p style="text-indent:2em;">零点 $z=0.6$，极点 $z=0.8$，都在单位圆内，系统因果且稳定。</p>
+
+<p style="text-indent:2em;"><b>(b) 频率响应。</b> 在收敛域内取 $z=e^{\mathrm{j}\omega}$</p>
+
+$$
+H(e^{\mathrm{j}\omega})=\frac{1-0.6e^{-\mathrm{j}\omega}}{1-0.8e^{-\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">冲激响应的前几项为 $h[0]=1$，$h[1]=0.2$，$h[2]=0.16$，$h[3]=0.128$。$\sum_n|h[n]|=1+\dfrac{0.2}{1-0.8}=2$，绝对可和，与极点在单位圆内一致。</p>
+
+<p style="text-indent:2em;"><b>(c) 差分方程。</b> 由 $Y(z)(1-0.8z^{-1})=X(z)(1-0.6z^{-1})$ 得</p>
+
+$$
+y[n]=0.8y[n-1]+x[n]-0.6x[n-1].
+$$
+
+<h3 style="text-indent:0;">作业三</h3>
+
+<p style="text-indent:2em;">因果系统的信号流图中，$h_1$ 与 $h_2$ 两支并联，其结果与 $h_3$ 串联得到输出，输出再经 $h_4$ 反馈回输入端。</p>
+
+<p style="text-indent:2em;"><b>(1) 输入输出关系。</b> 设并联两支的和为 $w[n]$，反馈支路取自输出，</p>
+
+$$
+w[n]=\big(h_1\circledast v\big)[n]+\big(h_2\circledast v\big)[n],\qquad v[n]=x[n]+\big(h_4\circledast y\big)[n],\qquad y[n]=\big(h_3\circledast w\big)[n].
+$$
+
+<p style="text-indent:2em;">在 $z$ 域中写成</p>
+
+$$
+Y(z)=H_3(z)\big[H_1(z)+H_2(z)\big]V(z),\qquad V(z)=X(z)+H_4(z)Y(z).
+$$
+
+<p style="text-indent:2em;">消去 $V(z)$</p>
+
+$$
+\begin{aligned}
+Y(z)&=H_3\big[H_1+H_2\big]\Big[X(z)+H_4Y(z)\Big],\\
+Y(z)&\Big\{1-H_3\big[H_1+H_2\big]H_4\Big\}=H_3\big[H_1+H_2\big]X(z).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;"><b>(2) 传输函数与零极点。</b> 四个分系统为</p>
+
+$$
+H_1(z)=\frac{1}{1+1.2z^{-1}},\quad
+H_2(z)=\frac{z^{-1}}{1+1.2z^{-1}},\quad
+H_3(z)=\frac{1-0.8z^{-1}}{1+z^{-1}},\quad
+H_4(z)=0.4z^{-1}.
+$$
+
+<p style="text-indent:2em;">先合并并联两支</p>
+
+$$
+H_1+H_2=\frac{1+z^{-1}}{1+1.2z^{-1}},
+$$
+
+<p style="text-indent:2em;">再与 $H_3$ 相乘，$1+z^{-1}$ 相消，</p>
+
+$$
+H_3\big[H_1+H_2\big]=\frac{1-0.8z^{-1}}{1+z^{-1}}\cdot\frac{1+z^{-1}}{1+1.2z^{-1}}=\frac{1-0.8z^{-1}}{1+1.2z^{-1}}.
+$$
+
+<p style="text-indent:2em;">环路增益为</p>
+
+$$
+H_3\big[H_1+H_2\big]H_4=\frac{0.4z^{-1}(1-0.8z^{-1})}{1+1.2z^{-1}}.
+$$
+
+<p style="text-indent:2em;">代入闭环公式</p>
+
+$$
+H(z)=\frac{1-0.8z^{-1}}{1+1.2z^{-1}-0.4z^{-1}(1-0.8z^{-1})}
+=\frac{1-0.8z^{-1}}{1+0.8z^{-1}+0.32z^{-2}}.
+$$
+
+<p style="text-indent:2em;">这一步是本题的关键。并联两支的公共极点 $z=-1.2$ 被 $H_3$ 的零点相消，闭环之后极点完全改变，反馈把不稳定的开环环节变成了稳定系统。</p>
+
+<p style="text-indent:2em;">零点取 $1-0.8z^{-1}=0$，解得 $z=0.8$。</p>
+
+<p style="text-indent:2em;">极点由 $z^2+0.8z+0.32=0$ 给出</p>
+
+$$
+z=\frac{-0.8\pm\sqrt{0.64-1.28}}{2}=-0.4\pm\mathrm{j}0.4,\qquad |z|=\sqrt{0.16+0.16}=\sqrt{0.32}\approx0.566&lt;1.
+$$
+
+<p style="text-indent:2em;">系统因果，收敛域为 $|z|&gt;0.566$，包含单位圆，故系统稳定。</p>
+
+<p style="text-indent:2em;">幅频特性的计算值如下，极点位于 $\omega=0.75\pi$ 方向（辐角 $135^\circ$），零点在 $z=0.8$ 处靠近 $\omega=0$。</p>
+
+<table>
+<thead>
+<tr><th>$\omega/\pi$</th><th>$0$</th><th>$0.125$</th><th>$0.250$</th><th>$0.375$</th><th>$0.500$</th><th>$0.625$</th><th>$0.750$</th><th>$0.875$</th><th>$1.000$</th></tr>
+</thead>
+<tbody>
+<tr><td>$|H|$</td><td>$0.094$</td><td>$0.198$</td><td>$0.396$</td><td>$0.700$</td><td>$1.220$</td><td>$2.163$</td><td>$3.336$</td><td>$3.577$</td><td>$3.462$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">曲线从 $\omega=0$ 处的小值单调上升，在 $\omega\approx0.875\pi$ 附近达到峰值约 $3.58$，之后略微下降。峰值出现在极点辐角 $0.75\pi$ 的右侧，这是零点在低频处下拉造成的。整体是带通特性。</p>
+
+<p style="text-indent:2em;">由 $Y(z)(1+0.8z^{-1}+0.32z^{-2})=X(z)(1-0.8z^{-1})$ 还可写出差分方程</p>
+
+$$
+y[n]+0.8y[n-1]+0.32y[n-2]=x[n]-0.8x[n-1].
+$$
+
+<h3 style="text-indent:0;">作业四</h3>
+
+<p style="text-indent:2em;">题给系统由两个加法器、一个延迟单元和两个增益组成。设左侧加法器的输出为 $w[n]$。由图读出三条连接关系。左侧加法器的输入是 $x[n]$ 与 $0.5w[n-1]$；延迟单元的输出是 $w[n-1]$，它同时进入右侧加法器和增益 $-0.5$；右侧加法器的输出即 $y[n]$。</p>
+
+<p style="text-indent:2em;"><b>(1) 差分方程与传输函数。</b> 由连接关系写出</p>
+
+$$
+w[n]=x[n]+0.5w[n-1],\qquad y[n]=w[n-1]-0.5w[n].
+$$
+
+<p style="text-indent:2em;">对两式作 Z 变换</p>
+
+$$
+W(z)=\frac{X(z)}{1-0.5z^{-1}},\qquad
+Y(z)=\big(z^{-1}-0.5\big)W(z)=\frac{z^{-1}-0.5}{1-0.5z^{-1}}X(z),
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H(z)=\frac{z^{-1}-0.5}{1-0.5z^{-1}}.
+$$
+
+<p style="text-indent:2em;">零点取分子 $z^{-1}-0.5=0$，解得 $z=2$。极点取分母 $1-0.5z^{-1}=0$，解得 $z=0.5$。</p>
+
+<p style="text-indent:2em;">差分方程为</p>
+
+$$
+Y(z)\big(1-0.5z^{-1}\big)=X(z)\big(z^{-1}-0.5\big)
+\quad\Longrightarrow\quad
+y[n]=0.5y[n-1]+x[n-1]-0.5x[n].
+$$
+
+<p style="text-indent:2em;">题设系统稳定且因果，极点 $0.5$ 在单位圆内，收敛域取 $|z|&gt;0.5$，两者一致。</p>
+
+<p style="text-indent:2em;"><b>(2) 冲激响应。</b> 分子的 $z^{-1}$ 次数与分母相同，$H(z)$ 是假分式，先作长除法</p>
+
+$$
+H(z)=\frac{z^{-1}-0.5}{1-0.5z^{-1}}=-0.5+\frac{0.75z^{-1}}{1-0.5z^{-1}}.
+$$
+
+<p style="text-indent:2em;">核对，$-0.5(1-0.5z^{-1})=-0.5+0.25z^{-1}$，与原分子相差 $0.75z^{-1}$，余项系数正确。于是</p>
+
+$$
+h[n]=-0.5\delta[n]+0.75(0.5)^{\,n-1}u[n-1].
+$$
+
+<p style="text-indent:2em;">前几项为 $h[0]=-0.5$，$h[1]=0.75$，$h[2]=0.375$，$h[3]=0.1875$。用差分方程逐项递推核对，$h[0]=0.5h[-1]+x[-1]-0.5x[0]=-0.5$；$h[1]=0.5h[0]+x[0]-0.5x[1]=-0.25+1=0.75$；$h[2]=0.5h[1]+x[1]-0.5x[2]=0.375$。三处都相符。</p>
+
+<p style="text-indent:2em;"><b>(3) 频率响应与系统功能。</b> 在单位圆上取值</p>
+
+$$
+H(e^{\mathrm{j}\omega})=\frac{e^{-\mathrm{j}\omega}-0.5}{1-0.5e^{-\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">分子的模为</p>
+
+$$
+\big|e^{-\mathrm{j}\omega}-0.5\big|=\big|e^{-\mathrm{j}\omega}\big(1-0.5e^{\mathrm{j}\omega}\big)\big|=\big|1-0.5e^{\mathrm{j}\omega}\big|=\big|1-0.5e^{-\mathrm{j}\omega}\big|,
+$$
+
+<p style="text-indent:2em;">最后一步用了 $|w|=|w^*|$。分母的模正是 $\big|1-0.5e^{-\mathrm{j}\omega}\big|$，两者相等，因此</p>
+
+$$
+\big|H(e^{\mathrm{j}\omega})\big|=1,\qquad\forall\omega.
+$$
+
+<p style="text-indent:2em;">在 $\omega=0,\pi/8,\dots,\pi$ 九点上算得的值都是 $1$，幅频曲线是一条水平直线。</p>
+
+<p style="text-indent:2em;"><b>结论。</b> 该系统的幅频特性为常数，功能是<b>全通滤波</b>，即在不改变各频率分量幅度的前提下改变相位。零点 $z=2$ 与极点 $z=0.5$ 互为倒数，这是全通滤波器的标志。相位特性</p>
+
+$$
+\angle H(e^{\mathrm{j}\omega})=\angle\big(e^{-\mathrm{j}\omega}-0.5\big)-\angle\big(1-0.5e^{-\mathrm{j}\omega}\big)
+$$
+
+<p style="text-indent:2em;">随频率单调下降，群延迟为正。全通滤波器常用于相位均衡与梳状滤波，也可以用来改变信号相位而保持幅度谱不变。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>Z 变换把 DTFT 的变换核 $e^{\mathrm{j}\omega}$ 推广为复变量 $z=re^{\mathrm{j}\omega}$；代入后 $X(re^{\mathrm{j}\omega})$ 等于 $x[n]r^{-n}$ 的 DTFT，取 $r=1$ 即退化为 DTFT；</li>
+<li>收敛域是使级数收敛的 $z$ 的集合，形状一定是环形区域 $0\le R_{g-}\le|z|\le R_{g+}\le\infty$；</li>
+<li>有限长序列的收敛域接近全平面，右边序列在圆外，左边序列在圆内，双边序列在圆环，圆环可能为空；</li>
+<li>收敛域包含单位圆等价于 DTFT 一致收敛；Z 变换存在不保证 DTFT 存在，反之亦然；</li>
+<li>由差分方程可写出传输函数 $H(z)=P(z)/D(z)$，分子分母的根分别是零点与极点，$z=0$ 处的零点或极点个数由 $N-M$ 的符号决定；</li>
+<li>有 $N$ 个极点、模只有 $R$ 个不同取值时，同一支有理 Z 变换共有 $R+1$ 种可能的收敛域，对应 $R+1$ 支序列；</li>
+<li>逆 Z 变换有三种求法，长除法、部分分式展开加查表、留数法；假分式先作长除法提出多项式部分，多项式部分对应一串冲激；</li>
+<li>八条主要定理中，时移定理是差分方程化为代数方程的桥梁，卷积定理把时域卷积化为 $z$ 域乘法，收敛域可能因零极点相消而扩大；</li>
+<li>LTI 系统因果的充要条件是收敛域为过最外极点的圆外；稳定的充要条件是收敛域包含单位圆；既因果又稳定等价于全部极点在单位圆内；</li>
+<li>零点位置不影响稳定性与因果性，只影响幅频特性。作业四中的零点与极点互为倒数，幅频恒为 $1$，构成全通滤波器。</li>
+</ol>
+
+</div>

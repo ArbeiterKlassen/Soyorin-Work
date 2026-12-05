@@ -7,15 +7,19 @@
       </div>
     </div>
     <% if (typeof prev !== 'undefined') { %>
-    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;padding:0 10px;">
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
       <div><% if (prev) { %><a href="../articles/<%= String(prev.number).padStart(6,'0') %>.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← <%= prev.name %></a><% } %></div>
       <div><% if (next) { %><a href="../articles/<%= String(next.number).padStart(6,'0') %>.html" style="color:var(--text-link);text-decoration:none;font-size:14px;"><%= next.name %> →</a><% } %></div>
     </div>
     <% } %>
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
     <div class="article-container" id="comment-box" style="margin-top:10px;">
       <div class="article-content markdown-body">
         <h2 style="margin:10px 0">评论</h2>
-        <div id="tcomment"></div>
         <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
           <script type="text/javascript">
             (function(d, s) {
@@ -33,7 +37,8 @@
     </div>
   </div>
   <% if (hasToc) { %>
-  <aside id="toc-sidebar" class="toc" style="position:fixed;left:calc(50% + 435px);width:250px;max-height:calc(100vh - 80px);overflow-y:auto;font-size:13px;background:var(--bg-card);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow-card);z-index:40;visibility:hidden;">
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
     <ul id="toc-list">
       <li><a href="#" id="toc-a-on">目录</a></li>
     </ul>
@@ -62,9 +67,15 @@
   headings.forEach(function(h, i){
     var id = 'heading-' + i;
     h.id = id;
-    var level = parseInt(h.tagName.charAt(1));
-    var indent = '   '.repeat(level - 1);
-    tocList.innerHTML += '<li style="padding-left:' + ((level-1)*12) + 'px;"><a href="#' + id + '">' + indent + h.textContent + '</a></li>';
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
   });
 })();
 </script>

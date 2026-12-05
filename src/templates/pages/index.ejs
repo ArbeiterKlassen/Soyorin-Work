@@ -90,7 +90,6 @@
         </div>
       </div>
       <!-- 分类卡片 -->
-      <script type="text/javascript" src="../js/comcode/com_artmenu.js"></script>
       <div class="column-container-wider">
         <ul class="column_box" id="like-box">
           <li class="column-title">
@@ -112,7 +111,7 @@
               { name:'Plaintes', en:'Plaintes quotidiennes', cn:'日常抱怨', img:'cpl.jpg', cate:6, color:'rgba(255, 91, 146, 0.762)', dark:true },
               { name:'不是广告', en:'Produits recommandés', cn:'推荐Something', img:'pro.jpg', cate:7, color:'rgba(255, 91, 146, 0.762)' },
               { name:'Techお宅', en:'Liés à la technologie', cn:'技术相关', img:'tech.jpg', cate:8, color:'rgba(255, 91, 146, 0.762)' },
-              { name:'Andere', en:'Andere Typen', cn:'其他', img:'oth.jpg', cate:9, color:'rgba(255, 91, 146, 0.762)', dark:true }
+              { name:'Andere', en:'Andere Typen', cn:'其他', img:'oth.jpg', cate:10, color:'rgba(255, 91, 146, 0.762)', dark:true }
             ]; %>
             <% for (var i = 0; i < cats.length; i++) { var c = cats[i]; %>
             <div class="col-1-of-3">
@@ -188,7 +187,9 @@
         <div id="chooser-container">
           <script>
             var page = 1;
-            if(getParams("page") != null){page = parseInt(getParams("page"))};
+            if(getParams("page") != null){page = parseInt(getParams("page"), 10)};
+            if(isNaN(page) || page < 1) page = 1;
+            if(page > pages) page = pages;
             print_page(page);
             function page_chooser(){
               var h = '<div class=\"pagination\">';

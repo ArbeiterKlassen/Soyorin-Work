@@ -1,0 +1,321 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（一）：绪论与四种变换辨析</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第一章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>了解数字信号处理（DSP）的定义、应用与课程在信号处理体系中的位置；</li>
+<li>快速复习<b>信号与系统</b>的基本概念（信号分类、系统性质、卷积）；</li>
+<li>厘清 <b>ZT、DTFT、DFT、FFT</b> 四个概念的定义、适用对象与<b>相互关系</b>；</li>
+<li>为后续"离散时间信号与系统"学习打好基础。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">数字信号处理概述</div>
+
+<h2 style="text-indent:0;">什么是数字信号处理</h2>
+
+<p style="text-indent:2em;">信号携带信息；<b>信号处理</b>就是分析、提取和调整信号中的有用信息，处理方法取决于信号自身的类型与所携带信息的本质。</p>
+
+$$
+\boxed{\ \text{数字信号处理（DSP）} = \text{对输入的数字信号进行处理，获得应用所期望的输出}\ }
+$$
+
+<h3 style="text-indent:0;">应用领域</h3>
+
+<p style="text-indent:2em;">噪声、语音、音乐、图像、视频、生物医学、雷达、地球物理/地震、通信、卫星导航等。</p>
+
+<h3 style="text-indent:0;">典型链路：音频处理</h3>
+
+$$
+\text{麦克风(模拟)}
+    \xrightarrow{\ \text{ADC}\ }
+    \text{数字信号处理器}
+    \xrightarrow{\ \text{DAC}\ }
+    \text{扬声器(模拟)}
+$$
+
+<h2 style="text-indent:0;">信号的类型</h2>
+
+<table>
+<thead>
+<tr><th><b>信号类别</b></th><th><b>时域</b></th><th><b>幅度</b></th></tr>
+</thead>
+<tbody>
+<tr><td>模拟信号 / 连续时间信号</td><td>连续</td><td>连续</td></tr>
+<tr><td>离散时间信号</td><td>离散</td><td>连续</td></tr>
+<tr><td>数字信号</td><td>离散</td><td>离散</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">由模拟信号到数字信号：先<b>采样</b>（时间离散化），再<b>量化</b>（幅度离散化）：</p>
+
+$$
+\boxed{y[n] = Q\big(y_a(nT_s)\big)}
+$$
+
+<p style="text-indent:2em;">据此可分为四种类型：模拟信号、离散时间信号（抽样数据信号）、数字信号、量化矩形窗信号。</p>
+
+<h2 style="text-indent:0;">信号处理的基本运算</h2>
+
+<ul>
+<li><b>基本时域运算</b>：尺度缩放、延迟/超前、相加、相乘、积分/微分；</li>
+<li><b>更复杂的运算</b>（由基本运算组合实现）：产生复值信号、调制/解调、变换/滤波、检测/识别。</li>
+</ul>
+
+<h2 style="text-indent:0;">DSP 在信号处理体系中的位置</h2>
+
+<table>
+<thead>
+<tr><th><b>课程层次</b></th><th><b>主要内容</b></th></tr>
+</thead>
+<tbody>
+<tr><td>《信号与系统》（连续）</td><td>CTFT、拉普拉斯变换、傅里叶级数、模拟滤波器</td></tr>
+<tr><td>《数字信号处理》（离散）</td><td>DTFT、采样、Z 变换、DFT/FFT、滤波器设计/实现、LTI</td></tr>
+<tr><td>《现代信号处理》</td><td>STFT、小波、随机信号、自适应滤波器</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">因此本课程的主线是：在离散域建立信号与系统的分析方法，并掌握其高效实现（DFT/FFT）与滤波器设计。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">信号与系统复习</div>
+
+<h2 style="text-indent:0;">信号的分类与基本运算</h2>
+
+<h3 style="text-indent:0;">信号分类</h3>
+
+<ul>
+<li><b>连续时间信号</b> $x(t)$ 与<b>离散时间信号</b>（序列）$x[n]$；</li>
+<li><b>周期信号</b>：满足 $x[n]=x[n+N]$ 的最小正整数 $N$ 为周期；</li>
+<li><b>能量信号 / 功率信号</b>：
+    
+
+$$
+E = \sum_{n=-\infty}^{\infty}|x[n]|^2,\qquad P = \lim_{N\to\infty}\frac{1}{2N+1}\sum_{n=-N}^{N}|x[n]|^2
+$$</li>
+</ul>
+
+<h3 style="text-indent:0;">基本运算</h3>
+
+<p style="text-indent:2em;">加、乘、移位 $x[n-n_0]$、反褶 $x[-n]$、时间/幅度缩放。</p>
+
+<h2 style="text-indent:0;">系统的性质</h2>
+
+<p style="text-indent:2em;">一个离散时间系统把输入序列映射为输出序列。判断其性质：</p>
+
+<ul>
+<li><b>线性</b>：$T\{a_1x_1+a_2x_2\}=a_1T\{x_1\}+a_2T\{x_2\}$（叠加 + 比例）；</li>
+<li><b>时不变</b>：输入延迟 $n_0$，输出同样延迟 $n_0$；</li>
+<li><b>因果性</b>：输出只依赖当前与过去输入，$y[n]$ 不含 $x[n+1]$；</li>
+<li><b>稳定性</b>：有界输入 $\Rightarrow$ 有界输出（BIBO）；</li>
+<li><b>记忆性 / 可逆性</b>：。</li>
+</ul>
+
+<h2 style="text-indent:0;">线性时不变（LTI）系统与卷积</h2>
+
+<h3 style="text-indent:0;">单位冲激响应与卷积和（离散）</h3>
+
+$$
+y[n] = \sum_{k=-\infty}^{\infty}x[k]\,h[n-k] = x[n]\ast h[n]
+$$
+
+<h3 style="text-indent:0;">卷积积分（连续）</h3>
+
+$$
+y(t) = \int_{-\infty}^{\infty}x(\tau)\,h(t-\tau)\,\mathrm{d}\tau
+$$
+
+<h3 style="text-indent:0;">LTI 系统的性质</h3>
+
+<p style="text-indent:2em;">由 $h[n]$ 决定：因果 $\Rightarrow h[n]=0\ (n&lt;0)$；稳定 $\Rightarrow \sum|h[n]|&lt;\infty$。</p>
+
+<h2 style="text-indent:0;">连续时间傅里叶变换与变换域概述</h2>
+
+$$
+X(\mathrm{j}\omega) = \int_{-\infty}^{\infty}x(t)\,e^{-\mathrm{j}\omega t}\,\mathrm{d} t
+$$
+
+<p style="text-indent:2em;">连续系统的拉普拉斯变换是傅里叶变换在复平面上的推广；对应到离散域，便是 Z 变换。本章重点区分离散域的四类变换。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">ZT、DTFT、DFT、FFT 的概念与关系</div>
+
+<p style="text-indent:2em;">这四者常被混淆。它们的关系是：<b>ZT 最一般，DTFT 是 ZT 在单位圆上的取值，DFT 是对 DTFT/时域作周期化后的频域采样，FFT 只是计算 DFT 的快速算法</b>。</p>
+
+<h2 style="text-indent:0;">Z 变换（ZT）</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+$$
+\boxed{X(z) = \mathcal{Z}\{x[n]\} = \sum_{n=-\infty}^{\infty}x[n]\,z^{-n}}
+$$
+
+<p style="text-indent:2em;">其中 $z$ 为复变量。ZT 是离散时间序列对应<b>拉普拉斯变换的推广</b>，是复平面 $z$ 上的函数。</p>
+
+<h3 style="text-indent:0;">收敛域（ROC）</h3>
+
+<p style="text-indent:2em;">使级数绝对收敛的 $z$ 的集合。ROC 是复平面上的环域：</p>
+
+$$
+\text{ROC}:\ R_- &lt; |z| &lt; R_+
+$$
+
+<p style="text-indent:2em;">同一表达式 $X(z)$ 可对应不同序列，由 ROC 唯一确定。</p>
+
+<h3 style="text-indent:0;">零极点</h3>
+
+<p style="text-indent:2em;">$X(z) = N(z)/D(z)$，$D(z)=0$ 为极点，$N(z)=0$ 为零点，二者刻画系统特性。</p>
+
+<h3 style="text-indent:0;">与拉普拉斯的关系</h3>
+
+<p style="text-indent:2em;">离散序列 $x[n]$ 是连续信号 $x(t)$ 采样的结果，ZT 对应连续拉普拉斯通过 $z=e^{sT}$ 映射到 $z$ 平面。</p>
+
+<h2 style="text-indent:0;">离散时间傅里叶变换（DTFT）</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+$$
+\boxed{X(e^{\mathrm{j}\omega}) = \sum_{n=-\infty}^{\infty}x[n]\,e^{-\mathrm{j}\omega n}}
+$$
+
+<p style="text-indent:2em;">它度量序列在<b>连续频率</b> $\omega$ 上的频谱，$\omega\in(-\pi,\pi]$ 为主周期。</p>
+
+<h3 style="text-indent:0;">与 Z 变换的关系</h3>
+
+<p style="text-indent:2em;">DTFT 就是 ZT 在<b>单位圆</b> $|z|=1$（即 $z=e^{\mathrm{j}\omega}$）上的取值：</p>
+
+$$
+X(e^{\mathrm{j}\omega}) = X(z)\big|_{z=e^{\mathrm{j}\omega}}
+$$
+
+<p style="text-indent:2em;">前提：单位圆位于收敛域内（即序列绝对可和）。</p>
+
+<h3 style="text-indent:0;">性质</h3>
+
+<p style="text-indent:2em;">周期性 $X(e^{\mathrm{j}(\omega+2\pi)})=X(e^{\mathrm{j}\omega})$、线性、时移、频移、卷积（时域卷积 $\leftrightarrow$ 频域相乘）、帕塞瓦尔定理。</p>
+
+<h2 style="text-indent:0;">离散傅里叶变换（DFT）</h2>
+
+<h3 style="text-indent:0;">针对有限长序列</h3>
+
+<p style="text-indent:2em;">对长度为 $N$ 的有限长序列 $x[n]$，DFT 为：</p>
+
+$$
+\boxed{X[k] = \sum_{n=0}^{N-1}x[n]\,W_N^{nk},\quad W_N = e^{-\mathrm{j}\frac{2\pi}{N}},\quad k=0,1,\dots,N-1}
+$$
+
+<p style="text-indent:2em;">频域也离散化为 $N$ 个点。</p>
+
+<h3 style="text-indent:0;">与 DTFT/ZT 的关系</h3>
+
+<ul>
+<li>把有限长序列看作某一周期序列的<b>主值序列</b>，则其周期延拓对应的<b>离散傅里叶级数（DFS）</b>的系数即为其 DFT；</li>
+<li>等价地，DFT 是 DTFT 在 $[0,2\pi)$ 上的<b>等间隔采样</b>：$X[k]=X(e^{\mathrm{j}\omega})\big|_{\omega=\frac{2\pi}{N}k}$；</li>
+<li>因此时域$\times$矩形窗（有限长）+ 频域采样，会产生<b>时域周期化</b>与<b>频域“栅栏效应”</b>。</li>
+</ul>
+
+<h3 style="text-indent:0;">循环卷积</h3>
+
+<p style="text-indent:2em;">DFT 把<b>时域循环卷积</b>对应为<b>频域相乘</b>；要计算线性卷积可用<b>补零</b>使循环卷积退化为线性卷积。</p>
+
+<h2 style="text-indent:0;">快速傅里叶变换（FFT）</h2>
+
+<h3 style="text-indent:0;">FFT 不是一种新变换</h3>
+
+<p style="text-indent:2em;">FFT 仅是一种<b>高效计算 DFT 的算法</b>（按时间抽取 DIT / 按频率抽取 DIF），利用 $W_N$ 的周期性与对称性，把运算量从 $O(N^2)$ 降到 $O(N\log_2 N)$：</p>
+
+$$
+\boxed{N^2 \ \longrightarrow\ \frac{N}{2}\log_2 N}
+$$
+
+<h3 style="text-indent:0;">注意</h3>
+
+<p style="text-indent:2em;">FFT 输出的数学结果与直接 DFT 完全相同，只是更快；所以 DFT 与 FFT 是"定义"与"算法"的关系。</p>
+
+<h2 style="text-indent:0;">四者关系的数学推导</h2>
+
+<h3 style="text-indent:0;">ZT 与 DTFT：单位圆取值</h3>
+
+<p style="text-indent:2em;">ZT 定义为 $X(z)=\sum_{n}x[n]z^{-n}$。令 $z=e^{\mathrm{j}\omega}$（单位圆）即得 DTFT：</p>
+
+$$
+\boxed{X(e^{\mathrm{j}\omega}) = X(z)\big|_{z=e^{\mathrm{j}\omega}}}
+$$
+
+<p style="text-indent:2em;">成立条件是<b>收敛域包含单位圆</b>（序列绝对可和）。若 ROC 不含单位圆（如增长序列），则 DTFT 不存在。</p>
+
+<h3 style="text-indent:0;">DTFT 与 DFT：频域采样</h3>
+
+<p style="text-indent:2em;">对 DTFT 在 $[0,2\pi)$ 上以间隔 $\Delta\omega=2\pi/N$ 等间隔采样：</p>
+
+$$
+X[k] = X(e^{\mathrm{j}\omega})\Big|_{\omega=\frac{2\pi}{N}k}
+    = \sum_{n=-\infty}^{\infty} x[n]\,e^{-\mathrm{j}\frac{2\pi}{N}kn}
+$$
+
+<p style="text-indent:2em;">若 $x[n]$ 为长度 $N$ 的有限长序列，求和退化为 $n=0,1,\dots,N-1$，即得 DFT 定义：</p>
+
+$$
+X[k] = \sum_{n=0}^{N-1}x[n]\,W_N^{nk},\quad W_N=e^{-\mathrm{j} 2\pi/N}
+$$
+
+<p style="text-indent:2em;">因此 <b>DFT 是 DTFT 的 $N$ 点频域采样</b>。</p>
+
+<h3 style="text-indent:0;">对偶关系：时域与频域</h3>
+
+$$
+\boxed{\text{时域离散} \leftrightarrow \text{频域周期},\qquad
+    \text{时域周期} \leftrightarrow \text{频域离散}}
+$$
+
+<ul>
+<li>时域离散化（采样）$\Rightarrow$ 频域周期化（周期 $2\pi$）；</li>
+<li>频域离散化（DFT 采样）$\Leftrightarrow$ 时域周期化（周期 $N$）。</li>
+</ul>
+
+<p style="text-indent:2em;">这解释了 DFT 的<b>隐含周期性</b>：DFT 把有限长序列视为周期 $N$ 序列的主值序列。</p>
+
+<h3 style="text-indent:0;">性质与适用条件对照</h3>
+
+<table>
+<thead>
+<tr><th><b>变换</b></th><th><b>时域对象</b></th><th><b>频域形式</b></th><th><b>条件</b></th></tr>
+</thead>
+<tbody>
+<tr><td>ZT</td><td>任意序列</td><td>复平面 $z$ 的函数</td><td>由 ROC 唯一确定序列</td></tr>
+<tr><td>DTFT</td><td>可无限长、非周期</td><td>连续、周期 $2\pi$</td><td>序列绝对可和</td></tr>
+<tr><td>DFT</td><td>有限长 $N$ 点</td><td>离散 $N$ 点（隐含周期）</td><td>有限长序列</td></tr>
+<tr><td>FFT</td><td>同 DFT</td><td>同 DFT</td><td>仅为计算算法</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">四者关系总结</h2>
+
+<table>
+<thead>
+<tr><th><b>变换</b></th><th><b>针对信号</b></th><th><b>定义的公式/取值</b></th><th><b>与 ZT 的关系</b></th></tr>
+</thead>
+<tbody>
+<tr><td>ZT</td><td>任意序列</td><td>$X(z)=\sum x[n]z^{-n}$，复平面环域</td><td>最一般</td></tr>
+<tr><td>DTFT</td><td>绝对可和序列</td><td>$X(e^{\mathrm{j}\omega})=X(z)|_{z=e^{\mathrm{j}\omega}}$</td><td>单位圆取值</td></tr>
+<tr><td>DFT</td><td>有限长 $N$ 点</td><td>$X[k]=\sum x[n]W_N^{nk}$</td><td>DTFT 频域采样 + 时域周期化</td></tr>
+<tr><td>FFT</td><td>有限长 $N$ 点</td><td>算法</td><td>计算 DFT 的快速算法</td></tr>
+</tbody>
+</table>
+
+$$
+\boxed{\ \text{ZT}\ \xrightarrow{\ |z|=1 }\ \text{DTFT}\ \xrightarrow{\ \text{频域采样}N\text{点} }\ \text{DFT}\ \xrightarrow{\ \text{快速算法} }\ \text{FFT}\ }
+$$
+
+<h2 style="text-indent:0;">课堂记录补充</h2>
+
+<ul>
+<li>DTFT 的频谱是<b>连续周期</b>的（周期 $2\pi$）；DFT 的频谱是<b>离散</b>的（$N$ 点）；</li>
+<li>ZT 收敛域决定哪个序列；DTFT 需单位圆在 ROC 内；</li>
+<li>线性卷积用 DFT 算要补零到 $\ge N+M-1$；</li>
+<li>FFT 只是算法，不是新变换。</li>
+</ul>
+
+</div>

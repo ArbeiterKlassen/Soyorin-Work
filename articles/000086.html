@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="载波同步（导频法/平方环/科斯塔斯环）、码元同步、巴克码群同步假同步与漏同步概率分析">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（十三）：同步原理">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（十三）：同步原理</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（十三）：同步原理</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第十三章</p>
+
+<h2 style="text-indent:0;">同步的分类与作用</h2>
+
+<p style="text-indent:2em;">同步为接收端的相干解调、抽样判决和帧定位提供时间基准，也是全网站点时钟统一的依据。四类同步的分工见下表。</p>
+
+<table>
+<thead>
+<tr><th>类型</th><th>作用与要求</th></tr>
+</thead>
+<tbody>
+<tr><td>载波同步</td><td>产生与接收载波同频同相的本地载波，供相干解调使用。</td></tr>
+<tr><td>码元同步（位同步）</td><td>产生重复频率等于码元速率、相位对准最佳抽样时刻的定时脉冲。</td></tr>
+<tr><td>群同步（帧同步）</td><td>在连续码元流中识别帧、组的起止位置。</td></tr>
+<tr><td>网同步</td><td>使通信网中各站点时钟保持同一频率或同一时间基准。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">获取同步的方法分两类。外同步法在发送端专门发送导频或同步头，接收端把它们分离出来作基准，实现直接、捕获快，但占用额外的发送功率和频带；自同步法从接收信号本身提取同步信息，不占额外功率，但需要非线性变换或闭环跟踪，电路与算法更复杂，还伴随相位模糊、假同步等问题。</p>
+
+<p style="text-indent:2em;">衡量一种同步方案用四项指标：效率（少消耗发送功率）、精度（相位误差 $\Delta\varphi$ 小）、同步建立时间 $t_s$（开机或失步到重新同步所需的时间）、同步保持时间 $t_c$（基准消失后仍能维持同步的时间）。四项互相牵制：窄带滤波器或窄环路带宽能提高精度、延长保持时间，却同时延长建立时间。</p>
+
+<h2 style="text-indent:0;">载波同步</h2>
+
+<p style="text-indent:2em;">载波同步的任务是给出本地载波 $c(t)=\cos(\omega_ct+\varphi)$，使 $\varphi$ 尽量接近接收载波的初相 $\theta$。方法分为插入导频法与直接法两类。</p>
+
+<h3 style="text-indent:0;">插入导频法</h3>
+
+<p style="text-indent:2em;">发送端在已调信号频谱的空隙处插入一个不含信息的单频正弦，称为导频。导频随信号一起传输，接收端用中心频率等于导频频率的窄带滤波器或锁相环把它取出，再整形、移相，得到相干载波。</p>
+
+<p style="text-indent:2em;">导频要插在信号频谱的零点附近并与信号分量正交，既避免导频被信息边带淹没，也避免它在解调后产生直流偏置。残余边带信号在载频处有陷波，就把导频插在陷波中心；单边带信号则把导频插在边带外侧。</p>
+
+<p style="text-indent:2em;">导频的代价可以直接算出。设导频功率占总发送功率的比例为 $\alpha$，用于信息的功率降为 $1-\alpha$，信噪比损失为</p>
+
+$$
+\Delta\mathrm{SNR}=10\lg\frac{1}{1-\alpha}.
+$$
+
+<p style="text-indent:2em;">$\alpha=0.1$ 时为 $0.46$ dB，$\alpha=0.2$ 时为 $0.97$ dB。导频越弱越省功率，提取用的滤波器 Q 值就必须越高，建立时间</p>
+
+$$
+t_s\approx\frac{Q}{f_0}
+$$
+
+<p style="text-indent:2em;">随之变长：$f_0=1$ kHz、$Q=200$ 时 $t_s\approx0.2$ s。</p>
+
+<h3 style="text-indent:0;">平方变换法与平方环法</h3>
+
+<p style="text-indent:2em;">DSB、2PSK 是抑制载波的信号，频谱中不含 $\omega_c$ 的离散分量，直接滤波取不出载波。把接收信号平方即可造出二倍频分量：</p>
+
+$$
+s_m^2(t)=m^2(t)\cos^2\omega_ct=\frac12m^2(t)+\frac12m^2(t)\cos2\omega_ct .
+$$
+
+<p style="text-indent:2em;">当 $m(t)=\pm1$ 时 $m^2(t)=1$，上式成为 $\tfrac12+\tfrac12\cos(2\omega_ct+2\theta)$，含一条纯净的 $2\omega_c$ 谱线。窄带滤波取出它，再二分频得到</p>
+
+$$
+2\omega_c\longrightarrow\omega_c .
+$$
+
+<p style="text-indent:2em;">二分频器的初始状态不能由接收信号唯一确定，输出可能取</p>
+
+$$
+v_c(t)=\cos(\omega_ct+\theta)
+  \quad\text{或}\quad
+  v_c(t)=\cos(\omega_ct+\theta+\pi),
+$$
+
+<p style="text-indent:2em;">两种情形只差一个负号，这就是 $180^\circ$ 相位模糊。用它解调 2PSK 会使整串比特倒相；改用 2DPSK 或差分编码后，倒相只造成一个可恢复的差错。</p>
+
+<p style="text-indent:2em;">把窄带滤波器换成锁相环，就是平方环：平方器造出 $2\omega_c$，环路跟踪它，VCO 输出再二分频。平方是非线性运算，噪声被“平方”后信噪比下降。设输入信噪比（以环路带宽 $B_L$ 计）为$\rho_L=P_r/(n_0B_L)$，则二倍频处的等效信噪比为</p>
+
+$$
+\rho_2=\frac{\rho_L}{1+2\rho_L}.
+$$
+
+<p style="text-indent:2em;">$\rho_L=100$（20 dB）时 $\rho_2\approx0.50$，即 3 dB 损失；$\rho_L=10$ 时降到 $0.476$，损失 3.2 dB；$\rho_L=1$ 时只剩 $1/3$，损失 4.8 dB。信噪比越低，平方损失越重。</p>
+
+<h3 style="text-indent:0;">Costas 环（同相正交环）</h3>
+
+<p style="text-indent:2em;">Costas 环不用倍频器，直接在载频上做两个正交支路的鉴相。设接收信号与 VCO 两路输出为</p>
+
+$$
+s(t)=m(t)\cos(\omega_ct+\theta),\qquad v_a=\cos(\omega_ct+\varphi),\quad v_b=\sin(\omega_ct+\varphi).
+$$
+
+<p style="text-indent:2em;">两路相乘并低通，滤掉 $2\omega_c$ 项后得</p>
+
+$$
+v_e=\frac12m(t)\cos(\varphi-\theta),\qquad v_f=\frac12m(t)\sin(\varphi-\theta).
+$$
+
+<p style="text-indent:2em;">把 $v_e$、$v_f$ 相乘，用低通取出 $m^2(t)$ 的直流分量（归一化为 1），得到鉴相控制电压</p>
+
+$$
+\boxed{v_g=K_d\sin2(\varphi-\theta)}.
+$$
+
+<p style="text-indent:2em;">环路滤波后驱动 VCO，稳态时 $\varphi\to\theta$；此时 $v_e=\tfrac12m(t)$ 就是解调输出，不必另设解调器。鉴相特性以 $2(\varphi-\theta)$ 为自变量，稳定点在 $\varphi-\theta=k\pi$，因此 Costas 环同样存在 $180^\circ$ 模糊。</p>
+
+<p style="text-indent:2em;">与平方环相比，Costas 环工作在 $\omega_c$ 而不是 $2\omega_c$，省掉了倍频器及其谐波泄漏；代价是两条支路必须幅度、相位严格匹配，否则 $v_e$、$v_f$ 的增益不平衡会在鉴相特性中引入直流偏置，造成固定相位误差。</p>
+
+<h3 style="text-indent:0;">再调制器与 MPSK 载波恢复</h3>
+
+<p style="text-indent:2em;">再调制器（判决反馈环）先用本地载波作初步解调，得到 $v_d=\tfrac12m(t)\cos\Delta\varphi$，判决出 $\hat m(t)=\pm1$，再用 $\hat m(t)$ 去调制一个正交的本地振荡，把未调载波恢复出来送进环路。因为 $\hat m^2(t)=1$ 是确定的，控制电压中不再含 $m^2(t)$ 的随机起伏，也就没有平方损失；代价是多了一次判决，低信噪比下判决错误会反过来污染环路。</p>
+
+<p style="text-indent:2em;">MPSK 的载波恢复有两条推广路线。M 方环法把接收信号作 M 次幂，$\cos^M(\omega_ct+\theta)$ 中的相位调制被消去、只留下 $M\omega_c$ 分量，再 M 分频。例如 QPSK（$M=4$）的鉴相特性为</p>
+
+$$
+v_d=K_d\sin4\Delta\theta ,
+$$
+
+<p style="text-indent:2em;">稳定点间隔 $\pi/2$，共有 4 个，需用差分编码消除四重模糊。另一条路线把 Costas 环推广为多相鉴相，用多支路或对 $v_e$、$v_f$ 作非线性组合，得到 $\sin M\Delta\theta$ 型特性。</p>
+
+<h3 style="text-indent:0;">载波同步的性能与相位误差</h3>
+
+<p style="text-indent:2em;">设恢复载波与发送载波相差 $\Delta\varphi=\varphi-\theta$。DSB 相干解调输出</p>
+
+$$
+\boxed{m_o(t)=\frac12m(t)\cos\Delta\varphi},
+$$
+
+<p style="text-indent:2em;">信号幅度乘 $\cos\Delta\varphi$，功率损失 $\cos^2\Delta\varphi$。相位误差有三项来源：环路热噪声引起的随机抖动、VCO 相位噪声、鉴相器失衡带来的固定偏差。二阶环对频率阶跃无稳态相差，随机抖动方差的量级为</p>
+
+$$
+\sigma_\varphi^2\approx\frac{1}{2\rho_L}
+  =\frac{n_0B_L}{2P_r},
+$$
+
+<p style="text-indent:2em;">即 $\sigma_\varphi\approx1/\sqrt{2\rho_L}$ rad。$\rho_L=100$（20 dB）时$\sigma_\varphi\approx0.07$ rad $\approx4^\circ$；$\rho_L=400$（26 dB）时约 $1.3^\circ$。工程上载波相位误差通常控制在 $1^\circ$–$5^\circ$。</p>
+
+<p style="text-indent:2em;">2PSK 的误码率随相位误差变为</p>
+
+$$
+\boxed{P_e=\frac12\operatorname{erfc}\left(\sqrt{\frac{E}{n_0}}\cos\Delta\varphi\right)},
+$$
+
+<p style="text-indent:2em;">等效于把 $E/n_0$ 打了 $\cos^2\Delta\varphi$ 的折扣。下表给出折算值：小相位误差并不致命，$30^\circ$ 以内只损失约 1 dB。</p>
+
+<table>
+<thead>
+<tr><th>$\Delta\varphi$</th><th>$\cos\Delta\varphi$</th><th>功率损失</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>$0^\circ$</td><td>1.000</td><td>0 dB</td><td>理想情形</td></tr>
+<tr><td>$10^\circ$</td><td>0.985</td><td>0.13 dB</td><td>一般系统可接受</td></tr>
+<tr><td>$20^\circ$</td><td>0.940</td><td>0.54 dB</td><td>需要较好的环路</td></tr>
+<tr><td>$30^\circ$</td><td>0.866</td><td>1.25 dB</td><td>$P_e=10^{-6}$ 时多花 1.25 dB</td></tr>
+<tr><td>$45^\circ$</td><td>0.707</td><td>3.01 dB</td><td>已不可接受</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">以 $P_e=10^{-6}$ 为例：无相位误差时需 $E/n_0\approx11.3$（10.5 dB），$\Delta\varphi=30^\circ$ 时需 $11.3/0.75\approx15.1$（11.8 dB），正好多 1.25 dB。$\Delta\varphi\to180^\circ$ 时 $\cos\Delta\varphi\to-1$，判决全部翻转，这正是必须采用差分编码的原因。</p>
+
+<p style="text-indent:2em;">保持时间由收发本振的相对频差决定。允许相位漂移 $\Delta\varphi_{\max}$ 时，</p>
+
+$$
+t_c=\frac{\Delta\varphi_{\max}}{2\pi\Delta f}.
+$$
+
+<p style="text-indent:2em;">$\Delta f=0.01$ Hz、$\Delta\varphi_{\max}=10^\circ$（0.175 rad）时 $t_c\approx2.8$ s；$\Delta f=1$ Hz 时只剩 28 ms。</p>
+
+<h2 style="text-indent:0;">码元同步（位同步）</h2>
+
+<h3 style="text-indent:0;">对位同步的两项要求</h3>
+
+<p style="text-indent:2em;">位同步产生定时脉冲序列，它必须同时满足两条：</p>
+
+<ol>
+<li>重复频率等于接收码元速率 $R_B=1/T_B$，包括收发两端晶振的长期一致性；</li>
+<li>相位对准眼图张开最大的最佳抽样时刻，稳态相位误差远小于 $T_B$。</li>
+</ol>
+
+<p style="text-indent:2em;">第二条是位同步区别于载波同步的地方：载波相位误差表现为幅度损失，位定时误差则同时造成幅度损失与码间串扰。</p>
+
+<h3 style="text-indent:0;">外同步法（插入导频法）</h3>
+
+<p style="text-indent:2em;">频域插入：发送端在基带信号频谱的零点处插入频率为 $f_B=1/T_B$ 或 $f_B/2$ 的导频。双极性不归零码的功率谱在 $1/T_B$ 处有零点，可直接插 $f_B$；某些相关编码后的谱在$1/(2T_B)$ 处有零点，则插 $1/(2T_B)$，接收端取出后倍频得到 $f_B$。接收端用窄带滤波器分离导频，再整形为定时脉冲。</p>
+
+<p style="text-indent:2em;">时域插入：在每帧或每群中留出固定位置放“同步头”，接收端在同步头期间校准本地定时，其余时间靠本地振荡器维持。每帧都带同步头称连续插入，隔若干帧插入一次称断续插入。</p>
+
+<p style="text-indent:2em;">外同步设备简单、捕获快，但占用频带与发送功率，代价与载波导频同量级（$\alpha=0.1$ 时约 0.46 dB）。</p>
+
+<h3 style="text-indent:0;">开环自同步法</h3>
+
+<p style="text-indent:2em;">延迟相乘法把接收波形与其延迟 $\tau$ 的副本相乘。乘积在码元跳变处出现宽度为 $\tau$ 的脉冲，脉冲串的重复频率正是 $f_B$，其基波幅度正比于</p>
+
+$$
+A_1\propto\sin(\pi f_B\tau)=\sin\frac{\pi\tau}{T_B}.
+$$
+
+<p style="text-indent:2em;">$\tau=T_B/2$ 时 $\sin(\pi/2)=1$，码元速率分量最强；$\tau$ 太小则脉冲窄、能量小，$\tau$ 接近 $T_B$ 则相邻跳变的脉冲重叠、分量反而下降。</p>
+
+<p style="text-indent:2em;">微分整流法先微分，把电平跳变变成正负尖脉冲，再整流成单极性窄脉冲，其频谱含 $f_B$ 分量，最后经窄带滤波或锁相环提取。两种方法都属开环，结构简单、无稳定性问题，但定时精度受脉宽与滤波器 Q 值限制，抖动约为码元周期的百分之几。</p>
+
+<h3 style="text-indent:0;">闭环自同步法与数字锁相环</h3>
+
+<p style="text-indent:2em;">超前—滞后门同步器在本地定时两侧各取一个抽样点（超前 $\delta$、滞后 $\delta$），比较两侧能量：超前点能量大说明本地定时偏早，环路把相位往后推；反之往前推。稳态时两点能量相等，定时落在眼图中心。这个“早晚门”就是位同步的鉴相器。</p>
+
+<p style="text-indent:2em;">数字锁相环（DPLL）把上述过程离散化：鉴相器比较输入跳变与本地时钟的先后，输出“加脉冲/扣脉冲”指令；可逆计数器作环路滤波；分频器作数控振荡器。设每码元有 $M$ 个时钟相位，相位量化台阶为 $T_B/M$，稳态相位误差不超过半个台阶：</p>
+
+$$
+|\Delta t|\le\frac{T_B}{2M}.
+$$
+
+<p style="text-indent:2em;">$M=32$ 时 $|\Delta t|\le1.6\%\,T_B$；$M=64$ 时降到 $0.8\%\,T_B$。抖动有三个来源：量化台阶造成的固有抖动（幅度 $T_B/M$）、噪声引起的随机抖动（随输入信噪比下降而增大）、码型引起的图案抖动（连“0”连“1”过长时跳变稀疏，鉴相信息减弱）。工程上 DPLL 的峰峰抖动典型为 $1\%$–$5\%\,T_B$。</p>
+
+<p style="text-indent:2em;">闭环法的共同弱点是依赖码元跳变。若码流长时间没有跳变，鉴相器没有输入，环路只能靠自身保持。解决办法是对传输码型作变换，例如改用 HDB3 码或加扰，保证足够的跳变密度。</p>
+
+<h3 style="text-indent:0;">位同步误差对误码率的影响</h3>
+
+<p style="text-indent:2em;">设抽样定时偏移 $\Delta$，匹配积分器的有效积分区间由 $T_B$ 缩短为 $T_B-2\Delta$（两端各损失 $\Delta$），有用积分能量按</p>
+
+$$
+E'=E\left(1-\frac{2\Delta}{T_B}\right)
+$$
+
+<p style="text-indent:2em;">下降，2PSK 最佳接收的误码率变为</p>
+
+$$
+P_e=\frac12\operatorname{erfc}\left(\sqrt{\frac{E}{n_0}
+  \left(1-\frac{2\Delta}{T_B}\right)}\right).
+$$
+
+<p style="text-indent:2em;">折算成信噪比损失：$\Delta/T_B=2\%$ 时 0.18 dB，$5\%$ 时 0.46 dB，$10\%$ 时 0.97 dB，$20\%$ 时 2.2 dB。误差超过 $20\%\,T_B$ 后，相邻码元的拖尾进入积分区间，码间串扰成为主要损伤，误码率上升远快于上式。</p>
+
+<h2 style="text-indent:0;">群同步（帧同步）</h2>
+
+<p style="text-indent:2em;">群同步在连续码元流中找出每一帧（群）的起始位置，为分接、去交织、帧内寻址提供边界。它与位同步的分工是：位同步确定“第几个码元”，群同步确定“第几帧的第几个码元”。</p>
+
+<h3 style="text-indent:0;">同步状态与搜索策略</h3>
+
+<p style="text-indent:2em;">群同步系统有两个状态。捕获态（搜索态）逐位比对，寻找与同步码相符的位置，此时主要风险是假同步——信息码中偶然出现与同步码相同的图案，被误判为帧头。保持态（锁定态）已确认帧头，此后主要风险是漏同步——同步码被误码破坏而被判为“不是同步码”，导致失步。</p>
+
+<p style="text-indent:2em;">对应两种保护手段：捕获态用“连续 $\beta$ 帧确认”抬高判决门限，保持态用“连续 $\beta$ 帧丢失才判失步”降低误判，并在帧内留保护间隔，避免信息码与同步码拼接形成伪峰。</p>
+
+<h3 style="text-indent:0;">集中插入法与巴克码</h3>
+
+<p style="text-indent:2em;">集中插入法在每帧开头放一个 $n$ 位的同步码组作为帧标记，帧结构如下图所示。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/comm_ch13_fig1.svg" alt="集中插入法的帧结构，$\gamma$ 为保护间隔" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：集中插入法的帧结构，$\gamma$ 为保护间隔</figcaption></figure>
+
+<p style="text-indent:2em;">理想同步码要求局部自相关在零延时处有尖锐单峰、其余位置旁瓣很小。$n$ 位序列 $\{x_i\}$（$x_i=\pm1$）的局部自相关定义为</p>
+
+$$
+R(j)=\sum_{i=1}^{n-j}x_ix_{i+j},
+  \qquad j=0,1,\dots,n-1 .
+$$
+
+<p style="text-indent:2em;">巴克码是满足</p>
+
+$$
+\boxed{R(0)=n,\qquad R(j)\in\{0,\pm1\}\ (j\ne0)}
+$$
+
+<p style="text-indent:2em;">的序列。已找到的巴克码有</p>
+
+$$
+\begin{array}{ll}
+   n=2:  & 11\\
+   n=3:  & 110\\
+   n=4:  & 1110\\
+   n=5:  & 11101\\
+   n=7:  & 1110010\\
+   n=11: & 11100010010\\
+   n=13: & 1111100110101
+  \end{array}
+$$
+
+<p style="text-indent:2em;">表中 1 对应 $+1$，0 对应 $-1$。</p>
+
+<h4 style="text-indent:0;">例 13.1（$n=7$ 巴克码 $1110010$ 的旁瓣）</h4>
+
+<p style="text-indent:2em;">取 $x=(+1,+1,+1,-1,-1,+1,-1)$，逐项求和：</p>
+
+$$
+\begin{aligned}
+  R(1)&=1+1-1+1-1-1=0,\\
+  R(2)&=1-1-1-1+1=-1,\\
+  R(3)&=-1-1+1+1=0,\\
+  R(4)&=-1+1-1=-1,\\
+  R(5)&=1-1=0,\\
+  R(6)&=-1 .
+  \end{aligned}
+$$
+
+<p style="text-indent:2em;">于是 $R=\{7,0,-1,0,-1,0,-1\}$：主峰 7，最大旁瓣绝对值 1，峰旁比 7（16.9 dB）。这就是“尖锐单峰”的量化含义——相关值掉到主峰的 $1/7$ 以下即可排除该位置。</p>
+
+<h3 style="text-indent:0;">逐码移位搜索与判决门限</h3>
+
+<p style="text-indent:2em;">接收端用 $n$ 位移位寄存器缓存最近的 $n$ 个码元，与本地同步码逐位比较：一致输出 $+1$，不一致输出 $-1$，$n$ 个结果相加得到相关值 $R$。每个码元到来移位一次，相当于让本地码组在接收序列上逐位滑动，故称逐码移位搜索。判决规则为</p>
+
+$$
+R\ \ge\ n-2m \quad\Longrightarrow\quad \text{判为同步位置},
+$$
+
+<p style="text-indent:2em;">其中 $m$ 为允许的错码位数：允许 $m$ 位错等价于相关值不低于 $n-2m$，也就是“至少 $n-m$ 位相符”。$n=7$、$m=1$ 时门限为 5（至少 6 位相符）；$m=0$ 时门限为 7，要求全符。</p>
+
+<p style="text-indent:2em;">门限越低越不容易漏同步，却越容易被信息码误触发，这就是群同步的基本矛盾。</p>
+
+<h3 style="text-indent:0;">分散插入法</h3>
+
+<p style="text-indent:2em;">分散插入法把同步码元按固定间隔散布在信息流中。例如 PCM 24 路基群每隔一帧插入一位，形成 $1010\cdots$ 的交替图案。接收端不能靠一次比对确认，而要搜索若干个周期：只有在预期位置上连续满足交替规律时才确认同步。</p>
+
+<p style="text-indent:2em;">识别可用移位搜索法：假定一个同步相位，按周期抽取同步位，检验交替规律，不符则相位后移一位重试。也可用存储检测法：先把一个完整周期的码元存入存储器，再并行检验所有同步位，一次判定。分散插入不形成明显的长同步头，抗突发干扰较好，但平均捕获时间通常比集中插入长。</p>
+
+<h3 style="text-indent:0;">漏同步概率与假同步概率</h3>
+
+<p style="text-indent:2em;">设同步码长 $n$，接收码元错误率 $p$，识别器允许最多 $m$ 位错。</p>
+
+<p style="text-indent:2em;">漏同步指真正的同步码因误码超限而未被认出，其概率为</p>
+
+$$
+\boxed{P_l=1-\sum_{r=0}^{m}\binom nr p^r(1-p)^{n-r}}.
+$$
+
+<p style="text-indent:2em;">假同步指信息码中恰好出现与同步码相符（在 $m$ 位容错内）的码组而被误判，其概率为</p>
+
+$$
+\boxed{P_f=2^{-n}\sum_{r=0}^{m}\binom nr}.
+$$
+
+<p style="text-indent:2em;">$m=0$ 时两式简化为</p>
+
+$$
+P_l=1-(1-p)^n,\qquad P_f=2^{-n}.
+$$
+
+<h4 style="text-indent:0;">例 13.2（$n=7$ 的假同步概率与门限）</h4>
+
+<p style="text-indent:2em;">$m=0$：$P_f=2^{-7}=7.8\times10^{-3}$；$m=1$：$P_f=(1+7)/128=6.25\times10^{-2}$；$m=2$：$P_f=(1+7+21)/128=2.27\times10^{-1}$；$m=3$：$P_f=(1+7+21+35)/128=0.50$。容错每放宽一位，假同步概率上升近一个量级，$m=3$ 时已有一半信息码组会被误认。</p>
+
+<h4 style="text-indent:0;">例 13.3（$n=7$、$p=10^{-3}$ 的漏同步概率）</h4>
+
+<p style="text-indent:2em;">$m=0$：$P_l=1-0.999^7=6.98\times10^{-3}$。$m=1$：$P_l=1-[0.999^7+7\times10^{-3}\times0.999^6]=2.1\times10^{-5}$。$m=2$：再补上 $21\times10^{-6}\times0.999^5=2.1\times10^{-5}$，$P_l$ 降到 $3.5\times10^{-8}$。放宽一位容错就能把漏同步概率压低两个量级以上，代价正是例 13.2 中假同步概率的上升。</p>
+
+<p style="text-indent:2em;">两式的矛盾是设计群同步的核心：$n$ 增大使 $P_f$ 指数下降、却使 $P_l$ 上升；$m$ 增大使 $P_l$ 下降、却使 $P_f$ 上升。折中办法是分层判决——捕获态取严门限（小 $m$）压制假同步，保持态取宽门限（大 $m$）压制漏同步，并要求连续 $\beta$ 帧一致。取 $\beta=3$ 后，假同步概率降为 $P_f^{\beta}$（$7.8\times10^{-3}$ 的三次方为 $4.8\times10^{-7}$），漏同步概率近似升为 $\beta P_l$（$2.1\times10^{-2}$）。</p>
+
+<h3 style="text-indent:0;">平均建立时间</h3>
+
+<p style="text-indent:2em;">从开始搜索到进入保持态的平均时间，对集中插入法近似为</p>
+
+$$
+\boxed{t_s\approx NT\left(\frac12+P_f+P_l\right)},
+$$
+
+<p style="text-indent:2em;">其中 $N$ 为每帧码元数（含 $n$ 位同步码），$T$ 为码元持续时间，$NT$ 为帧周期。$1/2$ 来自同步码在帧内位置的随机性：平均要搜过半帧才碰到它；$P_f$ 与 $P_l$ 分别对应误判造成的额外搜索与重捕。</p>
+
+<h4 style="text-indent:0;">例 13.4（一次群帧同步的建立时间）</h4>
+
+<p style="text-indent:2em;">PCM 一次群 $R_B=2048$ kbit/s、帧长 $N=256$ 码元，故 $NT=125$ $\mu$s。取 $n=7$、$m=0$、$p=10^{-3}$，得 $P_f=7.8\times10^{-3}$、$P_l=7.0\times10^{-3}$，于是</p>
+
+$$
+t_s\approx125\ \mu\text{s}\times(0.5+0.0078+0.0070)
+  \approx64\ \mu\text{s}.
+$$
+
+<p style="text-indent:2em;">即平均不到一帧就能锁定。若信道误码率升到 $10^{-2}$，$P_l$ 增至约 $6.8\times10^{-2}$，$t_s$ 只增加到约 $72$ $\mu$s，说明 $t_s$ 对误码率并不敏感，主要项始终是 $NT/2$。</p>
+
+<h3 style="text-indent:0;">起止式同步</h3>
+
+<p style="text-indent:2em;">起止式同步（异步传输）在每个字符前后加起始位与停止位：无数据时线路保持“1”，起始位用一位“0”启动接收端定时，字符末尾用 1 位或 2 位停止位“1”收尾。接收端检测到“1$\to$0”跳变即启动本字符的位定时，一个字符内不再重新对齐。</p>
+
+<p style="text-indent:2em;">这种方式不需要帧同步码，设备简单、成本低，但每字符都要付出起止位开销：1 位起始加 1 位停止、字符 8 位时开销为 $2/10=20\%$，传输效率只有 80%。它只适合低速数据终端和电传打字机，且要求收发两端在字符内的时钟偏差足够小——字符越长、速率越高，累积的定时漂移越大。</p>
+
+<h2 style="text-indent:0;">网同步</h2>
+
+<h3 style="text-indent:0;">网同步的任务</h3>
+
+<p style="text-indent:2em;">点对点通信只需收发两端同步；通信网中所有节点的时钟还必须相互一致，否则各交换节点的缓存器会因读写速率不等而“溢出”或“取空”，产生滑动（slip）：一次滑动丢失或重复一帧，对语音表现为“咔嗒”声，对数据表现为帧丢失或重复。</p>
+
+<p style="text-indent:2em;">网同步要解决的就是把全网时钟的频率差控制在允许范围内，并在差异不可避免地出现时，用缓冲存储器或指针调整把它吸收掉，而不破坏业务。</p>
+
+<h3 style="text-indent:0;">主从同步与等级主从同步</h3>
+
+<p style="text-indent:2em;">主从同步指定一个主节点（基准时钟），其余从节点的时钟用锁相环锁定到主钟送来的定时信号上。从节点的长期频差为零，只残余相位抖动与传输时延变化，同步精度可达微秒量级。缺点是主钟故障会影响全网，因此主钟要双备份并设置备用基准，失锁时下级依靠自身保持性能维持。</p>
+
+<p style="text-indent:2em;">等级主同步把节点分级：一级主钟、二级从钟、三级从钟，每级只锁定上一级并作抖动过滤。定时信号逐级再生，避免长链路噪声累积；同时规定各级的时钟性能等级（如一级钟频率稳定度 $10^{-11}$ 量级），使全网的滑动率可以按级估算。</p>
+
+<h3 style="text-indent:0;">准同步与 PDH/SDH</h3>
+
+<p style="text-indent:2em;">准同步让各节点使用各自独立的高稳定时钟，只要求频率偏差限制在容差内，不强求同频。国际间、运营商之间常用这种方式，避免对长距离定时链路的依赖。</p>
+
+<p style="text-indent:2em;">PDH 的基群速率为 2048 kbit/s，允许容差 $\pm50$ ppm。两端各偏到极限时相对频差 100 ppm，即</p>
+
+$$
+\Delta f=2048\times10^{3}\times100\times10^{-6}
+  \approx204.8\ \text{bit/s}.
+$$
+
+<p style="text-indent:2em;">一次滑动丢失或重复一帧 256 bit，滑动间隔为</p>
+
+$$
+T_{\text{slip}}=\frac{256}{204.8}\approx1.25\ \text{s}.
+$$
+
+<p style="text-indent:2em;">可见纯准同步的滑动相当频繁，实际系统靠滑动缓冲存储器把滑动集中处理，或改用主从同步。</p>
+
+<p style="text-indent:2em;">SDH 用指针调整代替滑动：当两个网络单元的帧相位差超过门限时，插入或取消一个指针字节（8 bit），相当于一次 $8/155.52\times10^{6}\approx51$ ns 的相位跃变。指针调整把大滑动化整为零，但会引入集中在低频的抖动，需要去抖动电路抑制。</p>
+
+<h3 style="text-indent:0;">网同步误差的数量级</h3>
+
+<p style="text-indent:2em;">把各类同步的误差来源与量级汇总如下。</p>
+
+<table>
+<thead>
+<tr><th>同步类型</th><th>主要误差来源</th><th>典型量级</th><th>后果</th></tr>
+</thead>
+<tbody>
+<tr><td>载波（平方环）</td><td>环路热噪声、VCO 相位噪声、平方损失</td><td>$\sigma_\varphi\approx1^\circ$–$5^\circ$（$\rho_L=20$–26 dB）</td><td>2PSK 在 $30^\circ$ 时多花 1.25 dB</td></tr>
+<tr><td>载波（导频）</td><td>窄带滤波器 Q 值、导频功率占比</td><td>$t_s\approx Q/f_0$，$Q=200$、$f_0=1$ kHz 时 0.2 s</td><td>导频占 10% 功率时 0.46 dB</td></tr>
+<tr><td>位同步（开环）</td><td>延迟量失配、边沿密度</td><td>抖动 $1\%$–$5\%\,T_B$</td><td>能量损失 0.2–1 dB</td></tr>
+<tr><td>位同步（DPLL）</td><td>相位量化、噪声、码型</td><td>$|\Delta t|\le T_B/(2M)$，$M=32$ 时 1.6%</td><td>同上，另有图案抖动</td></tr>
+<tr><td>群同步</td><td>误码、信息码伪码组</td><td>$P_l=7\times10^{-3}$、$P_f=7.8\times10^{-3}$（$n=7$）</td><td>假同步/漏同步，$t_s\approx NT/2$</td></tr>
+<tr><td>网同步/准同步</td><td>两端时钟容差</td><td>$\pm50$ ppm，相对 100 ppm</td><td>1.25 s 一次滑码</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-indent:2em;">四条同步链首尾相接：载波同步决定相干解调的幅度，位同步决定抽样的时刻，群同步决定帧的边界，网同步决定全网的时间尺度。它们的误差都以“相位”或“时间”的形式出现，又都折算成信噪比损失或概率：</p>
+
+$$
+\Delta\mathrm{SNR}=20\lg\cos\Delta\varphi
+  \quad\text{或}\quad
+  \Delta\mathrm{SNR}=10\lg\left(1-\frac{2\Delta}{T_B}\right),
+$$
+
+<p style="text-indent:2em;">而群同步的可靠性由 $P_l$、$P_f$ 与 $t_s$ 三个指标共同刻画。设计时始终在“精度—建立时间—开销”三者之间折中：环路带宽越窄、滤波器 Q 越高，精度越好、保持越久，建立却越慢；同步码越长、门限越严，假同步越少，漏同步越多。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000085.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（十二）：伪随机序列</a></div>
+      <div></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

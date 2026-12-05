@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="确知信号分类、傅里叶级数与连续频谱、能量谱与功率谱密度、自相关与互相关函数及帕塞瓦尔定理">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="通信原理学习笔记（二）：确知信号">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>通信原理学习笔记（二）：确知信号</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（二）：确知信号</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第二章</p>
+
+<h2 style="text-indent:0;">确知信号的类型</h2>
+
+<p style="text-indent:2em;">确知信号是指可以用确定的数学表达式或确定的波形描述的信号。与之相对，随机信号的取值具有不确定性，需要用概率和统计方法描述。确知信号主要用来建立频谱、能量、功率和相关函数等基本概念。</p>
+
+<h3 style="text-indent:0;">按周期性分类</h3>
+
+<p style="text-indent:2em;">若存在正数 $T_0$，使信号在所有时间上满足</p>
+
+$$
+s(t)=s(t+T_0),\qquad -\infty&lt;t&lt;+\infty
+$$
+
+<p style="text-indent:2em;">则称 $s(t)$ 为周期信号，$T_0$ 为周期。不满足该条件的信号称为非周期信号。周期信号的频谱是离散谱，非周期能量信号的频谱密度通常是连续谱。</p>
+
+<h3 style="text-indent:0;">按能量和功率分类</h3>
+
+<p style="text-indent:2em;">能量信号满足</p>
+
+$$
+\boxed{0&lt;E=\int_{-\infty}^{+\infty}|s(t)|^2\,\mathrm{d}t&lt;+\infty}
+$$
+
+<p style="text-indent:2em;">功率信号的平均功率为有限正值。</p>
+
+$$
+\boxed{0&lt;P=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}|s(t)|^2\,\mathrm{d}t&lt;+\infty}
+$$
+
+<p style="text-indent:2em;">在归一化电阻条件下，功率可以直接用电压平方或电流平方表示。一个能量有限且持续时间有限的脉冲属于能量信号，它的平均功率为零。周期信号、阶跃信号和无限长随机信号通常属于功率信号，它们的总能量为无穷大。</p>
+
+<table>
+<thead>
+<tr><th><b>类型</b></th><th><b>能量</b></th><th><b>平均功率</b></th></tr>
+</thead>
+<tbody>
+<tr><td>能量信号</td><td>有限正值</td><td>0</td></tr>
+<tr><td>功率信号</td><td>无穷大</td><td>有限正值</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">除全零信号等退化情况外，同一个信号通常不能同时属于能量信号和功率信号。</p>
+
+<h2 style="text-indent:0;">确知信号的频域性质</h2>
+
+<h3 style="text-indent:0;">功率信号的频谱</h3>
+
+<p style="text-indent:2em;">周期为 $T_0$ 的功率信号可以展开为复指数傅里叶级数。</p>
+
+$$
+\boxed{s(t)=\sum_{n=-\infty}^{+\infty}C_n e^{jn\omega_0t}}
+$$
+
+<p style="text-indent:2em;">其中基波角频率</p>
+
+$$
+\omega_0=\frac{2\pi}{T_0}=2\pi f_0
+$$
+
+<p style="text-indent:2em;">复傅里叶系数为</p>
+
+$$
+\boxed{C_n=C(n\omega_0)=\frac{1}{T_0}\int_{-T_0/2}^{T_0/2}s(t)e^{-jn\omega_0t}\,\mathrm{d}t}
+$$
+
+<p style="text-indent:2em;">直流分量为</p>
+
+$$
+C_0=\frac{1}{T_0}\int_{-T_0/2}^{T_0/2}s(t)\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">复数 $C_n$ 可以写成</p>
+
+$$
+C_n=|C_n|e^{j\varphi_n}
+$$
+
+<p style="text-indent:2em;">其中 $|C_n|$ 是双边幅度谱，$\varphi_n$ 是双边相位谱。对于实信号，</p>
+
+$$
+\boxed{C_{-n}=C_n^*}
+$$
+
+<p style="text-indent:2em;">因此幅度谱关于纵轴偶对称，相位谱关于原点奇对称。</p>
+
+<p style="text-indent:2em;">由复指数形式还可以得到三角傅里叶级数。</p>
+
+$$
+s(t)=C_0+\sum_{n=1}^{+\infty}\left[a_n\cos(n\omega_0t)+b_n\sin(n\omega_0t)\right]
+$$
+
+<p style="text-indent:2em;">也可以改写为</p>
+
+$$
+s(t)=C_0+\sum_{n=1}^{+\infty}A_n\cos(n\omega_0t+\theta_n)
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+A_n=\sqrt{a_n^2+b_n^2},\qquad \theta_n=-\arctan\frac{b_n}{a_n}
+$$
+
+<p style="text-indent:2em;">双边谱和单边谱之间差一个系数。对于 $n&gt;0$，单边振幅为</p>
+
+$$
+A_n=2|C_n|
+$$
+
+<p style="text-indent:2em;">因此复系数 $|C_n|$ 等于对应单边分量振幅的一半。</p>
+
+<p style="text-indent:2em;">若周期信号为实偶信号，则 $C_n$ 为实数。若周期信号为实奇信号，则 $C_n$ 为纯虚数。该性质可以用于快速判断频谱的相位特征。</p>
+
+<h4 style="text-indent:0;">例：周期矩形脉冲的频谱</h4>
+
+<p style="text-indent:2em;">设周期为 $T$ 的矩形脉冲为</p>
+
+$$
+s(t)=
+    \begin{cases}
+    V, & |t|\le \tau/2\\
+    0, & \tau/2&lt;|t|&lt;T-\tau/2
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">且满足 $s(t)=s(t-T)$。由复傅里叶系数定义可得</p>
+
+$$
+\begin{aligned}
+    C_n
+    &=\frac{1}{T}\int_{-\tau/2}^{\tau/2}V e^{-jn\omega_0t}\,\mathrm{d}t\\
+    &=\frac{V}{T}\cdot\frac{e^{jn\omega_0\tau/2}-e^{-jn\omega_0\tau/2}}{jn\omega_0}\\
+    &=\frac{V\tau}{T}\operatorname{Sa}\left(\frac{n\omega_0\tau}{2}\right)
+    \end{aligned}
+$$
+
+<p style="text-indent:2em;">其中采用</p>
+
+$$
+\operatorname{Sa}(x)=\frac{\sin x}{x}
+$$
+
+<p style="text-indent:2em;">周期矩形脉冲的频谱在 $\omega=n\omega_0$ 处取值，形成离散谱线。当 $n\omega_0\tau/2$ 为 $\pi$ 的整数倍时，包络出现零点。脉冲宽度 $\tau$ 越小，频域主瓣越宽，说明时域波形越窄，所需频带越宽。</p>
+
+<h3 style="text-indent:0;">能量信号的频谱密度</h3>
+
+<p style="text-indent:2em;">能量信号通常不满足绝对可积的周期条件，可以直接使用傅里叶变换。</p>
+
+$$
+\boxed{S(\omega)=\int_{-\infty}^{+\infty}s(t)e^{-j\omega t}\,\mathrm{d}t}
+$$
+
+$$
+\boxed{s(t)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}S(\omega)e^{j\omega t}\,\mathrm{d}\omega}
+$$
+
+<p style="text-indent:2em;">频谱密度 $S(\omega)$ 与周期信号频谱 $C_n$ 的区别如下。</p>
+
+<table>
+<thead>
+<tr><th><b>比较项</b></th><th><b>周期信号频谱 $C_n$</b></th><th><b>能量信号频谱密度 $S(\omega)$</b></th></tr>
+</thead>
+<tbody>
+<tr><td>频率分布</td><td>离散谱，位于 $n\omega_0$ 处</td><td>通常为连续谱</td></tr>
+<tr><td>单位</td><td>V</td><td>V$\cdot$s</td></tr>
+<tr><td>描述对象</td><td>周期功率信号</td><td>能量信号或用于推广频谱概念的功率信号</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">对于实能量信号，</p>
+
+$$
+S(-\omega)=S^*(\omega)
+$$
+
+<p style="text-indent:2em;">因此频谱密度的模为偶函数，相位为奇函数。</p>
+
+<h4 style="text-indent:0;">单位门函数</h4>
+
+<p style="text-indent:2em;">单位门函数定义为</p>
+
+$$
+g_a(t)=
+    \begin{cases}
+    1, & |t|\le \tau/2\\
+    0, & |t|&gt;\tau/2
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">其傅里叶变换为</p>
+
+$$
+\boxed{G_a(\omega)=\tau\operatorname{Sa}\left(\frac{\omega\tau}{2}\right)}
+$$
+
+<p style="text-indent:2em;">频谱的第一个零点位于 $\omega=\pm2\pi/\tau$。通常把主瓣宽度看作矩形脉冲的等效带宽，即</p>
+
+$$
+B\approx\frac{1}{\tau}
+$$
+
+<p style="text-indent:2em;">这说明脉冲持续时间与占用带宽近似成反比。</p>
+
+<h4 style="text-indent:0;">单位冲激函数</h4>
+
+<p style="text-indent:2em;">单位冲激函数 $\delta(t)$ 满足</p>
+
+$$
+\int_{-\infty}^{+\infty}\delta(t)\,\mathrm{d}t=1
+$$
+
+<p style="text-indent:2em;">其主要性质如下。</p>
+
+<ol>
+<li>抽样性质
+    
+
+$$
+\int_{-\infty}^{+\infty}f(t)\delta(t-t_0)\,\mathrm{d}t=f(t_0)
+$$</li>
+<li>偶函数性质
+    
+
+$$
+\delta(t)=\delta(-t)
+$$</li>
+<li>与单位阶跃函数的关系
+    
+
+$$
+\frac{\mathrm{d}u(t)}{\mathrm{d}t}=\delta(t)
+$$</li>
+<li>频谱密度
+    
+
+$$
+\boxed{\Delta(\omega)=\int_{-\infty}^{+\infty}\delta(t)e^{-j\omega t}\,\mathrm{d}t=1}
+$$</li>
+</ol>
+
+<p style="text-indent:2em;">单位冲激函数的频谱在所有频率上均匀分布。利用冲激函数可以表示余弦信号的频谱密度。</p>
+
+$$
+\boxed{
+    \cos(\omega_0t)
+    \longleftrightarrow
+    \pi\left[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)\right]
+    }
+$$
+
+<p style="text-indent:2em;">该结果把频谱密度的概念推广到了周期功率信号。</p>
+
+<h3 style="text-indent:0;">能量谱密度</h3>
+
+<p style="text-indent:2em;">由帕塞瓦尔定理，</p>
+
+$$
+E=\int_{-\infty}^{+\infty}|s(t)|^2\,\mathrm{d}t
+    =\frac{1}{2\pi}\int_{-\infty}^{+\infty}|S(\omega)|^2\,\mathrm{d}\omega
+$$
+
+<p style="text-indent:2em;">定义能量谱密度为</p>
+
+$$
+\boxed{G(\omega)=|S(\omega)|^2}
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+\boxed{E=\frac{1}{2\pi}\int_{-\infty}^{+\infty}G(\omega)\,\mathrm{d}\omega}
+$$
+
+<p style="text-indent:2em;">对于实信号，$|S(\omega)|$ 为偶函数，所以</p>
+
+$$
+E=\frac{1}{\pi}\int_0^{+\infty}G(\omega)\,\mathrm{d}\omega
+$$
+
+<p style="text-indent:2em;">能量谱密度描述能量在频率上的分布。矩形脉冲的能量谱密度为</p>
+
+$$
+G(\omega)=|G_a(\omega)|^2=\tau^2\operatorname{Sa}^2\left(\frac{\omega\tau}{2}\right)
+$$
+
+<h3 style="text-indent:0;">功率信号的功率谱密度</h3>
+
+<p style="text-indent:2em;">功率信号的总能量为无穷大，不能直接使用能量谱密度。常用的方法是先把信号截短为</p>
+
+$$
+s_T(t)=
+    \begin{cases}
+    s(t), & |t|\le T/2\\
+    0, & |t|&gt;T/2
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">截短后的 $s_T(t)$ 是能量信号，设其频谱为 $S_T(\omega)$。定义功率谱密度为</p>
+
+$$
+\boxed{P(\omega)=\lim_{T\to\infty}\frac{1}{T}|S_T(\omega)|^2}
+$$
+
+<p style="text-indent:2em;">若 $s(t)$ 是周期为 $T_0$ 的功率信号，则平均功率为</p>
+
+$$
+P=\frac{1}{T_0}\int_{-T_0/2}^{T_0/2}|s(t)|^2\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">由周期信号的帕塞瓦尔定理，</p>
+
+$$
+\boxed{P=\sum_{n=-\infty}^{+\infty}|C_n|^2}
+$$
+
+<p style="text-indent:2em;">利用冲激函数，周期信号的功率谱密度可以写成</p>
+
+$$
+\boxed{P(\omega)=2\pi\sum_{n=-\infty}^{+\infty}|C_n|^2\delta(\omega-n\omega_0)}
+$$
+
+<p style="text-indent:2em;">离散冲激的强度等于对应谐波的平均功率。周期矩形脉冲的功率谱密度为</p>
+
+$$
+P(\omega)=2\pi\sum_{n=-\infty}^{+\infty}
+    \left(\frac{V\tau}{T}\right)^2
+    \operatorname{Sa}^2\left(\frac{n\omega_0\tau}{2}\right)
+    \delta(\omega-n\omega_0)
+$$
+
+<h2 style="text-indent:0;">确知信号的时域性质</h2>
+
+<h3 style="text-indent:0;">能量信号的自相关函数</h3>
+
+<p style="text-indent:2em;">能量信号 $s(t)$ 的自相关函数定义为</p>
+
+$$
+\boxed{R(\tau)=\int_{-\infty}^{+\infty}s(t)s(t+\tau)\,\mathrm{d}t}
+$$
+
+<p style="text-indent:2em;">自相关函数只与时间差 $\tau$ 有关。其基本性质如下。</p>
+
+<ol>
+<li>当 $\tau=0$ 时，自相关函数等于信号能量
+    
+
+$$
+R(0)=\int_{-\infty}^{+\infty}s^2(t)\,\mathrm{d}t=E
+$$</li>
+<li>自相关函数为偶函数
+    
+
+$$
+R(\tau)=R(-\tau)
+$$</li>
+<li>自相关函数与能量谱密度构成傅里叶变换对
+    
+
+$$
+\boxed{R(\tau)\longleftrightarrow |S(\omega)|^2}
+$$</li>
+</ol>
+
+<p style="text-indent:2em;">该傅里叶变换关系称为维纳–辛钦关系的能量信号形式。</p>
+
+<h3 style="text-indent:0;">功率信号的自相关函数</h3>
+
+<p style="text-indent:2em;">功率信号的自相关函数定义为</p>
+
+$$
+\boxed{R(\tau)=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}s(t)s(t+\tau)\,\mathrm{d}t}
+$$
+
+<p style="text-indent:2em;">当 $\tau=0$ 时，</p>
+
+$$
+R(0)=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}s^2(t)\,\mathrm{d}t=P
+$$
+
+<p style="text-indent:2em;">即自相关函数在零点的值等于平均功率。功率信号的自相关函数也是偶函数。</p>
+
+<p style="text-indent:2em;">对于周期为 $T_0$ 的周期信号，自相关函数可以在一个周期内计算。</p>
+
+$$
+R(\tau)=\frac{1}{T_0}\int_{-T_0/2}^{T_0/2}s(t)s(t+\tau)\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">自相关函数与功率谱密度互为傅里叶变换。</p>
+
+$$
+\boxed{R(\tau)\longleftrightarrow P(\omega)}
+$$
+
+<h4 style="text-indent:0;">例：余弦信号的自相关函数</h4>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+s(t)=A\cos(\omega_0t+\theta)
+$$
+
+<p style="text-indent:2em;">则其功率谱密度为</p>
+
+$$
+P(\omega)=\frac{\pi A^2}{2}\left[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)\right]
+$$
+
+<p style="text-indent:2em;">对功率谱密度作逆傅里叶变换，得到</p>
+
+$$
+\boxed{R(\tau)=\frac{A^2}{2}\cos(\omega_0\tau)}
+$$
+
+<p style="text-indent:2em;">该结果说明周期信号的自相关函数仍然含有相同的周期成分，但不包含初始相位信息。</p>
+
+<h3 style="text-indent:0;">能量信号的互相关函数</h3>
+
+<p style="text-indent:2em;">能量信号 $s_1(t)$ 与 $s_2(t)$ 的互相关函数定义为</p>
+
+$$
+\boxed{R_{12}(\tau)=\int_{-\infty}^{+\infty}s_1(t)s_2(t+\tau)\,\mathrm{d}t}
+$$
+
+<p style="text-indent:2em;">互相关函数与相乘顺序有关。</p>
+
+$$
+\boxed{R_{21}(\tau)=R_{12}(-\tau)}
+$$
+
+<p style="text-indent:2em;">设两个信号的频谱分别为 $S_1(\omega)$ 与 $S_2(\omega)$，则互能量谱密度为</p>
+
+$$
+S_{12}(\omega)=S_1^*(\omega)S_2(\omega)
+$$
+
+<p style="text-indent:2em;">并且</p>
+
+$$
+R_{12}(\tau)\longleftrightarrow S_{12}(\omega)
+$$
+
+<h3 style="text-indent:0;">功率信号的互相关函数</h3>
+
+<p style="text-indent:2em;">功率信号的互相关函数定义为</p>
+
+$$
+\boxed{R_{12}(\tau)=\lim_{T\to\infty}\frac{1}{T}\int_{-T/2}^{T/2}s_1(t)s_2(t+\tau)\,\mathrm{d}t}
+$$
+
+<p style="text-indent:2em;">若两个周期信号的周期相同，则</p>
+
+$$
+R_{12}(\tau)=\frac{1}{T_0}\int_{-T_0/2}^{T_0/2}s_1(t)s_2(t+\tau)\,\mathrm{d}t
+$$
+
+<p style="text-indent:2em;">互相关函数仍然满足 $R_{21}(\tau)=R_{12}(-\tau)$。若两个周期信号的复频谱分别为 $(C_n)_1$ 与 $(C_n)_2$，则互功率谱系数为</p>
+
+$$
+C_{12}=(C_n)_1^*(C_n)_2
+$$
+
+<p style="text-indent:2em;">并且</p>
+
+$$
+R_{12}(\tau)=\sum_{n=-\infty}^{+\infty}C_{12}e^{jn\omega_0\tau}
+$$
+
+<h2 style="text-indent:0;">频域与相关函数关系汇总</h2>
+
+<table>
+<thead>
+<tr><th><b>信号类型</b></th><th><b>频域描述</b></th><th><b>时域特征</b></th></tr>
+</thead>
+<tbody>
+<tr><td>周期功率信号</td><td>离散频谱 $C_n$，功率谱密度 $P(\omega)$</td><td>自相关函数 $R(\tau)$ 与 $P(\omega)$ 互为傅里叶变换</td></tr>
+<tr><td>非周期能量信号</td><td>连续频谱密度 $S(\omega)$，能量谱密度 $G(\omega)$</td><td>自相关函数 $R(\tau)$ 与 $G(\omega)$ 互为傅里叶变换</td></tr>
+<tr><td>两个能量信号</td><td>互能量谱密度 $S_{12}(\omega)=S_1^*(\omega)S_2(\omega)$</td><td>互相关函数 $R_{12}(\tau)$ 与 $S_{12}(\omega)$ 互为傅里叶变换</td></tr>
+<tr><td>两个功率信号</td><td>互功率谱系数 $C_{12}=(C_n)_1^*(C_n)_2$</td><td>互相关函数与互功率谱互为变换关系</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">典型例题：矩形脉冲的能量与自相关</h2>
+
+<p style="text-indent:2em;">设矩形脉冲为</p>
+
+$$
+g(t)=
+    \begin{cases}
+    1, & |t|\le\tau/2\\
+    0, & |t|&gt;\tau/2
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">时域能量为</p>
+
+$$
+E=\int_{-\infty}^{+\infty}g^2(t)\,\mathrm{d}t=\tau
+$$
+
+<p style="text-indent:2em;">频谱密度为</p>
+
+$$
+G(\omega)=\tau\operatorname{Sa}\left(\frac{\omega\tau}{2}\right)
+$$
+
+<p style="text-indent:2em;">能量谱密度为</p>
+
+$$
+|G(\omega)|^2=\tau^2\operatorname{Sa}^2\left(\frac{\omega\tau}{2}\right)
+$$
+
+<p style="text-indent:2em;">由帕塞瓦尔定理，</p>
+
+$$
+\frac{1}{2\pi}\int_{-\infty}^{+\infty}
+    \tau^2\operatorname{Sa}^2\left(\frac{\omega\tau}{2}\right)\,\mathrm{d}\omega=\tau
+$$
+
+<p style="text-indent:2em;">矩形脉冲的自相关函数为三角函数。</p>
+
+$$
+R(\tau)=
+    \begin{cases}
+    \tau-|\tau|, & |\tau|\le\tau\\
+    0, & |\tau|&gt;\tau
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">$R(0)=\tau$ 等于信号能量，自相关函数在 $|\tau|=\tau$ 处降为零。自相关函数的宽度反映了信号在时间上的相关程度。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000074.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 通信原理学习笔记（一）：绪论</a></div>
+      <div><a href="../articles/000076.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（三）：随机过程 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="N点DFT矩阵形式、周期延拓与圆周移位/卷积、DFT与DTFT关系及基-2 FFT算法思想">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数字信号处理学习笔记（五）：离散傅里叶变换（DFT）与快速算法">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数字信号处理学习笔记（五）：离散傅里叶变换（DFT）与快速算法</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（五）：离散傅里叶变换（DFT）与快速算法</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第五章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解 DFT 的引入动机，掌握 DFT 与 IDFT 的定义；</li>
+<li>掌握 DFT 与 DTFT、ZT 的关系，理解 DFT 是 DTFT 的频域采样；</li>
+<li>掌握 DFT 的矩阵形式、循环移位和循环卷积；</li>
+<li>掌握循环卷积与线性卷积的关系，会用 DFT 计算线性卷积；</li>
+<li>掌握实序列 DFT 的共轭对称性和两个实序列的联合计算；</li>
+<li>掌握基-2 FFT 的分治思想、位逆序置换和蝶形运算；</li>
+<li>理解 FFT 的时间复杂度，掌握 IDFT 的快速实现；</li>
+<li>能完成 DFT 计算、循环卷积和基本 FFT 推导题。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">DFT 的定义与基本关系</div>
+
+<h2 style="text-indent:0;">为什么引入 DFT</h2>
+
+<p style="text-indent:2em;">DTFT 把离散时间序列映射为连续的频率函数：</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{n=-\infty}^{\infty}x[n]e^{-\mathrm{j}\omega n}.
+$$
+
+<p style="text-indent:2em;">DTFT 的频谱关于 $\omega$ 连续，并且以 $2\pi$ 为周期。计算机只能存储有限个离散数据，不能直接表示连续频率轴上的每一个点。工程中还需要对有限长数据做频谱分析，因此需要一种在时域和频域都离散的变换。</p>
+
+<p style="text-indent:2em;">对有限长序列的 DTFT 在一个周期内等间隔采样。得到的结果就是离散傅里叶变换（DFT）。DFT 的输入和输出都是有限长序列，可以直接用计算机和数值算法计算。FFT 是计算 DFT 的快速算法，不改变 DFT 的定义。</p>
+
+<h2 style="text-indent:0;">N 点 DFT 的定义</h2>
+
+<p style="text-indent:2em;">设有限长序列 $x[n]$ 的非零范围为 $0\le n\le N-1$。定义旋转因子</p>
+
+$$
+W_N=e^{-\mathrm{j}2\pi/N}.
+$$
+
+<p style="text-indent:2em;">$N$ 点 DFT 为</p>
+
+$$
+X[k]=\sum_{n=0}^{N-1}x[n]W_N^{kn},
+    \qquad k=0,1,\ldots,N-1.
+$$
+
+<p style="text-indent:2em;">逆变换为</p>
+
+$$
+x[n]=\frac1N\sum_{k=0}^{N-1}X[k]W_N^{-kn},
+    \qquad n=0,1,\ldots,N-1.
+$$
+
+<p style="text-indent:2em;">变换对记为</p>
+
+$$
+x[n]\quad\xleftrightarrow{\ \operatorname{DFT}\ }\quad X[k].
+$$
+
+<p style="text-indent:2em;">旋转因子满足</p>
+
+$$
+\begin{aligned}
+W_N^0&=1,\\
+    W_N^{k+N}&=W_N^k,\\
+    W_N^{k+N/2}&=-W_N^k,\\
+    \left(W_N^k\right)^*&=W_N^{-k}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">这些性质是 DFT 性质和 FFT 蝶形运算的基础。</p>
+
+<h3 style="text-indent:0;">DFT 的周期性和对称性</h3>
+
+<p style="text-indent:2em;">DFT 本身只定义在 $k=0,1,\ldots,N-1$ 上。若把 $X[k]$ 按 $N$ 为周期延拓，则</p>
+
+$$
+X[k+N]=X[k].
+$$
+
+<p style="text-indent:2em;">同理，IDFT 也可以按 $N$ 为周期延拓。通常把下标按模 $N$ 取值，记为</p>
+
+$$
+\langle k\rangle_N=k\bmod N.
+$$
+
+<h3 style="text-indent:0;">DFT 与 DTFT 的关系</h3>
+
+<p style="text-indent:2em;">对于 $0\le n\le N-1$ 的有限长序列，DTFT 为</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{n=0}^{N-1}x[n]e^{-\mathrm{j}\omega n}.
+$$
+
+<p style="text-indent:2em;">在频率点</p>
+
+$$
+\omega_k=\frac{2\pi k}{N},
+    \qquad k=0,1,\ldots,N-1
+$$
+
+<p style="text-indent:2em;">处采样，得到</p>
+
+$$
+X(e^{\mathrm{j}\omega_k})
+    =\sum_{n=0}^{N-1}x[n]e^{-\mathrm{j}2\pi kn/N}
+    =X[k].
+$$
+
+<p style="text-indent:2em;">因此，$N$ 点 DFT 是 DTFT 在一个周期内的 $N$ 个等间隔采样。DFT 的频率间隔为</p>
+
+$$
+\Delta\omega=\frac{2\pi}{N},
+    \qquad
+    \Delta f=\frac{f_s}{N}=\frac{1}{NT_s}.
+$$
+
+<p style="text-indent:2em;">观测时间越长，频率间隔越小。补零可以增加 DFT 的点数，使频域采样更密，但不能提高由观测时间决定的真实频率分辨率。</p>
+
+<h3 style="text-indent:0;">从 DTFT 到 DFT 的时域周期延拓</h3>
+
+<p style="text-indent:2em;">对 DTFT 进行 $M$ 点频域采样，再用 $M$ 点 IDFT 还原，得到的时域序列是原序列的周期延拓：</p>
+
+$$
+x_M[n]=\sum_{r=-\infty}^{\infty}x[n+rM],
+    \qquad 0\le n\le M-1.
+$$
+
+<p style="text-indent:2em;">如果原序列长度为 $N$，且 $M\ge N$，则在一个周期内不会发生时域混叠，可以由 $M$ 个频域采样唯一恢复原序列。如果 $M&lt;N$，则不同样本会发生混叠，不能唯一恢复。</p>
+
+<p style="text-indent:2em;">这个结论称为频域采样定理。它与时域采样定理对偶。时域采样要求采样率足够高，频域采样要求采样点数足够多。</p>
+
+<h3 style="text-indent:0;">由 DFT 插值恢复 DTFT</h3>
+
+<p style="text-indent:2em;">已知 $M$ 个频域采样 $X_M[k]$，如果 $M\ge N$，则 DTFT 可以写成插值形式</p>
+
+$$
+X(e^{\mathrm{j}\omega})
+    =\sum_{k=0}^{M-1}X_M[k]P_k(e^{\mathrm{j}\omega}),
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+P_k(e^{\mathrm{j}\omega})
+    =\frac1M
+    \frac{1-e^{-\mathrm{j}(\omega M-2\pi k)}}
+    {1-e^{-\mathrm{j}(\omega-2\pi k/M)}}.
+$$
+
+<p style="text-indent:2em;">插值核与 Dirichlet 核相同。DFT 给出一组频域采样，DTFT 是这些采样点之间的连续插值。</p>
+
+<h2 style="text-indent:0;">DFT 的矩阵形式</h2>
+
+<p style="text-indent:2em;">把 $x[0],x[1],\ldots,x[N-1]$ 写成列向量 $\ve x$，把 $X[0],X[1],\ldots,X[N-1]$ 写成列向量 $\ve X$。DFT 可以写成矩阵乘法</p>
+
+$$
+\ve X=\ve D_N\ve x,
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+\ve D_N=
+    \begin{pmatrix}
+        1&1&1&\cdots&1\\
+        1&W_N&W_N^2&\cdots&W_N^{N-1}\\
+        1&W_N^2&W_N^4&\cdots&W_N^{2(N-1)}\\
+        \vdots&\vdots&\vdots&\ddots&\vdots\\
+        1&W_N^{N-1}&W_N^{2(N-1)}&\cdots&W_N^{(N-1)^2}
+    \end{pmatrix}.
+$$
+
+<p style="text-indent:2em;">$\ve D_N$ 的第 $(k,n)$ 个元素为 $W_N^{kn}$。$\ve D_N$ 是对称矩阵。由于</p>
+
+$$
+\ve D_N^*\ve D_N=N\ve I,
+$$
+
+<p style="text-indent:2em;">IDFT 的矩阵形式为</p>
+
+$$
+\ve x=\frac1N\ve D_N^*\ve X.
+$$
+
+<p style="text-indent:2em;">这组关系说明 DFT 是一组正交变换，DFT 矩阵乘以自己的共轭转置得到 $N$ 倍单位矩阵。</p>
+
+<h2 style="text-indent:0;">典型 DFT 计算</h2>
+
+<h3 style="text-indent:0;">单位冲激序列</h3>
+
+<p style="text-indent:2em;">若 $x[n]=\delta[n]$，则</p>
+
+$$
+X[k]=\sum_{n=0}^{N-1}\delta[n]W_N^{kn}=1,
+    \qquad k=0,1,\ldots,N-1.
+$$
+
+<h3 style="text-indent:0;">矩形序列</h3>
+
+<p style="text-indent:2em;">若 $x[n]=R_N[n]=1$，$0\le n\le N-1$，则</p>
+
+$$
+X[k]=\sum_{n=0}^{N-1}W_N^{kn}
+    =
+    \begin{cases}
+        N, & k=0,\\
+        0, & k=1,2,\ldots,N-1.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">这是因为 $k\ne0$ 时，$W_N^k\ne1$，几何级数为零。</p>
+
+<h3 style="text-indent:0;">余弦序列</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+x[n]=\cos\left(\frac{2\pi n}{N}\right),
+    \qquad 0\le n\le N-1.
+$$
+
+<p style="text-indent:2em;">由欧拉公式，</p>
+
+$$
+x[n]=\frac12\left(e^{\mathrm{j}2\pi n/N}+e^{-\mathrm{j}2\pi n/N}\right).
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+X[1]=\frac N2,\qquad
+    X[N-1]=\frac N2,
+$$
+
+<p style="text-indent:2em;">其余频点为 $0$。DFT 在 $k=1$ 和 $k=N-1$ 处出现一对共轭对称的谱线。</p>
+
+<h3 style="text-indent:0;">循环卷积算例</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+g[n]=\{1,2,0,1\},\qquad
+    h[n]=\{2,2,1,1\}.
+$$
+
+<p style="text-indent:2em;">4 点循环卷积为</p>
+
+$$
+y_c[n]=\sum_{m=0}^{3}g[m]h[\langle n-m\rangle_4].
+$$
+
+<p style="text-indent:2em;">直接计算得</p>
+
+$$
+y_c[0]=6,\quad y_c[1]=7,\quad
+    y_c[2]=6,\quad y_c[3]=5. \tag{1}
+$$
+
+<p style="text-indent:2em;">即</p>
+
+$$
+y_c[n]=\{6,7,6,5\}. \tag{2}
+$$
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">DFT 的性质与循环运算</div>
+
+<h2 style="text-indent:0;">有限长序列的周期延拓</h2>
+
+<p style="text-indent:2em;">DFT 把所有下标按模 $N$ 理解。有限长序列 $x[n]$ 可以周期延拓为</p>
+
+$$
+\tilde x[n]=\sum_{r=-\infty}^{\infty}x[n+rN].
+$$
+
+<p style="text-indent:2em;">在一个周期 $0\le n\le N-1$ 内，$\tilde x[n]=x[n]$。循环移位、循环卷积和共轭对称都建立在这种周期延拓上。</p>
+
+<h2 style="text-indent:0;">循环移位</h2>
+
+<p style="text-indent:2em;">序列的循环移位定义为</p>
+
+$$
+x_c[n]=x[\langle n-n_0\rangle_N].
+$$
+
+<p style="text-indent:2em;">DFT 的循环时移定理为</p>
+
+$$
+x[\langle n-n_0\rangle_N]
+    \quad\xleftrightarrow{\ \operatorname{DFT}\ }\quad
+    W_N^{kn_0}X[k].
+$$
+
+<p style="text-indent:2em;">循环移位只改变相位谱，不改变幅度谱。</p>
+
+<h2 style="text-indent:0;">循环卷积</h2>
+
+<p style="text-indent:2em;">设 $g[n]$ 和 $h[n]$ 都是长度为 $N$ 的有限长序列。$N$ 点循环卷积定义为</p>
+
+$$
+y_c[n]=\sum_{m=0}^{N-1}g[m]h[\langle n-m\rangle_N],
+    \qquad n=0,1,\ldots,N-1.
+$$
+
+<p style="text-indent:2em;">循环卷积定理为</p>
+
+$$
+y_c[n]=g[n]\circledast_N h[n]
+    \quad\xleftrightarrow{\ \operatorname{DFT}\ }\quad
+    Y_c[k]=G[k]H[k].
+$$
+
+<p style="text-indent:2em;">时域循环卷积对应频域逐点相乘。</p>
+
+<h2 style="text-indent:0;">线性卷积与循环卷积的关系</h2>
+
+<p style="text-indent:2em;">设 $g[n]$ 的长度为 $N$，$h[n]$ 的长度为 $M$。它们的线性卷积长度为 $N+M-1$。如果对二者做 $L$ 点循环卷积，则循环卷积是线性卷积的周期延拓：</p>
+
+$$
+y_c[n]=\sum_{r=-\infty}^{\infty}y_l[n+rL],
+    \qquad 0\le n\le L-1.
+$$
+
+<p style="text-indent:2em;">为避免混叠，必须选择</p>
+
+$$
+\boxed{L\ge N+M-1}.
+$$
+
+<p style="text-indent:2em;">通常取 $L$ 为不小于 $N+M-1$ 的 2 的幂，以便使用基-2 FFT。</p>
+
+<p style="text-indent:2em;">例如，$g=\{1,2,0,1\}$、$h=\{2,2,1,1\}$ 的线性卷积为</p>
+
+$$
+y_l=\{2,6,5,5,4,1,1\}.
+$$
+
+<p style="text-indent:2em;">4 点循环卷积把 $y_l$ 中相隔 4 的项相加：</p>
+
+$$
+y_c[0]=y_l[0]+y_l[4]=2+4=6,
+$$
+
+$$
+y_c[1]=y_l[1]+y_l[5]=6+1=7,
+$$
+
+$$
+y_c[2]=y_l[2]+y_l[6]=5+1=6,
+$$
+
+$$
+y_c[3]=y_l[3]=5.
+$$
+
+<p style="text-indent:2em;">结果与式 (2) 一致。</p>
+
+<h2 style="text-indent:0;">共轭对称与实序列 DFT</h2>
+
+<h3 style="text-indent:0;">复序列的对称性</h3>
+
+<p style="text-indent:2em;">DFT 的共轭定理为</p>
+
+$$
+x^*[n]
+    \quad\xleftrightarrow{\ \operatorname{DFT}\ }\quad
+    X^*[\langle -k\rangle_N].
+$$
+
+<p style="text-indent:2em;">循环时间反转定理为</p>
+
+$$
+x[\langle -n\rangle_N]
+    \quad\xleftrightarrow{\ \operatorname{DFT}\ }\quad
+    X[\langle -k\rangle_N].
+$$
+
+<p style="text-indent:2em;">循环共轭时间反转定理为</p>
+
+$$
+x^*[\langle -n\rangle_N]
+    \quad\xleftrightarrow{\ \operatorname{DFT}\ }\quad
+    X^*[k].
+$$
+
+<h3 style="text-indent:0;">实序列的对称性</h3>
+
+<p style="text-indent:2em;">若 $x[n]$ 是实序列，则</p>
+
+$$
+X[k]=X^*[\langle -k\rangle_N]=X^*[N-k].
+$$
+
+<p style="text-indent:2em;">实部是偶对称的，虚部是奇对称的：</p>
+
+$$
+X_{\mathrm{re}}[k]=X_{\mathrm{re}}[N-k],
+    \qquad
+    X_{\mathrm{im}}[k]=-X_{\mathrm{im}}[N-k].
+$$
+
+<p style="text-indent:2em;">幅度是偶对称的，相位是奇对称的：</p>
+
+$$
+\left|X[k]\right|=\left|X[N-k]\right|,
+    \qquad
+    \angle X[k]=-\angle X[N-k].
+$$
+
+<p style="text-indent:2em;">当 $N$ 为偶数时，$X[N/2]$ 为实数。当 $N$ 为奇数时，没有单独的 $N/2$ 点。</p>
+
+<h3 style="text-indent:0;">用一个 DFT 计算两个实序列的 DFT</h3>
+
+<p style="text-indent:2em;">设 $g[n]$ 和 $h[n]$ 是长度为 $N$ 的实序列。构造复序列</p>
+
+$$
+z[n]=g[n]+\mathrm{j} h[n].
+$$
+
+<p style="text-indent:2em;">计算 $Z[k]=\operatorname{DFT}\{z[n]\}$。由共轭对称性，</p>
+
+$$
+\begin{aligned}
+G[k]&=\frac{Z[k]+Z^*[N-k]}{2},
+    \\
+    H[k]&=\frac{Z[k]-Z^*[N-k]}{2\mathrm{j}}.
+\end{aligned} \tag{3}
+$$
+
+<p style="text-indent:2em;">这样可以用一次复数 DFT 得到两个实序列的 DFT。</p>
+
+<h3 style="text-indent:0;">用一个 N 点 DFT 计算 2N 点实序列 DFT</h3>
+
+<p style="text-indent:2em;">设 $v[n]$ 是长度为 $2N$ 的实序列。把它的偶数项和奇数项分别组成</p>
+
+$$
+g[n]=v[2n],\qquad
+    h[n]=v[2n+1],
+    \qquad n=0,1,\ldots,N-1.
+$$
+
+<p style="text-indent:2em;">再用式 (3) 和式 (3) 从 $g[n]+\mathrm{j} h[n]$ 的 $N$ 点 DFT 中取出 $G[k]$ 和 $H[k]$。长度为 $2N$ 的 DFT 为</p>
+
+$$
+\begin{aligned}
+V[k]&=G[k]+W_{2N}^kH[k],
+    \\
+    V[k+N]&=G[k]-W_{2N}^kH[k],
+    \qquad k=0,1,\ldots,N-1.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">该结构与 FFT 的蝶形运算相同。</p>
+
+<h2 style="text-indent:0;">DFT 性质汇总</h2>
+
+<table>
+<caption>表 1：DFT 常用性质</caption>
+<thead>
+<tr><th>性质</th><th>时域</th><th>频域</th></tr>
+</thead>
+<tbody>
+<tr><td>线性</td><td>$ax[n]+by[n]$</td><td>$aX[k]+bY[k]$</td></tr>
+<tr><td>循环时移</td><td>$x[\langle n-n_0\rangle_N]$</td><td>$W_N^{kn_0}X[k]$</td></tr>
+<tr><td>循环频移</td><td>$W_N^{-k_0n}x[n]$</td><td>$X[\langle k-k_0\rangle_N]$</td></tr>
+<tr><td>循环反转</td><td>$x[\langle -n\rangle_N]$</td><td>$X[\langle -k\rangle_N]$</td></tr>
+<tr><td>共轭</td><td>$x^*[n]$</td><td>$X^*[\langle -k\rangle_N]$</td></tr>
+<tr><td>循环卷积</td><td>$x[n]\circledast_Ny[n]$</td><td>$X[k]Y[k]$</td></tr>
+<tr><td>逐点相乘</td><td>$x[n]y[n]$</td><td>$\displaystyle\frac1N X[k]\circledast_NY[k]$</td></tr>
+<tr><td>帕塞瓦尔</td><td>$\displaystyle\sum_{n=0}^{N-1}|x[n]|^2$</td><td>$\displaystyle\frac1N\sum_{k=0}^{N-1}|X[k]|^2$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">用 DFT 计算线性卷积</div>
+
+<h2 style="text-indent:0;">快速卷积算法</h2>
+
+<p style="text-indent:2em;">用 DFT 计算线性卷积的步骤如下：</p>
+
+<ol>
+<li>选择 $L\ge N+M-1$，通常取 $L=2^m$；</li>
+<li>将两个序列补零到长度 $L$；</li>
+<li>计算 $G[k]=\operatorname{DFT}\{g[n]\}$ 和 $H[k]=\operatorname{DFT}\{h[n]\}$；</li>
+<li>逐点相乘 $Y[k]=G[k]H[k]$；</li>
+<li>计算 IDFT，得到 $y[n]=\operatorname{IDFT}\{Y[k]\}$。</li>
+</ol>
+
+<p style="text-indent:2em;">由于 $L\ge N+M-1$，循环卷积与线性卷积在主值周期内完全相同。</p>
+
+<p style="text-indent:2em;">使用 FFT 时，复杂度由直接卷积的 $O(NM)$ 降为</p>
+
+$$
+O(L\log_2L),\qquad L\ge N+M-1.
+$$
+
+<p style="text-indent:2em;">当序列较长时，快速卷积的计算量明显小于直接卷积。</p>
+
+<h2 style="text-indent:0;">分段卷积</h2>
+
+<p style="text-indent:2em;">当输入序列很长或需要实时处理时，不能等整个序列收集完再计算 FFT。常用重叠相加法和重叠保留法把长序列分成短段，每段分别与滤波器冲激响应做快速卷积，再拼接到一起。两种方法都利用同一个结论：短段的循环卷积在补零足够长时等于线性卷积。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">快速傅里叶变换</div>
+
+<h2 style="text-indent:0;">DFT 的直接计算量</h2>
+
+<p style="text-indent:2em;">直接计算 $N$ 点 DFT 需要 $N^2$ 次复数乘法和 $N(N-1)$ 次复数加法，复杂度为</p>
+
+$$
+O(N^2).
+$$
+
+<p style="text-indent:2em;">当 $N$ 很大时，$N^2$ 的增长速度很快。FFT 利用旋转因子的周期性和对称性，把复杂度降为</p>
+
+$$
+O(N\log_2N).
+$$
+
+<p style="text-indent:2em;">FFT 不是一种新的变换，只是 DFT 的快速算法。</p>
+
+<h2 style="text-indent:0;">多项式视角</h2>
+
+<p style="text-indent:2em;">把序列 $x[0],x[1],\ldots,x[N-1]$ 看作多项式</p>
+
+$$
+X(z)=\sum_{n=0}^{N-1}x[n]z^n
+$$
+
+<p style="text-indent:2em;">的系数。DFT 的第 $k$ 个值就是</p>
+
+$$
+X[k]=X(W_N^k).
+$$
+
+<p style="text-indent:2em;">也就是说，DFT 是多项式在 $N$ 个单位根</p>
+
+$$
+1,W_N,W_N^2,\ldots,W_N^{N-1}
+$$
+
+<p style="text-indent:2em;">处的取值。多项式乘法的系数卷积与 DFT 的逐点相乘通过这组点值联系起来。</p>
+
+<h2 style="text-indent:0;">基-2 分治 FFT</h2>
+
+<p style="text-indent:2em;">设 $N$ 为 2 的幂。把多项式按系数的奇偶分成两组：</p>
+
+$$
+X(z)=G(z^2)+zH(z^2),
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+G(z)=\sum_{r=0}^{N/2-1}x[2r]z^r,\qquad
+    H(z)=\sum_{r=0}^{N/2-1}x[2r+1]z^r.
+$$
+
+<p style="text-indent:2em;">利用</p>
+
+$$
+W_N^{k+N/2}=-W_N^k,
+$$
+
+<p style="text-indent:2em;">得到</p>
+
+$$
+\begin{aligned}
+X[k]&=G[k]+W_N^kH[k],
+    \\
+    X[k+N/2]&=G[k]-W_N^kH[k],
+    \qquad k=0,1,\ldots,\frac N2-1.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">这里 $G[k]$ 和 $H[k]$ 表示两个长度 $N/2$ 的 DFT。两个长度为 $N/2$ 的 DFT 组合成长度为 $N$ 的 DFT，这就是基-2 FFT 的分治结构。</p>
+
+<p style="text-indent:2em;">若 $N$ 不是 2 的幂，可以在序列末尾补零，使长度变为不小于原长度的 2 的幂。补零不会改变原序列的 DTFT，只会使 DFT 在频域采样更密。</p>
+
+<h2 style="text-indent:0;">位逆序置换</h2>
+
+<p style="text-indent:2em;">递归分治会把序列按奇偶不断拆分。以 8 点为例，拆分顺序为</p>
+
+$$
+\{x_0,x_1,x_2,x_3,x_4,x_5,x_6,x_7\}
+$$
+
+$$
+\rightarrow
+    \{x_0,x_2,x_4,x_6\},\{x_1,x_3,x_5,x_7\}
+$$
+
+$$
+\rightarrow
+    \{x_0,x_4\},\{x_2,x_6\},\{x_1,x_5\},\{x_3,x_7\}
+$$
+
+$$
+\rightarrow
+    \{x_0\},\{x_4\},\{x_2\},\{x_6\},
+    \{x_1\},\{x_5\},\{x_3\},\{x_7\}.
+$$
+
+<p style="text-indent:2em;">最终顺序是原下标二进制位反转后的顺序。例如，$1=(001)_2$ 反转后为 $(100)_2=4$。这种排列称为位逆序置换。</p>
+
+<h2 style="text-indent:0;">蝶形运算</h2>
+
+<p style="text-indent:2em;">在位逆序排列之后，FFT 从长度 1 开始，逐层合并成长度 2、4、8 的 DFT。合并两个长度为 $h/2$ 的 DFT 时，对 $k=0,1,\ldots,h/2-1$ 计算</p>
+
+$$
+\begin{aligned}
+u&=y[k],\\
+    v&=W_h^k y[k+h/2],\\
+    y[k]&=u+v,\\
+    y[k+h/2]&=u-v.
+\end{aligned} \tag{4}
+$$
+
+<p style="text-indent:2em;">式 (4) 称为蝶形运算。每个蝶形需要一次复数乘法和两次复数加法。长度为 $N$ 的 FFT 共有</p>
+
+$$
+\frac N2\log_2N
+$$
+
+<p style="text-indent:2em;">个蝶形。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch05_fig1.svg" alt="基-2 蝶形运算" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：基-2 蝶形运算</figcaption></figure>
+
+<h2 style="text-indent:0;">迭代 FFT 的伪代码</h2>
+
+<div class="code-holder"><code><span class="code-line">bit_reverse(a)</span>
+<span class="code-line">for length = 2, 4, 8, ..., N:</span>
+<span class="code-line">    wlen = exp(-j * 2 * pi / length)</span>
+<span class="code-line">    for start = 0, length, 2 * length, ...:</span>
+<span class="code-line">        w = 1</span>
+<span class="code-line">        for k = 0, 1, ..., length / 2 - 1:</span>
+<span class="code-line">            u = a[start + k]</span>
+<span class="code-line">            v = w * a[start + k + length / 2]</span>
+<span class="code-line">            a[start + k] = u + v</span>
+<span class="code-line">            a[start + k + length / 2] = u - v</span>
+<span class="code-line">            w = w * wlen</span></code></div>
+
+<h2 style="text-indent:0;">快速逆变换</h2>
+
+<p style="text-indent:2em;">DFT 使用旋转因子 $W_N=e^{-\mathrm{j}2\pi/N}$。把旋转因子改为 $W_N^{-1}$，再做一次同样的 FFT，最后除以 $N$，就得到 IDFT：</p>
+
+$$
+x[n]=\frac1N\sum_{k=0}^{N-1}X[k]W_N^{-kn}.
+$$
+
+<p style="text-indent:2em;">也可以用共轭技巧：</p>
+
+$$
+x[n]=\frac1N\left(\operatorname{FFT}\{X^*[k]\}\right)^*.
+$$
+
+<p style="text-indent:2em;">实际实现中只需把 FFT 函数增加一个符号参数，反转旋转因子的符号，并在最后除以 $N$。</p>
+
+<h2 style="text-indent:0;">Python 实现</h2>
+
+<p style="text-indent:2em;">下面给出一个可直接运行的迭代 FFT 实现。输入长度必须是 2 的幂。</p>
+
+<div class="code-holder"><code><span class="code-line">import cmath</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">def fft(a):</span>
+<span class="code-line">    n = len(a)</span>
+<span class="code-line">    j = 0</span>
+<span class="code-line">    for i in range(1, n):</span>
+<span class="code-line">        bit = n &gt;&gt; 1</span>
+<span class="code-line">        while j &amp; bit:</span>
+<span class="code-line">            j ^= bit</span>
+<span class="code-line">            bit &gt;&gt;= 1</span>
+<span class="code-line">        j |= bit</span>
+<span class="code-line">        if i &lt; j:</span>
+<span class="code-line">            a[i], a[j] = a[j], a[i]</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">    length = 2</span>
+<span class="code-line">    while length &lt;= n:</span>
+<span class="code-line">        wlen = cmath.exp(-2j * cmath.pi / length)</span>
+<span class="code-line">        for start in range(0, n, length):</span>
+<span class="code-line">            w = 1 + 0j</span>
+<span class="code-line">            half = length // 2</span>
+<span class="code-line">            for k in range(start, start + half):</span>
+<span class="code-line">                u = a[k]</span>
+<span class="code-line">                v = w * a[k + half]</span>
+<span class="code-line">                a[k] = u + v</span>
+<span class="code-line">                a[k + half] = u - v</span>
+<span class="code-line">                w *= wlen</span>
+<span class="code-line">        length &lt;&lt;= 1</span>
+<span class="code-line">    return a</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">def ifft(a):</span>
+<span class="code-line">    n = len(a)</span>
+<span class="code-line">    b = [x.conjugate() for x in a]</span>
+<span class="code-line">    fft(b)</span>
+<span class="code-line">    return [x.conjugate() / n for x in b]</span></code></div>
+
+<h2 style="text-indent:0;">快速卷积的复杂度</h2>
+
+<p style="text-indent:2em;">直接计算长度为 $N$ 和 $M$ 的线性卷积需要 $O(NM)$ 次运算。用 FFT 计算时，选择</p>
+
+$$
+L=2^m\ge N+M-1.
+$$
+
+<p style="text-indent:2em;">需要三次 FFT 和一次长度 $L$ 的逐点乘法，复杂度为</p>
+
+$$
+O(L\log_2L).
+$$
+
+<p style="text-indent:2em;">当 $N$ 和 $M$ 都较大时，快速卷积明显优于直接卷积。FIR 滤波、卷积神经网络中的一维卷积和 OFDM 调制都可以使用这一思想。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">课堂练习与课后作业</div>
+
+<h2 style="text-indent:0;">课堂练习</h2>
+
+<h3 style="text-indent:0;">循环卷积</h3>
+
+<p style="text-indent:2em;">设</p>
+
+$$
+g[n]=\{1,2,0,1\},\qquad
+    h[n]=\{2,2,1,1\}.
+$$
+
+<p style="text-indent:2em;">求 4 点循环卷积。</p>
+
+<p style="text-indent:2em;">由式 (1)，</p>
+
+$$
+y_c[n]=\{6,7,6,5\}.
+$$
+
+<h3 style="text-indent:0;">线性卷积与循环卷积</h3>
+
+<p style="text-indent:2em;">同一个例子的线性卷积为</p>
+
+$$
+y_l[n]=\{2,6,5,5,4,1,1\}.
+$$
+
+<p style="text-indent:2em;">4 点循环卷积是 $y_l[n]$ 以 4 为周期的混叠，因此得到</p>
+
+$$
+\{6,7,6,5\}.
+$$
+
+<h2 style="text-indent:0;">课后作业解答</h2>
+
+<h3 style="text-indent:0;">习题一：8 点 DFT 的两个频点</h3>
+
+<p style="text-indent:2em;">已知</p>
+
+$$
+x[n]=\{1,2,3,4,4,3,2,1\}.
+$$
+
+$$
+X[0]=\sum_{n=0}^{7}x[n]=20.
+$$
+
+$$
+X[4]=\sum_{n=0}^{7}x[n](-1)^n
+    =1-2+3-4+4-3+2-1=0.
+$$
+
+<h3 style="text-indent:0;">习题二：单极点系统</h3>
+
+<p style="text-indent:2em;">已知</p>
+
+$$
+h[n]=2\delta[n]+\delta[n-1]+\delta[n-3].
+$$
+
+<h4 style="text-indent:0;">（1）DTFT、Z 变换和 5 点 DFT</h4>
+
+$$
+H(e^{\mathrm{j}\omega})=2+e^{-\mathrm{j}\omega}+e^{-\mathrm{j}3\omega}.
+$$
+
+$$
+H(z)=2+z^{-1}+z^{-3}.
+$$
+
+$$
+H[k]=H(e^{\mathrm{j}2\pi k/5})
+    =2+e^{-\mathrm{j}2\pi k/5}+e^{-\mathrm{j}6\pi k/5},
+    \qquad k=0,1,2,3,4.
+$$
+
+<p style="text-indent:2em;">DTFT 是连续频谱，Z 变换是复平面上的函数，5 点 DFT 是 DTFT 在单位圆上五个等间隔点的采样。</p>
+
+<h4 style="text-indent:0;">（2）$G[k]=H^2[k]$ 的 5 点 IDFT</h4>
+
+$$
+G[k]=H^2[k].
+$$
+
+<p style="text-indent:2em;">由循环卷积定理，$g[n]$ 是 $h[n]$ 与自身的 5 点循环卷积。$h=\{2,1,0,1\}$ 的线性卷积为</p>
+
+$$
+h*h=\{4,4,1,4,2,0,1\}.
+$$
+
+<p style="text-indent:2em;">以 5 为周期混叠得到</p>
+
+$$
+g[n]=\{4,5,1,4,2\}.
+$$
+
+<h4 style="text-indent:0;">（3）线性移不变系统的输出</h4>
+
+<p style="text-indent:2em;">输入为</p>
+
+$$
+x[n]=\{2,5,2\}.
+$$
+
+<p style="text-indent:2em;">线性卷积</p>
+
+$$
+y[n]=x[n]*h[n]=\{4,12,9,4,5,2\}.
+$$
+
+<h3 style="text-indent:0;">习题三：单极点滤波器的频域采样</h3>
+
+<p style="text-indent:2em;">已知</p>
+
+$$
+h[n]=\left(\frac13\right)^n u[n],
+$$
+
+$$
+H(e^{\mathrm{j}\omega})=\frac{1}{1-\frac13e^{-\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">对 $H(e^{\mathrm{j}\omega})$ 在 16 个单位根处采样：</p>
+
+$$
+G[k]=H(e^{\mathrm{j}2\pi k/16}),
+    \qquad k=0,1,\ldots,15.
+$$
+
+<p style="text-indent:2em;">16 点 IDFT 得到周期延拓序列</p>
+
+$$
+g[n]=\sum_{r=0}^{\infty}
+    \left(\frac13\right)^{n+16r}
+    =\frac{\left(\frac13\right)^n}
+    {1-\left(\frac13\right)^{16}},
+    \qquad n=0,1,\ldots,15.
+$$
+
+<p style="text-indent:2em;">也可以写成</p>
+
+$$
+g[n]=\frac{3^{16-n}}{3^{16}-1},
+    \qquad n=0,1,\ldots,15.
+$$
+
+<h3 style="text-indent:0;">习题四：正弦信号的 DFT 谱</h3>
+
+<p style="text-indent:2em;">连续信号</p>
+
+$$
+x_a(t)=A\cos(2\pi f_0t)+B\cos(2\pi f_1t)
+$$
+
+<p style="text-indent:2em;">的采样频率为 $f_s=8$ Hz，$A=0.9$，$B=0.7$，$f_0=3$ Hz，$f_1=7$ Hz。采样序列为</p>
+
+$$
+x[n]=x_a(nT_s),
+    \qquad T_s=\frac18\ \text{s},\qquad N=16.
+$$
+
+<p style="text-indent:2em;">两个频率对应的 DFT 频点为</p>
+
+$$
+k_0=\frac{f_0}{f_s}N=6,
+    \qquad
+    k_1=\frac{f_1}{f_s}N=14.
+$$
+
+<p style="text-indent:2em;">由于 $f_1=7$ Hz 超过奈奎斯特频率 $f_s/2=4$ Hz，它混叠到 $f_s-f_1=1$ Hz，对应的频点为 $k=2$。</p>
+
+<p style="text-indent:2em;">对于实余弦信号，DFT 在 $k_0$ 和 $N-k_0$ 处各有一半幅度的谱线：</p>
+
+$$
+|X[6]|=|X[10]|=\frac{A N}{2}=7.2,
+$$
+
+$$
+|X[2]|=|X[14]|=\frac{B N}{2}=5.6.
+$$
+
+<p style="text-indent:2em;">其余频点的幅度为零。频谱在 $k=2,6,10,14$ 处出现四条谱线。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>DFT 是有限长序列的离散频域表示，频率点为一个周期内的 $N$ 个等间隔点；</li>
+<li>$N$ 点 DFT 是 DTFT 在一个周期内的 $N$ 点采样；</li>
+<li>DFT 的循环移位、循环卷积和共轭对称都建立在周期延拓上；</li>
+<li>循环卷积要避免混叠，必须满足 $L\ge N+M-1$；</li>
+<li>实序列的 DFT 具有共轭对称性，可以用一次复数 DFT 计算两个实序列的 DFT；</li>
+<li>基-2 FFT 利用奇偶分解、位逆序和蝶形运算，把计算复杂度从 $O(N^2)$ 降到 $O(N\log_2N)$；</li>
+<li>FFT 的核心应用是快速计算线性卷积和快速频谱分析。</li>
+</ol>
+
+<h2 style="text-indent:0;">参考</h2>
+
+<ul>
+<li>张海剑，数字信号处理第五章课件，2026。</li>
+<li>OI Wiki，快速傅里叶变换，<a href="https://oi-wiki.org/math/poly/fft/" target="_blank" rel="noopener">https://oi-wiki.org/math/poly/fft/</a>。</li>
+</ul>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000058.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数字信号处理学习笔记（四）：离散时间傅里叶变换（DTFT）</a></div>
+      <div><a href="../articles/000060.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数字信号处理学习笔记（六）：Z 变换 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

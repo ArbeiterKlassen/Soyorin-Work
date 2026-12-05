@@ -1,0 +1,566 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（十）：信源编码</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第十章</p>
+
+<h2 style="text-indent:0;">信源编码的任务与分类</h2>
+
+<p style="text-indent:2em;">模拟信号在时间上和幅度上都连续，不能直接在数字通信系统中传输。信源编码承担两项任务：其一是模/数转换，把模拟信号变成数字信号；其二是压缩编码，在保证重建质量的前提下降低数码率。数字化的典型链条为</p>
+
+$$
+\text{模拟信源}
+    \rightarrow \text{A/D}
+    \rightarrow \text{数字传输}
+    \rightarrow \text{D/A}
+    \rightarrow \text{模拟信宿},
+$$
+
+<p style="text-indent:2em;">其中 A/D 属于信源编码，中间的传输属于第 6、7 章的信道编码与调制，D/A 属于信源译码。</p>
+
+<p style="text-indent:2em;">按是否利用信号的生成模型，信源编码分为两类。波形编码不关心信号怎样产生，只对波形本身抽样、量化、编码，力图使重建波形与原始波形尽量接近；参量编码先提取信号的模型参数（如语音的基音周期、声道参数），再传送参数，力图保持可懂度而不保持波形。波形编码的三个步骤是抽样、量化和编码，常用方法有脉冲编码调制（PCM）、差分脉冲编码调制（DPCM）和增量调制（$\Delta$M）。</p>
+
+<h2 style="text-indent:0;">低通模拟信号的抽样定理</h2>
+
+<h4 style="text-indent:0;">定理</h4>
+
+<p style="text-indent:2em;">设 $m(t)$ 是最高频率为 $f_H$ 的带限信号，即 $M(f)=0$（$|f|&gt;f_H$）。若抽样速率满足</p>
+
+$$
+\boxed{f_s\ge 2f_H},
+$$
+
+<p style="text-indent:2em;">则 $m(t)$ 可以由其抽样值 $m(kT_s)$ 无失真地恢复，其中 $T_s=1/f_s$ 为抽样间隔。$2f_H$ 称为奈奎斯特速率，$1/(2f_H)$ 称为奈奎斯特间隔。</p>
+
+<h4 style="text-indent:0;">频域证明</h4>
+
+<p style="text-indent:2em;">设单位冲激序列的周期为 $T_s$，其频谱仍为冲激序列：</p>
+
+$$
+\delta_{T_s}(t)=\sum_{n=-\infty}^{\infty}\delta(t-nT_s)
+    \;\Longleftrightarrow\;
+    \delta_{T_s}(f)=\frac{1}{T_s}\sum_{n=-\infty}^{\infty}\delta(f-nf_s).
+$$
+
+<p style="text-indent:2em;">理想抽样是 $m(t)$ 与 $\delta_{T_s}(t)$ 相乘，故</p>
+
+$$
+m_s(t)=m(t)\delta_{T_s}(t)=\sum_{n=-\infty}^{\infty}m(nT_s)\delta(t-nT_s),
+$$
+
+$$
+M_s(f)=M(f)*\delta_{T_s}(f)
+    =\frac{1}{T_s}\sum_{n=-\infty}^{\infty}M(f-nf_s). \tag{1}
+$$
+
+<p style="text-indent:2em;">式 (1) 说明抽样使原频谱以 $f_s$ 为周期搬移。若 $f_s&lt;2f_H$，相邻搬移分量在 $f_H$ 与 $f_s-f_H$ 处重叠，形成混叠失真，高频分量落回低频，无法再用低通滤波器分离。$f_s\ge2f_H$ 时各分量互不重叠，用理想低通</p>
+
+$$
+H_L(f)=
+    \begin{cases}
+        T_s, & |f|\le f_s/2,\\[2pt]
+        0, & |f|&gt;f_s/2
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">即可取出 $M(f)$。</p>
+
+<h4 style="text-indent:0;">时域内插公式</h4>
+
+<p style="text-indent:2em;">理想低通的冲激响应为 $\operatorname{Sa}(\pi f_st)$，故重建信号为</p>
+
+$$
+m(t)=\sum_{k=-\infty}^{\infty}m(kT_s)\,\operatorname{Sa}\!\left[\pi f_s(t-kT_s)\right].
+$$
+
+<p style="text-indent:2em;">每个抽样值贡献一个 $\operatorname{Sa}$ 函数，抽样点处等于原值，抽样点之间由各 $\operatorname{Sa}$ 函数叠加补齐。这一形式说明：带限信号的全部信息都含在间隔不大于 $1/(2f_H)$ 的样值中。</p>
+
+<h4 style="text-indent:0;">例一：话音信号的抽样</h4>
+
+<p style="text-indent:2em;">话音信号的有效频带为 $300\sim3400$ Hz，取 $f_H=4$ kHz，则 $f_s=2f_H=8$ kHz，$T_s=1/8000=125\ \mu$s。
+抽样后的样值序列经 8 位编码即得 64 kbit/s 的数字电话，这是全部 PCM 体制的速率基准。工程上留有余量，取样率取 8 kHz 而不是 $2\times3.4=6.8$ kHz，以便用平缓的低通滤波器抑制混叠。</p>
+
+<h2 style="text-indent:0;">带通模拟信号的抽样定理</h2>
+
+<p style="text-indent:2em;">带通信号的频谱只占 $f_L\sim f_H$ 一段，带宽 $B=f_H-f_L$。此时不必按最高频率 $2f_H$ 抽样，可以低得多。令</p>
+
+$$
+f_H=nB+kB,\qquad n=\left\lfloor\frac{f_H}{B}\right\rfloor,\quad 0\le k&lt;1,
+$$
+
+<p style="text-indent:2em;">则允许的抽样速率为</p>
+
+$$
+\boxed{f_s=2B\left(1+\frac{k}{n}\right)=\frac{2f_H}{n}}. \tag{2}
+$$
+
+<p style="text-indent:2em;">$n$ 是 $f_H$ 以内包含的整带宽个数。$n$ 越大、$k$ 越小，$f_s$ 越接近 $2B$；$n=1$ 且 $k\to1$ 时 $f_s\to4B$，退化为低通抽样的最坏情形。抽样后的频谱同样以 $f_s$ 为周期搬移，只要搬移分量不重叠，就可用中心频率为 $(f_L+f_H)/2$、带宽为 $B$ 的带通滤波器恢复。</p>
+
+<h4 style="text-indent:0;">例二：带通抽样速率</h4>
+
+<p style="text-indent:2em;">某信号 $B=1$ kHz，$f_H=3B=3$ kHz，此时 $n=3$、$k=0$，由式 (2) 得 $f_s=2B=2$ kHz，远小于 $2f_H=6$ kHz。若 $f_H=3.5B$，则 $n=3$、$k=0.5$，$f_s=2B(1+0.5/3)=2.333B=2.333$ kHz。
+实际系统取略大于理论值的抽样率，并在带通滤波器两侧留保护带，以免边沿混叠。</p>
+
+<h2 style="text-indent:0;">模拟脉冲调制与实用抽样</h2>
+
+<p style="text-indent:2em;">抽样只解决时间离散，样值仍是连续幅度。若用样值去控制脉冲的某个参量而不量化幅度，得到模拟脉冲调制，有三种形式：脉冲振幅调制（PAM）改变脉冲幅度，脉冲宽度调制（PDM）改变脉冲宽度，脉冲位置调制（PPM）改变脉冲位置。PAM 的样值幅度连续，仍属模拟信号，但它是量化和编码的中间步骤。</p>
+
+<h4 style="text-indent:0;">自然抽样</h4>
+
+<p style="text-indent:2em;">用宽度为 $\tau$、周期为 $T_s$ 的矩形脉冲串 $s(t)$ 与 $m(t)$ 相乘，得到</p>
+
+$$
+m_s(t)=m(t)s(t),
+    \qquad
+    M_s(f)=\sum_{n=-\infty}^{\infty}c_nM(f-nf_s),
+    \qquad
+    c_n=\frac{\tau}{T_s}\operatorname{Sa}\!\left(\frac{\pi n\tau}{T_s}\right).
+$$
+
+<p style="text-indent:2em;">与理想抽样的差别只是各次搬移被 $c_n$ 加权，频谱形状仍是 $M(f)$ 的复制，因此可以直接用低通滤波器恢复。</p>
+
+<h4 style="text-indent:0;">平顶抽样与孔径效应</h4>
+
+<p style="text-indent:2em;">实际电路先抽样再保持，每个样值变成一个宽度为 $\tau$ 的平顶脉冲，相当于理想抽样后再经过冲激响应为 $h(t)=\operatorname{rect}(t/\tau)$ 的保持电路：</p>
+
+$$
+H(f)=\tau\operatorname{Sa}(\pi f\tau)e^{-\mathrm{j}\pi f\tau}.
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+M_H(f)=\frac{1}{T_s}\sum_{n=-\infty}^{\infty}H(f)M(f-nf_s).
+$$
+
+<p style="text-indent:2em;">基带分量被 $H(f)$ 加权，高频被 $\operatorname{Sa}$ 函数压低，这种失真称为孔径效应。恢复时先接均衡器 $1/H(f)$ 把基带内各频率抬平，再用低通滤波，基带分量即还原为 $M(f)/T_s$。</p>
+
+<h2 style="text-indent:0;">均匀量化与量化噪声</h2>
+
+<p style="text-indent:2em;">量化是把连续幅度映射为有限个离散电平。设抽样值的取值范围为 $[a,b]$，量化电平数为 $M$，则量化间隔、分层电平与量化电平分别为</p>
+
+$$
+\Delta v=\frac{b-a}{M},
+    \qquad
+    m_i=a+i\Delta v,
+    \qquad
+    q_i=\frac{m_{i-1}+m_i}{2},\quad i=1,2,\ldots,M.
+$$
+
+<p style="text-indent:2em;">样值 $m_k$ 落在第 $i$ 层时被量化为 $q_i$，量化误差为</p>
+
+$$
+e_q=m_k-m_q,
+    \qquad
+    |e_q|\le\frac{\Delta v}{2}.
+$$
+
+<p style="text-indent:2em;">设误差在 $\left[-\Delta v/2,\Delta v/2\right]$ 内均匀分布，则量化噪声功率为</p>
+
+$$
+N_q=\mathbb{E}\left[e_q^2\right]=\int_{-\Delta v/2}^{\Delta v/2}x^2\frac{1}{\Delta v}\,\mathrm{d} x
+    =\frac{(\Delta v)^2}{12}.
+$$
+
+<p style="text-indent:2em;">若输入在 $[-a,a]$ 上均匀分布，信号功率 $S=a^2/3$，代入 $\Delta v=2a/M$ 得</p>
+
+$$
+\boxed{\frac{S}{N_q}=M^2=2^{2N}},
+    \qquad
+    \left(\frac{S}{N_q}\right)_{\text{dB}}=20\lg M\approx6.02N,
+$$
+
+<p style="text-indent:2em;">其中 $M=2^N$，$N$ 为编码位数。每增加 1 位编码，量噪比提高约 6 dB。</p>
+
+<h4 style="text-indent:0;">例三：均匀量化的量噪比</h4>
+
+<p style="text-indent:2em;">取 $N=8$，$M=256$，满幅正弦输入时 $(S/N_q)_{\text{dB}}=20\lg256=48.16$ dB。
+若输入只有满幅的 $1/10$（低 20 dB），信号功率下降而 $N_q$ 不变，量噪比只剩 $28.16$ dB，不能满足话音 26 dB 以上的要求余量。原因在于均匀量化的 $N_q=(\Delta v)^2/12$ 只由量化间隔决定，与样值大小无关，小信号吃亏。这一缺点直接引出非均匀量化。</p>
+
+<p style="text-indent:2em;">均匀量化适用于概率密度接近均匀的信号，如遥测遥控数据和图像数字化接口。</p>
+
+<h2 style="text-indent:0;">非均匀量化与 A 律 13 折线</h2>
+
+<p style="text-indent:2em;">非均匀量化让量化间隔随信号幅度变化：小信号时 $\Delta v$ 小，大信号时 $\Delta v$ 大，从而使量噪比在整个动态范围内大致均匀。实现方法是对输入先作非线性压缩 $y=f(x)$，再均匀量化，接收端用反函数 $x=f^{-1}(y)$ 扩张。压缩特性取对数型，即“压大补小”。</p>
+
+<h4 style="text-indent:0;">A 律压缩特性</h4>
+
+<p style="text-indent:2em;">归一化输入 $x\in[0,1]$，输出 $y\in[0,1]$，</p>
+
+$$
+y=
+    \begin{cases}
+        \dfrac{Ax}{1+\ln A}, & 0\le x\le\dfrac{1}{A},\\[10pt]
+        \dfrac{1+\ln(Ax)}{1+\ln A}, & \dfrac{1}{A}&lt;x\le1,
+    \end{cases}
+    \qquad A=87.6. \tag{3}
+$$
+
+<p style="text-indent:2em;">小信号段是斜率 $A/(1+\ln A)\approx16$ 的直线，大信号段是对数曲线。$A$ 越大，小信号压缩越强。</p>
+
+<h4 style="text-indent:0;">13 折线近似</h4>
+
+<p style="text-indent:2em;">式 (3) 不易用模拟电路精确实现，实用中用小段折线逼近。$x$ 轴按 $1/2$、$1/4$、$1/8$、$1/16$、$1/32$、$1/64$、$1/128$ 作非均匀分段，$y$ 轴均匀分为 8 段，正负对称共 16 段。正、负方向第一段斜率相同，合并为一条，故称 13 折线。以归一化最小值 $\Delta=1/2048$ 为单位，各段的起始电平与量化间隔如表 1。</p>
+
+<table>
+<caption>表 1：A 律 13 折线的段落划分（$\Delta=1/2048$）</caption>
+<thead>
+<tr><th>段落 $i$</th><th>起始电平</th><th>量化间隔 $\Delta v_i$</th><th>段落码 $C_2C_3C_4$</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>$0$</td><td>$1\Delta$</td><td>000</td></tr>
+<tr><td>2</td><td>$16\Delta$</td><td>$1\Delta$</td><td>001</td></tr>
+<tr><td>3</td><td>$32\Delta$</td><td>$2\Delta$</td><td>010</td></tr>
+<tr><td>4</td><td>$64\Delta$</td><td>$4\Delta$</td><td>011</td></tr>
+<tr><td>5</td><td>$128\Delta$</td><td>$8\Delta$</td><td>100</td></tr>
+<tr><td>6</td><td>$256\Delta$</td><td>$16\Delta$</td><td>101</td></tr>
+<tr><td>7</td><td>$512\Delta$</td><td>$32\Delta$</td><td>110</td></tr>
+<tr><td>8</td><td>$1024\Delta$</td><td>$64\Delta$</td><td>111</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">第 1、2 段量化间隔相同，斜率也相同，这正是正负第一段可以合并的原因。8 段共 $16+16+32+64+128+256+512+1024=2048$ 个量化单位，正好覆盖 $0\sim1$ 的归一化幅度。</p>
+
+<h4 style="text-indent:0;">$\mu$ 律与 15 折线</h4>
+
+<p style="text-indent:2em;">北美和日本采用 $\mu$ 律</p>
+
+$$
+y=\frac{\ln(1+\mu x)}{\ln(1+\mu)},\qquad \mu=255,
+$$
+
+<p style="text-indent:2em;">用 15 折线逼近。$\mu$ 律小信号段的量化间隔更细，小信号量噪比约为 A 律的 2 倍（高 3 dB），大信号性能略差。两者都以 8 位编码、8 kHz 抽样为国际标准，互相转换时存在轻微失真。</p>
+
+<h2 style="text-indent:0;">PCM 的编码</h2>
+
+<p style="text-indent:2em;">脉冲编码调制把量化后的样值编成二进制码组。发送端由抽样保持、量化、编码三级组成，接收端由译码和低通滤波两级组成：</p>
+
+$$
+m(t)\rightarrow\text{抽样保持}\rightarrow\text{量化}\rightarrow\text{编码}
+    \rightarrow\text{PCM 码流}
+    \rightarrow\text{译码}\rightarrow\text{低通}\rightarrow\hat m(t).
+$$
+
+<h4 style="text-indent:0;">码型选择</h4>
+
+<p style="text-indent:2em;">常用自然二进制码和折叠二进制码。折叠二进制码的最高位表示极性，其余各位按绝对值编码，正负两半呈镜像对称。它有两个优点：编码时极性位与幅度位可以分开处理，简化编码电路；误码发生在幅度位时，误差按量化级数计，对小电压样值的影响远小于自然码（自然码在过零处一个误码可造成满幅误差）。</p>
+
+<h4 style="text-indent:0;">8 位码位安排</h4>
+
+<p style="text-indent:2em;">A 律 13 折线 PCM 共有</p>
+
+$$
+2\times8\times16=256=2^8
+$$
+
+<p style="text-indent:2em;">个量化级，故每个样值编 8 位：</p>
+
+$$
+\underbrace{C_1}_{\text{极性码}}\;
+    \underbrace{C_2C_3C_4}_{\text{段落码}}\;
+    \underbrace{C_5C_6C_7C_8}_{\text{段内码}}.
+$$
+
+<p style="text-indent:2em;">$C_1=1$ 表示正极性，$C_1=0$ 表示负极性；$C_2C_3C_4$ 给出 8 个段落之一；$C_5\sim C_8$ 在该段内再分 16 级，权值依次为 $8\Delta v_i$、$4\Delta v_i$、$2\Delta v_i$、$1\Delta v_i$。因此编码电平为</p>
+
+$$
+I_C=I_{\text{段首}}+D_4\,\Delta v_i,
+$$
+
+<p style="text-indent:2em;">其中 $D_4$ 是段内码对应的十进制数（$0\sim15$），$I_{\text{段首}}$ 由表 1 查得。译码时再补半个量化级：</p>
+
+$$
+I_D=I_C+\frac{\Delta v_i}{2}, \tag{4}
+$$
+
+<p style="text-indent:2em;">这样编码最大误差为 $\Delta v_i$，译码最大误差压到 $\Delta v_i/2$，量化信噪比改善 6 dB。</p>
+
+<h4 style="text-indent:0;">例四：A 律 PCM 编码</h4>
+
+<p style="text-indent:2em;">设样值 $I_s=+1270\Delta$，求 8 位码组、编码电平与译码电平。</p>
+
+<p style="text-indent:2em;">解：极性为正，$C_1=1$。因 $1024\Delta\le1270\Delta&lt;2048\Delta$，落在第 8 段，段落码 $C_2C_3C_4=111$，段首 $1024\Delta$，$\Delta v_8=64\Delta$。段内偏移</p>
+
+$$
+\frac{1270-1024}{64}=3.84\;\Rightarrow\;D_4=3,
+$$
+
+<p style="text-indent:2em;">段内码 $C_5C_6C_7C_8=0011$，故码组为 $11110011$。编码电平、译码电平及相应误差为</p>
+
+$$
+\begin{aligned}
+    I_C&=1024+3\times64=1216\Delta, & I_s-I_C&=54\Delta,\\
+    I_D&=1216+\frac{64}{2}=1248\Delta, & |I_s-I_D|&=22\Delta.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">译码误差小于半个量化间隔 $32\Delta$，符合式 (4) 的设计。</p>
+
+<h2 style="text-indent:0;">PCM 的比特率与传输带宽</h2>
+
+<p style="text-indent:2em;">设抽样速率为 $f_s$，每个样值编 $N$ 位，则比特率为</p>
+
+$$
+R_b=f_sN=f_s\log_2M.
+$$
+
+<p style="text-indent:2em;">采用不归零矩形脉冲传输时，谱零点带宽等于比特率：</p>
+
+$$
+B=R_b=f_sN.
+$$
+
+<h4 style="text-indent:0;">例五：数字电话的速率与带宽</h4>
+
+<p style="text-indent:2em;">一路话音取 $f_s=8$ kHz、$N=8$，则 $R_b=8000\times8=64$ kbit/s、$B=64$ kHz。模拟话路只占 4 kHz，PCM 直接传输要宽 16 倍，频带利用率为 $\eta=R_b/B=1$ bit/(s$\cdot$Hz)。这一矛盾是压缩编码的直接动因：降低 $N$ 或降低 $f_s$ 都能压缩带宽，前者引出 DPCM 与 $\Delta$M，后者引出参量编码。</p>
+
+<p style="text-indent:2em;">由 $B=Nf_H$（取 $f_s=2f_H$）可得</p>
+
+$$
+\frac{S_o}{N_q}=2^{2N}=2^{2B/f_H},
+$$
+
+<p style="text-indent:2em;">即输出量噪比随带宽按指数规律增长，这就是“带宽与信噪比互换”在 PCM 中的具体形式。</p>
+
+<h2 style="text-indent:0;">PCM 系统的噪声与输出信噪比</h2>
+
+<p style="text-indent:2em;">PCM 系统有两种相互独立的噪声：量化噪声 $n_q(t)$ 在编码时产生，加性噪声 $n_a(t)$ 在传输中产生。定义三个指标：</p>
+
+$$
+\frac{S_o}{N_q}=\frac{\mathbb{E}\left[m^2(t)\right]}{\mathbb{E}\left[n_q^2(t)\right]},
+    \qquad
+    \frac{S_o}{N_a}=\frac{\mathbb{E}\left[m^2(t)\right]}{\mathbb{E}\left[n_a^2(t)\right]},
+    \qquad
+    \frac{S_o}{N_o}=\frac{\mathbb{E}\left[m^2(t)\right]}{\mathbb{E}\left[n_q^2(t)\right]+\mathbb{E}\left[n_a^2(t)\right]}.
+$$
+
+<p style="text-indent:2em;">在自然码、均匀量化、输入均匀分布的假设下，抗量化噪声性能为</p>
+
+$$
+\frac{S_o}{N_q}=M^2=2^{2N},
+$$
+
+<p style="text-indent:2em;">抗加性噪声性能由误码率 $P_e$ 决定。一个码组错一位时，译码误差为一个量化级，平均误差功率为 $M^2\Delta v^2/12$ 量级，计算得</p>
+
+$$
+\frac{S_o}{N_a}\approx\frac{1}{4P_e}.
+$$
+
+<p style="text-indent:2em;">两者合并得总输出信噪比</p>
+
+$$
+\boxed{
+    \frac{S_o}{N_o}=\frac{2^{2N}}{1+4P_e2^{2N}}
+    }.
+$$
+
+<p style="text-indent:2em;">当 $4P_e2^{2N}\ll1$ 时，$S_o/N_o\approx2^{2N}$，系统由量化噪声主导；当 $4P_e2^{2N}\gg1$ 时，$S_o/N_o\approx1/(4P_e)$，系统由误码主导。这说明位数不是越多越好：$N$ 增大到量化噪声低于误码噪声后，再增加位数没有收益。</p>
+
+<h4 style="text-indent:0;">例六：误码对总信噪比的影响</h4>
+
+<p style="text-indent:2em;">取 $N=8$、$P_e=10^{-6}$，则 $2^{2N}=65536$（$48.16$ dB），且 $4P_e2^{2N}=0.262$，</p>
+
+$$
+\frac{S_o}{N_o}=\frac{65536}{1.262}=5.19\times10^4
+    \;\Rightarrow\;47.15\ \text{dB}.
+$$
+
+<p style="text-indent:2em;">与无误码时的 $48.16$ dB 相比只下降约 1 dB；若 $P_e$ 升到 $10^{-3}$，分母变为 263，总信噪比降到 $23.9$ dB，误码成为主要矛盾。工程上取 $P_e\le10^{-6}$，使量化噪声占主导。</p>
+
+<h2 style="text-indent:0;">差分脉冲编码调制（DPCM）</h2>
+
+<p style="text-indent:2em;">PCM 对每个样值独立编码，而语音相邻样值高度相关，样值本身取值范围大，需要较多位数。DPCM 改为对样值的差值编码。设 $p$ 阶线性预测值为</p>
+
+$$
+\hat m_k=\sum_{i=1}^{p}a_i\,m^*_{k-i},
+$$
+
+<p style="text-indent:2em;">其中 $a_i$ 为预测系数，$m^*_{k-i}$ 是已量化的历史样值（用 $m^*$ 而非 $m$，保证收端可复现同一预测值）。取 $p=1$、$a_1=1$，即用前一样值作预测，得到</p>
+
+$$
+\hat m_k=m^*_{k-1},
+    \qquad
+    e_k=m_k-\hat m_k,
+    \qquad
+    r_k=Q[e_k],
+    \qquad
+    m^*_k=\hat m_k+r_k.
+$$
+
+<p style="text-indent:2em;">发送端只传送差值 $e_k$ 的量化值 $r_k$，接收端用同一预测器累加恢复 $m^*_k$。量化误差为</p>
+
+$$
+q_k=e_k-r_k=m_k-m^*_k,
+$$
+
+<p style="text-indent:2em;">与 PCM 的量化误差同分布，但量化器的输入是方差小得多的差值，故同样位数下误差更小：</p>
+
+$$
+\frac{S_o}{N_q}
+    =\frac{\mathbb{E}\left[m_k^2\right]}{\mathbb{E}\left[q_k^2\right]}
+    =\frac{\mathbb{E}\left[m_k^2\right]}{\mathbb{E}\left[e_k^2\right]}\cdot\frac{\mathbb{E}\left[e_k^2\right]}{\mathbb{E}\left[q_k^2\right]}
+    =G_{\text{DPCM}}\cdot2^{2N}, \tag{5}
+$$
+
+<p style="text-indent:2em;">其中 $G_{\text{DPCM}}=\mathbb{E}\left[m_k^2\right]/\mathbb{E}\left[e_k^2\right]$ 称为差分处理增益，语音信号约为 $6\sim11$ dB，相当于多给 1$\sim$2 位编码。</p>
+
+<h4 style="text-indent:0;">自适应差分编码 ADPCM</h4>
+
+<p style="text-indent:2em;">把自适应技术引入量化和预测：量化台阶随信号短时能量调整（自适应量化），预测系数随统计特性调整（自适应预测）。两项改进同时扩大动态范围、提高信噪比。ADPCM 用 32 kbit/s 即可达到 64 kbit/s PCM 的话音质量，是实际系统中广泛采用的压缩方式。</p>
+
+<h4 style="text-indent:0;">例七：DPCM 的等效位数</h4>
+
+<p style="text-indent:2em;">取 $f_s=8$ kHz、$N=4$，则 $R_b=32$ kbit/s。若 $G_{\text{DPCM}}=6$ dB，由式 (5) 其量噪比与 5 位 PCM 相同（$6$ dB 恰为 1 位），即用 4 位传出了 5 位的质量，带宽节省 20%。若 $G_{\text{DPCM}}=11$ dB，则接近 6 位 PCM，节省约 33%。</p>
+
+<h2 style="text-indent:0;">增量调制（$\Delta$M）</h2>
+
+<p style="text-indent:2em;">增量调制是 DPCM 的最简形式：只用 1 位编码，只判断当前样值比预测值大还是小。发“1”表示上升一个台阶 $\sigma$，发“0”表示下降一个台阶，接收端累加得到阶梯波</p>
+
+$$
+m^*(t)=\sigma\sum_{j}\left(2b_j-1\right)u(t-jT_s),
+    \qquad b_j\in\{0,1\}.
+$$
+
+<p style="text-indent:2em;">一位码对应一个样值，故比特率就等于抽样率 $R_b=f_s$。</p>
+
+<h4 style="text-indent:0;">不过载条件</h4>
+
+<p style="text-indent:2em;">阶梯波的最大上升斜率为 $\sigma f_s$。若输入信号斜率超过它，阶梯波跟不上，产生斜率过载噪声，且无法由低通滤波消除。因此</p>
+
+$$
+\boxed{\left|\frac{\mathrm{d} m(t)}{\mathrm{d} t}\right|_{\max}\le\sigma f_s}.
+$$
+
+<p style="text-indent:2em;">对正弦测试信号 $m(t)=A\sin2\pi ft$，条件变为 $2\pi fA\le\sigma f_s$，即</p>
+
+$$
+A_{\max}=\frac{\sigma f_s}{2\pi f}. \tag{6}
+$$
+
+<h4 style="text-indent:0;">量化噪声</h4>
+
+<p style="text-indent:2em;">未过载时误差在 $(-\sigma,\sigma)$ 内近似均匀分布，量化噪声功率为</p>
+
+$$
+N_q=\frac{\sigma^2}{3},
+    \qquad
+    \frac{S_o}{N_q}=\frac{A^2/2}{\sigma^2/3}=\frac{3A^2}{2\sigma^2}.
+$$
+
+<h4 style="text-indent:0;">例八：$\Delta$M 的过载门限</h4>
+
+<p style="text-indent:2em;">取 $f_s=32$ kHz、$f=1$ kHz，由式 (6) 得 $A_{\max}=32000\sigma/(2\pi\times1000)=5.09\sigma$。
+若取 $A=4\sigma$（低于门限），则 $S_o/N_q=3\times16/2=24$，即 $13.8$ dB，仅相当于 2$\sim$3 位 PCM。原因是一位码的量化台阶粗，必须靠很高的抽样率换取精度，故 $\Delta$M 多用于 16$\sim$32 kbit/s 的低速率语音和专用电路。它的优点是设备简单、无码组同步问题、误码只造成局部台阶偏差。</p>
+
+<h2 style="text-indent:0;">时分复用（TDM）</h2>
+
+<p style="text-indent:2em;">多路信号在同一信道上按时间分片轮流传输，称为时分复用。TDM 的基础是抽样定理：每路信号的一个样值只占一个时隙，各路时隙首尾相接组成一帧，帧长取抽样间隔 $T_s$，则每路都能以 $f_s$ 的速率被抽取一次。帧结构为</p>
+
+$$
+\underbrace{\text{帧同步}}_{\text{TS0}}
+    \;\underbrace{\text{第 1 路}}_{\text{TS1}}
+    \;\cdots\;
+    \underbrace{\text{第 }n\text{ 路}}_{\text{TS}n}
+    \;\underbrace{\text{信令}}_{\text{TS16}},
+    \qquad
+    T_{\text{帧}}=\frac{1}{f_s}.
+$$
+
+<p style="text-indent:2em;">总速率为</p>
+
+$$
+R_{\text{TDM}}=f_s\,N_{\text{时隙}}\,n_b,
+$$
+
+<p style="text-indent:2em;">其中 $n_b$ 为每时隙的比特数。收发两端必须帧同步，否则各路数据会串位。</p>
+
+<h4 style="text-indent:0;">E1 与 T1</h4>
+
+<p style="text-indent:2em;">欧洲和中国采用 E1：32 个时隙，每时隙 8 bit，$f_s=8$ kHz，一帧 256 bit，</p>
+
+$$
+R_{\text{E1}}=8000\times32\times8=2.048\ \text{Mbit/s}.
+$$
+
+<p style="text-indent:2em;">其中 TS0 传帧同步和告警，TS16 传信令，其余 30 个时隙传 30 路 64 kbit/s 话音。北美采用 T1：24 个话路，每帧加 1 个帧同步比特，共 $24\times8+1=193$ bit，</p>
+
+$$
+R_{\text{T1}}=8000\times193=1.544\ \text{Mbit/s}.
+$$
+
+<h4 style="text-indent:0;">例九：E1 的时间尺度</h4>
+
+<p style="text-indent:2em;">E1 一帧 256 bit、帧长 $125\ \mu$s，故 $T_b=1/2.048\times10^6=488$ ns，一个时隙 $8T_b=3.91\ \mu$s。
+一次群之上再按 4 倍复用得到 E2（8.448 Mbit/s）、E3（34.368 Mbit/s）和 E4（139.264 Mbit/s），构成准同步数字系列。TDM 与 FDM 相比，各路在时间上隔离，不存在交调串扰，便于数字交换和再生中继，代价是需要帧同步和更大的瞬时带宽。</p>
+
+<h2 style="text-indent:0;">压缩编码基础</h2>
+
+<h4 style="text-indent:0;">熵与冗余度</h4>
+
+<p style="text-indent:2em;">离散无记忆信源符号 $x_i$ 的概率为 $p_i$，其信息熵为</p>
+
+$$
+H=-\sum_{i=1}^{q}p_i\log_2p_i\quad\text{bit/符号},
+$$
+
+<p style="text-indent:2em;">它是无损编码平均码长的下界。若某编码的平均码长为 $\bar L=\sum_ip_il_i$，则编码效率为 $H/\bar L$，冗余度为 $1-H/\bar L$。压缩编码的任务就是让 $\bar L$ 尽量逼近 $H$。</p>
+
+<h4 style="text-indent:0;">Huffman 编码思路</h4>
+
+<p style="text-indent:2em;">把 $q$ 个符号按概率从大到小排列，反复把概率最小的两个节点合并为一个新节点，概率相加，直到只剩一个根节点；再沿合并的逆序给每个分支分配 0 和 1。概率大的符号靠近根，码长短；概率小的符号远离根，码长长。这样得到的码是前缀码，任一码字都不是另一码字的前缀，可以即时译码，且平均码长满足 $H\le\bar L&lt;H+1$。</p>
+
+<h4 style="text-indent:0;">例十：Huffman 编码</h4>
+
+<p style="text-indent:2em;">四符号概率为 $0.4$、$0.3$、$0.2$、$0.1$，则</p>
+
+$$
+H=-(0.4\log_20.4+0.3\log_20.3+0.2\log_20.2+0.1\log_20.1)
+    =1.85\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">合并过程为 $0.1+0.2=0.3$，$0.3+0.3=0.6$，$0.4+0.6=1.0$。取码长 $1,2,3,3$，平均码长</p>
+
+$$
+\bar L=0.4\times1+0.3\times2+0.2\times3+0.1\times3=1.9\ \text{bit},
+$$
+
+<p style="text-indent:2em;">效率 $1.85/1.9=97.4\%$，比等长编码的 2 bit 节省 5%。</p>
+
+<h4 style="text-indent:0;">语音与图像压缩</h4>
+
+<p style="text-indent:2em;">语音编码分三类：波形编码保持波形，PCM 64 kbit/s、ADPCM 32 kbit/s、$\Delta$M 16$\sim$32 kbit/s；参量编码（声码器）只传语音产生模型的五个参量（清浊音判决、基音周期、声门强度、增益、声道滤波器），速率可低到 2.4 kbit/s，但音质较差；混合编码在参量编码的激励中再加入部分波形信息，如 CELP 4.8 kbit/s、GSM 的 RPE-LTP 13 kbit/s、G.728 的 LD-CELP 16 kbit/s。</p>
+
+<p style="text-indent:2em;">图像压缩利用相邻像素的相关性。JPEG 的核心步骤是：亮度/色差分离并按 4:1:1 取样，分成 $8\times8$ 块并作二维 DCT，按心理视觉量化表量化，Zig-Zag 扫描把低频集中到前面，直流系数用 DPCM、交流系数用行程编码，最后作 Huffman 或算术编码。MPEG 在此基础上增加帧间预测与运动补偿，把帧分为 I 帧（帧内编码）、P 帧（前向预测）、B 帧（双向预测）。这些内容属于压缩编码的应用层，本章只要求掌握熵、前缀码和预测编码三条基本原理。</p>
+
+<h2 style="text-indent:0;">本章公式汇总</h2>
+
+<table>
+<caption>表 2：信源编码常用公式</caption>
+<thead>
+<tr><th>项目</th><th>公式或结论</th></tr>
+</thead>
+<tbody>
+<tr><td>低通抽样定理</td><td>$\displaystyle f_s\ge2f_H$，$T_s=1/f_s$</td></tr>
+<tr><td>抽样频谱</td><td>$\displaystyle M_s(f)=\frac{1}{T_s}\sum_nM(f-nf_s)$</td></tr>
+<tr><td>带通抽样</td><td>$\displaystyle f_s=2B\left(1+\frac{k}{n}\right)$，$f_H=nB+kB$</td></tr>
+<tr><td>平顶抽样</td><td>$\displaystyle H(f)=\tau\operatorname{Sa}(\pi f\tau)e^{-\mathrm{j}\pi f\tau}$，需 $1/H(f)$ 均衡</td></tr>
+<tr><td>量化间隔</td><td>$\displaystyle \Delta v=\frac{b-a}{M}$</td></tr>
+<tr><td>量化噪声功率</td><td>$\displaystyle N_q=\frac{(\Delta v)^2}{12}$</td></tr>
+<tr><td>均匀量化量噪比</td><td>$\displaystyle \frac{S}{N_q}=M^2=2^{2N}$，即 $6.02N$ dB</td></tr>
+<tr><td>A 律压缩</td><td>$\displaystyle y=\frac{Ax}{1+\ln A}$（小信号），$A=87.6$</td></tr>
+<tr><td>$\mu$ 律压缩</td><td>$\displaystyle y=\frac{\ln(1+\mu x)}{\ln(1+\mu)}$，$\mu=255$</td></tr>
+<tr><td>PCM 比特率</td><td>$\displaystyle R_b=f_sN$</td></tr>
+<tr><td>PCM 带宽</td><td>$\displaystyle B=R_b=f_sN$（NRZ）</td></tr>
+<tr><td>PCM 量噪比</td><td>$\displaystyle \frac{S_o}{N_q}=2^{2N}=2^{2B/f_H}$</td></tr>
+<tr><td>PCM 误码信噪比</td><td>$\displaystyle \frac{S_o}{N_a}=\frac{1}{4P_e}$</td></tr>
+<tr><td>PCM 总信噪比</td><td>$\displaystyle \frac{S_o}{N_o}=\frac{2^{2N}}{1+4P_e2^{2N}}$</td></tr>
+<tr><td>DPCM 量噪比</td><td>$\displaystyle \frac{S_o}{N_q}=G_{\text{DPCM}}2^{2N}$，$G_{\text{DPCM}}=6\sim11$ dB</td></tr>
+<tr><td>$\Delta$M 不过载</td><td>$\displaystyle \left|\frac{\mathrm{d} m}{\mathrm{d} t}\right|_{\max}\le\sigma f_s$</td></tr>
+<tr><td>$\Delta$M 量噪比</td><td>$\displaystyle \frac{S_o}{N_q}=\frac{3A^2}{2\sigma^2}$</td></tr>
+<tr><td>TDM 速率</td><td>$\displaystyle R_{\text{TDM}}=f_sN_{\text{时隙}}n_b$</td></tr>
+<tr><td>E1 / T1</td><td>$2.048$ Mbit/s（$32\times8\times8000$）/ $1.544$ Mbit/s（$193\times8000$）</td></tr>
+<tr><td>熵</td><td>$\displaystyle H=-\sum_ip_i\log_2p_i$，$H\le\bar L&lt;H+1$</td></tr>
+</tbody>
+</table>
+
+</div>

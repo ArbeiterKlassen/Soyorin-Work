@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="8051内部资源、片内外ROM/RAM存储器配置与SFR、引脚功能、P0–P3口结构及复位/时钟时序">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="微处理器与系统设计学习笔记（二）：MCS-51 单片机硬件结构">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>微处理器与系统设计学习笔记（二）：MCS-51 单片机硬件结构</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（二）：MCS-51 单片机硬件结构</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第二章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>掌握 8051 系列单片机的型号分类和选型依据；</li>
+<li>区分冯诺依曼结构和哈佛结构，理解 MCS-51 的存储空间划分；</li>
+<li>理解 MCS-51 的内部资源、三总线结构和两种应用模式；</li>
+<li>掌握 40 脚 DIP 封装的引脚功能、最小系统和复位电路；</li>
+<li>掌握程序存储器、数据存储器和特殊功能寄存器的地址分配；</li>
+<li>掌握 EA 控制下的程序存储器地址空间，以及 8052 和 8032 高 128 B RAM 的寻址方式；</li>
+<li>理解 P0–P3 四组并行 I/O 口的结构差异与第二功能；</li>
+<li>理解端口锁存器、读引脚和读锁存器的区别；</li>
+<li>掌握 CPU 主要寄存器、时钟周期、机器周期和指令周期的关系。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">51 单片机系列与选型</h2>
+
+<h3 style="text-indent:0;">型号分类</h3>
+
+<p style="text-indent:2em;">8051 并不是单独的一颗芯片型号，而是一个以 Intel MCS-51 内核为基础形成的单片机系列。早期型号按照片内程序存储器的类型区分。</p>
+
+<table>
+<thead>
+<tr><th><b>型号</b></th><th><b>片内程序存储器</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>8051</td><td>4 KB 掩膜 ROM</td><td>程序在制造时写入，适合批量生产</td></tr>
+<tr><td>8751</td><td>4 KB EPROM</td><td>可用紫外线擦除，便于实验和反复修改</td></tr>
+<tr><td>8031</td><td>无片内程序存储器</td><td>必须外接程序存储器，早期扩展系统常用</td></tr>
+<tr><td>8052</td><td>8 KB 掩膜 ROM</td><td>8051 的增强型，RAM 与定时器资源更多</td></tr>
+<tr><td>8072</td><td>8 KB EPROM</td><td>8052 的 EPROM 版本</td></tr>
+<tr><td>8032</td><td>无片内程序存储器</td><td>8052 的无 ROM 版本</td></tr>
+<tr><td>80C51</td><td>4 KB ROM</td><td>CHMOS 工艺，低功耗，支持空闲和掉电方式</td></tr>
+<tr><td>87C51</td><td>4 KB EPROM</td><td>80C51 的 EPROM 版本</td></tr>
+<tr><td>80C31</td><td>无片内程序存储器</td><td>80C51 的无 ROM 版本</td></tr>
+<tr><td>80S51</td><td>4 KB ROM</td><td>面向低功耗应用的增强型号</td></tr>
+<tr><td>80C52</td><td>8 KB ROM</td><td>8052 的 CHMOS 版本</td></tr>
+<tr><td>80C72</td><td>8 KB EPROM</td><td>80C52 的 EPROM 版本</td></tr>
+<tr><td>80C32</td><td>无片内程序存储器</td><td>80C52 的无 ROM 版本</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">型号中的 C 通常表示采用 CHMOS 工艺，S 表示增强型或特殊低功耗版本。型号末位为 1 时，片内资源接近 8051；末位为 2 时，片内 RAM 和定时器资源增加，通常包含定时器 T2。80C52、80C72 和 80C32 可以看作 8052 系列的 CHMOS 版本。</p>
+
+<p style="text-indent:2em;">早期型号的差异主要在片内程序存储器类型。无 ROM 型号必须外接程序存储器；掩膜 ROM 适合大批量生产，程序在制造时写入；EPROM 可以用紫外线擦除；EEPROM 和 Flash 可以电擦写；OTP ROM 只能写入一次。现代教学实验常用 AT89C51、AT89C52、AT89S51、AT89S52、STC89C52 等型号，它们属于 8051 内核兼容产品，片内程序存储器多为 Flash，支持反复下载和在线调试。</p>
+
+<h3 style="text-indent:0;">按字长、架构和指令集分类</h3>
+
+<p style="text-indent:2em;">单片机还可以按 CPU 字长、体系结构和指令集类型分类。字长决定一次运算的数据宽度，也影响地址空间大小和运算精度。</p>
+
+<table>
+<thead>
+<tr><th><b>字长</b></th><th><b>典型器件</b></th><th><b>特点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>8 位</td><td>8051、AVR、PIC</td><td>结构简单，适合控制和接口实验</td></tr>
+<tr><td>16 位</td><td>MSP430、8086</td><td>运算和寻址能力高于 8 位，功耗较低</td></tr>
+<tr><td>32 位</td><td>STM32、MSPM0</td><td>外设丰富，适合控制、通信和信号处理</td></tr>
+<tr><td>64 位</td><td>现代应用处理器</td><td>面向操作系统和高性能计算</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">按体系结构划分，常见架构包括 x86、ARM、RISC-V、AMD64 和 LoongArch。RISC-V 指令集开放，可以用于自研处理器、嵌入式控制器和教学实验。ARM 生态成熟，在移动设备和嵌入式系统中使用广泛。x86 和 AMD64 主要面向通用计算机。</p>
+
+<p style="text-indent:2em;">按指令集复杂程度划分，处理器可分为复杂指令集 CISC 和精简指令集 RISC。</p>
+
+<table>
+<thead>
+<tr><th><b>类型</b></th><th><b>典型特征</b></th><th><b>典型代表</b></th></tr>
+</thead>
+<tbody>
+<tr><td>CISC</td><td>指令长度可变，寻址方式多，单条指令可以完成较复杂操作</td><td>8051、x86</td></tr>
+<tr><td>RISC</td><td>指令长度较统一，寻址方式精简，流水线并行程度较高</td><td>ARM、RISC-V、MIPS</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">RISC 的指令格式规整，便于流水线设计。复杂操作通常需要多条指令组合完成。CISC 的单条指令功能更强，指令译码和控制逻辑相对复杂。8051 属于 8 位 CISC 单片机，共有 111 条指令，其中包含独立的位操作指令。</p>
+
+<h3 style="text-indent:0;">芯片等级</h3>
+
+<p style="text-indent:2em;">同一型号的单片机通常按照工作温度范围、可靠性和筛选标准分为不同等级。</p>
+
+<table>
+<thead>
+<tr><th><b>等级</b></th><th><b>典型工作温度</b></th><th><b>适用场合</b></th></tr>
+</thead>
+<tbody>
+<tr><td>商用级</td><td>$0^\circ\mathrm{C}\sim70^\circ\mathrm{C}$</td><td>普通消费电子、教学实验</td></tr>
+<tr><td>工业级</td><td>$-40^\circ\mathrm{C}\sim85^\circ\mathrm{C}$</td><td>工业控制、车载外设、户外设备</td></tr>
+<tr><td>军用级</td><td>$-55^\circ\mathrm{C}\sim125^\circ\mathrm{C}$</td><td>航空航天、武器装备等高可靠场合</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">除温度范围外，军用级和车规级器件还会经过更严格的可靠性筛选、老化试验和封装要求。选型时不能只比较主频和价格，还要核对工作温度、供电范围、抗干扰能力、供货周期和认证等级。</p>
+
+<p style="text-indent:2em;">Atmel 早期还推出过 AT89C 系列、AT89LV 低压系列和 AT89S 系列。AT89LV 适合低电压供电，AT89S 系列支持在线串行下载，曾广泛用于高校实验板。</p>
+
+<h3 style="text-indent:0;">单片机选型依据</h3>
+
+<ol>
+<li><b>系统规模</b>：引脚数量、程序容量、RAM 容量、外设数量是否满足需求；</li>
+<li><b>控制和计算任务</b>：是否需要高速运算、PWM、ADC、DAC、DMA 或浮点运算；</li>
+<li><b>实时性</b>：中断响应时间、定时精度、主频和外设响应能力；</li>
+<li><b>易用性与开发成本</b>：工具链是否成熟，参考资料和库是否丰富，下载调试是否方便；</li>
+<li><b>成本、尺寸和功耗</b>：芯片价格、封装面积、电源方案和电池寿命；</li>
+<li><b>开发人员熟悉程度</b>：已有代码、硬件平台和团队技术积累。</li>
+</ol>
+
+<p style="text-indent:2em;">8051 适合结构教学、低复杂度控制和接口实验。STM32、MSPM0 等 32 位单片机适合运算量大、外设复杂、实时性要求高的工程场景。</p>
+
+<h2 style="text-indent:0;">MCS-51 的内部资源与基本结构</h2>
+
+<h3 style="text-indent:0;">内部资源</h3>
+
+<p style="text-indent:2em;">标准 8051 的主要片内资源如下。不同厂家的兼容型号可能在程序容量、RAM、定时器和外设数量上有所增强，但 CPU 内核和指令系统基本保持一致。</p>
+
+<table>
+<thead>
+<tr><th><b>资源</b></th><th><b>典型配置</b></th></tr>
+</thead>
+<tbody>
+<tr><td>CPU</td><td>8 位中央处理器，包含运算器和控制器</td></tr>
+<tr><td>程序存储器</td><td>4 KB ROM，地址范围 0000H$\sim$0FFFH</td></tr>
+<tr><td>数据存储器</td><td>128 B RAM，地址范围 00H$\sim$7FH</td></tr>
+<tr><td>特殊功能寄存器</td><td>21 个 SFR，地址范围 80H$\sim$FFH</td></tr>
+<tr><td>并行 I/O</td><td>P0、P1、P2、P3 四组，每组 8 位，共 32 根 I/O 线</td></tr>
+<tr><td>定时器/计数器</td><td>两个 16 位定时器/计数器 T0、T1</td></tr>
+<tr><td>中断系统</td><td>5 个中断源，2 个中断优先级</td></tr>
+<tr><td>串行接口</td><td>1 个全双工异步串行口 UART</td></tr>
+<tr><td>布尔处理器</td><td>单独的位寻址空间和位操作指令</td></tr>
+<tr><td>指令系统</td><td>111 条指令，属于复杂指令集 CISC</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">冯诺依曼结构与哈佛结构</h3>
+
+<p style="text-indent:2em;">按程序存储器和数据存储器的组织方式，计算机可以分为冯诺依曼结构和哈佛结构。</p>
+
+<table>
+<thead>
+<tr><th><b>结构</b></th><th><b>存储器组织</b></th><th><b>特点与典型器件</b></th></tr>
+</thead>
+<tbody>
+<tr><td>冯诺依曼结构</td><td>程序和数据共用同一存储空间，共用地址和数据总线</td><td>程序与数据可以统一编址，典型代表是通用计算机和 8086</td></tr>
+<tr><td>哈佛结构</td><td>程序存储器和数据存储器分开编址，程序总线与数据总线分离</td><td>取指令和取数据可以并行进行，典型代表是 8051、AVR 和多数 DSP</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">MCS-51 的程序存储器和数据存储器使用不同的地址空间。程序存储器通过 PSEN 控制读选通，数据存储器通过 RD 和 WR 控制读写。片内程序存储器和片内数据存储器在物理上分开，因此 8051 属于哈佛结构。</p>
+
+<p style="text-indent:2em;">8051 扩展片外存储器时，P0 和 P2 会分时复用为外部地址线和数据线。外部总线在时间上复用，但程序空间和数据空间仍然分开编址。这种结构可以看作带总线复用的哈佛结构。</p>
+
+<h3 style="text-indent:0;">三总线结构</h3>
+
+<p style="text-indent:2em;">单片机内部的 CPU、存储器、I/O 接口和外设通过总线连接。总线按照传输信息的类型分为三种。</p>
+
+<table>
+<thead>
+<tr><th><b>总线</b></th><th><b>英文缩写</b></th><th><b>作用</b></th></tr>
+</thead>
+<tbody>
+<tr><td>地址总线</td><td>AB（Address Bus）</td><td>传送 CPU 发出的地址，决定可寻址空间大小</td></tr>
+<tr><td>数据总线</td><td>DB（Data Bus）</td><td>在 CPU、存储器和外设之间传送数据</td></tr>
+<tr><td>控制总线</td><td>CB（Control Bus）</td><td>传送读、写、中断、复位、时钟等控制信号</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">8051 的外部地址总线最多 16 位，因此外部程序存储器和外部数据存储器的最大寻址空间均为</p>
+
+$$
+\boxed{2^{16}=65536\ \mathrm{B}=64\ \mathrm{KB}}
+$$
+
+<h3 style="text-indent:0;">应用模式</h3>
+
+<p style="text-indent:2em;">MCS-51 有两种典型应用模式。</p>
+
+<ol>
+<li><b>总线型应用</b>：通过地址总线、数据总线和控制总线扩展程序存储器、数据存储器、并行接口、A/D 与 D/A 等外设。此时 P0 口分时复用为低 8 位地址线和数据线，P2 口提供高 8 位地址。</li>
+<li><b>非总线型应用</b>：不扩展外部总线和外部程序存储器，P0、P1、P2、P3 主要作为普通 I/O 使用，适合按键、LED、数码管、液晶和传感器等小规模控制。</li>
+</ol>
+
+<p style="text-indent:2em;">非总线型应用能够节省引脚和外围器件，但程序存储器和数据存储器受片内资源限制。总线型应用扩展方便，但需要地址锁存器、译码器和更多外围芯片，硬件复杂度较高。</p>
+
+<h3 style="text-indent:0;">CPU 的主要组成</h3>
+
+<h4 style="text-indent:0;">运算器</h4>
+
+<table>
+<thead>
+<tr><th><b>部件</b></th><th><b>功能</b></th></tr>
+</thead>
+<tbody>
+<tr><td>算术逻辑单元 ALU</td><td>完成加、减、乘、除、逻辑运算、循环移位和位操作</td></tr>
+<tr><td>累加器 ACC</td><td>参与算术和逻辑运算，既提供操作数，也接收运算结果</td></tr>
+<tr><td>寄存器 B</td><td>与 ACC 配合完成乘法和除法，也可作为普通寄存器使用</td></tr>
+<tr><td>程序状态字 PSW</td><td>保存进位、辅助进位、溢出、奇偶和寄存器组选择等状态</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">PSW 是考试和程序调试中的重点寄存器，主要标志位如下。</p>
+
+<table>
+<thead>
+<tr><th><b>位</b></th><th><b>名称</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>CY</td><td>进位标志</td><td>加减运算产生进位或借位时置 1，也是位处理器的累加位</td></tr>
+<tr><td>AC</td><td>辅助进位标志</td><td>低 4 位向高 4 位产生进位或借位时置 1，主要用于 BCD 调整</td></tr>
+<tr><td>F0</td><td>用户标志位</td><td>由用户程序自行定义和使用</td></tr>
+<tr><td>RS1、RS0</td><td>寄存器组选择位</td><td>选择工作寄存器组 0$\sim$3，对应片内 RAM 00H$\sim$1FH</td></tr>
+<tr><td>OV</td><td>溢出标志</td><td>有符号运算结果超出 8 位补码范围时置 1</td></tr>
+<tr><td>P</td><td>奇偶标志</td><td>ACC 中 1 的个数为奇数时置 1，为偶数时清 0</td></tr>
+</tbody>
+</table>
+
+<h4 style="text-indent:0;">控制器</h4>
+
+<table>
+<thead>
+<tr><th><b>部件</b></th><th><b>功能</b></th></tr>
+</thead>
+<tbody>
+<tr><td>程序计数器 PC</td><td>存放 CPU 将要执行的下一条指令地址，复位后为 0000H</td></tr>
+<tr><td>指令寄存器 IR</td><td>暂存从程序存储器取出的当前指令</td></tr>
+<tr><td>指令译码器 ID</td><td>翻译指令含义，产生相应操作和时序控制信号</td></tr>
+<tr><td>定时与控制逻辑</td><td>产生机器周期、读写控制、中断响应和复位控制信号</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">PC 和 DPTR 都是 16 位寄存器，但用途不同。PC 自动指向下一条指令，用户程序不能像普通 SFR 一样直接改写；DPTR 由 DPH 和 DPL 组成，主要用于访问片外数据存储器和查表。</p>
+
+<h2 style="text-indent:0;">存储器配置</h2>
+
+<h3 style="text-indent:0;">程序存储器</h3>
+
+<p style="text-indent:2em;">程序存储器用于存放程序代码和固定常数。标准 8051 片内有 4 KB ROM，低端地址分配如下。</p>
+
+<table>
+<thead>
+<tr><th><b>地址范围</b></th><th><b>用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>0000H</td><td>复位入口，CPU 上电或复位后从 0000H 开始取指令</td></tr>
+<tr><td>0003H</td><td>外部中断 0 的入口地址</td></tr>
+<tr><td>000BH</td><td>定时器/计数器 0 中断入口</td></tr>
+<tr><td>0013H</td><td>外部中断 1 的入口地址</td></tr>
+<tr><td>001BH</td><td>定时器/计数器 1 中断入口</td></tr>
+<tr><td>0023H</td><td>串行口中断入口</td></tr>
+<tr><td>002BH</td><td>定时器/计数器 2 中断入口，仅 8052 系列具有</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">中断入口之间的间隔只有 8 个字节，通常只能放一条跳转指令，再由跳转指令进入真正的中断服务程序。</p>
+
+<h3 style="text-indent:0;">EA 控制与程序存储器地址空间</h3>
+
+<p style="text-indent:2em;">程序计数器 PC 为 16 位，程序存储器逻辑地址空间为 64 KB。地址范围为</p>
+
+$$
+0000\mathrm{H}\sim \mathrm{FFFF}\mathrm{H}.
+$$
+
+<p style="text-indent:2em;">EA 引脚决定 CPU 从片内还是片外程序存储器取指令。</p>
+
+<table>
+<thead>
+<tr><th><b>EA 状态</b></th><th><b>取指区域</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>EA = 1</td><td>先访问片内程序存储器</td><td>标准 8051 片内 4 KB 占 0000H$\sim$0FFFH；地址超过 0FFFH 后访问片外程序存储器</td></tr>
+<tr><td>EA = 1</td><td>8052 片内 8 KB</td><td>0000H$\sim$1FFFH 为片内程序存储器，2000H$\sim$FFFFH 可接片外程序存储器</td></tr>
+<tr><td>EA = 0</td><td>只访问片外程序存储器</td><td>片内程序存储器不参与取指，0000H$\sim$FFFFH 全部由片外程序存储器提供</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">以标准 8051 为例，EA 接高电平时，0000H$\sim$0FFFH 为片内 4 KB，1000H$\sim$FFFFH 为片外 60 KB。两段地址属于同一个 64 KB 程序地址空间的不同区段，不能把 4 KB 和 60 KB 相加成 68 KB。若系统没有外接程序存储器，使用 1000H 以上的程序地址会出错。EA 接低电平时，片内 ROM 被旁路，全部 64 KB 都从片外程序存储器取指。</p>
+
+<p style="text-indent:2em;">外部程序存储器通过 PSEN 信号读选通。CPU 访问片外程序存储器时，P0 口先输出低 8 位地址，再由外部地址锁存器锁存；P2 口输出高 8 位地址。PSEN 在取指期间产生低电平脉冲。</p>
+
+<h3 style="text-indent:0;">数据存储器</h3>
+
+<p style="text-indent:2em;">标准 8051 片内数据 RAM 只有 128 B，地址范围为 00H$\sim$7FH，但不同地址区域的功能不同。</p>
+
+<table>
+<thead>
+<tr><th><b>地址范围</b></th><th><b>区域</b></th><th><b>用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>00H$\sim$1FH</td><td>工作寄存器区</td><td>4 组寄存器组，每组 8 个寄存器 R0$\sim$R7</td></tr>
+<tr><td>20H$\sim$2FH</td><td>位寻址区</td><td>16 B，共 128 个可位寻址位，地址为 00H$\sim$7FH</td></tr>
+<tr><td>30H$\sim$7FH</td><td>一般数据区</td><td>用于堆栈、变量和临时数据，只能按字节寻址</td></tr>
+<tr><td>80H$\sim$FFH</td><td>SFR 区</td><td>特殊功能寄存器地址，只能直接寻址</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">工作寄存器组由 PSW 中的 RS1、RS0 选择。</p>
+
+<table>
+<thead>
+<tr><th><b>RS1</b></th><th><b>RS0</b></th><th><b>选中的寄存器组</b></th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>第 0 组，R0$\sim$R7 对应 00H$\sim$07H</td></tr>
+<tr><td>0</td><td>1</td><td>第 1 组，R0$\sim$R7 对应 08H$\sim$0FH</td></tr>
+<tr><td>1</td><td>0</td><td>第 2 组，R0$\sim$R7 对应 10H$\sim$17H</td></tr>
+<tr><td>1</td><td>1</td><td>第 3 组，R0$\sim$R7 对应 18H$\sim$1FH</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">位寻址区中的每一位都有独立位地址。20H 的最低位对应位地址 00H，2FH 的最高位对应位地址 7FH。使用位地址可以直接对某一位进行置位、清零、取反和条件转移。</p>
+
+<p style="text-indent:2em;">堆栈设置在片内 RAM 中，由堆栈指针 SP 指向栈顶。8051 的堆栈通常向上生长。复位后 SP 初值为 07H，第一次压栈时先执行 SP 加 1，再把数据写入 08H。如果程序使用第 1$\sim$3 组工作寄存器，就应重新设置 SP，避免堆栈覆盖寄存器区。</p>
+
+<p style="text-indent:2em;">片内 RAM 的寻址方式有一个重要特点：00H$\sim$7FH 既可以直接寻址，也可以通过 R0 或 R1 间接寻址；80H$\sim$FFH 中的 SFR 只能直接寻址，不能通过 R0、R1 间接寻址。</p>
+
+<h3 style="text-indent:0;">8052 与 8032 的上 128 B RAM</h3>
+
+<p style="text-indent:2em;">标准 8051 的片内数据 RAM 为 128 B，地址范围是 00H$\sim$7FH。8052 和 8032 增加了高 128 B RAM，地址范围是 80H$\sim$FFH。高 128 B RAM 与 SFR 使用相同的地址范围，但属于不同的物理存储资源。</p>
+
+<table>
+<thead>
+<tr><th><b>地址范围</b></th><th><b>8051</b></th><th><b>8052 与 8032</b></th></tr>
+</thead>
+<tbody>
+<tr><td>00H$\sim$7FH</td><td>低 128 B RAM</td><td>低 128 B RAM，可以直接寻址，也可以间接寻址</td></tr>
+<tr><td>80H$\sim$FFH 直接寻址</td><td>SFR</td><td>SFR</td></tr>
+<tr><td>80H$\sim$FFH 间接寻址</td><td>无对应资源</td><td>高 128 B RAM，只能通过 R0 或 R1 间接寻址</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">寻址方式决定访问哪一个物理空间。指令使用直接地址 80H 时访问 SFR，使用 <code>MOV A,@R0</code> 且 R0 等于 80H 时访问高 128 B RAM。8052 的堆栈指针 SP 可以指向高 128 B RAM，从而把堆栈区与低 128 B 变量区分开。</p>
+
+<p style="text-indent:2em;">片外数据存储器最大为 64 KB，地址范围是 0000H$\sim$FFFFH。片外 RAM 通过 <code>MOVX</code> 指令访问，读写时由 P3.6 的 WR 和 P3.7 的 RD 提供选通信号。片外数据存储器与片内 RAM、程序存储器分开编址，因此地址可以重复。访问片外 RAM 时，P0 和 P2 分别提供低 8 位和高 8 位地址。</p>
+
+<h3 style="text-indent:0;">特殊功能寄存器 SFR</h3>
+
+<p style="text-indent:2em;">SFR 是管理片内外设的控制寄存器和状态寄存器。常用 SFR 的地址如下。</p>
+
+<table>
+<thead>
+<tr><th><b>名称</b></th><th><b>地址</b></th><th><b>可否位寻址</b></th><th><b>主要功能</b></th></tr>
+</thead>
+<tbody>
+<tr><td>P0</td><td>80H</td><td>是</td><td>P0 口锁存器</td></tr>
+<tr><td>SP</td><td>81H</td><td>否</td><td>堆栈指针</td></tr>
+<tr><td>DPL</td><td>82H</td><td>否</td><td>数据指针低 8 位</td></tr>
+<tr><td>DPH</td><td>83H</td><td>否</td><td>数据指针高 8 位</td></tr>
+<tr><td>PCON</td><td>87H</td><td>否</td><td>电源控制，包含波特率加倍位</td></tr>
+<tr><td>TCON</td><td>88H</td><td>是</td><td>定时器控制和外部中断触发方式</td></tr>
+<tr><td>TMOD</td><td>89H</td><td>否</td><td>定时器工作方式选择</td></tr>
+<tr><td>TL0、TH0</td><td>8AH、8CH</td><td>否</td><td>定时器 0 的低 8 位和高 8 位</td></tr>
+<tr><td>TL1、TH1</td><td>8BH、8DH</td><td>否</td><td>定时器 1 的低 8 位和高 8 位</td></tr>
+<tr><td>P1</td><td>90H</td><td>是</td><td>P1 口锁存器</td></tr>
+<tr><td>SCON</td><td>98H</td><td>是</td><td>串行口控制寄存器</td></tr>
+<tr><td>SBUF</td><td>99H</td><td>否</td><td>串行口发送和接收缓冲器</td></tr>
+<tr><td>P2</td><td>A0H</td><td>是</td><td>P2 口锁存器</td></tr>
+<tr><td>IE</td><td>A8H</td><td>是</td><td>中断允许控制寄存器</td></tr>
+<tr><td>P3</td><td>B0H</td><td>是</td><td>P3 口锁存器</td></tr>
+<tr><td>IP</td><td>B8H</td><td>是</td><td>中断优先级控制寄存器</td></tr>
+<tr><td>PSW</td><td>D0H</td><td>是</td><td>程序状态字</td></tr>
+<tr><td>ACC</td><td>E0H</td><td>是</td><td>累加器</td></tr>
+<tr><td>B</td><td>F0H</td><td>是</td><td>B 寄存器</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">SFR 地址能被 8 整除的寄存器支持位寻址，例如 P0、TCON、P1、SCON、P2、IE、P3、IP、PSW、ACC 和 B。不能位寻址的 SFR 只能按字节读写。</p>
+
+<h2 style="text-indent:0;">封装与引脚功能</h2>
+
+<h3 style="text-indent:0;">封装形式</h3>
+
+<p style="text-indent:2em;">8051 系列常见封装有 DIP、PLCC 和 PQFP。教学实验板通常使用 40 脚 DIP 封装，便于插拔和测量。PLCC 和 PQFP 封装通常为 44 脚，多出的引脚主要用于电源、地或未连接引脚。</p>
+
+<h3 style="text-indent:0;">40 脚 DIP 引脚分组</h3>
+
+<table>
+<thead>
+<tr><th><b>引脚</b></th><th><b>数量</b></th><th><b>功能</b></th></tr>
+</thead>
+<tbody>
+<tr><td>P0.0$\sim$P0.7</td><td>8</td><td>P0 口，可作一般 I/O，也可分时复用为低 8 位地址/数据总线</td></tr>
+<tr><td>P1.0$\sim$P1.7</td><td>8</td><td>P1 口，仅作一般 I/O，内部有上拉</td></tr>
+<tr><td>P2.0$\sim$P2.7</td><td>8</td><td>P2 口，可作一般 I/O，也可输出高 8 位地址</td></tr>
+<tr><td>P3.0$\sim$P3.7</td><td>8</td><td>P3 口，可作一般 I/O，并具有第二功能</td></tr>
+<tr><td>RST</td><td>1</td><td>复位输入端，高电平有效</td></tr>
+<tr><td>ALE/PROG</td><td>1</td><td>地址锁存允许输出，编程时作为编程脉冲输入</td></tr>
+<tr><td>PSEN</td><td>1</td><td>片外程序存储器读选通输出，低电平有效</td></tr>
+<tr><td>EA/VPP</td><td>1</td><td>片内/片外程序存储器选择，编程时接编程电源</td></tr>
+<tr><td>XTAL1、XTAL2</td><td>2</td><td>时钟振荡器输入和输出</td></tr>
+<tr><td>VCC</td><td>1</td><td>电源正端，通常接 5 V</td></tr>
+<tr><td>GND/VSS</td><td>1</td><td>电源地</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">四根控制信号的作用</h3>
+
+<ul>
+<li><b>RST</b>：复位信号，高电平有效，并且要保持至少两个机器周期。复位后 PC 变为 0000H，SP 变为 07H，各 SFR 进入默认状态。</li>
+<li><b>ALE/PROG</b>：正常运行时输出地址锁存允许信号，在访问外部存储器时用于锁存 P0 口输出的低 8 位地址。ALE 信号还可以驱动 8 个 TTL 负载，但它不是供用户自由使用的普通时钟源。</li>
+<li><b>PSEN</b>：片外程序存储器读选通信号，低电平有效。CPU 从外部 ROM 取指令时，PSEN 发出读脉冲。PSEN 与 ALE 都可以驱动 8 个 TTL 负载。</li>
+<li><b>EA/VPP</b>：程序存储器选择信号。EA 接高电平时先从片内程序存储器取指令；EA 接低电平时只从片外程序存储器取指令。对于没有片内 ROM 的 8031，EA 必须接地。</li>
+</ul>
+
+<h2 style="text-indent:0;">并行 I/O 口结构</h2>
+
+<p style="text-indent:2em;">P0、P1、P2、P3 都是 8 位双向口，但内部结构和用途不同。</p>
+
+<table>
+<thead>
+<tr><th><b>端口</b></th><th><b>输出级特点</b></th><th><b>主要用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>P0</td><td>漏极开路结构，内部无上拉电阻</td><td>一般 I/O 时必须外接上拉电阻；扩展系统时作低 8 位地址/数据复用总线</td></tr>
+<tr><td>P1</td><td>内部有上拉电阻</td><td>仅作一般 I/O，适合 LED、按键和低速控制信号</td></tr>
+<tr><td>P2</td><td>内部有上拉电阻</td><td>一般 I/O；扩展系统时输出高 8 位地址</td></tr>
+<tr><td>P3</td><td>内部有上拉电阻</td><td>一般 I/O；每个引脚都有第二功能</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">P3 口的第二功能如下。</p>
+
+<table>
+<thead>
+<tr><th><b>引脚</b></th><th><b>第二功能</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>P3.0</td><td>RXD</td><td>串行口接收数据输入</td></tr>
+<tr><td>P3.1</td><td>TXD</td><td>串行口发送数据输出</td></tr>
+<tr><td>P3.2</td><td>$\overline{\mathrm{INT0}}$</td><td>外部中断 0 输入</td></tr>
+<tr><td>P3.3</td><td>$\overline{\mathrm{INT1}}$</td><td>外部中断 1 输入</td></tr>
+<tr><td>P3.4</td><td>T0</td><td>定时器/计数器 0 的外部计数输入</td></tr>
+<tr><td>P3.5</td><td>T1</td><td>定时器/计数器 1 的外部计数输入</td></tr>
+<tr><td>P3.6</td><td>$\overline{\mathrm{WR}}$</td><td>片外数据存储器写选通输出</td></tr>
+<tr><td>P3.7</td><td>$\overline{\mathrm{RD}}$</td><td>片外数据存储器读选通输出</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">使用第二功能时，对应引脚应先置 1，使内部输出场效应管截止，引脚由外部电路或内部上拉电阻决定电平。</p>
+
+<h3 style="text-indent:0;">端口锁存器、读引脚与读锁存器</h3>
+
+<p style="text-indent:2em;">每组 I/O 口内部都有端口锁存器、输出驱动级和输入缓冲器。CPU 执行写端口指令时，数据写入端口锁存器，再通过输出驱动级送到引脚。CPU 执行读端口指令时，需要区分读引脚和读锁存器两种情况。</p>
+
+<table>
+<thead>
+<tr><th><b>操作</b></th><th><b>读取对象</b></th><th><b>典型指令与用途</b></th></tr>
+</thead>
+<tbody>
+<tr><td>读引脚</td><td>直接读取外部引脚电平</td><td><code>MOV A,P1</code>、<code>MOV C,P1.0</code> 等，用于读取按键或外部输入</td></tr>
+<tr><td>读锁存器</td><td>读取端口锁存器中的输出值</td><td><code>ANL P1,A</code>、<code>ORL P1,A</code>、<code>CPL P1.0</code>、<code>INC P1</code> 等读改写指令</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">读改写指令先读端口锁存器，再完成运算，最后把结果写回锁存器。这样设计可以避免外部负载把引脚电平拉低时误读输出状态。需要读取外部输入时，应先向端口写 1，使输出级的下拉场效应管截止，再由外部电路控制引脚电平。</p>
+
+<p style="text-indent:2em;">P0 作为普通 I/O 使用时是漏极开路结构，内部没有上拉电阻，必须外接上拉电阻才能输出高电平。P0 作为地址/数据复用总线时不需要外接上拉电阻。P1、P2、P3 内部有上拉电阻，可以直接作为普通 I/O 使用。所有端口作为输入时都要先写 1，否则锁存器中的 0 会把引脚拉低。</p>
+
+<h2 style="text-indent:0;">时钟、复位与最小系统</h2>
+
+<h3 style="text-indent:0;">时钟电路</h3>
+
+<p style="text-indent:2em;">8051 的时钟可以由内部振荡器产生，也可以在外部直接输入时钟信号。最常见的内部振荡方式是石英晶体振荡电路。</p>
+
+<ul>
+<li>XTAL1 和 XTAL2 分别连接晶振两端；</li>
+<li>晶振两端各接一个约 30 pF 的电容到地，用于稳定振荡和微调频率；</li>
+<li>教学实验常选 12 MHz 晶振，串口通信常选 11.0592 MHz 晶振。</li>
+</ul>
+
+<p style="text-indent:2em;">振荡周期是时钟信号的周期。8051 的一个机器周期由 6 个状态组成，每个状态包含 2 个振荡周期，因此一个机器周期包含 12 个振荡周期。</p>
+
+$$
+\boxed{T_{\mathrm{cy}}=\frac{12}{f_{\mathrm{osc}}}}
+$$
+
+<p style="text-indent:2em;">当 $f_{\mathrm{osc}}=12\ \mathrm{MHz}$ 时，$T_{\mathrm{cy}}=1\ \mu\mathrm{s}$。当 $f_{\mathrm{osc}}=11.0592\ \mathrm{MHz}$ 时，$T_{\mathrm{cy}}\approx1.085\ \mu\mathrm{s}$。</p>
+
+<h3 style="text-indent:0;">复位电路</h3>
+
+<p style="text-indent:2em;">8051 采用高电平复位。上电时，RST 引脚需要保持足够长的高电平，手册要求至少两个机器周期。12 MHz 晶振下，该时间约为 2 $\mu$s。实际电路会留出更长的复位时间，以保证晶振起振和电源稳定。</p>
+
+<p style="text-indent:2em;">常见复位电路包括：</p>
+
+<ol>
+<li><b>上电复位</b>：利用 RC 充电过程，使 RST 在上电瞬间保持高电平，随后通过电阻放电回到低电平；</li>
+<li><b>按键复位</b>：按下复位键时把 RST 接到 VCC，松开后由电阻拉回低电平；</li>
+<li><b>专用复位芯片</b>：使用 MAX810、IMP811 等监控芯片，提高复位可靠性。</li>
+</ol>
+
+<p style="text-indent:2em;">复位的本质是让 CPU 从 0000H 重新取指令，并使各 SFR 回到确定的初值。复位不是断电，片内 RAM 中的数据可能仍然保留。</p>
+
+<h3 style="text-indent:0;">最小系统</h3>
+
+<p style="text-indent:2em;">能够维持单片机正常工作的最小硬件电路称为最小系统，通常包括：</p>
+
+<ul>
+<li>单片机芯片；</li>
+<li>电源和去耦电容；</li>
+<li>晶振和两个匹配电容；</li>
+<li>复位电路；</li>
+<li>EA 引脚的片内/片外存储器选择电路；</li>
+<li>程序下载接口或烧录座。</li>
+</ul>
+
+<p style="text-indent:2em;">对使用片内 Flash 的现代 8051 兼容芯片，EA 通常接高电平；对 8031 或需要从外部 ROM 启动的系统，EA 必须接低电平。</p>
+
+<h2 style="text-indent:0;">指令执行与总线时序</h2>
+
+<h3 style="text-indent:0;">三种周期的关系</h3>
+
+<table>
+<thead>
+<tr><th><b>周期</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>振荡周期</td><td>晶振产生的一个时钟周期，也是最小时间单位</td></tr>
+<tr><td>状态周期</td><td>包含 2 个振荡周期，记为 S1$\sim$S6</td></tr>
+<tr><td>机器周期</td><td>包含 6 个状态周期，也就是 12 个振荡周期</td></tr>
+<tr><td>指令周期</td><td>执行一条指令所需的时间，可能为 1、2 或 4 个机器周期</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">取指与执行过程</h3>
+
+<p style="text-indent:2em;">CPU 执行一条指令通常分为取指令和执行指令两个阶段。程序计数器 PC 先给出指令地址，程序存储器输出指令码，指令寄存器暂存指令，指令译码器产生控制信号，最后由运算器或外设完成操作。遇到中断、跳转和调用指令时，PC 会被改写，CPU 从新的地址继续取指。</p>
+
+<p style="text-indent:2em;">ALE、PSEN 和读写控制信号用于协调外部存储器访问。只要涉及片外程序存储器或片外数据存储器，总线时序就直接影响系统能否稳定工作。设计扩展系统时，需要核算地址锁存时间、存储器访问时间和 CPU 总线速度。</p>
+
+<h2 style="text-indent:0;">课堂记录补充</h2>
+
+<ul>
+<li>51 单片机型号的核心区别在片内程序存储器类型，如无 ROM、掩膜 ROM、EPROM、Flash、EEPROM 和 OTP ROM。</li>
+<li>8052、8072、8032 属于增强型，片内 RAM 和定时器资源多于 8051；80C52、80C72、80C32 是对应的 CHMOS 型号。</li>
+<li>现代教学实验多用 Flash 型 8051 兼容芯片，下载和擦写比 EPROM 方便。</li>
+<li>芯片等级按温度和筛选标准分为商用级、工业级和军用级。</li>
+<li>8051 是 8 位 CISC 单片机，ARM 和 RISC-V 属于精简指令集架构。RISC-V 指令集开放，可用于自研处理器和嵌入式系统。</li>
+<li>冯诺依曼结构让程序和数据共用存储空间，哈佛结构让程序和数据分开编址。8051 属于哈佛结构，片外总线通过 P0、P2 分时复用。</li>
+<li>51 内部包含 CPU、程序 ROM、数据 RAM、并行 I/O、串行 I/O、定时器、中断系统、振荡器和布尔处理器。</li>
+<li>三总线模式使用地址总线、数据总线和控制总线；非总线模式把端口当作普通 I/O 使用。</li>
+<li>四组 I/O 共 32 根引脚。P0 在扩展系统中分时复用地址和数据，P3 的每一位都有第二功能。</li>
+<li>EA 接高电平时先访问片内程序存储器，EA 接低电平时只访问片外程序存储器。标准 8051 的 4 KB 片内 ROM 和 60 KB 片外空间共用同一个 64 KB 程序地址空间。</li>
+<li>8052 和 8032 的高 128 B RAM 与 SFR 地址重叠。直接寻址访问 SFR，R0 或 R1 间接寻址访问高 128 B RAM。</li>
+<li>端口读改写指令读取锁存器，读取外部输入时读取引脚。作为输入使用前应先向端口写 1。</li>
+<li>最小系统的核心是时钟、复位、电源和程序存储器选择。晶振常配 30 pF 电容，复位高电平至少保持两个机器周期。</li>
+</ul>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000065.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 微处理器与系统设计学习笔记（一）：绪论与单片机概述</a></div>
+      <div><a href="../articles/000067.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">微处理器与系统设计学习笔记（三）：指令系统与寻址方式 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

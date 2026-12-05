@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="C51存储类型与寄存器定义、流程图与子程序设计、查表/散转/延时程序及抗干扰软件容错">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="微处理器与系统设计学习笔记（四）：单片机程序设计">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>微处理器与系统设计学习笔记（四）：单片机程序设计</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（四）：单片机程序设计</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第四章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>了解 Keil C51 集成工具的各组成部分，掌握 C51 的数据类型、存储器类型和三种编译模式；</li>
+<li>掌握单片机程序设计的六个基本步骤，会做模块划分、接口定义和资源分配；</li>
+<li>掌握汇编伪指令 ORG、END、DB、DW、EQU 的作用与写法；</li>
+<li>掌握程序流程图的作用、常用符号和「先粗后细」的画法，能独立完成一个完整例题的分解；</li>
+<li>掌握顺序、分支、循环三种基本结构的特点，能读懂并仿写三类典型程序；</li>
+<li>掌握子程序的参数传递方式和子程序说明书的八个字段；</li>
+<li>理解干扰的侵入途径与后果，掌握硬件抗干扰和软件抗干扰的主要措施；</li>
+<li>理解测试与纠错的定义、方法和原则。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">C51 集成开发工具</h2>
+
+<h3 style="text-indent:0;">支持 MCS-51 的 C 编译器</h3>
+
+<p style="text-indent:2em;">为 MCS-51 系列单片机提供 C 语言编译器的工具有多种，常见的有 8051StudioLite、American Automation、Avocet、Crossview51/TASKING、DUNFIELD SHAREWARE 以及 KEIL51/Franklin。教学和工程中用得最多的是 Keil C51。</p>
+
+<h3 style="text-indent:0;">Keil 集成工具的组成</h3>
+
+<p style="text-indent:2em;">Keil C 集成工具由三部分构成。</p>
+
+<table>
+<thead>
+<tr><th><b>组成部分</b></th><th><b>包含的程序与作用</b></th></tr>
+</thead>
+<tbody>
+<tr><td>编译器和链接器</td><td><code>C51</code> 是 C 语言编译器，<code>A51</code> 是汇编语言编译器，<code>L51</code> 和 <code>BL51</code> 是链接定位器</td></tr>
+<tr><td>LIB51 库管理器</td><td>把由汇编器和编译器创建的目标文件构建成目标库（<code>.LIB</code>）。库中的目标模块按规定格式排列，可被链接器反复调用</td></tr>
+<tr><td>模拟调试器</td><td>软件模拟调试器 <code>dScope51</code>、硬件调试器 <code>tScope51</code>、监视程序 <code>Monitor51</code></td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">Keil $\mu$Vision 的界面由五部分组成：菜单栏、工具栏、工程管理器窗口、编辑窗口和输出信息窗口。工程管理器窗口按文件树组织源文件与头文件，编辑窗口写代码，输出信息窗口显示编译与链接的信息，出错时首先看这里。</p>
+
+<h3 style="text-indent:0;">C51 程序的一般结构</h3>
+
+<div class="code-holder"><code><span class="code-line">预处理命令              /* 包含头文件等 */</span>
+<span class="code-line">全局变量说明             /* 全局变量可被本程序的所有函数引用 */</span>
+<span class="code-line">功能函数说明             /* 说明自定义函数，以便调用 */</span>
+<span class="code-line">main() {                /* 主函数 */</span>
+<span class="code-line">    局部变量说明；       /* 局部变量只能在所定义函数内部引用 */</span>
+<span class="code-line">    执行语句；</span>
+<span class="code-line">    函数调用；</span>
+<span class="code-line">}</span>
+<span class="code-line">/* 其它函数定义 */</span></code></div>
+
+<p style="text-indent:2em;">全局变量与局部变量的区别在作用域。全局变量在整个程序范围内有效，局部变量只在定义它的函数内部有效。单片机程序应当尽量少用全局变量，因为片内 RAM 只有 128 字节，全局变量会长期占用资源。</p>
+
+<h3 style="text-indent:0;">数据类型</h3>
+
+<p style="text-indent:2em;">C51 的数据类型分两类。</p>
+
+<table>
+<thead>
+<tr><th><b>类别</b></th><th><b>类型</b></th></tr>
+</thead>
+<tbody>
+<tr><td>基本数据类型</td><td><code>char</code>（字符型）、<code>int</code>（整型）、<code>long</code>（长整型）、<code>float</code>（浮点型）、<code>*</code>（指针型）</td></tr>
+<tr><td>扩充数据类型</td><td><code>bit</code>、<code>sfr</code>、<code>sfr16</code>、<code>sbit</code></td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">四种扩充类型是 C51 相对标准 C 的扩展，专门对应 8051 的硬件结构。</p>
+
+<table>
+<thead>
+<tr><th><b>类型</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>bit</code></td><td>位类型，可定义一个位变量，取值只能是 0 或 1</td></tr>
+<tr><td><code>sfr</code></td><td>特殊功能寄存器，可定义 8051 所有内部 8 位特殊功能寄存器。占用一个内存单元，取值范围 0 到 255</td></tr>
+<tr><td><code>sfr16</code></td><td>16 位特殊功能寄存器，占用两个内存单元，取值范围 0 到 65535，可定义内部 16 位特殊功能寄存器如 <code>DPTR</code></td></tr>
+<tr><td><code>sbit</code></td><td>可寻址位，可定义片内 RAM 中的可寻址位或特殊功能寄存器中的可寻址位</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">变量定义格式与存储种类</h3>
+
+<p style="text-indent:2em;">C51 的变量定义格式为</p>
+
+$$
+[\text{存储种类}]\quad \text{数据类型}\quad [\text{存储器类型}]\quad \text{变量名表；}
+$$
+
+<p style="text-indent:2em;">存储种类有四种。</p>
+
+<table>
+<thead>
+<tr><th><b>存储种类</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>auto</code></td><td>自动变量，函数调用时分配、返回时释放，默认种类</td></tr>
+<tr><td><code>extern</code></td><td>外部变量，在其它文件中定义，本文件声明后引用</td></tr>
+<tr><td><code>static</code></td><td>静态变量，程序运行期间一直占用存储单元</td></tr>
+<tr><td><code>register</code></td><td>寄存器变量，尽量安排在寄存器中，提高访问速度</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">存储器类型决定变量放在哪一块存储空间，这是 C51 与标准 C 差别最大的地方，直接影响访问速度和寻址指令。</p>
+
+<table>
+<thead>
+<tr><th><b>存储器类型</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>DATA</code></td><td>直接寻址的片内数据存储器，128 字节，访问速度最快</td></tr>
+<tr><td><code>BDATA</code></td><td>可位寻址的片内数据存储器，16 字节，允许位与字节混合访问</td></tr>
+<tr><td><code>IDATA</code></td><td>间接访问的片内数据存储器，256 字节，允许访问全部片内地址</td></tr>
+<tr><td><code>PDATA</code></td><td>分页寻址的片外数据存储器，256 字节，用 <code>MOVX @Ri</code> 指令访问</td></tr>
+<tr><td><code>XDATA</code></td><td>片外数据存储器，64 KB，用 <code>MOVX @DPTR</code> 指令访问</td></tr>
+<tr><td><code>CODE</code></td><td>程序存储器，64 KB，用 <code>MOVC @A+DPTR</code> 指令访问</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">这张表与第 3 章的寻址方式是同一个知识点的两种表述。<code>DATA</code> 对应直接寻址，<code>IDATA</code> 对应 <code>@Ri</code> 间接寻址，<code>XDATA</code> 对应 <code>@DPTR</code> 间接寻址，<code>CODE</code> 对应变址寻址，<code>BDATA</code> 对应位寻址。</p>
+
+<h3 style="text-indent:0;">编译模式</h3>
+
+<p style="text-indent:2em;">编译器提供三种存储模式，用来设定变量的默认存储器类型。</p>
+
+<table>
+<thead>
+<tr><th><b>编译模式</b></th><th><b>默认存储器类型与访问方式</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>SMALL</code></td><td>变量定义在片内数据存储器 <code>DATA</code> 中，访问最快，但容量只有 128 字节</td></tr>
+<tr><td><code>COMPACT</code></td><td>变量定义在分页寻址的片外数据存储器 <code>PDATA</code> 中，每页 256 字节，通过寄存器间接寻址 <code>MOVX @Ri</code> 访问</td></tr>
+<tr><td><code>LARGE</code></td><td>变量定义在片外数据存储器 <code>XDATA</code> 中，最大 64 KB，用数据指针 <code>DPTR</code> 间接访问 <code>MOVX @DPTR</code></td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三种模式的取舍是容量与速度的折中。片内 RAM 快但小，片外 RAM 大但每次访问都要占用数据指针和总线周期。程序规模不大时用 <code>SMALL</code>，数据量大又要求速度时用 <code>COMPACT</code>，数据量超过 64 KB 时只能用 <code>LARGE</code>。</p>
+
+<h3 style="text-indent:0;">库函数</h3>
+
+<p style="text-indent:2em;">C51 的库函数按功能分组，每组对应一个头文件。</p>
+
+<table>
+<thead>
+<tr><th><b>库函数类别</b></th><th><b>头文件与说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>本征库函数</td><td><code>INTRINS.H</code>。编译时直接把固定代码插入当前行，不用 <code>ACALL</code>、<code>LCALL</code> 调用，速度快</td></tr>
+<tr><td>字符判断转换库函数</td><td><code>CTYPE.H</code></td></tr>
+<tr><td>输入输出库函数</td><td><code>STDIO.H</code></td></tr>
+<tr><td>字符串处理库函数</td><td><code>STRING.H</code></td></tr>
+<tr><td>类型转换及内存分配库</td><td><code>STDLIB.H</code></td></tr>
+<tr><td>数学计算库函数</td><td><code>MATH.H</code></td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">本征库函数值得单独记住，因为它改变了函数的实现方式。普通函数调用要压栈、跳转、返回，本征函数在编译阶段就把代码展开到调用处，省掉了调用开销，代价是程序体积变大。</p>
+
+<h3 style="text-indent:0;">C 与汇编混合编程</h3>
+
+<p style="text-indent:2em;">两种方式。</p>
+
+<ol>
+<li>在 C 语言函数中嵌入汇编语言程序，程序中没有独立的汇编语言函数；</li>
+<li>C 语言文件与汇编语言文件混合编程，程序中有独立的汇编程序函数和汇编语言文件。</li>
+</ol>
+
+<p style="text-indent:2em;">第一种适合个别语句需要精确控制时序的场合，第二种适合把已有的汇编子程序直接接到 C 程序里。</p>
+
+<h2 style="text-indent:0;">单片机程序设计的步骤</h2>
+
+<h3 style="text-indent:0;">六个基本步骤</h3>
+
+<ol>
+<li>任务分析；</li>
+<li>确定总体方案和功能模块；</li>
+<li>画程序流程图，确定程序的流向；</li>
+<li>编写源程序；</li>
+<li>汇编、调试及修改；</li>
+<li>试运行及固化。</li>
+</ol>
+
+<p style="text-indent:2em;">第三步之前都属于纸面工作，第六步之后程序才真正进入产品。顺序不能颠倒，尤其是跳过流程图直接写代码，一旦结构有问题就要重写。</p>
+
+<h3 style="text-indent:0;">总体方案与功能模块</h3>
+
+<p style="text-indent:2em;">第二步包含四项工作。</p>
+
+<table>
+<thead>
+<tr><th><b>工作项</b></th><th><b>内容</b></th></tr>
+</thead>
+<tbody>
+<tr><td>建立数学模型</td><td>确定控制算法和操作步骤</td></tr>
+<tr><td>软件总体规划</td><td>列出各功能模块，为每个模块定义功能和接口，即输入输出定义</td></tr>
+<tr><td>数据类型与数据结构规划</td><td>数据类型分逻辑型与数值型，数值型又分整数、小数，小数可用定点数或浮点数；数据结构确定数据的存放格式</td></tr>
+<tr><td>资源分配</td><td>分配 ROM、RAM、定时器/计数器、中断源和 I/O 口，其中以 RAM 分配为主</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">资源分配</h3>
+
+<p style="text-indent:2em;">资源分配有三条要求。</p>
+
+<ul>
+<li>留有余地，软件设计中会出现新的资源要求；</li>
+<li>列出详细的分配清单，作为编程依据；</li>
+<li>分配结果直接决定工作单元的选择，是后续画流程图和写代码的前提。</li>
+</ul>
+
+<p style="text-indent:2em;">资源分配表的典型格式是两列，左列写地址或寄存器，右列写用途。第 完整实例：数据采集系统求变异系数 节的例题给出一张完整的分配表。</p>
+
+<h3 style="text-indent:0;">汇编伪指令</h3>
+
+<p style="text-indent:2em;">汇编的作用是把汇编语言源程序转换为目标程序。伪指令的功能是为汇编服务，在汇编时没有机器代码与之对应。</p>
+
+<table>
+<thead>
+<tr><th><b>伪指令</b></th><th><b>英文原文</b></th><th><b>作用</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>ORG</code></td><td>Origin</td><td>定义程序段或数据块的起始地址</td></tr>
+<tr><td><code>END</code></td><td>End</td><td>程序汇编结束标志，一个源程序只能有一条</td></tr>
+<tr><td><code>DB</code></td><td>Define Byte</td><td>定义字节，从指定地址开始存放若干字节数据</td></tr>
+<tr><td><code>DW</code></td><td>Define Word</td><td>定义字，从指定地址开始存放若干 16 位数据</td></tr>
+<tr><td><code>EQU</code></td><td>Equate</td><td>表达式赋值，给符号定义一个等价的数值或表达式</td></tr>
+</tbody>
+</table>
+
+<div class="code-holder"><code><span class="code-line">        ORG  1000H          ; 程序从 1000H 开始</span>
+<span class="code-line">XXX     EQU  30H            ; XXX 代表地址 30H</span>
+<span class="code-line">TABLE:  DB   00H,01H,04H,09H ; 定义 4 个字节</span>
+<span class="code-line">        DW   1234H          ; 定义 1 个字，高字节在前</span>
+<span class="code-line">        END                 ; 汇编到此结束</span></code></div>
+
+<p style="text-indent:2em;"><code>EQU</code> 与 <code>DB</code> 的区别容易混淆。<code>EQU</code> 只给符号取一个名字，不占用存储单元；<code>DB</code> 要在程序存储器中真正分配单元并写入数据。</p>
+
+<h2 style="text-indent:0;">程序流程图设计</h2>
+
+<h3 style="text-indent:0;">什么是程序设计</h3>
+
+<p style="text-indent:2em;">对这个问题有两种回答，一种是错的，一种是对的。</p>
+
+<ul>
+<li>错误回答：程序设计就是上机编辑源程序；</li>
+<li>正确回答：程序设计是流程图设计，并把设计好的流程转换成程序语言实现。</li>
+</ul>
+
+<p style="text-indent:2em;">两者的区别在于把主要精力放在哪个阶段。上机编辑只是把已经想清楚的东西写下来，真正决定程序质量的是流程设计。提高软件设计总体效率的有效方法是熟练绘制程序流程图，并养成良好的程序设计风格。</p>
+
+<h3 style="text-indent:0;">流程图的作用</h3>
+
+<p style="text-indent:2em;">流程图的作用有三个方面。</p>
+
+<ol>
+<li>是进行程序逻辑设计的过程；</li>
+<li>是程序设计最重要的组成部分；</li>
+<li>便于查错和修改。</li>
+</ol>
+
+<p style="text-indent:2em;">除此之外，流程图还是交流的工具。为自己编程时流程图帮助理清思路，与他人合作时流程图是共同语言。</p>
+
+<h3 style="text-indent:0;">常用流程图符号</h3>
+
+<table>
+<thead>
+<tr><th><b>符号</b></th><th><b>含义</b></th></tr>
+</thead>
+<tbody>
+<tr><td>圆角矩形</td><td>开始、结束</td></tr>
+<tr><td>矩形</td><td>工作任务，即一条或一组执行语句</td></tr>
+<tr><td>菱形</td><td>判断分支，框内写判断条件，引出两条分支</td></tr>
+<tr><td>箭头</td><td>程序流向</td></tr>
+<tr><td>小圆圈</td><td>程序连接，用于跨页或跨栏衔接</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">流程图的画法</h3>
+
+<p style="text-indent:2em;">画法的核心是六个字，先粗后细。第一遍只考虑逻辑结构和算术，不考虑具体指令，也不考虑用哪个寄存器；结构确定之后再逐层细化到指令级。</p>
+
+<p style="text-indent:2em;">这样做的好处是，结构上的错误在粗线条阶段最容易发现，改起来代价最小。如果一开始就陷在指令细节里，等发现整体结构不对，前面写的代码全部作废。</p>
+
+<h3 style="text-indent:0;">完整实例：数据采集系统求变异系数</h3>
+
+<p style="text-indent:2em;"><b>题目。</b> 有一数据采集系统，采集到的一批数据存放在片外 RAM 中，数据类型为双字节十六进制正整数，数据块首址已知，数据个数已知且不超过 256 个。设计程序计算</p>
+
+$$
+v=\frac{1}{\bar{x}}\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}\left(x_i-\bar{x}\right)^2}\times 100\%, \tag{1}
+$$
+
+<p style="text-indent:2em;">其中 $n$ 为数据总个数，$x_i$ 为某一个数据，$\bar{x}$ 为平均值。要求最后结果以 BCD 码的百分数表示，精确到 $0.01\%$。</p>
+
+<p style="text-indent:2em;">式 (1) 是变异系数，用来衡量一批数据的相对离散程度。它与第 2 章公式的关系是，根号内是样本方差，开方后是样本标准差，除以平均值再乘 100% 就是标准差占平均值的百分比。</p>
+
+<p style="text-indent:2em;"><b>第一步，任务分解。</b> 把式 (1) 的计算拆成三段。</p>
+
+<ol>
+<li>累加全部数据求出平均值 $\bar{x}$；</li>
+<li>再遍历一遍数据，累加 $(x_i-\bar{x})^2$，除以 $n-1$ 得到方差；</li>
+<li>对方差开平方得到标准差 $s$，计算 $P=s/\bar{x}$，再乘 100 得到 $v$，最后转换成 BCD 码输出。</li>
+</ol>
+
+<p style="text-indent:2em;">数据要遍历两遍，因为第二遍计算离差时首先要用到第一遍算出的平均值。这就是程序里设置一个中间衔接点 A 的原因。</p>
+
+<p style="text-indent:2em;"><b>第二步，各子任务的细化。</b> 设已有开平方子程序和十六进制转 BCD 码子程序，则三个子任务的算法如图 1。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/mp_ch04_algorithm_flow.png" alt="数据采集系统求变异系数的算法流程图。左栏求平均值，中栏求离差平方和，右栏开方并转换输出，A 与 B 为衔接点" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：数据采集系统求变异系数的算法流程图。左栏求平均值，中栏求离差平方和，右栏开方并转换输出，A 与 B 为衔接点</figcaption></figure>
+
+<p style="text-indent:2em;">三个子任务的算法分别写在下面。</p>
+
+<div class="code-holder"><code><span class="code-line">求平均值</span>
+<span class="code-line">  初始化: sum = 0, i = 1, m = n</span>
+<span class="code-line">  循环:   sum = sum + x_i</span>
+<span class="code-line">          i = i + 1, m = m - 1</span>
+<span class="code-line">          若 m 不等于 0 则回到循环</span>
+<span class="code-line">  结束:   xbar = sum / n</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">求离差平方和</span>
+<span class="code-line">  初始化: sum = 0, i = 1, m = n</span>
+<span class="code-line">  循环:   delta_i = |xbar - x_i|</span>
+<span class="code-line">          delta_i^2 = delta_i * delta_i</span>
+<span class="code-line">          sum = sum + delta_i^2</span>
+<span class="code-line">          i = i + 1, m = m - 1</span>
+<span class="code-line">          若 m 不等于 0 则回到循环</span>
+<span class="code-line">  结束:   v = sum / (n - 1)</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line">求变异系数并输出</span>
+<span class="code-line">  s = sqrt(v)</span>
+<span class="code-line">  P = s / xbar</span>
+<span class="code-line">  v = 100 * P</span>
+<span class="code-line">  调用 HBCD 子程序，转换成 BCD 码</span></code></div>
+
+<p style="text-indent:2em;">这里有三处细节。第一，$m$ 是循环计数器，每轮减一，减到零退出。第二，$\Delta_i$ 取绝对值，因为平方之前先取绝对值可以避免后续减法出现负数，方便用定点数实现。第三，开方之后再除以平均值再乘 100，运算顺序不能颠倒，否则中间结果会超出数据宽度。</p>
+
+<p style="text-indent:2em;"><b>第三步，资源分配。</b> 先定义数据类型和结构，再编制资源分配表。本题的数据是双字节正整数，累加和可能超过两个字节，所以用三个字节存放。</p>
+
+<table>
+<thead>
+<tr><th><b>地址或寄存器</b></th><th><b>用途</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td><code>3FH</code>、<code>3EH</code></td><td>数据首址</td><td>双字节地址，装入 <code>DPTR</code></td></tr>
+<tr><td><code>3DH</code></td><td>数据总个数</td><td>不超过 256，所以一个字节够用</td></tr>
+<tr><td><code>R7</code></td><td>计数器</td><td>循环控制，初值为数据总个数</td></tr>
+<tr><td><code>R4</code>、<code>R3</code>、<code>R2</code></td><td>累加和</td><td>三字节，防止累加溢出</td></tr>
+<tr><td><code>R6</code>、<code>R5</code></td><td>机动单元</td><td>暂存当前读入的数据 $x_i$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">资源分配的核心是确定累加和的宽度。$n$ 不超过 256，每个数据是双字节正整数，最大值为 $65535$，最坏情况下累加和不超过</p>
+
+$$
+256\times 65535=16776960&lt;2^{24}=16777216,
+$$
+
+<p style="text-indent:2em;">所以三字节刚好够用，不需要四字节。这个计算是分配资源时必须做的，凭感觉多给几个字节会浪费片内 RAM，少给一个字节会在极端数据下溢出。</p>
+
+<p style="text-indent:2em;">求平均值那一段的流程图可以细化到指令级。</p>
+
+<div class="code-holder"><code><span class="code-line">  初始化: R4,R3,R2 = 0        ; 累加和清零</span>
+<span class="code-line">          DPTR = (3FH,3EH)    ; 指向数据首址</span>
+<span class="code-line">          R7 = (3DH)          ; 计数器置初值</span>
+<span class="code-line">  循环体: R6,R5 = x_i          ; 读取一个数据并暂存</span>
+<span class="code-line">          R4,R3,R2 = R4,R3,R2 + R6,R5</span>
+<span class="code-line">          调整 DPTR 指向下一个数据</span>
+<span class="code-line">          R7 = R7 - 1</span>
+<span class="code-line">          若 R7 不等于 0 则回到循环体</span>
+<span class="code-line">  结束:   R7 = (3DH)</span>
+<span class="code-line">          (R6,R5) = (R4,R3,R2) / R7   ; 三字节除以一字节得平均值</span></code></div>
+
+<h2 style="text-indent:0;">子程序设计</h2>
+
+<h3 style="text-indent:0;">结构化程序设计风格</h3>
+
+<p style="text-indent:2em;">结构化程序设计要求每个模块具有模块特性，也就是一个入口、一个出口。一个入口意味着程序只能从标号处进入，不能从中间跳进去；一个出口意味着模块执行完统一从末尾返回，中途不安排多条返回路径。</p>
+
+<p style="text-indent:2em;">这样的模块像积木一样，可以反复使用，也可以单独调试。程序由若干这样的模块拼装而成，出错时能定位到具体模块。</p>
+
+<h3 style="text-indent:0;">模块的三种基本结构</h3>
+
+<p style="text-indent:2em;">任何程序都能由三种基本结构组合而成。</p>
+
+<table>
+<thead>
+<tr><th><b>结构</b></th><th><b>细分</b></th></tr>
+</thead>
+<tbody>
+<tr><td>顺序结构（DO 结构）</td><td>无分支，从头到尾逐条执行</td></tr>
+<tr><td>分支结构</td><td>选择结构（IF 结构）、当结构（WHILE 结构）、重复结构（REPEAT 结构）</td></tr>
+<tr><td>循环结构（FOR 结构）</td><td>由初始化、循环体、循环控制三部分组成</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">顺序结构</h3>
+
+<p style="text-indent:2em;">顺序结构的特点是执行程序时从头到尾逐条执行指令语句，直至程序结束。</p>
+
+<p style="text-indent:2em;"><b>例 1.</b> 把累加器 <code>A</code> 中的 8 位无符号数转换成 BCD 码，把百位、十位、个位分别存放在片内 <code>30H</code> 开始的单元中。</p>
+
+<div class="code-holder"><code><span class="code-line">        ORG  1000H</span>
+<span class="code-line">        MOV  B, #64H        ; 除数为 100</span>
+<span class="code-line">        DIV  AB             ; 确定百位数，商在 A 中</span>
+<span class="code-line">        MOV  32H, A         ; 存百位数</span>
+<span class="code-line">        MOV  A, B           ; 余数送 A</span>
+<span class="code-line">        MOV  B, #0AH        ; 除数为 10</span>
+<span class="code-line">        DIV  AB             ; 确定十位数和个位数</span>
+<span class="code-line">        MOV  31H, A         ; 送十位数</span>
+<span class="code-line">        MOV  30H, B         ; 送个位数</span></code></div>
+
+<p style="text-indent:2em;">这段程序的思路是连续两次除法。第一次用 100 除，商是百位；第二次用 10 除余数，商是十位、余数是个位。注意结果是从高位往低位存的，<code>32H</code> 存百位，<code>30H</code> 存个位，与习惯的书写顺序相反，画流程图时要在框内标清楚地址。</p>
+
+<h3 style="text-indent:0;">分支结构</h3>
+
+<p style="text-indent:2em;">分支结构利用条件转移指令，使程序执行到某一指令后，根据条件是否满足改变程序执行的次序。</p>
+
+<p style="text-indent:2em;">它的特点是先用比较指令或数据操作及位测试指令改变标志寄存器中的标志位，再用条件转移指令进行分支。设计要点有三条。</p>
+
+<ol>
+<li>先建立可供条件转移指令测试的条件；</li>
+<li>选用合适的条件转移指令，如 <code>JZ</code>、<code>JNZ</code>、<code>CJNE</code>、<code>DJNZ</code> 和 <code>JC</code>、<code>JNC</code>、<code>JB</code>、<code>JNB</code>、<code>JBC</code>；</li>
+<li>在转移的目的地址处设定标号。</li>
+</ol>
+
+<p style="text-indent:2em;"><b>例 2.</b> 求符号函数</p>
+
+$$
+Y=\begin{cases}
+1, & X&gt;0,\\
+0, & X=0,\\
+-1, & X&lt;0.
+\end{cases}
+$$
+
+<div class="code-holder"><code><span class="code-line">        ORG   1000H</span>
+<span class="code-line">XXX     DATA  30H</span>
+<span class="code-line">YYY     DATA  31H</span>
+<span class="code-line">START:  MOV   A, XXX</span>
+<span class="code-line">        JZ    SAVE          ; X = 0 直接保存</span>
+<span class="code-line">        JNB   ACC.7, PLUS   ; ACC.7 = 0 说明是正数</span>
+<span class="code-line">        MOV   A, #0FFH      ; 负数，送 -1 的补码</span>
+<span class="code-line">        SJMP  SAVE</span>
+<span class="code-line">PLUS:   MOV   A, #01H       ; 正数，送 1</span>
+<span class="code-line">SAVE:   MOV   YYY, A</span>
+<span class="code-line">EXIT:</span></code></div>
+
+<p style="text-indent:2em;">程序用了两步判断。先用 <code>JZ</code> 排除零，再用 <code>JNB ACC.7</code> 判断符号位，符号位为 1 表示负数。这条指令比 <code>CJNE</code> 更省事，因为补码的符号就写在最高位上，不必真做减法。</p>
+
+<h3 style="text-indent:0;">循环结构</h3>
+
+<p style="text-indent:2em;">循环结构由四部分组成：初始化、循环体、循环控制和循环结束处理。MCS-51 有两条专门用于循环控制的指令。</p>
+
+<div class="code-holder"><code><span class="code-line">DJNZ Rn, rel        ; 以工作寄存器作控制计数器</span>
+<span class="code-line">DJNZ direct, rel    ; 以直接寻址单元作控制计数器</span></code></div>
+
+<p style="text-indent:2em;">按循环结束条件的判断位置，循环分为计数循环控制结构和条件控制结构。前者循环次数已知，用计数器控制；后者循环次数未知，由数据本身决定。</p>
+
+<p style="text-indent:2em;"><b>例 3.</b> 把片内 RAM 中起始地址为 <code>DATA</code> 的数据串传送到片外 RAM 以 <code>BUFFER</code> 为首地址的区域，直到发现 <code><span class="tex2jax_ignore">$</span></code> 字符的 ASCII 码为止，数据串的最大长度存放在片内 <code>20H</code> 单元。</p>
+
+<div class="code-holder"><code><span class="code-line">        MOV  R0, #DATA</span>
+<span class="code-line">        MOV  DPTR, #BUFFER</span>
+<span class="code-line">LOOP:   MOV  A, @R0</span>
+<span class="code-line">        CJNE A, #24H, LOOP2 ; 24H 是 $ 的 ASCII 码</span>
+<span class="code-line">        SJMP EXIT           ; 遇到 $ 则结束</span>
+<span class="code-line">LOOP2:  MOVX @DPTR, A</span>
+<span class="code-line">        INC  R0</span>
+<span class="code-line">        INC  DPTR</span>
+<span class="code-line">        DJNZ 20H, LOOP      ; 用 20H 直接作计数器</span>
+<span class="code-line">EXIT:</span></code></div>
+
+<p style="text-indent:2em;">这个循环有两个出口条件，一个是遇到结束字符，一个是传送个数达到上限，谁先满足就用谁结束。两个条件都要有，否则一旦数据串里没有 <code><span class="tex2jax_ignore">$</span></code>，程序会一直读下去。这种双重结束条件在数据通信程序里很常见。</p>
+
+<h3 style="text-indent:0;">子程序的参数传递</h3>
+
+<p style="text-indent:2em;">子程序与主程序之间交换数据有三种方式。</p>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>复制一份给子程序</td><td>主程序把参数复制到约定的工作单元，子程序从这些单元取数</td></tr>
+<tr><td>通过指针传递</td><td>主程序把数据块地址告诉子程序，子程序按地址取数，灵活性和安全性都更好</td></tr>
+<tr><td>隐含参数</td><td>主程序和子程序约定某些寄存器或单元固定存放参数，不额外传递</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">隐含参数最省事也最容易出错，因为它依赖双方的约定，程序读起来看不出数据从哪里来。参数较多或数据块较大时应当用指针传递。</p>
+
+<h3 style="text-indent:0;">子程序使用说明书</h3>
+
+<p style="text-indent:2em;">每个子程序都应当配一份说明书，包含八个方面。</p>
+
+<table>
+<thead>
+<tr><th><b>项目</b></th><th><b>内容</b></th></tr>
+</thead>
+<tbody>
+<tr><td>标号</td><td>该子程序的名称</td></tr>
+<tr><td>入口地址</td><td>汇编后的起始位置</td></tr>
+<tr><td>功能</td><td>对功能作选择性说明</td></tr>
+<tr><td>入口条件</td><td>每个参数存放的地址和格式</td></tr>
+<tr><td>出口信息</td><td>运算结果的地址、格式和特征信息</td></tr>
+<tr><td>影响资源</td><td>子程序执行过程中改动了哪些寄存器、标志位和存储单元</td></tr>
+<tr><td>堆栈需求</td><td>子程序占用的堆栈深度</td></tr>
+<tr><td>执行时间</td><td>子程序的最长执行时间</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">后三项是单片机程序特有的。调用子程序前必须知道它会改动哪些资源，否则主程序里的中间结果可能被子程序破坏；实时系统中还要核算执行时间，判断能否满足时序要求。</p>
+
+<h2 style="text-indent:0;">抗干扰与容错设计</h2>
+
+<h3 style="text-indent:0;">干扰的侵入途径与后果</h3>
+
+<p style="text-indent:2em;">干扰有两种侵入途径。</p>
+
+<ul>
+<li>沿各种线路侵入，原因包括供电不稳、接地不良或不合理、绝缘不好；</li>
+<li>以场的形式从空间侵入，来源包括高电压、大电流和高频电磁场。</li>
+</ul>
+
+<p style="text-indent:2em;">按信号形式，干扰分为两类。</p>
+
+<table>
+<thead>
+<tr><th><b>类别</b></th><th><b>典型来源</b></th></tr>
+</thead>
+<tbody>
+<tr><td>串模干扰</td><td>各种不平衡的输入输出信号、供电线路</td></tr>
+<tr><td>共模干扰</td><td>平衡输入信号</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">干扰的作用部位有三个：输入系统、输出系统和微机内核。前两个部位的干扰表现为数据不准，第三个部位的干扰会直接破坏程序的执行流程，后果是系统瘫痪和程序失控，数据失实。</p>
+
+<h3 style="text-indent:0;">硬件抗干扰</h3>
+
+<table>
+<thead>
+<tr><th><b>对象</b></th><th><b>措施</b></th></tr>
+</thead>
+<tbody>
+<tr><td>抗串模干扰</td><td>光电隔离，把微机系统与外设从电气上隔离，数字信号用光电耦合器，模拟信号用线性光电耦合器</td></tr>
+<tr><td></td><td>硬件滤波，用 RC 电路滤掉毛刺等高频干扰</td></tr>
+<tr><td></td><td>过压保护，用限流电阻或稳压管</td></tr>
+<tr><td></td><td>调制解调技术，使调制后的信号频谱远离干扰信号的频谱</td></tr>
+<tr><td></td><td>稳压电源，供电分开，加低通滤波器和隔离变压器</td></tr>
+<tr><td>抗共模干扰</td><td>平衡对称输入</td></tr>
+<tr><td></td><td>高质量的差动放大器</td></tr>
+<tr><td></td><td>良好接地</td></tr>
+<tr><td></td><td>接地点正确，数字地与模拟地分开，一点接地</td></tr>
+<tr><td></td><td>屏蔽</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">光电隔离与硬件滤波的区别在于作用对象。光电隔离切断的是电气通路，对付的是大幅度的尖峰和地电位差；硬件滤波切断的是高频分量，对付的是叠加在信号上的小幅噪声。两者常常同时使用。</p>
+
+<h3 style="text-indent:0;">软件抗干扰</h3>
+
+<p style="text-indent:2em;">软件抗干扰分三个方面：数据处理、CPU 抗干扰和系统的恢复。</p>
+
+<p style="text-indent:2em;"><b>数据处理。</b> 数字滤波是从数据系列中提取逼近真值数据的软件算法，常用的有四种。</p>
+
+<table>
+<thead>
+<tr><th><b>方法</b></th><th><b>原理</b></th></tr>
+</thead>
+<tbody>
+<tr><td>程序判断滤波</td><td>相邻两次采样值之间的变化有一限度，超过限度认为本次采样无效</td></tr>
+<tr><td>中值滤波</td><td>连续采样若干次后排序，取中间值作为本次结果</td></tr>
+<tr><td>算术平均滤波</td><td>多次采样后取平均值</td></tr>
+<tr><td>去极值平均滤波</td><td>先去掉一个最大值和一个最小值，再对剩余数据取平均</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">四种方法的适用场合不同。程序判断滤波适合缓慢变化的信号，中值滤波适合抑制偶发的脉冲干扰，算术平均滤波适合抑制随机噪声，去极值平均滤波兼顾两者。这在数字信号处理课里对应的是各类滤波器的时域实现。</p>
+
+<p style="text-indent:2em;"><b>CPU 抗干扰。</b> 有六种措施。</p>
+
+<table>
+<thead>
+<tr><th><b>措施</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>人工复位</td><td>出现异常时由人按键复位</td></tr>
+<tr><td>掉电保护</td><td>维持片内 RAM 中数据不丢失</td></tr>
+<tr><td>睡眠抗干扰</td><td>进入睡眠状态，由定时/计数系统和中断系统唤醒</td></tr>
+<tr><td>指令冗余</td><td>在对程序流向起决定作用的指令前插入两条 <code>NOP</code>，对系统状态至关重要的指令也照此处理</td></tr>
+<tr><td>软件陷阱</td><td>强行把捕获的程序引到指定地址，形式是连续两条 <code>NOP</code> 后接一条 <code>LJMP ERR</code>，布置在未使用的中断向量区、未用的表格和部分程序区</td></tr>
+<tr><td>程序运行监视系统</td><td>看门狗，由计数器和复位电路组成</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">指令冗余和软件陷阱解决的问题不同。程序跑飞后，如果落在两个字节指令的第二个字节上，CPU 会把它当成一条新指令的操作码继续执行，越跑越偏。在执行 <code>LJMP</code>、<code>CALL</code>、<code>RET</code> 这类指令前插入两条 <code>NOP</code>，可以让 CPU 在跑飞后刚好落到 <code>NOP</code> 上，重新同步。软件陷阱则是在程序不常到达的空白区填上固定代码，一旦跑飞到这里就把程序强制拉到错误处理程序。</p>
+
+<h3 style="text-indent:0;">容错设计</h3>
+
+<p style="text-indent:2em;">容错设计分硬件故障自诊断和软件容错两部分。</p>
+
+<p style="text-indent:2em;"><b>硬件故障的自诊断。</b> 自检包括上电自检、定时自检和键控自检三种时机，检查对象有四类。</p>
+
+<table>
+<thead>
+<tr><th><b>对象</b></th><th><b>内容</b></th></tr>
+</thead>
+<tbody>
+<tr><td>CPU 诊断</td><td>检查指令系统、片内 RAM、定时器、中断系统、I/O 端口，前提是三总线正常且 EPROM 中的诊断程序正确，出故障时给出故障编码</td></tr>
+<tr><td>片外 EPROM/RAM 诊断</td><td>用校验和的方法</td></tr>
+<tr><td>数字 I/O 通道诊断</td><td>键盘、显示、报警以及其它外设</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;"><b>软件容错设计。</b> 分两个层次。</p>
+
+<p style="text-indent:2em;">人机界面的容错设计针对微机系统与人打交道的部分，硬件包括键盘、开关、鼠标、显示器和相应配件，设计上要满足三点。</p>
+
+<ul>
+<li>友好性，经过短时间训练即可操作，并能及时提供帮助；</li>
+<li>安全性，操作失误不会引起事故；</li>
+<li>提供改正错误的机会，并检查操作者身份是否合法。</li>
+</ul>
+
+<p style="text-indent:2em;">一般软件的容错设计有四项内容。</p>
+
+<ul>
+<li>堆栈溢出的预防，按 <code>PUSH</code> 指令的最大深度再加两字节的返回地址空间安排堆栈；</li>
+<li>中断资源冲突的预防；</li>
+<li>例行条件检查；</li>
+<li>状态转移条件的审查，因为当前状态转换到下一状态取决于特定条件；</li>
+<li>重要模块的安全措施，例如“密码”检查。</li>
+</ul>
+
+<p style="text-indent:2em;">堆栈溢出这条最容易忽略。子程序嵌套几层、每层压栈几个字节，加上两级中断各压两个字节的断点，很容易超过 <code>SP</code> 的初值空间。分配堆栈时要按最深嵌套路径估算，而不是按常见情况估算。</p>
+
+<h2 style="text-indent:0;">程序测试与纠错</h2>
+
+<h3 style="text-indent:0;">程序设计的工时分布</h3>
+
+<p style="text-indent:2em;">程序设计的全过程按时间大致分配为</p>
+
+<table>
+<thead>
+<tr><th><b>阶段</b></th><th><b>占比</b></th><th><b>说明</b></th></tr>
+</thead>
+<tbody>
+<tr><td>分析问题、画流程图</td><td>$20\%\sim30\%$</td><td>纸面工作</td></tr>
+<tr><td>编辑程序</td><td>$10\%$</td><td>把设计写成代码</td></tr>
+<tr><td>程序调试和纠错</td><td>$60\%\sim70\%$</td><td>占用时间最多</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">调试占的时间最多，这一条决定了前面几步不能省。如果把分析阶段压缩掉，调试时间会成倍增加。</p>
+
+<h3 style="text-indent:0;">测试的定义</h3>
+
+<p style="text-indent:2em;">测试的定义是：为发现错误而执行程序的过程。有三种流行的说法都是错的。</p>
+
+<ul>
+<li>把测试当成“将程序调通的过程”；</li>
+<li>把测试当成“排除错误，使程序能完成预期功能的过程”；</li>
+<li>把测试当成“证明程序中已经没有错误的过程”。</li>
+</ul>
+
+<p style="text-indent:2em;">三种说法的共同错误是把测试的目标定成“通过”，而测试的真正目标是“找出问题”。按这个目标，测不出错误的测试方案是失败的方案，因为它没有提供任何信息。课件还列了三种需要纠正的心态，包括“我的程序没问题”“说我程序有问题的人跟我过不去”“我的程序已经运行好几天了，找不出毛病，可以结束测试了”。</p>
+
+<h3 style="text-indent:0;">测试方法</h3>
+
+<p style="text-indent:2em;">测试的总原则是两条：不仅要仔细核对执行结果，还要检查程序是否做了“额外工作”；测试方案不仅要设计正常情况，还要设计异常情况来考查容错能力。</p>
+
+<table>
+<thead>
+<tr><th><b>方法</b></th><th><b>内容</b></th></tr>
+</thead>
+<tbody>
+<tr><td>程序会审和口头宣讲</td><td>审查程序的各种规范、数据结构和逻辑流程，并人工运行一遍</td></tr>
+<tr><td>黑盒测试</td><td>不考虑程序内部结构，只从任务书或程序规范出发设计测试方案</td></tr>
+<tr><td>白盒测试</td><td>考虑程序内部结构，也就是把盒子打开，按语句和分支设计测试用例</td></tr>
+<tr><td>自底向上测试</td><td>从最低级模块开始，逐级组装到整个程序</td></tr>
+<tr><td>自顶向下测试</td><td>从系统整体功能入手，先做轮廓测试，再逐步填充</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">黑盒与白盒的区别在于测试用例的来源。黑盒的用例来自需求，能发现功能缺失；白盒的用例来自代码结构，能发现逻辑漏洞和未覆盖的分支。实际测试两者都要用。</p>
+
+<h3 style="text-indent:0;">纠错方法</h3>
+
+<p style="text-indent:2em;">纠错有两种方法，程序跟踪法和分析推理。</p>
+
+<p style="text-indent:2em;">纠错要遵守三条原则。</p>
+
+<ol>
+<li>分析推理的本质是不用修改程序的方法来试探错误的位置；</li>
+<li>同一错误可能在好几个地方重复出现，改完一处要回头检查同类写法；</li>
+<li>修改错误时一定要修改源程序，而不是目标代码。</li>
+</ol>
+
+<p style="text-indent:2em;">第三条经常被忽略。直接改目标代码看起来省事，但下次重新汇编时改动就丢了，而且目标代码与源程序从此不再对应，后续无法维护。</p>
+
+<p style="text-indent:2em;">纠错本身还可能引入新的错误，所以每次修改之后都要重新测试，回到前面的测试步骤再走一遍。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-indent:2em;">本章把第 3 章的指令知识组织成程序设计方法，主线是四条。</p>
+
+<ol>
+<li>工具层面，Keil C51 提供编译器、链接器、库管理器和模拟调试器，C51 用存储器类型和编译模式把变量分配到不同的存储空间；</li>
+<li>方法层面，程序设计的六个步骤中，总体方案、模块划分和资源分配是最花心思的部分，流程图要先粗后细；</li>
+<li>结构层面，任何程序都能拆成顺序、分支、循环三种基本结构，子程序要做到一个入口一个出口，并配备写明资源占用和执行时间的说明书；</li>
+<li>可靠性层面，抗干扰分硬件和软件两条路线，容错设计要覆盖人机界面和一般软件，测试的目标是发现错误而不是证明无误。</li>
+</ol>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000067.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 微处理器与系统设计学习笔记（三）：指令系统与寻址方式</a></div>
+      <div><a href="../articles/000069.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">微处理器与系统设计学习笔记（五）：中断系统 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

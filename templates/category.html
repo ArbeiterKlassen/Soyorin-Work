@@ -52,6 +52,7 @@
   </script>
 </head>
 <body>
+  
   <!-- 悬挂的喵 -->
   <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
   <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
@@ -124,7 +125,7 @@
         "Revitalisation",
         "Compte à rebours"
       ];
-      var xtype = Math.floor(Math.random()*(pics.length-1));
+      var xtype = Math.floor(Math.random() * pics.length);
       document.currentScript.insertAdjacentHTML('beforebegin', '<img style="width: 100%; height:auto" alt="" src="'+pics[xtype]+'">');
     </script>
   </div>
@@ -185,7 +186,6 @@
               <span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family:Georgia,'Times New Roman',Times,serif;">分类</a></span>
             </li>
             <script>
-              var translate = ['CodeDev','读书思考','政史经哲','转载文章','记录生活','日常抱怨','推荐Something','技术相关','其他'];
               var h = '';
               for(var i = 0; i < translate.length; i++){
                 h += '<li class="column-category"><a href=\"./categories.html?cate='+(i+1)+'\">'+translate[i]+'</a></li>';
@@ -283,24 +283,53 @@
     renderList();
   }
 
+  function parseTimeKey(t) {
+    if (!t) return 0;
+    var p = String(t).split('-');
+    var y = parseInt(p[0], 10) || 0;
+    var m = parseInt(p[1], 10) || 0;
+    var d = parseInt(p[2], 10) || 0;
+    return y * 10000 + m * 100 + d;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   function sortData(arr) {
     return arr.slice().sort(function(a, b){
       var va, vb;
-      if (sortKey === 'time') { va = a.time; vb = b.time; }
-      else if (sortKey === 'name') { va = a.name; vb = b.name; }
-      else { va = a.author; vb = b.author; }
+      if (sortKey === 'time') {
+        va = parseTimeKey(a.time);
+        vb = parseTimeKey(b.time);
+        if (va === vb) {
+          va = a.number || 0;
+          vb = b.number || 0;
+        }
+      } else if (sortKey === 'name') {
+        va = a.name || '';
+        vb = b.name || '';
+      } else {
+        va = a.author || '';
+        vb = b.author || '';
+      }
+      if (va === vb) return 0;
       if (sortAsc) return va > vb ? 1 : -1;
-      else return va < vb ? 1 : -1;
+      return va < vb ? 1 : -1;
     });
   }
 
   function buildListHTML(arr) {
     var h = '';
-    var inity = 2020;
+    var lastYear = null;
     for (var i = 0; i < arr.length; i++) {
-      var date = arr[i].time.split('-');
-      if (parseInt(date[0]) > inity) { inity = parseInt(date[0]); h += '<li class=\"person-intro-detail gradient-text\">'+inity+'</li>'; }
-      h += '<li class=\"person-intro-detail\"><span class=\"date\">'+date[1]+'-'+date[2]+' </span><a href=\"'+arr[i].links+'\" class=\"title\">'+arr[i].name+'</a></li>';
+      var date = (arr[i].time || '').split('-');
+      var y = parseInt(date[0], 10);
+      if (sortKey === 'time' && !isNaN(y) && y !== lastYear) {
+        lastYear = y;
+        h += '<li class=\"person-intro-detail gradient-text\">'+lastYear+'</li>';
+      }
+      h += '<li class=\"person-intro-detail\"><span class=\"date\">'+(date[1]||'')+'-'+(date[2]||'')+' </span><a href=\"'+arr[i].links+'\" class=\"title\">'+escapeHtml(arr[i].name)+'</a></li>';
     }
     return h;
   }
@@ -340,7 +369,7 @@
       container = document.getElementById('article-list');
     }
     clearcontent('3');
-    var h = '<li class=\"person-intro-detail\" data-search-header=\"1\"><h2 style=\"text-align:center\">\"'+terms.join(' ')+'\" ('+results.length+' 条)</h2><hr></li>';
+    var h = '<li class=\"person-intro-detail\" data-search-header=\"1\"><h2 style=\"text-align:center\">\"'+escapeHtml(terms.join(' '))+'\" ('+results.length+' 条)</h2><hr></li>';
     h += buildListHTML(results);
     if (results.length === 0) h += '<li class=\"person-intro-detail\"><h3>无结果</h3></li>';
     container.innerHTML = h;
@@ -350,8 +379,11 @@
 </script>
 
 
-  <div id="theme-toggle" style="position: fixed; bottom: 40px; right: 17%; z-index: 1000; cursor: pointer; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--bg-card); box-shadow: var(--shadow-card);" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式">
-    <span id="theme-icon">☀️</span>
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
   </div>
   <script>
     (function(){
@@ -363,6 +395,22 @@
         orig(m);
         icon.textContent = (m === 2) ? '☀️' : '🌙';
       };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
     })();
   </script>
   <footer class="footer">
@@ -383,7 +431,9 @@
   <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
   <script>
     document.body.oncopy = function() {
-      layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
     };
     document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
   </script>

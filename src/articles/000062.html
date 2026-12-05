@@ -1,0 +1,1220 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（八）：变换域中的 LTI 系统（幅度特性）</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第八章（上）</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>会用传输函数在单位圆上的取值解释 LTI 系统的幅度响应和相位响应。</li>
+<li>掌握零极点向量的几何意义，能由零极点位置判断某一频率附近的增强与衰减。</li>
+<li>理解理想滤波器的冲激响应为什么不可实现，掌握通带、阻带、过渡带和 $3\,\mathrm{dB}$ 截止频率。</li>
+<li>会分析一阶 FIR 与一阶 IIR 低通、高通滤波器，并由截止频率求设计参数。</li>
+<li>掌握二阶 IIR 带通滤波器的传输函数、中心频率和 $3\,\mathrm{dB}$ 带宽设计方程。</li>
+<li>掌握二阶 FIR 与 IIR 陷波器的结构、零点位置和带宽控制方法。</li>
+<li>理解全通滤波器的幅度特性、零极点镜像关系和相位特性。</li>
+<li>能根据线性相位、过渡带宽度和实现代价选择 FIR 或 IIR 滤波器。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">频率响应与零极点几何</div>
+
+<h2 style="text-indent:0;">从 LTI 系统的特征函数出发</h2>
+
+<p style="text-indent:2em;">离散时间 LTI 系统的冲激响应记为 $h[n]$。输入复指数序列</p>
+
+$$
+x[n]=e^{\mathrm{j}\omega n},\qquad n\in\mathbb{Z},
+$$
+
+<p style="text-indent:2em;">时，卷积和为</p>
+
+$$
+\begin{aligned}
+y[n]
+    &=\sum_{k=-\infty}^{\infty}h[k]x[n-k]
+      =\sum_{k=-\infty}^{\infty}h[k]e^{\mathrm{j}\omega(n-k)}
+      \\
+    &=e^{\mathrm{j}\omega n}\sum_{k=-\infty}^{\infty}h[k]e^{-\mathrm{j}\omega k}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">若定义</p>
+
+$$
+H(e^{\mathrm{j}\omega})=\sum_{k=-\infty}^{\infty}h[k]e^{-\mathrm{j}\omega k},
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+y[n]=H(e^{\mathrm{j}\omega})e^{\mathrm{j}\omega n}.
+$$
+
+<p style="text-indent:2em;">复指数是 LTI 系统的特征函数。系统只改变它的复振幅，不改变频率。</p>
+
+<p style="text-indent:2em;">$H(e^{\mathrm{j}\omega})$ 是复数，可以写成极坐标形式</p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =\big|H(e^{\mathrm{j}\omega})\big|
+      e^{\mathrm{j}\theta(\omega)}.
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+\big|H(e^{\mathrm{j}\omega})\big|
+    =A(\omega),\qquad
+    \theta(\omega)=\arg H(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">$A(\omega)$ 称为幅度响应，$|\omega|\le\pi$ 上的曲线称为幅频特性。
+$\theta(\omega)$ 称为相位响应，$\theta(\omega)$ 对频率的负导数称为群延迟</p>
+
+$$
+\tau_g(\omega)=-\frac{\mathrm{d}\theta(\omega)}{\mathrm{d}\omega}.
+$$
+
+<p style="text-indent:2em;">实序列 $h[n]$ 的频率响应满足共轭对称关系</p>
+
+$$
+H(e^{-\mathrm{j}\omega})=H^*(e^{\mathrm{j}\omega}).
+$$
+
+<p style="text-indent:2em;">因此幅度响应偶对称，相位响应奇对称。只需在 $0\le\omega\le\pi$ 上讨论，
+完整频响可由对称关系恢复。</p>
+
+<h2 style="text-indent:0;">由传输函数计算频率响应</h2>
+
+<p style="text-indent:2em;">因果 LTI 系统的有理传输函数写成零极点形式</p>
+
+$$
+H(z)
+    =p_0\frac{\prod_{i=1}^{M}(1-\zeta_i z^{-1})}
+            {\prod_{i=1}^{N}(1-\lambda_i z^{-1})}
+    =\frac{p_0}{d_0}
+      z^{N-M}
+      \frac{\prod_{i=1}^{M}(z-\zeta_i)}
+           {\prod_{i=1}^{N}(z-\lambda_i)}.
+$$
+
+<p style="text-indent:2em;">其中 $\zeta_i$ 是零点，$\lambda_i$ 是极点。系统稳定时，收敛域包含单位圆。
+令 $z=e^{\mathrm{j}\omega}$，得到</p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =\frac{p_0}{d_0}
+      e^{\mathrm{j}\omega(N-M)}
+      \frac{\prod_{i=1}^{M}(e^{\mathrm{j}\omega}-\zeta_i)}
+           {\prod_{i=1}^{N}(e^{\mathrm{j}\omega}-\lambda_i)}. \tag{1}
+$$
+
+<p style="text-indent:2em;">定义从零点或极点指向单位圆上测试点的向量</p>
+
+$$
+\ve v_{\zeta_i}(\omega)=e^{\mathrm{j}\omega}-\zeta_i,\qquad
+    \ve v_{\lambda_i}(\omega)=e^{\mathrm{j}\omega}-\lambda_i.
+$$
+
+<p style="text-indent:2em;">代入式 (1)，幅度与相位分别为</p>
+
+$$
+\begin{aligned}
+\big|H(e^{\mathrm{j}\omega})\big|
+    &=\left|\frac{p_0}{d_0}\right|
+      \frac{\prod_{i=1}^{M}\big|\ve v_{\zeta_i}(\omega)\big|}
+           {\prod_{i=1}^{N}\big|\ve v_{\lambda_i}(\omega)\big|},
+    \\
+    \theta(\omega)
+    &=\arg\frac{p_0}{d_0}
+      +\omega(N-M)
+      +\sum_{i=1}^{M}\arg\ve v_{\zeta_i}(\omega)
+      -\sum_{i=1}^{N}\arg\ve v_{\lambda_i}(\omega).
+\end{aligned} \tag{2}
+$$
+
+<p style="text-indent:2em;">式 (2) 与式 (2)
+给出频率响应的几何解释。某频率处幅度等于所有零点向量长度之积除以极点向量长度之积。
+某频率处相位等于零点向量角之和减极点向量角之和，再加线性项 $\omega(N-M)$。
+几何关系如图 1 所示。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch08_fig1.svg" alt="单位圆上的频率点与零点、极点向量" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：单位圆上的频率点与零点、极点向量</figcaption></figure>
+
+<h2 style="text-indent:0;">零极点位置与频率选择</h2>
+
+<p style="text-indent:2em;">设一个零点 $\zeta$ 靠近单位圆上的频率点 $e^{\mathrm{j}\omega_0}$。当 $\omega$ 接近
+$\omega_0$ 时，零点向量长度</p>
+
+$$
+\big|e^{\mathrm{j}\omega}-\zeta\big|
+$$
+
+<p style="text-indent:2em;">变小。若它出现在传输函数的分子中，幅度响应在该频率附近下降。
+零点落在单位圆上时，零点向量长度可以等于零，频率响应出现严格零点。</p>
+
+<p style="text-indent:2em;">极点的影响相反。极点 $\lambda$ 靠近 $e^{\mathrm{j}\omega_0}$ 时，</p>
+
+$$
+\frac{1}{\big|e^{\mathrm{j}\omega}-\lambda\big|}
+$$
+
+<p style="text-indent:2em;">在 $\omega_0$ 附近迅速增大，形成幅度峰值。因果稳定系统不能把极点放在单位圆上。
+IIR 滤波器只能把极点放在单位圆内，再通过零点限制峰值。</p>
+
+<p style="text-indent:2em;">位于原点的零点或极点写成 $z^{-1}$ 或 $1/(1-z^{-1})$ 时，
+单位圆上的向量长度恒为 $1$。它们会改变相位与时间延迟，
+却不改变幅度响应的形状。设计幅度响应时，原点零极点主要服务于因果性和实现结构。</p>
+
+<p style="text-indent:2em;">不同零极点位置的作用汇总于表 1。</p>
+
+<p style="text-indent:2em;">课件例题的系统函数为</p>
+
+$$
+H(z)
+    =\frac{(z-0.8e^{\mathrm{j}0.3\pi})(z-0.8e^{-\mathrm{j}0.3\pi})}
+           {(z-0.9e^{\mathrm{j}0.3\pi})(z-0.9e^{-\mathrm{j}0.3\pi})}.
+$$
+
+<p style="text-indent:2em;">零点和极点位于同一辐角方向，极点半径 $0.9$ 大于零点半径 $0.8$。
+在 $\omega=0.3\pi$ 附近，极点向量短于零点向量，幅度响应出现局部峰值。
+这一对复共轭零极点保证系统具有实系数。</p>
+
+<table>
+<caption>表 1：零极点位置对幅频特性的主要影响</caption>
+<thead>
+<tr><th>位置</th><th>幅度响应</th><th>设计用途</th></tr>
+</thead>
+<tbody>
+<tr><td>零点位于单位圆上</td><td>该频率处严格为零</td><td>陷波、阻带零点</td></tr>
+<tr><td>零点靠近单位圆内侧</td><td>该频率附近衰减</td><td>过渡带塑形</td></tr>
+<tr><td>极点靠近单位圆内侧</td><td>该频率附近增强</td><td>窄带选择、谐振</td></tr>
+<tr><td>极点位于原点</td><td>幅度因子为常数</td><td>相位、延迟、因果实现</td></tr>
+<tr><td>零点与极点相消</td><td>可约去不需要的模态</td><td>化简系统函数</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">低通与高通滤波器</div>
+
+<h2 style="text-indent:0;">理想滤波器与实际可实现条件</h2>
+
+<p style="text-indent:2em;">以截止频率为 $\omega_c$ 的理想数字低通滤波器为例，其频率响应为</p>
+
+$$
+H_{\mathrm{LP}}(e^{\mathrm{j}\omega})
+    =\begin{cases}
+        1, & |\omega|\le\omega_c,\\
+        0, & \omega_c&lt;|\omega|\le\pi.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">在 $[-\pi,\pi]$ 上作 IDTFT，得到</p>
+
+$$
+\begin{aligned}
+h_{\mathrm{LP}}[n]
+    &=\frac{1}{2\pi}\int_{-\omega_c}^{\omega_c}e^{\mathrm{j}\omega n}\,\mathrm{d}\omega
+      \\
+    &=\frac{1}{\pi n}\sin(\omega_c n)
+      =\frac{\omega_c}{\pi}\operatorname{Sa}(\omega_c n),
+    \qquad n\ne0.
+\end{aligned} \tag{3}
+$$
+
+<p style="text-indent:2em;">在 $n=0$ 处，积分值为</p>
+
+$$
+h_{\mathrm{LP}}[0]=\frac{\omega_c}{\pi}.
+$$
+
+<p style="text-indent:2em;">又因为</p>
+
+$$
+\lim_{n\to0}\frac{\sin(\omega_c n)}{\pi n}=\frac{\omega_c}{\pi},
+$$
+
+<p style="text-indent:2em;">式 (3) 在 $n=0$ 处连续延拓后适用于全部整数。</p>
+
+<p style="text-indent:2em;">理想低通不能被有限阶因果稳定系统精确实现。原因有三条。</p>
+
+<ol>
+<li>冲激响应在 $n\to\pm\infty$ 时以 $1/n$ 的速率衰减，持续时间是双边无限的。</li>
+<li>冲激响应不是绝对可和，系统不满足 BIBO 稳定性。它同时占用 $n&lt;0$ 的值，不是因果系统。</li>
+<li>理想矩形频率响应不是有理函数，不能用有限阶线性常系数差分方程实现。</li>
+</ol>
+
+<p style="text-indent:2em;">理想高通、带通和带阻也有类似结论。</p>
+
+<p style="text-indent:2em;">工程上把理想条件放宽为三项。通带允许有限起伏，阻带允许有限衰减，
+通带与阻带之间允许过渡带。截止频率通常定义为半功率点，即</p>
+
+$$
+\big|H(e^{\mathrm{j}\omega_c})\big|^2
+    =\frac{1}{2}\max_{\omega}\big|H(e^{\mathrm{j}\omega})\big|^2.
+$$
+
+<p style="text-indent:2em;">若最大幅度为 $H_{\max}$，则</p>
+
+$$
+\big|H(e^{\mathrm{j}\omega_c})\big|=\frac{H_{\max}}{\sqrt2}.
+$$
+
+<p style="text-indent:2em;">幅度用分贝表示时</p>
+
+$$
+A_{\mathrm{dB}}(\omega)
+    =20\log_{10}\big|H(e^{\mathrm{j}\omega})\big|.
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+20\log_{10}\left(\frac{1}{\sqrt2}\right)
+    =-10\log_{10}2\approx-3.0103\ \mathrm{dB}.
+$$
+
+<p style="text-indent:2em;">习惯上把半功率点称为 $3\,\mathrm{dB}$ 点。</p>
+
+<h2 style="text-indent:0;">一阶 FIR 低通与高通</h2>
+
+<p style="text-indent:2em;">最简单的 FIR 低通是长度 $M=2$ 的滑动平均滤波器</p>
+
+$$
+h_L[n]=\left\{\frac12,\frac12\right\}.
+$$
+
+<p style="text-indent:2em;">它的传输函数与频率响应分别为</p>
+
+$$
+\begin{aligned}
+H_L(z)&=\frac{1+z^{-1}}{2}
+    =\frac{z+1}{2z},
+    \\
+    H_L(e^{\mathrm{j}\omega})
+    &=\frac{1+e^{-\mathrm{j}\omega}}{2}
+      =e^{-\mathrm{j}\omega/2}\cos\frac{\omega}{2}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">由于 $|\cos(\omega/2)|\ge0$，幅度响应为</p>
+
+$$
+\big|H_L(e^{\mathrm{j}\omega})\big|
+    =\left|\cos\frac{\omega}{2}\right|.
+$$
+
+<p style="text-indent:2em;">它在 $\omega=0$ 处等于 $1$，在 $\omega=\pi$ 处等于 $0$。
+相位项 $e^{-\mathrm{j}\omega/2}$ 表示半个采样点的线性相位延迟。</p>
+
+<p style="text-indent:2em;">把低通中的 $z$ 替换为 $-z$，得到一阶 FIR 高通</p>
+
+$$
+h_H[n]=\left\{\frac12,-\frac12\right\},
+    \qquad
+    H_H(z)=\frac{1-z^{-1}}{2}.
+$$
+
+<p style="text-indent:2em;">频率响应为</p>
+
+$$
+H_H(e^{\mathrm{j}\omega})
+    =\frac{1-e^{-\mathrm{j}\omega}}{2}
+    =\mathrm{j} e^{-\mathrm{j}\omega/2}\sin\frac{\omega}{2}.
+$$
+
+<p style="text-indent:2em;">幅度响应</p>
+
+$$
+\big|H_H(e^{\mathrm{j}\omega})\big|
+    =\left|\sin\frac{\omega}{2}\right|.
+$$
+
+<p style="text-indent:2em;">它在 $\omega=0$ 处等于 $0$，在 $\omega=\pi$ 处等于 $1$。</p>
+
+<p style="text-indent:2em;">两路冲激响应满足</p>
+
+$$
+h_H[n]=(-1)^n h_L[n],
+    \qquad
+    H_H(z)=H_L(-z).
+$$
+
+<p style="text-indent:2em;">$z$ 平面中，$z\mapsto-z$ 等价于旋转 $180^\circ$。
+频域中，原来位于 $\omega=0$ 的通带移动到 $\omega=\pi$。
+两者的 $H_{\max}=1$。令幅度等于 $1/\sqrt2$，得到</p>
+
+$$
+\begin{aligned}
+\cos\frac{\omega_c}{2}&=\frac{1}{\sqrt2},
+    \\
+    \sin\frac{\omega_c}{2}&=\frac{1}{\sqrt2}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">两式在 $0&lt;\omega_c&lt;\pi$ 内的解都是</p>
+
+$$
+\omega_c=\frac{\pi}{2}.
+$$
+
+<p style="text-indent:2em;">一阶 FIR 低通与高通的幅频特性如图 2 所示。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch08_fig2.svg" alt="一阶 FIR 低通与高通的幅频特性，二者截止频率均为 $\pi/2$" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 2：一阶 FIR 低通与高通的幅频特性，二者截止频率均为 $\pi/2$</figcaption></figure>
+
+<h2 style="text-indent:0;">一阶 IIR 低通</h2>
+
+<p style="text-indent:2em;">一阶 IIR 低通采用</p>
+
+$$
+H_{\mathrm{LP}}(z)
+    =K\frac{1+z^{-1}}{1-\alpha z^{-1}}.
+$$
+
+<p style="text-indent:2em;">零点位于 $z=-1$，极点位于 $z=\alpha$。
+为了让直流增益等于 $1$，令 $z=1$，</p>
+
+$$
+H_{\mathrm{LP}}(1)
+    =K\frac{2}{1-\alpha}=1,
+    \qquad
+    K=\frac{1-\alpha}{2}.
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H_{\mathrm{LP}}(e^{\mathrm{j}\omega})
+    =\frac{1-\alpha}{2}
+      \frac{1+e^{-\mathrm{j}\omega}}{1-\alpha e^{-\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">其幅度平方为</p>
+
+$$
+\big|H_{\mathrm{LP}}(e^{\mathrm{j}\omega})\big|^2
+    =\frac{(1-\alpha)^2(1+\cos\omega)}
+          {2(1-2\alpha\cos\omega+\alpha^2)}. \tag{4}
+$$
+
+<p style="text-indent:2em;">在截止频率处，令</p>
+
+$$
+\big|H_{\mathrm{LP}}(e^{\mathrm{j}\omega_c})\big|^2=\frac12.
+$$
+
+<p style="text-indent:2em;">代入式 (4) 并化简，</p>
+
+$$
+(1-\alpha)^2(1+\cos\omega_c)
+    =1-2\alpha\cos\omega_c+\alpha^2. \tag{5}
+$$
+
+<p style="text-indent:2em;">移项后得到</p>
+
+$$
+\cos\omega_c(1+\alpha^2)=2\alpha.
+$$
+
+<p style="text-indent:2em;">解这个关于 $\alpha$ 的二次方程，</p>
+
+$$
+\alpha=\frac{1-\sin\omega_c}{\cos\omega_c}.
+$$
+
+<p style="text-indent:2em;">另一个根 $\alpha=(1+\sin\omega_c)/\cos\omega_c$ 的绝对值不小于 $1$，
+对应不稳定系统，舍去。</p>
+
+<p style="text-indent:2em;">极点条件 $|\alpha|&lt;1$ 与 $0&lt;\omega_c&lt;\pi$ 等价。
+$\omega_c$ 增大时，$\alpha$ 减小。$\omega_c$ 接近 $\pi$ 时，
+$\alpha$ 接近 $-1$，极点靠近单位圆上的高频端。</p>
+
+<h2 style="text-indent:0;">一阶 IIR 高通</h2>
+
+<p style="text-indent:2em;">把低通分子的 $1+z^{-1}$ 改为 $1-z^{-1}$，零点从 $z=-1$ 移到 $z=1$，
+得到一阶 IIR 高通</p>
+
+$$
+H_{\mathrm{HP}}(z)
+    =K\frac{1-z^{-1}}{1-\alpha z^{-1}}.
+$$
+
+<p style="text-indent:2em;">在奈奎斯特频率 $z=-1$ 处归一化，</p>
+
+$$
+H_{\mathrm{HP}}(-1)
+    =K\frac{2}{1+\alpha}=1,
+    \qquad
+    K=\frac{1+\alpha}{2}.
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+H_{\mathrm{HP}}(e^{\mathrm{j}\omega})
+    =\frac{1+\alpha}{2}
+      \frac{1-e^{-\mathrm{j}\omega}}{1-\alpha e^{-\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">在半功率点重复式 (5) 的化简，
+得到与低通相同的设计方程</p>
+
+$$
+\alpha=\frac{1-\sin\omega_c}{\cos\omega_c}.
+$$
+
+<p style="text-indent:2em;">低通与高通共享极点，只交换了单位圆上的零点。
+前者抑制 $\omega=\pi$，后者抑制 $\omega=0$。
+不同截止频率对应的设计参数列于表 2。</p>
+
+<table>
+<caption>表 2：一阶 IIR 低通与高通的截止频率参数</caption>
+<thead>
+<tr><th>$\omega_c$</th><th>$\alpha$</th></tr>
+</thead>
+<tbody>
+<tr><td>$\pi/5$</td><td>$0.50955$</td></tr>
+<tr><td>$2\pi/5$</td><td>$0.15843$</td></tr>
+<tr><td>$3\pi/5$</td><td>$-0.15842$</td></tr>
+<tr><td>$4\pi/5$</td><td>$-0.50954$</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">IIR 带通滤波器</div>
+
+<h2 style="text-indent:0;">二阶 IIR 带通的传输函数</h2>
+
+<p style="text-indent:2em;">由一阶低通和高通级联，可得到二阶 IIR 带通。课件采用便于调参的形式</p>
+
+$$
+H_{\mathrm{BP}}(z)
+    =\frac{1-\alpha}{2}
+      \frac{1-z^{-2}}
+           {1-\beta(1+\alpha)z^{-1}+\alpha z^{-2}}.
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+0&lt;\alpha&lt;1,\qquad |\beta|&lt;1.
+$$
+
+<p style="text-indent:2em;">分子有两个零点</p>
+
+$$
+z_{1,2}=\pm1.
+$$
+
+<p style="text-indent:2em;">它们让 $\omega=0$ 和 $\omega=\pi$ 处严格为零。
+分母的极点为</p>
+
+$$
+p_{1,2}
+    =\sqrt{\alpha}
+      e^{\pm\mathrm{j}\theta},
+    \qquad
+    \cos\theta=\frac{\beta(1+\alpha)}{2\sqrt{\alpha}}.
+$$
+
+<p style="text-indent:2em;">由于 $0&lt;\alpha&lt;1$，极点位于单位圆内，因果系统稳定。
+极点向单位圆靠近时，峰值更尖锐。</p>
+
+<p style="text-indent:2em;">令 $z=e^{\mathrm{j}\omega_c}$，$z^{-1}=e^{-\mathrm{j}\omega_c}$。
+取</p>
+
+$$
+\beta=\cos\omega_c,
+$$
+
+<p style="text-indent:2em;">则分母可以写成</p>
+
+$$
+1-\cos\omega_c(1+\alpha)e^{-\mathrm{j}\omega_c}+\alpha e^{-\mathrm{j}2\omega_c}
+    =\frac{1-\alpha}{2}
+      \left(1-e^{-\mathrm{j}2\omega_c}\right).
+$$
+
+<p style="text-indent:2em;">而分子为 $1-e^{-\mathrm{j}2\omega_c}$，故</p>
+
+$$
+H_{\mathrm{BP}}(e^{\mathrm{j}\omega_c})=1.
+$$
+
+<p style="text-indent:2em;">所以 $\omega_c$ 是中心频率。</p>
+
+<h2 style="text-indent:0;">中心频率与 $3\,\mathrm{dB}$ 带宽</h2>
+
+<p style="text-indent:2em;">课件把参数写成</p>
+
+$$
+r=\sqrt{\alpha},
+    \qquad
+    \cos\theta
+    =\frac{\beta(1+\alpha)}{2\sqrt{\alpha}}.
+$$
+
+<p style="text-indent:2em;">传输函数化为</p>
+
+$$
+H_{\mathrm{BP}}(z)
+    =\frac{1-\alpha}{2}
+      \frac{1-z^{-2}}
+           {1-2r\cos\theta\,z^{-1}+r^2z^{-2}}.
+$$
+
+<p style="text-indent:2em;">取 $z=e^{\mathrm{j}\omega}$，代入幅度响应并化简，可得</p>
+
+$$
+\omega_c=\arccos\beta,
+$$
+
+$$
+B=\arccos\left(\frac{2\alpha}{1+\alpha^2}\right). \tag{6}
+$$
+
+<p style="text-indent:2em;">其中 $B$ 是 $3\,\mathrm{dB}$ 全带宽。当 $\omega_c\pm B/2$ 仍在
+$[0,\pi]$ 内时，这两个频率就是上下 $3\,\mathrm{dB}$ 边界。</p>
+
+<p style="text-indent:2em;">由式 (6) 可以反解 $\alpha$。
+记 $c=\cos B$，则</p>
+
+$$
+c\alpha^2-2\alpha+c=0.
+$$
+
+<p style="text-indent:2em;">取单位圆内的根，</p>
+
+$$
+\alpha=\frac{1-\sin B}{\cos B}. \tag{7}
+$$
+
+<p style="text-indent:2em;">中心频率与带宽因此可以独立调节。先由带宽求 $\alpha$，
+再由中心频率求 $\beta$。
+中心频率与带宽的几何含义如图 3 所示。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch08_fig3.svg" alt="IIR 带通的中心频率与 $3\,\mathrm{dB}$ 全带宽" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 3：IIR 带通的中心频率与 $3\,\mathrm{dB}$ 全带宽</figcaption></figure>
+
+<h2 style="text-indent:0;">带通设计例题</h2>
+
+<p style="text-indent:2em;"><b>改变中心频率。</b> 保持 $B=0.1\pi$。
+由式 (7)，</p>
+
+$$
+\alpha
+    =\frac{1-\sin(0.1\pi)}{\cos(0.1\pi)}
+    \approx0.7265.
+$$
+
+<p style="text-indent:2em;">若中心频率取 $\omega_c=\pi/5$，则</p>
+
+$$
+\beta=\cos\frac{\pi}{5}\approx0.80902.
+$$
+
+<p style="text-indent:2em;">中心频率改为 $2\pi/5$ 时，</p>
+
+$$
+\beta=\cos\frac{2\pi}{5}\approx0.30902.
+$$
+
+<p style="text-indent:2em;">中心频率不变时，极点的辐角随 $\beta$ 改变，带宽由 $\alpha$ 保持。</p>
+
+<p style="text-indent:2em;"><b>改变带宽。</b> 保持 $\omega_c=3\pi/5$。
+此时</p>
+
+$$
+\beta=\cos\frac{3\pi}{5}\approx-0.30902.
+$$
+
+<p style="text-indent:2em;">取 $B=0.1\pi$，得到</p>
+
+$$
+\alpha\approx0.7265.
+$$
+
+<p style="text-indent:2em;">取 $B=0.2\pi$，由式 (7) 计算得到</p>
+
+$$
+\alpha\approx0.5095.
+$$
+
+<p style="text-indent:2em;">取 $B=0.3\pi$，得到</p>
+
+$$
+\alpha\approx0.3249.
+$$
+
+<p style="text-indent:2em;">$\alpha$ 越大，极点越靠近单位圆，带宽越窄。</p>
+
+<p style="text-indent:2em;">课件个别演示页把 $B=0.2\pi$ 对应的 $\alpha$ 写成 $0.41222$，
+把 $B=0.3\pi$ 对应的 $\alpha$ 写成 $0.19096$。
+将这两个值代回式 (6)，
+得到的带宽分别约为 $0.2511\pi$ 和 $0.3799\pi$。
+本章采用设计方程复算得到的 $0.5095$ 与 $0.3249$。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">数字陷波器</div>
+
+<h2 style="text-indent:0;">二阶 FIR 陷波器</h2>
+
+<p style="text-indent:2em;">陷波器用于抑制一个很窄的频率邻域，同时尽量保留其他频率。
+二阶 FIR 陷波器采用</p>
+
+$$
+H_{\mathrm{FIR,notch}}(z)
+    =G\left(1-2\cos\omega_0\,z^{-1}+z^{-2}\right).
+$$
+
+<p style="text-indent:2em;">$G$ 是幅度比例因子，不改变零点位置。分子因式分解为</p>
+
+$$
+1-2\cos\omega_0\,z^{-1}+z^{-2}
+    =\left(1-e^{\mathrm{j}\omega_0}z^{-1}\right)
+     \left(1-e^{-\mathrm{j}\omega_0}z^{-1}\right).
+$$
+
+<p style="text-indent:2em;">零点为</p>
+
+$$
+z_{1,2}=e^{\pm\mathrm{j}\omega_0}.
+$$
+
+<p style="text-indent:2em;">零点落在单位圆上，故</p>
+
+$$
+H_{\mathrm{FIR,notch}}(e^{\mathrm{j}\omega_0})=0.
+$$
+
+<p style="text-indent:2em;">频率响应为</p>
+
+$$
+\begin{aligned}
+H_{\mathrm{FIR,notch}}(e^{\mathrm{j}\omega})
+    &=G e^{-\mathrm{j}\omega}
+      \left(e^{\mathrm{j}\omega}+e^{-\mathrm{j}\omega}-2\cos\omega_0\right)
+      \\
+    &=2G e^{-\mathrm{j}\omega}
+      \left(\cos\omega-\cos\omega_0\right).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">幅度响应</p>
+
+$$
+\big|H_{\mathrm{FIR,notch}}(e^{\mathrm{j}\omega})\big|
+    =2|G|\,\big|\cos\omega-\cos\omega_0\big|.
+$$
+
+<p style="text-indent:2em;">除陷波点外，相位由线性因子 $e^{-\mathrm{j}\omega}$ 和实因子
+$\cos\omega-\cos\omega_0$ 的符号共同决定。
+若实因子穿过零点，相位发生 $\pi$ 跳变。
+群延迟为 $1$ 个采样点，滤波器具有广义线性相位。</p>
+
+<p style="text-indent:2em;">若希望直流增益为 $1$，取</p>
+
+$$
+G=\frac{1}{2(1-\cos\omega_0)}.
+$$
+
+<p style="text-indent:2em;">这样</p>
+
+$$
+H_{\mathrm{FIR,notch}}(1)=1.
+$$
+
+<p style="text-indent:2em;">如果更关心奈奎斯特频率的增益，则取</p>
+
+$$
+G=\frac{1}{2(1+\cos\omega_0)}.
+$$
+
+<p style="text-indent:2em;">两种归一化不能同时满足，应根据有用信号的频带选择。</p>
+
+<h2 style="text-indent:0;">FIR 陷波例题</h2>
+
+<p style="text-indent:2em;">双频信号为</p>
+
+$$
+x[n]=A\cos(0.1n)+B\cos(0.4n).
+$$
+
+<p style="text-indent:2em;">要抑制 $\omega_0=0.4$ 的分量，可取</p>
+
+$$
+H_{\mathrm{FIR,notch}}(z)
+    =G\left(1-2\cos0.4\,z^{-1}+z^{-2}\right).
+$$
+
+<p style="text-indent:2em;">零点为</p>
+
+$$
+z_{1,2}=e^{\pm\mathrm{j}0.4}.
+$$
+
+<p style="text-indent:2em;">因为 $e^{\pm\mathrm{j}0.4}$ 恰在单位圆上，输入中的 $B\cos(0.4n)$ 通过系统后为零。
+$\omega=0.1$ 不在零点上，对应分量按</p>
+
+$$
+\big|H_{\mathrm{FIR,notch}}(e^{\mathrm{j}0.1})\big|
+    =2|G|\left|\cos0.1-\cos0.4\right|
+$$
+
+<p style="text-indent:2em;">保留下来。FIR 的旁瓣衰减有限，距离陷波点较近的有用分量也会受到削弱。</p>
+
+<h2 style="text-indent:0;">二阶 IIR 陷波器</h2>
+
+<p style="text-indent:2em;">二阶 IIR 陷波器在 FIR 零点的同一辐角处放置一对单位圆内的极点，
+以提高陷波频率附近的选择性。课件的传输函数为</p>
+
+$$
+H_{\mathrm{IIR,notch}}(z)
+    =\frac{1+\alpha}{2}
+      \frac{1-2\cos\omega_0\,z^{-1}+z^{-2}}
+           {1-\cos\omega_0(1+\alpha)z^{-1}+\alpha z^{-2}}. \tag{8}
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+0&lt;\alpha&lt;1,\qquad \beta=\cos\omega_0.
+$$
+
+<p style="text-indent:2em;">零点仍为</p>
+
+$$
+z_{1,2}=e^{\pm\mathrm{j}\omega_0}.
+$$
+
+<p style="text-indent:2em;">极点为</p>
+
+$$
+p_{1,2}
+    =\sqrt{\alpha}e^{\pm\mathrm{j}\theta},
+    \qquad
+    \cos\theta
+    =\frac{\beta(1+\alpha)}{2\sqrt{\alpha}}.
+$$
+
+<p style="text-indent:2em;">零极点具有相同的辐角附近位置，极点半径为 $\sqrt{\alpha}&lt;1$。
+这正是 IIR 陷波的几何结构。</p>
+
+<p style="text-indent:2em;">在 $\omega=0$ 和 $\omega=\pi$ 处，分别代入 $z=1$ 和 $z=-1$。
+由式 (8) 得</p>
+
+$$
+H_{\mathrm{IIR,notch}}(1)
+    =H_{\mathrm{IIR,notch}}(-1)=1.
+$$
+
+<p style="text-indent:2em;">在 $\omega=\omega_0$ 处，分子中的零点因子为零，故</p>
+
+$$
+H_{\mathrm{IIR,notch}}(e^{\mathrm{j}\omega_0})=0.
+$$
+
+<h2 style="text-indent:0;">IIR 陷波的频率与带宽设计</h2>
+
+<p style="text-indent:2em;">把式 (8) 与</p>
+
+$$
+r=\sqrt{\alpha},
+    \qquad
+    \cos\theta
+    =\frac{\beta(1+\alpha)}{2\sqrt{\alpha}}
+$$
+
+<p style="text-indent:2em;">联立，得到</p>
+
+$$
+H_{\mathrm{IIR,notch}}(z)
+    =\frac{1+\alpha}{2}
+      \frac{1-2\beta z^{-1}+z^{-2}}
+           {1-2r\cos\theta\,z^{-1}+r^2z^{-2}}.
+$$
+
+<p style="text-indent:2em;">设计方程为</p>
+
+$$
+\omega_0=\arccos\beta,
+$$
+
+$$
+B=\arccos\left(\frac{2\alpha}{1+\alpha^2}\right).
+$$
+
+<p style="text-indent:2em;">其中 $B$ 是 $3\,\mathrm{dB}$ 陷波全带宽。
+由带宽反解 $\alpha$，仍得到</p>
+
+$$
+\alpha=\frac{1-\sin B}{\cos B}. \tag{9}
+$$
+
+<p style="text-indent:2em;">保持 $B=0.1\pi$ 时，</p>
+
+$$
+\alpha\approx0.7265.
+$$
+
+<p style="text-indent:2em;">改变陷波频率只需改变 $\beta$。保持 $\omega_0=3\pi/5$ 时，</p>
+
+$$
+\beta=\cos\frac{3\pi}{5}\approx-0.30902.
+$$
+
+<p style="text-indent:2em;">改变带宽时，$\alpha$ 按式 (9) 调整。
+$\alpha$ 越大，极点越靠近单位圆，陷波越窄，相位变化也越剧烈。</p>
+
+<h2 style="text-indent:0;">FIR 与 IIR 陷波器的选择</h2>
+
+<p style="text-indent:2em;">两类结构的差异汇总于表 3。</p>
+
+<table>
+<caption>表 3：FIR 与 IIR 陷波器对照</caption>
+<thead>
+<tr><th>项目</th><th>二阶 FIR 陷波器</th><th>二阶 IIR 陷波器</th></tr>
+</thead>
+<tbody>
+<tr><td>极点</td><td>无</td><td>单位圆内一对共轭极点</td></tr>
+<tr><td>过渡带</td><td>较宽</td><td>较窄，可由 $\alpha$ 控制</td></tr>
+<tr><td>相位</td><td>线性相位</td><td>非线性相位</td></tr>
+<tr><td>稳定性</td><td>总是稳定</td><td>需保证 $0&lt;\alpha&lt;1$</td></tr>
+<tr><td>实现代价</td><td>冲激响应有限长</td><td>需要反馈，存在瞬态</td></tr>
+<tr><td>适用场合</td><td>要求线性相位的测量与通信</td><td>附近存在有用信号，要求窄陷波</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">如果陷波频率附近存在重要信号，FIR 的长旁瓣会连带削弱有用分量，
+优先选择窄带 IIR 陷波器。如果系统要求线性相位或需要保持波形形状，
+优先选择 FIR 陷波器。IIR 的瞬态持续时间由极点半径决定，
+$\alpha$ 越接近 $1$，陷波越窄，建立时间也越长。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">全通滤波器</div>
+
+<h2 style="text-indent:0;">全通滤波器的定义与传输函数</h2>
+
+<p style="text-indent:2em;">幅度响应在全部频率上等于 $1$ 的系统称为全通滤波器。若系统传输函数记为
+$A(z)$，则</p>
+
+$$
+\big|A(e^{\mathrm{j}\omega})\big|=1,\qquad \forall\omega.
+$$
+
+<p style="text-indent:2em;">全通滤波器不改变各频率分量的幅度，只改变相位。</p>
+
+<p style="text-indent:2em;">考虑因果稳定实系数系统，在单位圆上有</p>
+
+$$
+\big|A(e^{\mathrm{j}\omega})\big|^2
+    =A(e^{\mathrm{j}\omega})A(e^{-\mathrm{j}\omega})
+    =\left.A(z)A(z^{-1})\right|_{z=e^{\mathrm{j}\omega}}.
+$$
+
+<p style="text-indent:2em;">若</p>
+
+$$
+A_M(z)
+    =\frac{d_M+d_{M-1}z^{-1}+\cdots+d_1z^{-M+1}+z^{-M}}
+           {1+d_1z^{-1}+\cdots+d_{M-1}z^{-M+1}+d_Mz^{-M}},
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+A_M(z)
+    =\frac{z^{-M}D_M(z^{-1})}{D_M(z)}.
+$$
+
+<p style="text-indent:2em;">分子系数顺序是分母系数的倒序，称为镜像多项式。
+实系数条件使复零极点成共轭对出现。</p>
+
+<p style="text-indent:2em;">令 $D_M(z)$ 的根为极点 $\lambda_i$。由镜像关系，零点为</p>
+
+$$
+\zeta_i=\frac{1}{\lambda_i^*}.
+$$
+
+<p style="text-indent:2em;">若系统因果稳定，则</p>
+
+$$
+|\lambda_i|&lt;1,
+    \qquad
+    |\zeta_i|=\frac{1}{|\lambda_i|}&gt;1.
+$$
+
+<p style="text-indent:2em;">极点位于单位圆内，零点位于单位圆外，并关于单位圆成镜像对称。
+一对共轭零极点的位置关系如图 4 所示。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/dsp_ch08_fig4.svg" alt="因果稳定实系数全通滤波器的零极点镜像关系" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 4：因果稳定实系数全通滤波器的零极点镜像关系</figcaption></figure>
+
+<h2 style="text-indent:0;">全通滤波器的幅度性质</h2>
+
+<p style="text-indent:2em;">以一阶节为例，</p>
+
+$$
+A_1(z)=\frac{-\lambda^*+z^{-1}}{1-\lambda z^{-1}}.
+$$
+
+<p style="text-indent:2em;">令</p>
+
+$$
+\lambda=re^{\mathrm{j}\phi},\qquad z=|z|e^{\mathrm{j}\omega}.
+$$
+
+<p style="text-indent:2em;">计算模平方，得到</p>
+
+$$
+\big|A_1(z)\big|^2
+    =1-
+    \frac{(1-r^2)(|z|^2-1)}
+         {|z|^2-2r|z|\cos(\omega-\phi)+r^2}.
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+\big|A_1(z)\big|^2
+    \begin{cases}
+        &lt;1, & |z|&gt;1,\\
+        =1, & |z|=1,\\
+        &gt;1, & |z|&lt;1.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">多个一阶节级联时，各节的模平方相乘，单位圆上的乘积仍等于 $1$。
+$M$ 阶全通滤波器满足</p>
+
+$$
+\big|A_M(e^{\mathrm{j}\omega})\big|=1.
+$$
+
+<h2 style="text-indent:0;">全通滤波器的相位性质</h2>
+
+<p style="text-indent:2em;">仍取一阶节</p>
+
+$$
+A_1(z)=\frac{-\lambda^*+z^{-1}}{1-\lambda z^{-1}},
+    \qquad
+    \lambda=re^{\mathrm{j}\phi}.
+$$
+
+<p style="text-indent:2em;">在单位圆上计算相位，得到</p>
+
+$$
+\angle A_1(e^{\mathrm{j}\omega})
+    =-\omega-
+    2\arctan\frac{r\sin(\omega-\phi)}
+                    {1-r\cos(\omega-\phi)}.
+$$
+
+<p style="text-indent:2em;">对 $\omega$ 求导，</p>
+
+$$
+\frac{\mathrm{d}\angle A_1(e^{\mathrm{j}\omega})}{\mathrm{d}\omega}
+    =-\frac{1-r^2}
+           {\big|1-re^{-\mathrm{j}(\omega-\phi)}\big|^2}&lt;0,
+    \qquad r&lt;1.
+$$
+
+<p style="text-indent:2em;">相位随频率单调递减，群延迟为</p>
+
+$$
+\tau_1(\omega)
+    =-\frac{\mathrm{d}\angle A_1}{\mathrm{d}\omega}
+    =\frac{1-r^2}
+          {\big|1-re^{-\mathrm{j}(\omega-\phi)}\big|^2}&gt;0.
+$$
+
+<p style="text-indent:2em;">一阶节在 $[0,\pi]$ 上的群延迟积分为</p>
+
+$$
+\int_0^\pi\tau_1(\omega)\,\mathrm{d}\omega=\pi.
+$$
+
+<p style="text-indent:2em;">$M$ 阶全通滤波器是一阶节或二阶节的级联，故</p>
+
+$$
+\tau_M(\omega)=\sum_{i=1}^{M}\tau_1^{(i)}(\omega)&gt;0,
+$$
+
+$$
+\int_0^\pi\tau_M(\omega)\,\mathrm{d}\omega=M\pi.
+$$
+
+<h2 style="text-indent:0;">全通滤波器的应用</h2>
+
+<p style="text-indent:2em;"><b>相位均衡。</b> IIR 滤波器的过渡带较窄，代价是非线性相位。
+在它后面级联全通滤波器，可以调整相位而不改变幅度响应，
+使级联系统接近线性相位。</p>
+
+<p style="text-indent:2em;"><b>零点反射。</b> 若一个因果稳定系统的零点位于单位圆外，
+可以把该零点反射到共轭倒数位置，并引入补偿全通节。
+反射前后的幅度响应相同，相位不同。</p>
+
+<p style="text-indent:2em;"><b>最小相位实现。</b> 给定一个幅度响应，可以把单位圆外的零点逐对反射到圆内，
+得到因果稳定的最小相位系统。反射过程需要全通因子补偿相位。</p>
+
+<p style="text-indent:2em;"><b>相位控制。</b> 全通滤波器可以制作分数延迟、群延迟均衡器和相位差网络。
+实际使用时，极点半径越接近 $1$，群延迟峰值越大，相位变化越集中，
+系统建立时间也越长。</p>
+
+<h2 style="text-indent:0;">课堂练习</h2>
+
+<h3 style="text-indent:0;">习题一</h3>
+
+<p style="text-indent:2em;">已知 LTI 系统的冲激响应为</p>
+
+$$
+h[n]=\delta[n]+\delta[n-3].
+$$
+
+<p style="text-indent:2em;"><b>(a) 传输函数与零极点。</b></p>
+
+$$
+H(z)=1+z^{-3}=\frac{z^3+1}{z^3}.
+$$
+
+<p style="text-indent:2em;">零点由 $z^3=-1$ 给出，</p>
+
+$$
+z=e^{\mathrm{j}(\pi+2\pi k)/3},
+    \qquad k=0,1,2.
+$$
+
+<p style="text-indent:2em;">三个零点位于单位圆上，辐角分别为 $\pi/3$、$\pi$、$5\pi/3$。
+$z=0$ 处有三重极点。</p>
+
+<p style="text-indent:2em;"><b>(b) 幅度响应。</b></p>
+
+$$
+H(e^{\mathrm{j}\omega})
+    =1+e^{-\mathrm{j}3\omega}
+    =2e^{-\mathrm{j}3\omega/2}\cos\frac{3\omega}{2}. \tag{10}
+$$
+
+<p style="text-indent:2em;">幅度响应为</p>
+
+$$
+\big|H(e^{\mathrm{j}\omega})\big|
+    =2\left|\cos\frac{3\omega}{2}\right|.
+$$
+
+<p style="text-indent:2em;">零点出现在</p>
+
+$$
+\frac{3\omega}{2}=\frac{\pi}{2}+k\pi,
+    \qquad
+    \omega=\frac{\pi}{3}+\frac{2\pi k}{3}. \tag{11}
+$$
+
+<p style="text-indent:2em;"><b>(c) 相位响应。</b>
+式 (10) 中，主相位项为 $-3\omega/2$。
+当 $\cos(3\omega/2)$ 改变符号时，相位附加 $\pi$。
+这是一阶广义线性相位系统，群延迟为 $3/2$ 个采样点。</p>
+
+<p style="text-indent:2em;"><b>(d) 输入 $x_1[n]=2\delta[n]+2\delta[n-2]+4\delta[n-3]$ 的输出。</b>
+由于 $y_1[n]=x_1[n]+x_1[n-3]$，</p>
+
+$$
+y_1[n]
+    =2\delta[n]+2\delta[n-2]+6\delta[n-3]
+      +2\delta[n-5]+4\delta[n-6].
+$$
+
+<p style="text-indent:2em;">非零序列值为</p>
+
+$$
+y_1[0]=2,\quad
+    y_1[2]=2,\quad
+    y_1[3]=6,\quad
+    y_1[5]=2,\quad
+    y_1[6]=4.
+$$
+
+<p style="text-indent:2em;"><b>(e) 输入 $x_2[n]=\sin(\pi n/3)$ 的稳态响应。</b>
+输入频率为 $\omega=\pi/3$。由式 (11)，该频率正好位于零点，</p>
+
+$$
+H(e^{\mathrm{j}\pi/3})=1+e^{-\mathrm{j}\pi}=0.
+$$
+
+<p style="text-indent:2em;">因此稳态输出</p>
+
+$$
+y_2[n]=0.
+$$
+
+<h3 style="text-indent:0;">习题二</h3>
+
+<p style="text-indent:2em;">给定一阶全通系统</p>
+
+$$
+H(z)=\frac{-0.5+z^{-1}}{1-0.5z^{-1}}.
+$$
+
+<p style="text-indent:2em;">极点为</p>
+
+$$
+p=0.5,
+$$
+
+<p style="text-indent:2em;">零点为</p>
+
+$$
+\zeta=\frac{1}{0.5}=2.
+$$
+
+<p style="text-indent:2em;">零极点互为倒数，系统因果稳定。差分方程为</p>
+
+$$
+y[n]-0.5y[n-1]=-0.5x[n]+x[n-1].
+$$
+
+<p style="text-indent:2em;">作长除法</p>
+
+$$
+H(z)
+    =-0.5+\frac{0.75z^{-1}}{1-0.5z^{-1}},
+$$
+
+<p style="text-indent:2em;">所以</p>
+
+$$
+h[n]
+    =-0.5\delta[n]
+      +0.75(0.5)^{n-1}u[n-1].
+$$
+
+<p style="text-indent:2em;">在单位圆上，</p>
+
+$$
+\big|H(e^{\mathrm{j}\omega})\big|=1,
+    \qquad \forall\omega.
+$$
+
+<p style="text-indent:2em;">该系统是全通相位网络。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>LTI 系统对复指数输入只改变复振幅，频率响应是冲激响应的 DTFT。</li>
+<li>有理传输函数在单位圆上的幅度等于零点向量长度积除以极点向量长度积，
+          相位等于零点向量角和减极点向量角和，再加 $\omega(N-M)$。</li>
+<li>零点靠近或落在单位圆上会产生衰减或严格零点，极点靠近单位圆会产生峰值，
+          原点零极点不改变幅度形状。</li>
+<li>理想低通冲激响应为 $(\omega_c/\pi)\operatorname{Sa}(\omega_c n)$，
+          双边无限、非因果、非绝对可和，并且没有有理传输函数。</li>
+<li>一阶 FIR 低通与高通分别为 $(1+z^{-1})/2$ 和 $(1-z^{-1})/2$，
+          截止频率都等于 $\pi/2$。</li>
+<li>一阶 IIR 低通和高通共享设计方程
+          $\alpha=(1-\sin\omega_c)/\cos\omega_c$，
+          改变 $\alpha$ 同时移动极点与截止频率。</li>
+<li>IIR 带通由 $\alpha$ 控制 $3\,\mathrm{dB}$ 带宽，由
+          $\beta=\cos\omega_c$ 控制中心频率。</li>
+<li>二阶 FIR 陷波器把一对共轭零点放在单位圆上，
+          IIR 陷波器再放置一对同方向的单位圆内极点以收窄陷波。</li>
+<li>全通滤波器在单位圆上幅频恒为 $1$，因果稳定时零点是极点的共轭倒数，
+          相位单调递减，群延迟为正。</li>
+<li>选型时，线性相位优先考虑 FIR，窄过渡带和低阶实现优先考虑 IIR，
+          但需要同时检查稳定性、瞬态长度和数值精度。</li>
+</ol>
+
+</div>

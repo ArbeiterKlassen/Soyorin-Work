@@ -1,0 +1,489 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">通信原理学习笔记（十一）：差错控制编码</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">通信原理 · 第十一章</p>
+
+<p style="text-indent:2em;">数字信号在信道中传输时会因噪声、衰落和干扰而出现错码。提高可靠性的办法有两类：一类是增大发射功率、合理选择调制解调方式、采用均衡和分集来改善信道；另一类是增加冗余，使接收端能够发现甚至纠正错误。前者针对加性干扰和乘性干扰分别处理，后者就是差错控制编码。编码提高可靠性，代价是占用更多带宽或降低有效信息速率，因此它主要用于功率受限而带宽相对宽裕的场合。</p>
+
+<p style="text-indent:2em;">按错码的分布规律，信道可分为随机信道和突发信道。随机信道的错码独立、均匀地散布在各个码元上，白噪声信道近似属于这一类；突发信道的错码集中出现在一小段连续码元内，衰落、脉冲干扰和人为干扰常造成突发错码。两类信道适用的编码不同：随机错码适合分组码、卷积码，突发错码适合交织、Fire 码和 RS 码。</p>
+
+<h2 style="text-indent:0;">差错控制方式</h2>
+
+<p style="text-indent:2em;">差错控制的基本方式有三类：自动重传请求（ARQ）、前向纠错（FEC）和混合纠错（HEC）。ARQ 在接收端只检错，发现错误后通过反馈信道请求发送端重发；FEC 在接收端直接纠错，不需要反馈信道；HEC 先尝试纠错，超出纠错能力时再请求重传。</p>
+
+<table>
+<thead>
+<tr><th>方式</th><th>主要特点</th></tr>
+</thead>
+<tbody>
+<tr><td>停止等待 ARQ</td><td>每发送一组就停下来等待确认，收到确认后再发下一组。实现简单，但信道空闲时间长，传输效率低，工作于半双工状态。</td></tr>
+<tr><td>返回 $N$ 组 ARQ</td><td>检测到第 $i$ 组出错时，退回到第 $i$ 组，把其后已发送的 $N$ 组一并重发。效率高于停止等待，但正确组也被重发，且需要双工信道。</td></tr>
+<tr><td>选择重发 ARQ</td><td>只重发出错的那一组，其余正确组照常接收。效率最高，但需要序号、缓存和重排，控制复杂。</td></tr>
+<tr><td>FEC</td><td>接收端利用监督位直接纠正错误，不需要反馈信道。译码复杂，冗余较多，适合单向链路和时延敏感业务。</td></tr>
+<tr><td>HEC</td><td>先按 FEC 纠错，超出纠错能力时再通过 ARQ 重传。兼顾效率与可靠性，控制逻辑较复杂。</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">ARQ 的主要优点是用较少的监督码元就能把误码率降得很低，检错运算简单，而且检错编码方法与加性干扰的统计特性基本无关，能适应不同特性的信道。它的缺点是需要双向信道，重发使传输效率下降，信道干扰严重时会因反复重发而造成事实上的通信中断，也不适合电话这类实时业务。FEC 的优点是不需要反馈、时延固定，缺点是冗余大、译码复杂，信道恶劣时可能越纠越错。</p>
+
+<h2 style="text-indent:0;">纠错编码的基本原理</h2>
+
+<p style="text-indent:2em;">先看没有冗余的情形。若用 3 位二进制表示 8 种消息，8 个码组全部作为许用码组，则任何一个码元出错都会变成另一个合法码组，接收端无法发现错误。若只选其中 4 个作为许用码组，例如规定码组中“1”的个数为偶数，则 4 个偶校验码组许用，另外 4 个奇校验码组禁用。收到禁用码组就知道发生了奇数个错误；但若同时错两位，又会落回许用码组，因此只能发现 2 位以下错误，或者纠正 1 位错误。</p>
+
+<p style="text-indent:2em;">这个例子说明：冗余使码组之间拉开距离，距离越大，检错和纠错能力越强。把 $k$ 个信息位编成 $n$ 位码字，监督位数为</p>
+
+$$
+r=n-k,
+$$
+
+<p style="text-indent:2em;">编码效率或码率为</p>
+
+$$
+\boxed{R_c=\frac{k}{n}=1-\frac{r}{n}}.
+$$
+
+<p style="text-indent:2em;">$R_c$ 越接近 1，冗余越少，有效性越高，但检纠错能力越弱。编码的任务就是在给定 $R_c$ 下，让码字尽可能“分散”。</p>
+
+<p style="text-indent:2em;">纠错编码的收益可以用编码增益衡量。课件给出的 2PSK 例子中，不增大发送功率，编码后误码率可降低约一个半数量级；若保持误码率不变，则可节省约 $2\ \mathrm{dB}$ 的发射功率。代价是带宽增大。因此纠错码主要应用于功率受限而带宽不太受限的信道。</p>
+
+<p style="text-indent:2em;">从信息速率看，若码元速率为 $R_B$、编码后每个码元仍按二进制传输，则信息速率为</p>
+
+$$
+R_b=R_BR_c.
+$$
+
+<p style="text-indent:2em;">在相同信道带宽下，编码使信息速率按 $R_c$ 折减；若要保持信息速率不变，就必须把码元速率提高 $1/R_c$ 倍，带宽随之增大。</p>
+
+<h2 style="text-indent:0;">码重、码距与检纠错能力</h2>
+
+<p style="text-indent:2em;">码长 $n$ 是码字中的码元个数，码重 $W(\mathbf A)$ 是码字中“1”的个数，码距 $d(\mathbf A,\mathbf B)$ 是两个码字对应位不同的位数。最小码距定义为</p>
+
+$$
+d_0=\min_{\mathbf A\ne\mathbf B}d(\mathbf A,\mathbf B).
+$$
+
+<p style="text-indent:2em;">码距有清楚的几何意义：对 3 位码组，可把 8 个码字放在立方体的 8 个顶点上，两个码字之间的码距就是沿立方体棱边行走的最短步数。若 4 个许用码组选在不相邻的顶点上，任意两个许用码组之间至少隔 2 条棱，最小码距为 2。</p>
+
+<p style="text-indent:2em;">最小码距决定检错和纠错能力：</p>
+
+$$
+\begin{aligned}
+\text{检测 }e\text{ 位错：}\quad & d_0\ge e+1,
+  \\
+  \text{纠正 }t\text{ 位错：}\quad & d_0\ge 2t+1,
+  \\
+  \text{纠正 }t\text{ 位且检测 }e\text{ 位：}\quad & d_0\ge e+t+1,\qquad e\ge t.
+\end{aligned} \tag{1}
+$$
+
+<p style="text-indent:2em;">第一式的含义是：若码字周围半径为 $e$ 的球互不重叠，则收到落入球外的码字就能判定出错。第二式要求两个码字的纠错球不相交，球半径各为 $t$，两球心距离至少为 $2t+1$。第三式同时要求纠错球不相交、检错球不吞并相邻码字，因此距离还要再增加 $e-t$。</p>
+
+<p style="text-indent:2em;">以 $(7,4)$ 汉明码为例，$d_0=3$。由式 (1) 和式 (1)，它可以检测 2 位错，或纠正 1 位错；由式 (1)，取 $t=1$、$e=1$ 时要求 $d_0\ge3$，因此它也能“纠 1 位同时检 1 位”。但纠错和检错不能同时无限扩大：$d_0=3$ 时若想纠 1 位，就不能再保证检出 2 位。</p>
+
+<h2 style="text-indent:0;">简单的实用编码</h2>
+
+<h4 style="text-indent:0;">奇偶监督码</h4>
+
+<p style="text-indent:2em;">在 $k$ 个信息位后增加一位监督位，使码字中“1”的个数恒为奇数或偶数。偶校验满足</p>
+
+$$
+a_{n-1}\oplus a_{n-2}\oplus\cdots\oplus a_1\oplus a_0=0,
+$$
+
+<p style="text-indent:2em;">奇校验则令该和等于 1。译码时重算校验和，为 0 判无错（偶校验），为 1 判有错。</p>
+
+<p style="text-indent:2em;">例：信息位为 1101，按偶校验编码。前四位已有 3 个“1”，为使“1”的总数为偶数，监督位取 1，码字为 11011。若收到 10011，校验和为 $1\oplus0\oplus0\oplus1\oplus1=1$，判定有错；若收到 00011，校验和为 0，判为无错，但实际上发生了 2 位错。可见奇偶监督码只能发现奇数个错误，不能发现偶数个错误，也不能指出错码位置，因而不能纠错。它的码率为</p>
+
+$$
+R_c=\frac{n-1}{n},
+$$
+
+<p style="text-indent:2em;">冗余很小，适合检测随机出现的零星差错。</p>
+
+<h4 style="text-indent:0;">二维奇偶监督码</h4>
+
+<p style="text-indent:2em;">把信息位排成矩阵，每行、每列分别加一位奇偶监督位。接收端同时检查行校验和列校验：若只有一行和一列校验失败，其交点就是错码位置，可以纠正；若有多行多列失败，则说明发生了多个错误，只能检错。二维奇偶监督码还能发现某些偶数个错误，因为一行中的偶数个错误会破坏列校验。按行传输时它擅长对付突发错误，按列传输时擅长对付随机错误，两者的校验关系不同。</p>
+
+<h4 style="text-indent:0;">恒比码</h4>
+
+<p style="text-indent:2em;">每个码字中“1”的个数固定为 $m$，称为等重码。接收端只需数“1”的个数，就能判断是否出错。长度为 $n$、重量为 $m$ 的可用码字数为</p>
+
+$$
+\binom{n}{m}=\frac{n!}{m!\,(n-m)!}.
+$$
+
+<p style="text-indent:2em;">例如 $n=7$、$m=3$ 时有 $\binom{7}{3}=35$ 个许用码组，足以表示 26 个英文字母及其他符号，我国电报通信中曾采用这种 3:7 恒比码。恒比码的码字数量少于 $2^n$，编码效率受限制，但检错能力强，适合键盘设备产生的字母和符号。</p>
+
+<h4 style="text-indent:0;">正反码</h4>
+
+<p style="text-indent:2em;">正反码是一种能够纠一位错的简单编码。设码长 $n=10$，其中信息位 $k=5$、监督位 $r=5$。编码规则是：若信息位中“1”的个数为奇数，监督位重复信息位；若为偶数，监督位取信息位的反码。译码时把信息位与监督位逐位比较，得到校验码组：</p>
+
+$$
+\mathbf S=\mathbf A_{\text{信息}}\oplus\mathbf A_{\text{监督}}.
+$$
+
+<p style="text-indent:2em;">校验码组为 00000 时判无错；只有一位不一致时，该位就是错码位置，可以纠正；不一致位数较多时只能判为有错。例如信息位 11001 含 3 个“1”，为奇数，监督位取 11001，发送码组为 1100111001。正反码的检纠错能力有限，但译码只需比较和计数，实现简单。</p>
+
+<h2 style="text-indent:0;">线性分组码</h2>
+
+<p style="text-indent:2em;">线性分组码是按下述线性方程构造的代数码：每个码字的监督位都是信息位的线性组合，码字集合对模 2 加法封闭。把 $k$ 个信息位记为行向量 $\mathbf m$，$n$ 位码字记为 $\mathbf A$，则编码可写成</p>
+
+$$
+\mathbf A=\mathbf m\mathbf G,
+$$
+
+<p style="text-indent:2em;">其中 $\mathbf G$ 是 $k\times n$ 的生成矩阵。合法码字还必须满足 $r$ 个线性监督方程</p>
+
+$$
+\mathbf H\mathbf A^{\mathsf T}=\mathbf 0,
+$$
+
+<p style="text-indent:2em;">其中 $\mathbf H$ 是 $r\times n$ 的监督矩阵。两式联立给出</p>
+
+$$
+\boxed{\mathbf G\mathbf H^{\mathsf T}=\mathbf 0}.
+$$
+
+<p style="text-indent:2em;">若 $\mathbf H$ 能写成典型形式</p>
+
+$$
+\mathbf H=[\mathbf P\ \ \mathbf I_r],
+$$
+
+<p style="text-indent:2em;">其中 $\mathbf P$ 为 $r\times k$ 矩阵、$\mathbf I_r$ 为 $r$ 阶单位阵，则相应的生成矩阵为</p>
+
+$$
+\mathbf G=[\mathbf I_k\ \ \mathbf Q],\qquad \mathbf Q=\mathbf P^{\mathsf T}.
+$$
+
+<p style="text-indent:2em;">由典型生成矩阵编出的码称为系统码：信息位保持原位，监督位附在其后。$\mathbf H$ 的 $r$ 行必须线性无关，否则得不到 $r$ 个独立的监督关系；写成 $[\mathbf P\ \mathbf I_r]$ 后，各行一定线性无关。</p>
+
+<p style="text-indent:2em;">线性分组码有两个基本性质。第一是封闭性：若 $\mathbf A_1$、$\mathbf A_2$ 都是码字，则</p>
+
+$$
+(\mathbf A_1+\mathbf A_2)\mathbf H^{\mathsf T}
+  =\mathbf A_1\mathbf H^{\mathsf T}+\mathbf A_2\mathbf H^{\mathsf T}=\mathbf 0,
+$$
+
+<p style="text-indent:2em;">所以 $\mathbf A_1+\mathbf A_2$ 仍是码字。第二是最小码距等于非零码字的最小码重：</p>
+
+$$
+\boxed{d_0=\min_{\mathbf A\ne\mathbf 0}W(\mathbf A)}.
+$$
+
+<p style="text-indent:2em;">因此求 $d_0$ 时不必两两比较码字，只需找出重量最小的非零码字。</p>
+
+<h2 style="text-indent:0;">汉明码</h2>
+
+<p style="text-indent:2em;">汉明码是一类能纠一位错的高效线性分组码。若用 $r$ 个监督位区分“无错”和 $n$ 个单错位置，则非零校正子共有 $2^r-1$ 种，必须满足</p>
+
+$$
+\boxed{2^r-1\ge n}.
+$$
+
+<p style="text-indent:2em;">取等号时监督位得到最充分的利用，得到汉明码：</p>
+
+$$
+\boxed{(n,k)=(2^r-1,\ 2^r-1-r)},\qquad r\ge3.
+$$
+
+<p style="text-indent:2em;">其最小码距为</p>
+
+$$
+\boxed{d_0=3},
+$$
+
+<p style="text-indent:2em;">能纠 1 位错或检 2 位错。码率为</p>
+
+$$
+R_c=\frac{n-r}{n}=1-\frac{r}{2^r-1}.
+$$
+
+<p style="text-indent:2em;">$r=3$ 时 $(7,4)$ 码的码率为 $4/7\approx0.571$；$r=4$ 时 $(15,11)$ 码为 $11/15\approx0.733$；$r=5$ 时 $(31,26)$ 码为 $26/31\approx0.839$。$n$ 越大、$r$ 相对越小，码率越接近 1。</p>
+
+<p style="text-indent:2em;">以 $(7,4)$ 汉明码为例。设码字为 $\mathbf A=(a_6,a_5,a_4,a_3,a_2,a_1,a_0)$，其中 $a_6\sim a_3$ 为信息位，$a_2,a_1,a_0$ 为监督位。按课件给出的监督关系</p>
+
+$$
+\begin{aligned}
+a_6\oplus a_5\oplus a_4\oplus a_2&=0,
+  \\
+  a_6\oplus a_5\oplus a_3\oplus a_1&=0,
+  \\
+  a_6\oplus a_4\oplus a_3\oplus a_0&=0,
+\end{aligned} \tag{2}
+$$
+
+<p style="text-indent:2em;">解出监督位</p>
+
+$$
+\begin{aligned}
+a_2&=a_6\oplus a_5\oplus a_4,\\
+  a_1&=a_6\oplus a_5\oplus a_3,\\
+  a_0&=a_6\oplus a_4\oplus a_3.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">写成矩阵形式，监督矩阵为</p>
+
+$$
+\mathbf H=
+  \begin{pmatrix}
+  1&1&1&0&1&0&0\\
+  1&1&0&1&0&1&0\\
+  1&0&1&1&0&0&1
+  \end{pmatrix}
+  =[\mathbf P\ \mathbf I_3],
+$$
+
+<p style="text-indent:2em;">其中</p>
+
+$$
+\mathbf P=
+  \begin{pmatrix}
+  1&1&1&0\\
+  1&1&0&1\\
+  1&0&1&1
+  \end{pmatrix}.
+$$
+
+<p style="text-indent:2em;">生成矩阵为</p>
+
+$$
+\mathbf G=[\mathbf I_4\ \mathbf Q]
+  =
+  \begin{pmatrix}
+  1&0&0&0&1&1&1\\
+  0&1&0&0&1&1&0\\
+  0&0&1&0&1&0&1\\
+  0&0&0&1&0&1&1
+  \end{pmatrix},
+  \qquad \mathbf Q=\mathbf P^{\mathsf T}.
+$$
+
+<p style="text-indent:2em;">全部 16 个码字如下表。给定信息位后，按式 (2) 至式 (2) 算出监督位即可。</p>
+
+<table>
+<thead>
+<tr><th>信息位</th><th>监督位</th><th>信息位</th><th>监督位</th><th>信息位</th><th>监督位</th><th>信息位</th><th>监督位</th></tr>
+</thead>
+<tbody>
+<tr><td>0000</td><td>000</td><td>0100</td><td>110</td><td>1000</td><td>111</td><td>1100</td><td>001</td></tr>
+<tr><td>0001</td><td>011</td><td>0101</td><td>101</td><td>1001</td><td>100</td><td>1101</td><td>010</td></tr>
+<tr><td>0010</td><td>101</td><td>0110</td><td>011</td><td>1010</td><td>010</td><td>1110</td><td>100</td></tr>
+<tr><td>0011</td><td>110</td><td>0111</td><td>000</td><td>1011</td><td>001</td><td>1111</td><td>111</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">从表中可以看出，除全零码字外，重量最小的码字重量为 3，因此 $d_0=3$。</p>
+
+<h2 style="text-indent:0;">伴随式译码</h2>
+
+<p style="text-indent:2em;">设发送码字为 $\mathbf A$，接收码字为 $\mathbf B$。定义错误图样</p>
+
+$$
+\mathbf E=\mathbf B-\mathbf A=\mathbf B+\mathbf A\quad(\text{模 }2),
+$$
+
+<p style="text-indent:2em;">其第 $i$ 位 $e_i=1$ 表示该位出错，$e_i=0$ 表示正确。由 $\mathbf A\mathbf H^{\mathsf T}=\mathbf 0$ 得伴随式（校正子）</p>
+
+$$
+\boxed{\mathbf S=\mathbf B\mathbf H^{\mathsf T}
+  =(\mathbf A+\mathbf E)\mathbf H^{\mathsf T}
+  =\mathbf E\mathbf H^{\mathsf T}}.
+$$
+
+<p style="text-indent:2em;">伴随式只与错误图样有关，与发送的是哪个码字无关，这是译码的关键。$\mathbf S=\mathbf 0$ 判无错；$\mathbf S\ne\mathbf 0$ 判有错，并由 $\mathbf S$ 查表确定 $\mathbf E$，最后恢复</p>
+
+$$
+\mathbf A=\mathbf B+\mathbf E.
+$$
+
+<p style="text-indent:2em;">因此线性分组码的译码分三步：计算伴随式；由伴随式找错误图样；由 $\mathbf B+\mathbf E$ 得到译出的码字。</p>
+
+<p style="text-indent:2em;">对 $(7,4)$ 汉明码，$\mathbf H$ 的第 $j$ 列恰好是第 $j$ 位出错的伴随式。由于 7 列正好是 001 到 111 的全部非零三位向量，7 种非零伴随式与 7 个单错位置一一对应，译码时直接把伴随式读成出错位置的二进制编号即可。</p>
+
+<p style="text-indent:2em;">例：发送码字 $\mathbf A=1000111$，接收为 $\mathbf B=1100111$。计算</p>
+
+$$
+\begin{aligned}
+S_1&=b_6\oplus b_5\oplus b_4\oplus b_2=1\oplus1\oplus0\oplus1=1,\\
+  S_2&=b_6\oplus b_5\oplus b_3\oplus b_1=1\oplus1\oplus0\oplus1=1,\\
+  S_3&=b_6\oplus b_4\oplus b_3\oplus b_0=1\oplus0\oplus0\oplus1=0.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">伴随式为 $(S_1,S_2,S_3)=(1,1,0)$，对应 $\mathbf H$ 的第 2 列，即 $a_5$ 位出错。把该位取反，得到 $\mathbf A=1000111$，译码正确。</p>
+
+<p style="text-indent:2em;">若发生 2 位错，伴随式等于两列出错位置的模 2 和，通常落在另一列上，译码器会按单错处理，结果反而错得更远。这正是 $d_0=3$ 只能纠 1 位错的原因。</p>
+
+<h2 style="text-indent:0;">循环码</h2>
+
+<p style="text-indent:2em;">循环码是具有循环移位封闭性的线性分组码：任一码字循环移位后仍是合法码字。它除了具备线性分组码的全部性质外，编译码还可以用移位寄存器和多项式除法实现，因此特别适合工程实现。</p>
+
+<h4 style="text-indent:0;">码多项式与模运算</h4>
+
+<p style="text-indent:2em;">把码字 $\mathbf A=(a_{n-1},\ldots,a_1,a_0)$ 写成多项式</p>
+
+$$
+A(x)=a_{n-1}x^{n-1}+a_{n-2}x^{n-2}+\cdots+a_1x+a_0,
+$$
+
+<p style="text-indent:2em;">系数就是码元，$x$ 只是位置标记，取值没有实际意义。系数之间的加法和乘法按模 2 进行。若 $A(x)$ 是码字，则左移 $i$ 位并取模 $x^n+1$ 后仍是码字：</p>
+
+$$
+\boxed{x^iA(x)\equiv A'(x)\pmod{x^n+1}}.
+$$
+
+<p style="text-indent:2em;">例如 $A(x)=x^6+x^5+x^2+1$ 对应 1100101，取 $i=3$：</p>
+
+$$
+x^3A(x)=x^9+x^8+x^5+x^3
+  \equiv x^5+x^3+x^2+x\pmod{x^7+1},
+$$
+
+<p style="text-indent:2em;">对应 0101110，正好是原码字左移 3 位的结果。</p>
+
+<h4 style="text-indent:0;">生成多项式</h4>
+
+<p style="text-indent:2em;">循环码的全部码字构成一个理想，存在唯一的次数为 $n-k$ 的生成多项式 $g(x)$，使每个码字都能写成 $g(x)$ 的倍式，且</p>
+
+$$
+\boxed{g(x)\mid(x^n+1)}.
+$$
+
+<p style="text-indent:2em;">$g(x)$ 本身也是一个码字。反之，任一能整除 $x^n+1$ 的 $n-k$ 次多项式都可作为生成多项式。</p>
+
+<p style="text-indent:2em;">以 $(7,3)$ 循环码为例，$n-k=4$。分解</p>
+
+$$
+x^7+1=(x+1)(x^3+x^2+1)(x^3+x+1),
+$$
+
+<p style="text-indent:2em;">取四次因子</p>
+
+$$
+g(x)=x^4+x^2+x+1=(x+1)(x^3+x^2+1).
+$$
+
+<p style="text-indent:2em;">由 $g(x)$、$xg(x)$、$x^2g(x)$ 三个线性无关的码字可构成生成矩阵</p>
+
+$$
+\mathbf G(x)=
+  \begin{pmatrix}
+  x^2g(x)\\
+  xg(x)\\
+  g(x)
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+  x^6+x^4+x^3+x^2\\
+  x^5+x^3+x^2+x\\
+  x^4+x^2+x+1
+  \end{pmatrix},
+$$
+
+<p style="text-indent:2em;">写成二进制矩阵为</p>
+
+$$
+\mathbf G=
+  \begin{pmatrix}
+  1&0&1&1&1&0&0\\
+  0&1&0&1&1&1&0\\
+  0&0&1&0&1&1&1
+  \end{pmatrix}.
+$$
+
+<p style="text-indent:2em;">若信息多项式为 $m(x)=a_6x^2+a_5x+a_4$，则</p>
+
+$$
+A(x)=m(x)g(x),
+$$
+
+<p style="text-indent:2em;">这样得到的是非系统码，信息位不一定保持在最高位。</p>
+
+<h4 style="text-indent:0;">系统循环码的编码</h4>
+
+<p style="text-indent:2em;">系统循环码要把信息位移到高位，再附上监督位。编码分三步：</p>
+
+<ol>
+<li>用 $x^{n-k}$ 乘 $m(x)$，即把信息位左移 $n-k$ 位，右侧留出 $n-k$ 个零；</li>
+<li>用 $g(x)$ 除 $x^{n-k}m(x)$，得到商 $Q(x)$ 和余式 $r(x)$：
+  
+
+$$
+\frac{x^{n-k}m(x)}{g(x)}=Q(x)+\frac{r(x)}{g(x)};
+$$</li>
+<li>令
+  
+
+$$
+\boxed{A(x)=x^{n-k}m(x)+r(x)}.
+$$</li>
+</ol>
+
+<p style="text-indent:2em;">由于 $r(x)$ 的次数小于 $n-k$，它与左移后的信息位互不重叠，信息位保持不变；又因为 $A(x)$ 是 $g(x)$ 的倍式，所以一定是合法码字。</p>
+
+<p style="text-indent:2em;">例：对 $(7,3)$ 循环码，$g(x)=x^4+x^2+x+1$，信息位为 101，即 $m(x)=x^2+1$。先算</p>
+
+$$
+x^4m(x)=x^6+x^4.
+$$
+
+<p style="text-indent:2em;">作除法</p>
+
+$$
+x^6+x^4=x^2(x^4+x^2+x+1)+(x^3+x^2),
+$$
+
+<p style="text-indent:2em;">余式 $r(x)=x^3+x^2$，对应 1100。于是</p>
+
+$$
+A(x)=x^6+x^4+x^3+x^2,
+$$
+
+<p style="text-indent:2em;">码字为 1011100，前三位 101 正是信息位。</p>
+
+<h4 style="text-indent:0;">编码电路与译码</h4>
+
+<p style="text-indent:2em;">编码可以用 $n-k$ 级移位寄存器组成的除法电路实现。设</p>
+
+$$
+g(x)=g_{n-k}x^{n-k}+g_{n-k-1}x^{n-k-1}+\cdots+g_1x+g_0,
+$$
+
+<p style="text-indent:2em;">把 $g_i=1$ 的抽头接到模 2 加法器上，信息位一边送入信道，一边送入除法电路；送完后寄存器中的内容就是余式 $r(x)$，再把它附在信息位后输出。对 $(7,3)$ 码，$g(x)=x^4+x^2+x+1$，需要 4 级寄存器，反馈抽头接在第 4、2、1、0 级。</p>
+
+<p style="text-indent:2em;">译码仍利用除法：接收多项式 $B(x)$ 除以 $g(x)$，余式为 0 判无错，余式非零判有错。这个余式就是循环码的伴随式。对单错，余式与错误位置的对应关系固定，可以用伴随式查表纠正；也可用“捕错”法，把伴随式与错误图样循环移位对齐后直接翻转。循环码的检错能力很强，且译码器与编码器结构相似，成本低。</p>
+
+<h4 style="text-indent:0;">BCH 码与 RS 码</h4>
+
+<p style="text-indent:2em;">BCH 码是一类能纠正多个随机错误的循环码，通过选择 $x^n+1$ 的多个因式构造，码长、信息位和纠错个数可以灵活搭配。RS 码是非二进制 BCH 码，码元取自有限域 $GF(2^m)$，特别适合纠正突发错误，广泛用于光盘、深空通信和数字电视。它们都属于循环码的直接推广，本课程只要求掌握循环码的基本原理。</p>
+
+<h2 style="text-indent:0;">编码性能与适用范围</h2>
+
+<p style="text-indent:2em;">纠错编码用冗余换取可靠性。码率 $R_c&lt;1$ 意味着同样的信息速率需要更高的码元速率和更宽的带宽；在功率受限的信道中，这点带宽换来的功率节省是值得的。把达到同一误码率时编码系统相对未编码系统节省的信噪比称为编码增益，课件例子中约为 $2\ \mathrm{dB}$。</p>
+
+<p style="text-indent:2em;">若信道带宽固定，采用编码后信息速率下降为 $R_bR_c$；若要维持原信息速率，则必须提高符号速率，带宽增大为原来的 $1/R_c$。因此编码的适用条件是：功率紧张、带宽有余。深空通信、卫星通信和移动通信的下行链路都属于这一类。反之，在带宽紧张的频带受限系统中，编码的代价可能超过收益。</p>
+
+<p style="text-indent:2em;">衡量编码方案时还要看译码复杂度和时延。分组码的译码时延与码长成正比，卷积码可以用连续译码控制时延，Turbo 码和 LDPC 码则以迭代译码换取接近香农限的性能。工程选择永远是可靠性、有效性、复杂度和时延之间的折中。</p>
+
+<h2 style="text-indent:0;">卷积码与交织（扩展）</h2>
+
+<p style="text-indent:2em;">分组码把信息切成独立的分组，每组单独编码、单独译码。卷积码则让编码器的输出不仅依赖当前 $k$ 个信息位，还依赖前面 $N-1$ 段信息，约束长度约为 $N$。若每段输入 $k$ 位、输出 $n$ 位，则码率为</p>
+
+$$
+R_c=\frac{k}{n},
+$$
+
+<p style="text-indent:2em;">编码器由 $N$ 段移位寄存器与模 2 加法器组成，常用 $(n,k,N)$ 表示。由于前后码元相关，卷积码在相同码率下通常比分组码获得更大的编码增益，但译码要利用这种相关性。</p>
+
+<p style="text-indent:2em;">卷积码的状态由寄存器中前 $N-1$ 段信息决定，共 $2^{k(N-1)}$ 个状态。把状态随时间转移画成图，得到状态图；把状态按时间展开，得到网格图。网格图中每条路径对应一个发送序列，最大似然译码就是寻找与接收序列最相似的路径。Viterbi 算法在每个时刻对每个状态只保留一条累计度量最大的路径，逐时刻递推，复杂度与状态数成正比，因而在实际系统中被广泛采用。</p>
+
+<p style="text-indent:2em;">交织用于对付突发错误。把编码后的码元按行写入、按列读出，信道中的一段连续突发错误在接收端被拆散到不同的码字中，每个码字只承担少量错误，落在纠错码的能力之内。交织深度越大，抗突发能力越强，但引入的时延也越大。交织本身不增加冗余，只是重新排列码元，因此常与分组码或卷积码配合使用。</p>
+
+<h2 style="text-indent:0;">小结</h2>
+
+<p style="text-indent:2em;">本章的主线是“用距离换可靠性”。差错控制方式决定系统结构：ARQ 靠重传，FEC 靠纠错，HEC 两者结合。分组码用冗余位把码字拉开距离，最小码距 $d_0$ 决定检错和纠错能力。汉明码在 $2^r-1=n$ 的条件下把监督位用到极致，$(7,4)$ 码是最典型的例子。线性分组码用生成矩阵编码、用监督矩阵和伴随式译码，循环码进一步把多项式除法变成移位寄存器电路。码率、码距和译码复杂度三者相互制约，实际系统根据信道是功率受限还是带宽受限来取舍。</p>
+
+</div>

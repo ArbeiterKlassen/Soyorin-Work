@@ -80,7 +80,7 @@ for (let idx = 0; idx < sortedArticles.length; idx++) {
     keywords: 'Soyorin.Work, Blog',
     theme: 'light',
     basePath: '../',
-    cssFiles: ['article-detail.css', 'code.css', 'github-markdown.css', 'vditor.css'],
+    cssFiles: ['article-detail.css', 'code.css', 'github-markdown.css'],
     hasToc: true,
     isArticle: true,
     hasHeadpic: false,
@@ -141,10 +141,10 @@ const pageConfigs = [
     file: 'categories.html',
     ejs: 'categories.ejs',
     title: 'Soyorin.Work - AKlassen\'s Blogs',
-    headpicTitle: '<div style="color:red;display: inline;">分</div>类于"<script>document.write(translate[cate-1])</script>"的文章',
+    headpicTitle: '<div style="color:red;display: inline;">分</div>类于"<script>document.write((typeof translate !== "undefined" && translate[cate-1]) ? translate[cate-1] : "全部")</script>"的文章',
     headpicSubtitle: '<div style="color:red;display: inline;">A</div>rtikel-Kategorien',
     cssFiles: ['index.css', 'sign.css', 'archive.css'],
-    extraHead: '<script type="text/javascript" src="../js/comcode/com_artmenu.js"></script>'
+    extraHead: '<script type="text/javascript" src="../js/comcode/com_artmenu.js"></script><script>var cate = parseInt(getParams("cate"), 10); if (isNaN(cate) || cate < 1) cate = 1; var _authorParam = getParams("author"); var author = _authorParam !== null ? parseInt(_authorParam, 10) : -1; if (isNaN(author)) author = -1;</script>'
   },
   {
     file: 'link.html',

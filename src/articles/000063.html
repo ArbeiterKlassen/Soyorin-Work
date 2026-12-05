@@ -1,0 +1,807 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">数字信号处理学习笔记（九）：变换域中的 LTI 系统（相位特性与群延迟）</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">数字信号处理 · 第八章（下）</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>区分相位延迟与群延迟：前者管单频载波的平移，后者管包络的平移。</li>
+<li>会用 $\tau_p=-\theta(\omega)/\omega$、$\tau_g=-\mathrm{d}\theta/\mathrm{d}\omega$ 计算给定系统的两种延迟，并解释相位失真。</li>
+<li>掌握零相位滤波器的构造 $F(z)=H(z)H(z^{-1})$，理解它必然非因果，并会用正反向两次滤波实现。</li>
+<li>掌握最小相位的定义、全通分解 $H(z)=H_m(z)A(z)$，以及"最小相位 $\Leftrightarrow$ 最小群延迟 $\Leftrightarrow$ 稳定可逆"的等价性。</li>
+<li>掌握线性相位 FIR 的充要结构条件 $h[n]=\pm h[L-1-n]$，会判断四种类型、写出幅度表达式、指出各自的零点约束。</li>
+<li>能用零极点图判断一个系统属于全通、零相位、最小相位还是线性相位。</li>
+</ul>
+</blockquote>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">预备知识：信号延迟与相位失真</div>
+
+<h2 style="text-indent:0;">单频分量的延迟</h2>
+
+<p style="text-indent:2em;">取最简单的系统</p>
+
+$$
+h[n]=\delta[n-2],\qquad H(z)=z^{-2},\qquad H(e^{\mathrm{j}\omega})=e^{-\mathrm{j} 2\omega}.
+$$
+
+<p style="text-indent:2em;">输入 $x[n]=e^{\mathrm{j}\omega_0 n}$，由特征函数性质</p>
+
+$$
+y[n]=e^{\mathrm{j}\omega_0 n}H(e^{\mathrm{j}\omega_0})
+        =e^{\mathrm{j}\omega_0 n}e^{-\mathrm{j}2\omega_0}
+        =e^{\mathrm{j}\omega_0(n-2)},
+$$
+
+<p style="text-indent:2em;">输出是输入延迟 2 个样本。注意延迟量 $2$ 恰好等于相位斜率 $-\mathrm{d}\theta/\mathrm{d}\omega$
+的相反数：$\theta(\omega)=-2\omega$，斜率为 $-2$。
+这说明<em>相位对频率的导数才是延迟</em>，而相位本身不是。</p>
+
+<h2 style="text-indent:0;">相位延迟与群延迟</h2>
+
+<p style="text-indent:2em;">设 $H(e^{\mathrm{j}\omega})=|H(e^{\mathrm{j}\omega})|e^{\mathrm{j}\theta(\omega)}$，输入 $x[n]=e^{\mathrm{j}\omega_0 n}$，
+则</p>
+
+$$
+y[n]=\bigl|H(e^{\mathrm{j}\omega_0})\bigr|e^{\mathrm{j}\theta(\omega_0)}e^{\mathrm{j}\omega_0 n}
+        =\bigl|H(e^{\mathrm{j}\omega_0})\bigr|e^{\mathrm{j}\omega_0\bigl(n-\frac{-\theta(\omega_0)}{\omega_0}\bigr)}. \tag{1}
+$$
+
+<p style="text-indent:2em;">由此定义两个量：</p>
+
+$$
+\begin{aligned}
+\text{相位延迟：}\quad & \tau_p(\omega)=-\frac{\theta(\omega)}{\omega},
+    \\[2pt]
+    \text{群延迟：}\quad & \tau_g(\omega)=-\frac{\mathrm{d}\theta(\omega)}{\mathrm{d}\omega}.
+\end{aligned} \tag{2}
+$$
+
+<p style="text-indent:2em;">式 (2) 是把相位折算成"等效时移"，
+式 (2) 是相位曲线的局部斜率。
+两者只在相位严格线性且过原点时才相等；一般情况下它们不同，
+而<em>不同的频率分量</em>又有各自的 $\tau_p,\tau_g$，这正是相位失真的来源。</p>
+
+<p style="text-indent:2em;">若相位响应是仿射形式 $\theta(\omega)=a\omega+b$，代入式 (1)：</p>
+
+$$
+y[n]=\bigl|H(e^{\mathrm{j}\omega_0})\bigr|e^{\mathrm{j}\omega_0(n+a)}\cdot e^{\mathrm{j} b},
+$$
+
+<p style="text-indent:2em;">即时间上平移 $-a$，同时叠加一个与频率无关的常数相移 $b$。
+此时 $\tau_g=-a$ 为常数，$\tau_p=-a-b/\omega$ 随频率变化：
+常数项 $b$ 使相位延迟偏离群延迟，但不改变波形形状。</p>
+
+<h2 style="text-indent:0;">例题一：三点 FIR 陷波器的延迟</h2>
+
+<p style="text-indent:2em;">Part A 讨论过的二阶 FIR 陷波器</p>
+
+$$
+H(z)=\alpha(1-z^{-2})+\beta z^{-1}
+    \quad\Longrightarrow\quad
+    H(e^{\mathrm{j}\omega})=e^{-\mathrm{j}\omega}\bigl(\beta+2\alpha\cos\omega\bigr),
+$$
+
+<p style="text-indent:2em;">推导：$\alpha(1-e^{-\mathrm{j}2\omega})+\beta e^{-\mathrm{j}\omega}
+=e^{-\mathrm{j}\omega}\bigl[\alpha(e^{\mathrm{j}\omega}-e^{-\mathrm{j}\omega})+\beta\bigr]
+=e^{-\mathrm{j}\omega}(\beta+2\mathrm{j}\alpha\sin\omega)$。
+把括号写成极坐标 $\beta+2\mathrm{j}\alpha\sin\omega$。当 $\beta&gt;2|\alpha|$ 时
+括号恒为正实数，于是</p>
+
+$$
+\theta(\omega)=-\omega,\qquad
+    \tau_p(\omega)=-\frac{-\omega}{\omega}=1,\qquad
+    \tau_g(\omega)=-\frac{\mathrm{d}(-\omega)}{\mathrm{d}\omega}=1 .
+$$
+
+<p style="text-indent:2em;">两种延迟都是 1 个样本。这符合直觉：三点对称（偶对称）FIR 的相位必然是
+$-\omega$ 的线性函数，延迟为对称中心的位置 $(L-1)/2=1$。
+当 $\beta&lt;2|\alpha|$ 时括号会变号，相位在过零点处跳 $\pi$，
+$\tau_p$ 与 $\tau_g$ 都在该频率出现尖峰，这就是"相位跳变"。
+陷波器在这个频率上把信号压到零，跳变不影响输出，但用
+<code>grpdelay</code> 观察时会看到一个冲激状的峰。</p>
+
+<h2 style="text-indent:0;">例题二：调幅信号的包络延迟与载波延迟</h2>
+
+<p style="text-indent:2em;">设基带信号 $a[n]=A\cos(\omega_m n)$，载波 $p[n]=\cos(\omega_c n)$，
+且 $\omega_m\ll\omega_c$。调幅信号</p>
+
+$$
+x[n]=a[n]p[n]=A\cos(\omega_m n)\cos(\omega_c n)
+        =\frac{A}{2}\bigl[\cos(\omega_c-\omega_m)n+\cos(\omega_c+\omega_m)n\bigr].
+$$
+
+<p style="text-indent:2em;">设系统在通带内幅度为 1，即 $H(e^{\mathrm{j}\omega})=e^{\mathrm{j}\theta(\omega)}$。
+两个边频分量分别被加上 $\theta_l=\theta(\omega_c-\omega_m)$ 与
+$\theta_u=\theta(\omega_c+\omega_m)$：</p>
+
+$$
+y[n]=\frac{A}{2}\bigl\{\cos[(\omega_c-\omega_m)n+\theta_l]
+        +\cos[(\omega_c+\omega_m)n+\theta_u]\bigr\}.
+$$
+
+<p style="text-indent:2em;">用和差化积把两项合起来：</p>
+
+$$
+\begin{aligned}
+y[n]&=A\cos\!\Bigl[\omega_m\Bigl(n-\frac{-(\theta_u-\theta_l)}{2\omega_m}\Bigr)\Bigr]
+          \cos\!\Bigl[\omega_c\Bigl(n-\frac{-(\theta_u+\theta_l)}{2\omega_c}\Bigr)\Bigr].
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">对照 $a[n]p[n]$ 的形式，得到两个延迟：</p>
+
+$$
+\begin{aligned}
+\text{包络延迟：}\quad & -\frac{\theta_u-\theta_l}{2\omega_m}
+      \;\xrightarrow[\;\theta\ \text{在}\ \omega_c\ \text{附近线性}\;]{}\;
+      -\frac{\mathrm{d}\theta}{\mathrm{d}\omega}\Big|_{\omega_c}=\tau_g(\omega_c),
+    \\
+    \text{载波延迟：}\quad & -\frac{\theta_u+\theta_l}{2\omega_c}
+      \;=\;-\frac{\theta(\omega_c)}{\omega_c}=\tau_p(\omega_c).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">结论：<em>包络的平移由群延迟决定，载波的平移由相位延迟决定</em>。
+课件用五组参数演示，效果非常直观：</p>
+
+<table>
+<caption>表 1：群延迟与相位延迟对调幅波形的作用</caption>
+<thead>
+<tr><th>参数</th><th>现象</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>$\tau_g=0,\ \tau_p=2,4,6$</td><td>包络不动，载波逐次右移</td><td>相位延迟只移动载波</td></tr>
+<tr><td>$\tau_g=10,20,30,\ \tau_p=0$</td><td>载波不动，包络逐次右移</td><td>群延迟只移动包络</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">工程上这两个量各有用途：通信里关心包络（信息在包络上），所以要求
+通带内群延迟平坦；同步、测距关心载波相位，所以要求相位延迟已知且稳定。
+一个滤波器可以群延迟很平而相位延迟很大（例如纯延迟），
+也可以相位延迟为零而群延迟很大（例如全通链），两者不是一回事。</p>
+
+<h2 style="text-indent:0;">相位失真</h2>
+
+<p style="text-indent:2em;">取双分量信号</p>
+
+$$
+x[n]=\sin(\omega_0 n)+\tfrac12\cos(2\omega_0 n).
+$$
+
+<p style="text-indent:2em;">若相位线性 $\theta(\omega)=a\omega+b$（$b=0$），两个分量都平移 $-a$：</p>
+
+$$
+y[n]=\sin\bigl[\omega_0(n+a)\bigr]+\tfrac12\cos\bigl[2\omega_0(n+a)\bigr],
+$$
+
+<p style="text-indent:2em;">波形形状不变，只是整体右移。若相位非线性，例如 $\theta(\omega_0)=0$ 而
+$\theta(2\omega_0)=2a\omega_0$，则</p>
+
+$$
+y[n]=\sin(\omega_0 n)+\tfrac12\cos\bigl[2\omega_0(n+a)\bigr],
+$$
+
+<p style="text-indent:2em;">两个分量的相对位置被改变，叠加后的波形形状发生变化。
+这就是<em>相位失真</em>：各频率分量的延迟不一致，导致包络畸变。
+它不影响频谱幅度，所以只看幅频特性发现不了，必须看相位或群延迟。</p>
+
+<table>
+<caption>表 2：三类相位响应对波形的影响</caption>
+<thead>
+<tr><th>类型</th><th>相位</th><th>群延迟</th><th>波形</th></tr>
+</thead>
+<tbody>
+<tr><td>零相位</td><td>$\theta(\omega)=0$</td><td>$0$</td><td>无失真，但系统非因果</td></tr>
+<tr><td>线性相位</td><td>$\theta(\omega)=-a\omega$</td><td>$a$（常数）</td><td>无失真，整体延迟 $a$</td></tr>
+<tr><td>非线性相位</td><td>任意曲线</td><td>随频率变</td><td>包络畸变（相位失真）</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">零相位响应滤波器</div>
+
+<h2 style="text-indent:0;">定义与传输函数</h2>
+
+<p style="text-indent:2em;">实际应用中常希望滤波器在通带内<em>完全没有</em>相位失真。
+最彻底的办法是让频率响应为实且非负：</p>
+
+$$
+\theta(\omega)=0\ \ \forall\omega
+    \quad\Longrightarrow\quad
+    H(e^{\mathrm{j}\omega})=\bigl|H(e^{\mathrm{j}\omega})\bigr|.
+$$
+
+<p style="text-indent:2em;">这样的系统称为零相位响应滤波器。它的传输函数怎么构造？
+设 $H(z)$ 是实系数因果稳定传输函数，取</p>
+
+$$
+F(z)=H(z)H(z^{-1}). \tag{3}
+$$
+
+<p style="text-indent:2em;">在单位圆上</p>
+
+$$
+F(e^{\mathrm{j}\omega})=H(e^{\mathrm{j}\omega})H(e^{-\mathrm{j}\omega})
+    =H(e^{\mathrm{j}\omega})H^*(e^{\mathrm{j}\omega})
+    =\bigl|H(e^{\mathrm{j}\omega})\bigr|^2\ge 0, \tag{4}
+$$
+
+<p style="text-indent:2em;">第二个等号用了实系数系统的共轭对称性
+$H(e^{-\mathrm{j}\omega})=H^*(e^{\mathrm{j}\omega})$。
+式 (4) 说明 $F$ 的相位恒为零、幅度是
+$|H|$ 的平方。零极点结构也随之确定：</p>
+
+<ul>
+<li>若 $z=\lambda$ 是 $H(z)$ 的极点，则 $z=1/\lambda$ 也是 $F$ 的极点；</li>
+<li>若 $z=\zeta$ 是 $H(z)$ 的零点，则 $z=1/\zeta$ 也是 $F$ 的零点；</li>
+<li>实系数还要求复共轭成对，于是零极点<em>关于单位圆镜像对称</em>，
+          且各自共轭成对。</li>
+</ul>
+
+<h2 style="text-indent:0;">冲激响应与因果性</h2>
+
+<p style="text-indent:2em;">由 $Z$ 变换的时域反转性质 $h[-n]\leftrightarrow H(z^{-1})$，
+式 (3) 对应</p>
+
+$$
+f[n]=h[n]*h[-n],\qquad\text{且}\qquad f[-n]=h[-n]*h[n]=f[n].
+$$
+
+<p style="text-indent:2em;">$f[n]$ 是偶对称序列。若 $f[n]$ 不是 $\delta[n]$ 的平移，它在 $n&lt;0$ 上有非零值，
+因此<em>零相位滤波器一定是非因果系统</em>。这不是实现缺陷，而是
+"相位恒为零"与"因果"在数学上不可兼得：由 Paley–Wiener 条件，
+因果系统的相位不能处处为零。</p>
+
+<h2 style="text-indent:0;">实现：正反向两次滤波</h2>
+
+<p style="text-indent:2em;">既然非因果，就只能"离线"实现：先把信号正向滤一遍，再把结果时间反转后
+再滤一遍，最后反转回来。设输入 $x[n]$，记 $Z$ 变换为 $X(z)$：</p>
+
+$$
+\begin{aligned}
+V(z)&=H(z)X(z), & v[n]&=h[n]*x[n],\\
+    U(z)&=V(z^{-1}), & u[n]&=v[-n],\\
+    W(z)&=H(z)U(z), & w[n]&=h[n]*u[n],\\
+    Y(z)&=W(z^{-1}), & y[n]&=w[-n].
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">串起来</p>
+
+$$
+Y(z)=W(z^{-1})=H(z^{-1})U(z^{-1})=H(z^{-1})V(z)=H(z)H(z^{-1})X(z),
+$$
+
+<p style="text-indent:2em;">正好等于 $F(z)X(z)$。注意总幅度是 $|H|^2$ 而不是 $|H|$：
+若希望等效幅度为 $|H|$，应取 $H$ 为 $\sqrt{|H|^2}$ 的那一半
+（见下一节的设计步骤）。MATLAB 的 <code>filtfilt</code> 就是这个结构，
+它在零相位滤波的同时把有效阶数翻倍、把瞬态压到两端各一段。</p>
+
+<h2 style="text-indent:0;">设计步骤</h2>
+
+<p style="text-indent:2em;">给定要求的幅度平方 $|H(e^{\mathrm{j}\omega})|^2$，设计 $F$ 与 $H$ 分三步：</p>
+
+<ol>
+<li>用 $\cos\omega=(z+z^{-1})/2$ 把 $|H(e^{\mathrm{j}\omega})|^2$ 写成
+          $H(z)H(z^{-1})$ 的有理形式；</li>
+<li>因式分解，得到全部零点与极点（它们成镜像对出现）；</li>
+<li>从每一对镜像零极点中<em>各取一个</em>组成 $H(z)$。
+          极点必须取单位圆内的（保证 $H$ 因果稳定），
+          零点可以任取，取法不同得到的 $H$ 幅度相同、相位不同
+          （这正是下一节最小相位的由来）。</li>
+</ol>
+
+<h2 style="text-indent:0;">例题：零相位滤波器设计</h2>
+
+<p style="text-indent:2em;">要求</p>
+
+$$
+\bigl|H(e^{\mathrm{j}\omega})\bigr|^2
+    =\frac{4(1.09+0.6\cos\omega)(1.16-0.8\cos\omega)}
+           {(1.04-0.4\cos\omega)(1.25+\cos\omega)} . \tag{5}
+$$
+
+<p style="text-indent:2em;"><b>第一步</b> 代入 $\cos\omega=(z+z^{-1})/2$，注意
+$1.09+0.3(z+z^{-1})=(1+0.3z^{-1})(1+0.3z)$，同理处理其余三因子：</p>
+
+$$
+\begin{aligned}
+H(z)H(z^{-1})
+    &=\frac{4(1+0.3z^{-1})(1+0.3z)(1-0.4z^{-1})(1-0.4z)}
+           {(1-0.2z^{-1})(1-0.2z)(1+0.5z^{-1})(1+0.5z)} .
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">核对常数项：分子 $4\times1.09\times1.16=5.0576$，与 $4(1+0.09)(1+0.16)$ 一致；
+分母 $1.04\times1.25=1.3$，与 $(1.04)(1.25)$ 一致。</p>
+
+<p style="text-indent:2em;"><b>第二步</b> 读零极点。由 $1+0.3z^{-1}=0$ 得零点 $z=-0.3$，
+其镜像为 $-10/3$；由 $1-0.4z^{-1}=0$ 得 $z=0.4$，镜像为 $2.5$。
+极点同理：$z=0.2$ 与 $5$，$z=-0.5$ 与 $-2$。即</p>
+
+$$
+\text{极点：}\{0.2,\,5,\,-0.5,\,-2\},\qquad
+    \text{零点：}\{-0.3,\,-10/3,\,0.4,\,2.5\}.
+$$
+
+<p style="text-indent:2em;"><b>第三步</b> 极点取单位圆内的 $0.2$ 与 $-0.5$；零点从两对镜像中各取一个，
+共 $2^2=4$ 种组合：</p>
+
+$$
+\{-0.3,0.4\},\quad \{-0.3,2.5\},\quad \{-10/3,0.4\},\quad \{-10/3,2.5\}.
+$$
+
+<p style="text-indent:2em;">对应的四个传输函数（分子常数统一取 2，使直流增益与式 (5) 匹配）：</p>
+
+$$
+\begin{aligned}
+H_1(z)&=\frac{2(1+0.3z^{-1})(1-0.4z^{-1})}{(1-0.2z^{-1})(1+0.5z^{-1})},
+    &H_2(z)&=\frac{2(1+0.3z^{-1})(0.4-z^{-1})}{(1-0.2z^{-1})(1+0.5z^{-1})},\\
+    H_3(z)&=\frac{2(0.3+z^{-1})(1-0.4z^{-1})}{(1-0.2z^{-1})(1+0.5z^{-1})},
+    &H_4(z)&=\frac{2(0.3+z^{-1})(0.4-z^{-1})}{(1-0.2z^{-1})(1+0.5z^{-1})}.
+\end{aligned} \tag{6}
+$$
+
+<p style="text-indent:2em;">四者的 $|H(e^{\mathrm{j}\omega})|$ 完全相同（因为都满足
+$H_iH_i(z^{-1})=$ 同一个式子），但相位各不相同。
+$H_1$ 的两个零点都在单位圆内，是<em>最小相位</em>的一个；
+$H_4$ 的两个零点都在圆外，是<em>最大相位</em>的；
+$H_2,H_3$ 是混合相位。若还要满足某种相位要求（例如最小群延迟），
+就在这四个里挑；若只关心幅度，取哪个都行，实现时选系数最规整的 $H_1$。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">最小相位响应滤波器</div>
+
+<h2 style="text-indent:0;">三类相位：最小、最大、混合</h2>
+
+<p style="text-indent:2em;">设 $H(z)$ 因果稳定（极点全在单位圆内），按<em>零点</em>位置分类：</p>
+
+<ul>
+<li>所有零点都在单位圆内：<b>最小相位</b>（minimum phase）；</li>
+<li>所有零点都在单位圆外：<b>最大相位</b>（maximum phase）；</li>
+<li>圆内圆外都有零点：<b>混合相位</b>（mixed phase）。</li>
+</ul>
+
+<p style="text-indent:2em;">注意分类只看零点，极点位置由稳定性固定。这个定义看起来只与零点有关，
+却能推出关于延迟、逆系统、能量分布的整套性质，原因在于零点位置决定了
+"能不能在保持幅度不变的前提下把相位改小"。</p>
+
+<h2 style="text-indent:0;">同幅度、不同相位：一阶对比</h2>
+
+<p style="text-indent:2em;">取 $|a|&lt;1$，$|b|&lt;1$，</p>
+
+$$
+H_1(z)=\frac{z+b}{z+a},\qquad
+    H_2(z)=\frac{bz+1}{z+a}.
+$$
+
+<p style="text-indent:2em;">$H_1$ 的零点在 $z=-b$（圆内），$H_2$ 的零点在 $z=-1/b$（圆外），
+极点都在 $z=-a$。两者幅度相同：</p>
+
+$$
+H_1(z)H_1(z^{-1})=H_2(z)H_2(z^{-1}),
+$$
+
+<p style="text-indent:2em;">但相位不同。在单位圆上</p>
+
+$$
+\begin{aligned}
+\arg H_1(e^{\mathrm{j}\omega})
+    &=\arctan\frac{\sin\omega}{b+\cos\omega}
+      -\arctan\frac{\sin\omega}{a+\cos\omega},
+    \\
+    \arg H_2(e^{\mathrm{j}\omega})
+    &=\arctan\frac{b\sin\omega}{1+b\cos\omega}
+      -\arctan\frac{\sin\omega}{a+\cos\omega}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">可以证明 $\arg H_2&lt;\arg H_1$，即 $H_2$ 的相位更负、<em>滞后更多</em>。
+两者的关系是一个全通因子：</p>
+
+$$
+H_2(z)=\underbrace{\frac{z+b}{z+a}}_{H_1(z)}\cdot
+           \underbrace{\frac{bz+1}{z+b}}_{A(z)} . \tag{7}
+$$
+
+<p style="text-indent:2em;">$A(z)$ 的零点在 $-1/b$（圆外）、极点在 $-b$（圆内），是稳定全通滤波器。
+于是</p>
+
+$$
+\arg H_2(e^{\mathrm{j}\omega})=\arg H_1(e^{\mathrm{j}\omega})+\arg A(e^{\mathrm{j}\omega}),
+    \qquad \arg A(e^{\mathrm{j}\omega})&lt;0 .
+$$
+
+<h2 style="text-indent:0;">全通分解与群延迟</h2>
+
+<p style="text-indent:2em;">式 (7) 可以推广到任意阶。任意因果稳定 $H(z)$
+都能分解为</p>
+
+$$
+H(z)=H_m(z)A(z), \tag{8}
+$$
+
+<p style="text-indent:2em;">其中 $H_m$ 是最小相位（把 $H$ 的所有圆外零点反射到圆内，并补上相应的全通因子），
+$A$ 是全通。对式 (8) 取群延迟，利用全通滤波器的
+相位单调递减（§ 见 Part A），得</p>
+
+$$
+\tau_g^{(H)}(\omega)=\tau_g^{(H_m)}(\omega)+\tau_g^{(A)}(\omega),
+    \qquad \tau_g^{(A)}(\omega)&gt;0 .
+$$
+
+<p style="text-indent:2em;">因此在所有幅度相同的因果稳定系统中，<em>最小相位系统的群延迟最小</em>。
+"最小相位"这个名字的真正含义就在这里：不是相位最小，而是延迟最小。</p>
+
+<h2 style="text-indent:0;">例题：混合相位分解</h2>
+
+<p style="text-indent:2em;">给定</p>
+
+$$
+H(z)=\frac{2(1+0.3z^{-1})(0.4-z^{-1})}{(1-0.2z^{-1})(1+0.5z^{-1})},
+$$
+
+<p style="text-indent:2em;">它有一个零点 $z=2.5$ 在圆外。把 $(0.4-z^{-1})$ 拆成"圆内零点 + 全通"：</p>
+
+$$
+0.4-z^{-1}=-(1-0.4z^{-1})\cdot\frac{0.4-z^{-1}}{-(1-0.4z^{-1})},
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H(z)=\underbrace{\frac{2(1+0.3z^{-1})(1-0.4z^{-1})}{(1-0.2z^{-1})(1+0.5z^{-1})}}_{H_m(z)}
+    \cdot\underbrace{\frac{0.4-z^{-1}}{1-0.4z^{-1}}}_{A(z)} .
+$$
+
+<p style="text-indent:2em;">$H_m$ 的两个零点 $-0.3$ 与 $0.4$ 都在圆内，是最小相位；
+$A(z)$ 的零点 $2.5$ 在圆外、极点 $0.4$ 在圆内，是稳定全通。
+这就把式 (6) 里的 $H_2$ 拆成了 $H_1\cdot A$，
+与前一节"四种取法"的结论完全对上。</p>
+
+<h2 style="text-indent:0;">最小相位的等价性质</h2>
+
+<p style="text-indent:2em;">对因果稳定、幅度响应固定的系统，以下命题等价：</p>
+
+<ol>
+<li>所有零点在单位圆内（定义）；</li>
+<li>群延迟在 $\omega\in[0,\pi]$ 上取最小；</li>
+<li>逆系统 $1/H(z)$ 因果稳定（因为零点变成逆系统的极点，全在圆内）；</li>
+<li>能量最集中于序列前部：对任意 $M$，
+          $\sum_{n=0}^{M}|h[n]|^2$ 取最大。</li>
+</ol>
+
+<p style="text-indent:2em;">第 3 条是通信均衡、系统辨识里最常用的一条：只有最小相位信道才能用
+因果稳定的逆滤波器直接均衡。第 4 条可用全通因子的能量延迟性质说明：
+级联全通不改变总能量（$|A(e^{\mathrm{j}\omega})|=1$ 加 Parseval），
+但会把能量往后挪，所以去掉全通因子后的 $H_m$ 能量最靠前。</p>
+
+<h2 style="text-indent:0;">最小相位滤波器的设计</h2>
+
+<p style="text-indent:2em;">课件给的做法是"把圆外零点反射进圆内，同时补全通"：</p>
+
+<ol>
+<li>对每个圆外零点 $\zeta$（$|\zeta|&gt;1$），用 $1/\zeta^*$ 替换，
+          并乘以全通因子 $\dfrac{1-\zeta z^{-1}}{z^{-1}-\zeta^*}$（实系数时 $\zeta^*=\zeta$）；</li>
+<li>保持极点不动（它们本就在圆内），保持常数因子使幅度不变；</li>
+<li>得到 $H_m(z)$，它与原 $H$ 同幅度、群延迟最小、可稳定求逆。</li>
+</ol>
+
+<table>
+<caption>表 3：三种相位特性与全通、零相位的关系</caption>
+<thead>
+<tr><th>类型</th><th>零极点条件</th><th>因果性</th><th>关键性质</th></tr>
+</thead>
+<tbody>
+<tr><td>全通</td><td>零点与极点关于单位圆镜像</td><td>可因果</td><td>$|H|=1$，相位单调减</td></tr>
+<tr><td>零相位</td><td>零与零、极与极镜像</td><td>必非因果</td><td>$\theta\equiv0$，$|F|=|H|^2$</td></tr>
+<tr><td>最小相位</td><td>零点全在圆内</td><td>因果稳定</td><td>群延迟最小，逆稳定</td></tr>
+<tr><td>线性相位</td><td>零点镜像、极点在原点</td><td>可因果（FIR）</td><td>群延迟恒定</td></tr>
+</tbody>
+</table>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">线性相位 FIR 滤波器</div>
+
+<h2 style="text-indent:0;">理想线性相位低通及其不可实现性</h2>
+
+<p style="text-indent:2em;">以低通为例。要幅度和相位都不失真，通带内需</p>
+
+$$
+\bigl|H(e^{\mathrm{j}\omega})\bigr|=1,\qquad
+    \theta(\omega)=-\omega n_0\ \ (\text{线性}).
+$$
+
+<p style="text-indent:2em;">取理想低通</p>
+
+$$
+H_{LP}(e^{\mathrm{j}\omega})=
+    \begin{cases}
+        e^{-\mathrm{j}\omega n_0}, & 0&lt;|\omega|&lt;\omega_c,\\
+        0, & \omega_c\le|\omega|\le\pi,
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">由 IDTFT（用频移性质）</p>
+
+$$
+h_{LP}[n]=\frac{\sin\bigl[\omega_c(n-n_0)\bigr]}{\pi(n-n_0)},
+    \qquad -\infty&lt;n&lt;\infty .
+$$
+
+<p style="text-indent:2em;">$h_{LP}$ 双边无限长、关于 $n_0$ 偶对称、非因果、且不绝对可和，
+三条都违反可实现条件。唯一出路是截断。</p>
+
+<h2 style="text-indent:0;">截断与对称中心</h2>
+
+<p style="text-indent:2em;">把 $h_{LP}$ 截成 $0\le n\le N$：</p>
+
+$$
+\hat h_{LP}[n]=\frac{\sin\bigl[\omega_c(n-n_0)\bigr]}{\pi(n-n_0)},
+    \qquad 0\le n\le N,
+$$
+
+<p style="text-indent:2em;">得到长度 $L=N+1$ 的因果 FIR。要保住线性相位，截断必须<em>对称</em>，
+即 $n_0$ 必须落在序列中心：</p>
+
+$$
+n_0=\frac{N}{2}\ (N\ \text{偶}),\qquad
+    n_0=\frac{N-1}{2}\ (N\ \text{奇}).
+$$
+
+<p style="text-indent:2em;">只有这样才能让 $\hat h_{LP}[n]=\hat h_{LP}[N-n]$，
+从而保住 $h[n]=h[L-1-n]$ 的对称性。这也解释了为什么 FIR 线性相位
+滤波器的阶数通常取偶数（长度取奇数）：中心落在整数样本上，对称最干净。</p>
+
+<h2 style="text-indent:0;">对称条件与镜像多项式</h2>
+
+<p style="text-indent:2em;">设 $L$ 为长度，$h[n]=\pm h[L-1-n]$（几何对称取 $+$，几何反对称取 $-$）。则</p>
+
+$$
+\begin{aligned}
+H(z)&=\sum_{n=0}^{L-1}h[n]z^{-n}
+        =\pm\sum_{n=0}^{L-1}h[L-1-n]z^{-n}
+        =\pm z^{-(L-1)}\sum_{m=0}^{L-1}h[m]z^{m}
+        \\
+    &=\pm z^{-(L-1)}H(z^{-1}).
+\end{aligned} \tag{9}
+$$
+
+<p style="text-indent:2em;">式 (9) 说明 $H(z)$ 是<em>镜像多项式</em>
+（对称）或<em>反镜像多项式</em>（反对称）。在单位圆上取 $z=e^{\mathrm{j}\omega}$：</p>
+
+$$
+H(e^{\mathrm{j}\omega})=\pm e^{-\mathrm{j}\omega(L-1)}H(e^{-\mathrm{j}\omega})
+    \;\Longrightarrow\;
+    \theta(\omega)=-\frac{L-1}{2}\omega+\begin{cases}0,&\text{对称}\\ \pi/2,&\text{反对称}\end{cases}
+$$
+
+<p style="text-indent:2em;">（对称情形还要考虑幅度符号引起的 $\pi$ 跳变，见 “四种类型”一节）。
+无论哪种，群延迟</p>
+
+$$
+\tau_g(\omega)=-\frac{\mathrm{d}\theta}{\mathrm{d}\omega}=\frac{L-1}{2}
+$$
+
+<p style="text-indent:2em;">是常数：所有频率分量延迟相同，因此无相位失真。</p>
+
+<h2 style="text-indent:0;">零点结构</h2>
+
+<p style="text-indent:2em;">由式 (9)：若 $z=\zeta$ 是零点，则 $z=1/\zeta$ 也是零点。
+配合实系数（复共轭成对），零点只能以如下四元组出现：</p>
+
+$$
+\Bigl\{\zeta,\ \zeta^*,\ \frac{1}{\zeta},\ \frac{1}{\zeta^*}\Bigr\}.
+$$
+
+<p style="text-indent:2em;">特殊情况：</p>
+
+<ul>
+<li>$\zeta$ 在单位圆上（$|\zeta|=1$）：$\zeta^*=1/\zeta$，四元组退化为
+          单位圆上的一对共轭零点；</li>
+<li>$\zeta$ 为实数：四元组退化为实数对 $\{\zeta,1/\zeta\}$；</li>
+<li>$\zeta=\pm1$：零点落在 $z=\pm1$ 上，此时成对退化。</li>
+</ul>
+
+<p style="text-indent:2em;">这条结构约束是判断"某个零极点图能否对应线性相位 FIR"的直接依据：
+只要有一个零点找不到它的倒数伙伴（或共轭伙伴），就不是线性相位。</p>
+
+<h2 style="text-indent:0;">四种类型</h2>
+
+<p style="text-indent:2em;">$L$ 的奇偶与对称/反对称组合出四种类型。记阶数 $N=L-1$，
+幅度表达式由"配对求和"得到：把 $n$ 与 $N-n$ 两项合并成余弦或正弦。</p>
+
+<table>
+<caption>表 4：四种线性相位 FIR 滤波器</caption>
+<thead>
+<tr><th>类型</th><th>$L$ / 对称性</th><th>相位 $\theta(\omega)$</th><th>幅度 $\tilde H(e^{\mathrm{j}\omega})$</th><th>零点约束</th></tr>
+</thead>
+<tbody>
+<tr><td>I</td><td>$L$ 奇，$h[n]=h[N-n]$</td><td>$-\dfrac{N}{2}\omega$</td><td>$h[\tfrac{N}{2}]+2\displaystyle\sum_{n=1}^{N/2}h[\tfrac{N}{2}-n]\cos\omega n$</td><td>$\pm1$ 处无强制零点，可做任意类型</td></tr>
+<tr><td>II</td><td>$L$ 偶，$h[n]=h[N-n]$</td><td>$-\dfrac{N}{2}\omega$</td><td>$2\displaystyle\sum_{n=1}^{(N+1)/2}h[\tfrac{N+1}{2}-n]\cos\omega\bigl(n-\tfrac12\bigr)$</td><td>$z=-1$ 必有零点，<em>不能做高通</em></td></tr>
+<tr><td>III</td><td>$L$ 奇，$h[n]=-h[N-n]$</td><td>$-\dfrac{N}{2}\omega+\dfrac{\pi}{2}$</td><td>$\mathrm{j}\,2\displaystyle\sum_{n=1}^{N/2}h[\tfrac{N}{2}-n]\sin\omega n$</td><td>$z=\pm1$ 必有零点，只适合带通</td></tr>
+<tr><td>IV</td><td>$L$ 偶，$h[n]=-h[N-n]$</td><td>$-\dfrac{N}{2}\omega+\dfrac{\pi}{2}$</td><td>$\mathrm{j}\,2\displaystyle\sum_{n=1}^{(N+1)/2}h[\tfrac{N+1}{2}-n]\sin\omega\bigl(n-\tfrac12\bigr)$</td><td>$z=1$ 必有零点，<em>不能做低通</em></td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">Type I 的推导</h3>
+
+<p style="text-indent:2em;">$L$ 奇，$N$ 偶，$h[n]=h[N-n]$。把求和按 $n$ 与 $N-n$ 配对，
+中点 $n=N/2$ 单独留下：</p>
+
+$$
+\begin{aligned}
+H(e^{\mathrm{j}\omega})
+    &=\sum_{n=0}^{N}h[n]e^{-\mathrm{j}\omega n}
+      =h[\tfrac{N}{2}]e^{-\mathrm{j}\omega N/2}
+      +\sum_{n=1}^{N/2}h[\tfrac{N}{2}-n]
+        \bigl(e^{-\mathrm{j}\omega(N/2+n)}+e^{-\mathrm{j}\omega(N/2-n)}\bigr)
+      \\
+    &=e^{-\mathrm{j}\omega N/2}\Bigl[h[\tfrac{N}{2}]
+      +2\sum_{n=1}^{N/2}h[\tfrac{N}{2}-n]\cos\omega n\Bigr].
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">括号内是实函数（可能变号），相位即 $-\frac{N}{2}\omega$ 加上符号引起的 $\pi$ 跳变。
+其余三型的推导同理，只是配对后的和差化积分别给出
+$\cos\omega(n-\frac12)$ 或 $\sin\omega n$、$\sin\omega(n-\frac12)$。</p>
+
+<h3 style="text-indent:0;">零点约束的证明</h3>
+
+<p style="text-indent:2em;">利用式 (9) 在 $z=\pm1$ 处取值。对 Type II（$N$ 奇，对称）：</p>
+
+$$
+H(-1)=(-1)^{-N}H(-1)=-H(-1)\;\Longrightarrow\;H(-1)=0,
+$$
+
+<p style="text-indent:2em;">即 $z=-1$（$\omega=\pi$）必有零点，所以不能做高通。
+Type III（$N$ 偶，反对称）在 $z=1$ 与 $z=-1$ 都给出 $H=0$，
+两端都塌，只适合带通；Type IV（$N$ 奇，反对称）在 $z=1$ 必有零点，
+所以不能做低通。这四条是选型时的硬约束，画幅频特性时表现为
+端点处幅度恒为零。</p>
+
+<h2 style="text-indent:0;">例题：两类线性相位 FIR</h2>
+
+<p style="text-indent:2em;"><b>例 1</b> $h=\{1,2,3,2,1\}$。$L=5$ 奇，$h[n]=h[4-n]$ 对称，属 Type I。
+$N=4$，$\tau_g=2$。幅度</p>
+
+$$
+\tilde H(e^{\mathrm{j}\omega})
+    =3+2\bigl(2\cos\omega+\cos2\omega\bigr)
+    =3+4\cos\omega+2\cos2\omega , \tag{10}
+$$
+
+<p style="text-indent:2em;">零点由 $1+2z^{-1}+3z^{-2}+2z^{-3}+z^{-4}=0$ 求得。两边乘 $z^{2}$ 并令
+$w=z+z^{-1}$：</p>
+
+$$
+w^{2}+2w+1=(w+1)^{2}=0
+    \;\Longrightarrow\;
+    z^{2}+z+1=0
+    \;\Longrightarrow\;
+    z=e^{\pm\mathrm{j}2\pi/3},
+$$
+
+<p style="text-indent:2em;">即 $\omega=\pm2\pi/3$ 处一对<em>二重</em>零点，落在单位圆上，
+因此这两个频率被完全阻隔（代入式 (10)：
+$3+4(-0.5)+2(-0.5)=0$）。二重零点对应 Type I 允许的"单位圆上成对零点"退化情形。</p>
+
+<p style="text-indent:2em;"><b>例 2</b> $h=\{1,-4,4,-1\}$。$L=4$ 偶，$h[n]=-h[3-n]$ 反对称，属 Type IV。
+$N=3$，$\tau_g=1.5$，相位为 $-1.5\omega+\pi/2$。验算 $H(1)=0$：</p>
+
+$$
+H(1)=1-4+4-1=0 ,
+$$
+
+<p style="text-indent:2em;">符合 Type IV 的约束，因此它不可能是低通。
+写成多项式 $z^{3}-4z^{2}+4z-1=(z-1)(z^{2}-3z+1)$，
+零点为 $z=1$ 与 $z=(3\pm\sqrt5)/2\approx2.618,\,0.382$，
+互为倒数，正好是镜像对。</p>
+
+<h2 style="text-indent:0;">课堂练习</h2>
+
+<h3 style="text-indent:0;">练习 1</h3>
+
+<p style="text-indent:2em;">$H(z)=(1-z^{-1})(1+z^{-1})(1-0.8z^{-1})$，判断四个说法。</p>
+
+<p style="text-indent:2em;">展开：$H(z)=(1-z^{-2})(1-0.8z^{-1})$。逐项分析：</p>
+
+<ul>
+<li>[(A)] 极点只在 $z=0$（写成 $z$ 的多项式时是三重极点），
+          全部在单位圆内，系统稳定。<b>正确</b>。</li>
+<li>[(B)] $1-z^{-1}=0$ 给 $z=1$，$z=1$ 处确有零点。<b>正确</b>。</li>
+<li>[(C)] "没有极点"要看约定：按 $z^{-1}$ 的多项式看，没有有限非零极点；
+          按 $z$ 的有理式看，$z=0$ 处有三重极点。严格说<em>不准确</em>。</li>
+<li>[(D)] 不算高通：$\omega=0$ 时 $H(1)=0$，$\omega=\pi$ 时
+          $H(-1)=(1-1)(1+1)(1+0.8)=0$，两端都是零，
+          中间 $\omega=\pi/2$ 处 $|H|=2\times|1+0.8\mathrm{j}|=2.56$ 最大，
+          所以这是<em>带通</em>。<b>错误</b>。</li>
+</ul>
+
+<p style="text-indent:2em;">若为单选，最稳妥的答案是 (B)：它是唯一不依赖约定的判据性结论。
+(A) 也成立，说明该题编制上存在多解；考场上优先选与"零点、极点位置"
+直接对应的那一项。</p>
+
+<h3 style="text-indent:0;">练习 2</h3>
+
+<p style="text-indent:2em;">关于线性相位系统的叙述，错误的是哪一条。</p>
+
+<p style="text-indent:2em;">取 $H(z)=1+2z^{-1}-z^{-2}$，$h=\{1,2,-1\}$。检验对称性：
+$h[0]=1$ 与 $-h[2]=1$ 相符，但 $h[1]=2$ 与 $-h[1]=-2$ 不符，
+故既非对称也非反对称，<em>不是</em>线性相位系统。所以 (A) 是错误叙述，答案 A。
+其余三条：(B) 线性相位 $\Rightarrow$ 群延迟为常数，正确；
+(C) 线性相位 FIR 的零点关于单位圆镜像对称，正确；
+(D) 对 FIR 而言（极点全在原点），零点镜像对称等价于
+$H(z)=\pm z^{-(L-1)}H(z^{-1})$，因而具有（广义）线性相位，正确。
+(D) 的成立依赖"FIR"这一前提，若允许任意 IIR 极点，(D) 不成立。</p>
+
+<h2 style="text-indent:0;">课后作业</h2>
+
+<h3 style="text-indent:0;">作业一</h3>
+
+<p style="text-indent:2em;">已知具有线性相位的因果 FIR 系统</p>
+
+$$
+H(z)=1-4z^{-1}+8z^{-2}G(z),
+    \qquad h[n]=-h[N-n],
+$$
+
+<p style="text-indent:2em;">求最低阶时的 $G(z)$ 零点与 $H(z)$。</p>
+
+<p style="text-indent:2em;">反对称实系数 FIR 的首尾系数满足 $h[0]=-h[N]$。由 $h[0]=1$ 得 $h[N]=-1$。
+若 $N=2$，则 $h[1]=-h[1]$ 要求 $h[1]=0$，与给定的 $-4$ 矛盾，故 $N\ge3$。
+取 $N=3$（最低阶），由反对称条件逐项定出</p>
+
+$$
+h[3]=-h[0]=-1,\qquad h[2]=-h[1]=4 .
+$$
+
+<p style="text-indent:2em;">另一方面 $8z^{-2}G(z)$ 只贡献 $n\ge2$ 的系数，因此 $h[2]=8g[0]$、$h[3]=8g[1]$，故
+$8G(z)=4-z^{-1}$，即</p>
+
+$$
+G(z)=\frac12-\frac18 z^{-1}=\frac18\bigl(4-z^{-1}\bigr),
+    \qquad\text{零点 } z=\frac14 .
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+H(z)=1-4z^{-1}+4z^{-2}-z^{-3},
+$$
+
+<p style="text-indent:2em;">验算：$H(1)=1-4+4-1=0$，符合 Type IV（$L=4$ 偶、反对称）在 $z=1$ 的强制零点；
+零点为 $z=1$ 与 $(3\pm\sqrt5)/2$，后者互为倒数，满足镜像对称。</p>
+
+<h3 style="text-indent:0;">作业二、三的思路</h3>
+
+<p style="text-indent:2em;">给定零极点图，按四条判据依次检查，顺序建议为：</p>
+
+<ol>
+<li><b>稳定性</b>：极点是否全在单位圆内；</li>
+<li><b>实系数</b>：零极点是否共轭成对；</li>
+<li><b>全通</b>：每个零点是否都有关于单位圆镜像的极点（$p=1/\zeta^*$）；</li>
+<li><b>线性相位</b>：零点是否镜像成对、极点是否只在原点；</li>
+<li><b>最小相位</b>：零点是否全在圆内。</li>
+</ol>
+
+<p style="text-indent:2em;">四条判据互相独立，一个系统可以同时是全通与最小相位（全通且零点在圆内
+意味着极点在圆外，与稳定矛盾，故<em>稳定全通不可能是最小相位</em>），
+这类"看起来矛盾"的组合正是判断题的考点。</p>
+
+<div style="margin:1.8em 0 0.8em;padding:6px 12px;border-left:4px solid var(--text-link);background:var(--bg-secondary);font-weight:bold;font-size:15px;color:var(--text-primary);border-radius:0 6px 6px 0;">本章小结</div>
+
+<ol>
+<li>相位延迟 $\tau_p=-\theta/\omega$ 管载波，群延迟 $\tau_g=-\mathrm{d}\theta/\mathrm{d}\omega$ 管包络；
+          相位失真来自 $\tau_p,\tau_g$ 随频率变化。</li>
+<li>零相位滤波器用 $F(z)=H(z)H(z^{-1})$ 构造，$|F|=|H|^2$，
+          必非因果，靠正反向两次滤波实现；设计时从镜像零极点对中各取一半。</li>
+<li>最小相位 = 零点全在圆内 = 群延迟最小 = 逆系统稳定 = 能量最靠前；
+          任意系统可分解为 $H=H_mA$，$A$ 全通。</li>
+<li>线性相位 FIR 的充要结构条件是 $h[n]=\pm h[L-1-n]$，
+          群延迟 $(L-1)/2$，零点成四元组镜像；四型各有端点零点约束，
+          决定它能不能做低通或高通。</li>
+<li>四种相位特性的零极点判据见表 3，
+          这是读零极点图做题的总纲。</li>
+</ol>
+
+</div>

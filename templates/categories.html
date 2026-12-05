@@ -25,7 +25,7 @@
   
   <style>.lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   
-  <script type="text/javascript" src="../js/comcode/com_artmenu.js"></script>
+  <script type="text/javascript" src="../js/comcode/com_artmenu.js"></script><script>var cate = parseInt(getParams("cate"), 10); if (isNaN(cate) || cate < 1) cate = 1; var _authorParam = getParams("author"); var author = _authorParam !== null ? parseInt(_authorParam, 10) : -1; if (isNaN(author)) author = -1;</script>
   <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
   <script>
     var mode = 1;
@@ -52,6 +52,7 @@
   </script>
 </head>
 <body>
+  
   <!-- 悬挂的喵 -->
   <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
   <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
@@ -124,13 +125,13 @@
         "Revitalisation",
         "Compte à rebours"
       ];
-      var xtype = Math.floor(Math.random()*(pics.length-1));
+      var xtype = Math.floor(Math.random() * pics.length);
       document.currentScript.insertAdjacentHTML('beforebegin', '<img style="width: 100%; height:auto" alt="" src="'+pics[xtype]+'">');
     </script>
   </div>
   <div class="headpic-cover">
     <div style="margin: 0 auto;top:210px;text-align: center;padding: 10px 10px 20px 20px;color: #ffffff;position: absolute;width: 100%;">
-      <h1 style="font-family: 'Kanji-kai-2', 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;margin: 0 auto;text-align: center;font-size: 70px;font-weight: 100;"><div style="color:red;display: inline;">分</div>类于"<script>document.write(translate[cate-1])</script>"的文章</h1>
+      <h1 style="font-family: 'Kanji-kai-2', 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;margin: 0 auto;text-align: center;font-size: 70px;font-weight: 100;"><div style="color:red;display: inline;">分</div>类于"<script>document.write((typeof translate !== "undefined" && translate[cate-1]) ? translate[cate-1] : "全部")</script>"的文章</h1>
       <h4 style="font-family: 'Kanji-kai-2', 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;margin: 0 auto;text-align: center;font-weight: 100;"><div style="color:red;display: inline;">A</div>rtikel-Kategorien</h4>
     </div>
     <div style="text-align: center;padding: 10px 10px 20px 20px;color: #ffffffb6;width: 500px;height:auto;background-color: #0000006c;border-radius: 15px;position:relative;margin: 0 auto;top: 430px;">
@@ -169,16 +170,15 @@
           <li class="column-title">
             <a class="c-666 fl" style="display: inline;font-size:xx-large;font-family: Kanji-kai-2, 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;text-decoration: underline;color:#9d9d9d" href="javascript:void(0)" onclick="{window.location.href='./category.html'}">全部</a>
             <div class="c-666 fl" style="display: inline;font-size:large;font-family: Kanji-kai-2, 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;color:#666"> / </div>
-            <div class="c-666 fl" style="display: inline;font-size:xx-large;font-family: Kanji-kai-2, 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;color:#9d9d9d"><script>if(author == -1){document.write(translate[cate-1])}else{document.write(translate[cate-1]+'/'+authorlist[cate-1][author])}</script></div>
+            <div class="c-666 fl" style="display: inline;font-size:xx-large;font-family: Kanji-kai-2, 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;color:#9d9d9d"><script>
+              var _catName = (typeof translate !== 'undefined' && translate[cate - 1]) ? translate[cate - 1] : '全部';
+              var _authName = (typeof authorlist !== 'undefined' && author !== -1 && authorlist[cate - 1] && authorlist[cate - 1][author]) ? (' / ' + authorlist[cate - 1][author]) : '';
+              document.write(_catName + _authName);
+            </script></div>
             <div class="c-666 fl" style="display: inline;font-size:x-large;font-family: Kanji-kai-2, 'Mulish', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;color:#666"> 分类</div>
           </li>
           <br><br>
-          <script src="../js/comcode/com_artmenu.js"></script>
           <script>
-            var cate = -1;
-            var author = -1;
-            if(getParams("cate") != null) cate = getParams("cate");
-            if(getParams("author") != null) author = getParams("author");
             print_category(cate, author);
           </script>
         </ul>
@@ -188,8 +188,11 @@
 </div>
 
 
-  <div id="theme-toggle" style="position: fixed; bottom: 40px; right: 17%; z-index: 1000; cursor: pointer; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--bg-card); box-shadow: var(--shadow-card);" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式">
-    <span id="theme-icon">☀️</span>
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
   </div>
   <script>
     (function(){
@@ -201,6 +204,22 @@
         orig(m);
         icon.textContent = (m === 2) ? '☀️' : '🌙';
       };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
     })();
   </script>
   <footer class="footer">
@@ -221,7 +240,9 @@
   <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
   <script>
     document.body.oncopy = function() {
-      layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
     };
     document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
   </script>

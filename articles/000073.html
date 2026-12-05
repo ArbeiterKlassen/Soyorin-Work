@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="LED数码管静态/动态扫描、矩阵键盘行列反转法、DAC0832数模转换与ADC0809逐次逼近接口">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="微处理器与系统设计学习笔记（九）：I/O 接口与数模/模数转换">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>微处理器与系统设计学习笔记（九）：I/O 接口与数模/模数转换</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/pace-theme-flash.css">
+  <link rel="stylesheet" href="../css/d-audio.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function pagereload(colormode) {
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', colormode === 2 ? 'dark' : 'light');
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  <div id="d-audio" class="d-audio" style="width: 150px; z-index: 99; position: fixed; bottom: 5px; left: 5px;"></div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（九）：I/O 接口与数模/模数转换</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第九章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解 I/O 接口的缓冲、转换、驱动和联络功能。</li>
+<li>区分数据信息、状态信息和控制信息。</li>
+<li>掌握无条件传送、查询、中断和 DMA 四种控制方式。</li>
+<li>掌握七段数码管的段码、位码、静态显示和动态显示。</li>
+<li>掌握独立式键盘和矩阵式键盘的接口与识别方法。</li>
+<li>了解 8279 键盘显示控制器的内部资源和端口结构。</li>
+<li>掌握 D/A 与 A/D 的主要性能指标及换算。</li>
+<li>掌握 DAC0832 与 ADC0809 和 51 单片机的接口方法。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">I/O 接口的基本概念</h2>
+
+<h3 style="text-indent:0;">为什么需要接口</h3>
+
+<p style="text-indent:2em;">单片机的并行口输出电平、驱动能力、数据格式和时序适合片内逻辑，不一定适合外部设备。</p>
+
+<p style="text-indent:2em;">外部设备与单片机交换信息时存在三类差异。</p>
+
+<ol>
+<li>工作速度不同。按键、继电器和机械执行器的响应远慢于 CPU。</li>
+<li>数据格式不同。设备可能提供并行、串行、模拟量或开关量。</li>
+<li>电气特性不同。负载可能需要更高电压、更大电流或隔离。</li>
+</ol>
+
+<p style="text-indent:2em;">接口位于 CPU 与外部设备之间，用来解决速度、格式和电气特性的不匹配。</p>
+
+<h3 style="text-indent:0;">接口的主要功能</h3>
+
+<p style="text-indent:2em;">一个完整接口通常具有以下功能。</p>
+
+<table>
+<thead>
+<tr><th><b>功能</b></th><th><b>作用</b></th></tr>
+</thead>
+<tbody>
+<tr><td>数据寄存与缓冲</td><td>暂存 CPU 输出数据或设备输入数据，解决速度差异</td></tr>
+<tr><td>信号转换</td><td>完成电平、串并行、模拟量与数字量之间的转换</td></tr>
+<tr><td>驱动与隔离</td><td>提高电流驱动能力，必要时使用光耦或继电器隔离</td></tr>
+<tr><td>寻址与片选</td><td>让 CPU 通过特定端口地址选择具体接口芯片</td></tr>
+<tr><td>状态与联络</td><td>提供忙、空、就绪、中断等握手信号</td></tr>
+<tr><td>控制与编程</td><td>通过控制字设置数据方向、工作方式和中断允许</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">三类接口信息</h3>
+
+<p style="text-indent:2em;">CPU 与外部设备之间传送三类信息。</p>
+
+<p style="text-indent:2em;"><b>数据信息</b>是真正的业务数据，例如测量值、显示内容、控制量。</p>
+
+<p style="text-indent:2em;"><b>状态信息</b>描述设备当前能否收发，例如忙、就绪、空、满、错误。</p>
+
+<p style="text-indent:2em;"><b>控制信息</b>由 CPU 发给设备，例如启动转换、允许发送、选择通道和清标志。</p>
+
+<p style="text-indent:2em;">状态信息通常通过只读端口输入，控制信息通常通过只写端口输出。数据端口可能双向，也可能只读或只写。</p>
+
+<h3 style="text-indent:0;">四种传递控制方式</h3>
+
+<table>
+<thead>
+<tr><th><b>方式</b></th><th><b>工作过程</b></th><th><b>优点</b></th><th><b>缺点</b></th></tr>
+</thead>
+<tbody>
+<tr><td>无条件传送</td><td>CPU 认为设备始终就绪，直接读写</td><td>程序简单，速度快</td><td>只适合稳定且随时就绪的设备</td></tr>
+<tr><td>查询传送</td><td>CPU 循环检查状态位，就绪后传送</td><td>硬件简单，流程可控</td><td>等待时占用 CPU</td></tr>
+<tr><td>中断传送</td><td>设备就绪时向 CPU 申请中断</td><td>CPU 不必轮询</td><td>需要中断控制和现场保护</td></tr>
+<tr><td>DMA 传送</td><td>DMA 控制器直接在内存与外设间搬运</td><td>吞吐量高，CPU 参与少</td><td>需要额外控制器和总线仲裁</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">显示器接口</h2>
+
+<h3 style="text-indent:0;">七段数码管的结构</h3>
+
+<p style="text-indent:2em;">七段数码管由 a、b、c、d、e、f、g 七段发光二极管组成。小数点 dp 另算一位。</p>
+
+<p style="text-indent:2em;">共阴极数码管把所有 LED 的阴极连在一起。段码位为 1 时对应段点亮。</p>
+
+<p style="text-indent:2em;">共阳极数码管把所有 LED 的阳极连在一起。段码位为 0 时对应段点亮。</p>
+
+<p style="text-indent:2em;">段码控制显示字形，公共端 COM 或位码控制哪一位数码管工作。</p>
+
+<h3 style="text-indent:0;">共阴极段码</h3>
+
+<p style="text-indent:2em;">按 dp、g、f、e、d、c、b、a 从高位到低位排列，共阴极数码管的常用段码见表 1。</p>
+
+<table>
+<caption>表 1：共阴极七段数码管常用段码</caption>
+<thead>
+<tr><th>数字</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+</thead>
+<tbody>
+<tr><td>十六进制</td><td>3FH</td><td>06H</td><td>5BH</td><td>4FH</td><td>66H</td><td>6DH</td><td>7DH</td><td>07H</td><td>7FH</td><td>6FH</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">共阳极段码是共阴极段码按位取反。以数字 0 为例，共阴极码为 3FH，共阳极码为 C0H。</p>
+
+<p style="text-indent:2em;">实际段码还取决于 a 到 dp 与数据口的连接顺序。接线顺序改变时，段码也要重新排列。</p>
+
+<h3 style="text-indent:0;">静态显示</h3>
+
+<p style="text-indent:2em;">静态显示让每一位数码管拥有独立锁存器。CPU 写一次后，锁存器持续输出段码，数码管亮度稳定。</p>
+
+<p style="text-indent:2em;">静态显示的优点是软件简单、无闪烁。缺点是用线多、锁存器多、功耗和设备成本较高。</p>
+
+<p style="text-indent:2em;">并行静态显示可使用 74LS273 一类输出锁存器。串行静态显示可使用 74LS164 或专用显示驱动芯片。</p>
+
+<h3 style="text-indent:0;">动态显示</h3>
+
+<p style="text-indent:2em;">动态显示把所有数码管的同名段并接在同一组段码线上，用位码轮流接通各数码管的公共端。</p>
+
+<p style="text-indent:2em;">任意时刻只有一位导通。CPU 逐位送出段码并选通对应位，依靠人眼视觉暂留形成多位同时显示的效果。</p>
+
+<p style="text-indent:2em;">动态扫描需要注意三个问题。</p>
+
+<ol>
+<li>刷新频率要足够高。每位数码管每秒至少刷新 50 次以上时，肉眼通常不明显感到闪烁。</li>
+<li>平均电流由峰值电流和占空比决定。位数越多，单次导通电流需要相应提高。</li>
+<li>切换位码时要先消隐，避免上一位段码出现在下一位上，形成重影。</li>
+</ol>
+
+<p style="text-indent:2em;">动态显示的基本流程为</p>
+
+<div class="code-holder"><code><span class="code-line">for (i = 0; i &lt; DIGIT_NUM; i++) {</span>
+<span class="code-line">    PORT_SEG = 0x00;          /* blank, common cathode */</span>
+<span class="code-line">    PORT_DIG = digit_mask[i];</span>
+<span class="code-line">    PORT_SEG = seg_code[value[i]];</span>
+<span class="code-line">    delay_1ms();</span>
+<span class="code-line">}</span></code></div>
+
+<h2 style="text-indent:0;">键盘接口</h2>
+
+<h3 style="text-indent:0;">独立式键盘</h3>
+
+<p style="text-indent:2em;">独立式键盘的每个按键占用一根输入线。按键按下时把输入拉低或拉高，CPU 逐位读取即可判断状态。</p>
+
+<p style="text-indent:2em;">独立式键盘程序简单，适合按键较少的场合。按键数量增加时，输入线数量线性增加。</p>
+
+<p style="text-indent:2em;">按键是机械触点，闭合和断开时会产生数毫秒抖动。软件通常在首次检测到闭合后延时 5 ms 到 20 ms，再次确认仍闭合，才认为按键有效。按键释放时也可以再次消抖。</p>
+
+<h3 style="text-indent:0;">矩阵式键盘</h3>
+
+<p style="text-indent:2em;">矩阵键盘把按键放在 $n$ 行、$m$ 列的交点上。$n\times m$ 个按键只需要 $n+m$ 根连线。</p>
+
+<p style="text-indent:2em;">逐行扫描法的过程如下。</p>
+
+<ol>
+<li>所有行线输出无效电平。</li>
+<li>依次让一行输出有效电平，其余行保持无效。</li>
+<li>读取各列线。</li>
+<li>若某一列为有效电平，则按键位于当前行与该列交点。</li>
+<li>记录行号、列号，并计算键号。</li>
+</ol>
+
+<p style="text-indent:2em;">键号可以按</p>
+
+$$
+K=n_r m+n_c
+$$
+
+<p style="text-indent:2em;">计算。$n_r$ 是行号，$n_c$ 是列号，二者都从 0 开始。</p>
+
+<p style="text-indent:2em;">反转法使用两步读取。</p>
+
+<ol>
+<li>向列线输出全 0，读入行线。值为 0 的行对应按键所在行。</li>
+<li>把读到的行值输出到行线，再从列线读回。值为 0 的列对应按键所在列。</li>
+</ol>
+
+<p style="text-indent:2em;">反转法速度快，不需要逐行循环。</p>
+
+<h3 style="text-indent:0;">键盘处理流程</h3>
+
+<p style="text-indent:2em;">完整的按键处理包括</p>
+
+<ol>
+<li>判断是否有键闭合。</li>
+<li>延时消抖并再次确认。</li>
+<li>求闭合键的行号、列号和键值。</li>
+<li>等待按键释放。</li>
+<li>执行按键功能，处理结束后返回扫描。</li>
+</ol>
+
+<p style="text-indent:2em;">只判断按下而不判断释放，会让一次长按被反复执行。需要连续调节的按键可以另行实现重复触发。</p>
+
+<h2 style="text-indent:0;">8279 键盘显示控制器</h2>
+
+<h3 style="text-indent:0;">内部资源</h3>
+
+<p style="text-indent:2em;">8279 是可编程键盘与显示接口芯片。它能自动扫描键盘阵列、消除抖动并记录按键编码。</p>
+
+<p style="text-indent:2em;">8279 的主要资源包括</p>
+
+<ul>
+<li>最多扫描 64 个按键。</li>
+<li>8 乘 8 位 FIFO，用于保存按键编码。</li>
+<li>16 字节显示 RAM。</li>
+<li>键盘扫描与显示扫描两套时序。</li>
+<li>中断请求输出 IRQ。</li>
+</ul>
+
+<p style="text-indent:2em;">使用 8279 后，CPU 不必持续扫描键盘和维护动态显示。主程序只在有按键时读取 FIFO，在显示内容变化时更新显示 RAM。</p>
+
+<h3 style="text-indent:0;">端口与控制字</h3>
+
+<p style="text-indent:2em;">8279 有控制端口和数据端口，由片选与 A0 选择。</p>
+
+<p style="text-indent:2em;">写控制端口时写入命令字。命令字有 8 类，高 3 位是命令特征位，用来区分键盘显示方式、时钟分频、读写显示 RAM、清 RAM 和结束中断等操作。</p>
+
+<p style="text-indent:2em;">读控制端口时读取状态字。状态字主要用于键盘工作，指示 FIFO 中的字符数和是否发生错误。</p>
+
+<p style="text-indent:2em;">写数据端口时写入显示 RAM 的字形码。读数据端口时读取 FIFO 中的按键编码。</p>
+
+<p style="text-indent:2em;">课件给出的片选映射为</p>
+
+$$
+\text{控制口地址}=7\mathrm{FFFH},\qquad
+    \text{数据口地址}=7\mathrm{FFEH}.
+$$
+
+<p style="text-indent:2em;">具体地址随片选接线改变。</p>
+
+<h3 style="text-indent:0;">8279 与直接扫描的比较</h3>
+
+<p style="text-indent:2em;">直接扫描需要 CPU 定时刷新数码管，并在主循环中不断检查键盘。8279 把这两个周期性任务交给专用硬件。</p>
+
+<p style="text-indent:2em;">8279 适合按键和显示位数较多的系统。若系统只有两三个按键或四位显示，直接用 51 的并行口扫描通常更简单。</p>
+
+<h2 style="text-indent:0;">D/A 转换器接口</h2>
+
+<h3 style="text-indent:0;">D/A 转换的作用</h3>
+
+<p style="text-indent:2em;">D/A 转换器把数字量转换为电压或电流。单片机通过 D/A 输出模拟控制量，例如电机转速、音频波形、可编程电源设定值。</p>
+
+<p style="text-indent:2em;">理想 n 位 D/A 转换器的输入数字量与输出模拟量近似成线性关系。</p>
+
+<p style="text-indent:2em;">若满量程输出已经按最大输入码校准为 $V_{\mathrm{FS}}$，则相邻码之间的一级输出为</p>
+
+$$
+\Delta V=\frac{V_{\mathrm{FS}}}{2^n-1}.
+$$
+
+<p style="text-indent:2em;">若芯片按参考电压的二进制分数加权，则常用</p>
+
+$$
+\Delta V=\frac{V_{\mathrm{REF}}}{2^n}.
+$$
+
+<p style="text-indent:2em;">计算时必须先确认手册对满量程和输出范围的定义。</p>
+
+<h3 style="text-indent:0;">D/A 的主要指标</h3>
+
+<p style="text-indent:2em;"><b>分辨率</b>是最低有效位变化所对应的模拟量变化。位数越多，输出级差越小。</p>
+
+<p style="text-indent:2em;"><b>线性度</b>是实际转换曲线与理想直线之间的最大偏差，常以满量程百分数表示。</p>
+
+<p style="text-indent:2em;"><b>精度</b>是实际输出与理论输出之差，常用 LSB 表示。</p>
+
+<p style="text-indent:2em;"><b>建立时间</b>是输入数字量改变后，输出进入规定误差带所需的时间。</p>
+
+<p style="text-indent:2em;"><b>输入缓冲能力</b>表示芯片是否带输入锁存器。无缓冲的 DAC 不能直接稳定保持总线数据。</p>
+
+<p style="text-indent:2em;"><b>输出类型</b>分为电流型和电压型。电流型速度快，通常需要外接运算放大器转换为电压。</p>
+
+<h3 style="text-indent:0;">DAC0832 的结构</h3>
+
+<p style="text-indent:2em;">DAC0832 是 8 位电流型 D/A 转换器。主要特点为</p>
+
+<ul>
+<li>8 位分辨率。</li>
+<li>约 1 微秒电流建立时间。</li>
+<li>TTL 电平兼容。</li>
+<li>单电源工作。</li>
+<li>支持直通、单缓冲和双缓冲三种连接方式。</li>
+</ul>
+
+<p style="text-indent:2em;">片内有输入寄存器和 DAC 寄存器。两级寄存器允许 CPU 先写入多个 DAC，再在同一时刻更新输出。</p>
+
+<p style="text-indent:2em;">电流输出经过运算放大器后可得到电压。忽略符号和偏置，典型关系可写成</p>
+
+$$
+V_{\mathrm{OUT}}
+    \approx-\frac{D}{256}V_{\mathrm{REF}},
+    \qquad 0\le D\le255.
+$$
+
+<p style="text-indent:2em;">实际符号和增益由 IOUT1、IOUT2、Rfb 与外部运放接法决定。</p>
+
+<h3 style="text-indent:0;">单缓冲与双缓冲</h3>
+
+<p style="text-indent:2em;"><b>直通方式</b>让输入数据直接进入 DAC 寄存器，适合连续波形输出，控制简单。</p>
+
+<p style="text-indent:2em;"><b>单缓冲方式</b>使用一级锁存。51 写端口时，数据先锁存再送入 DAC。适用于单个 DAC 的输出控制。</p>
+
+<p style="text-indent:2em;"><b>双缓冲方式</b>使用输入寄存器和 DAC 寄存器两级锁存。CPU 可以依次写多个通道，随后用统一 XFER 信号同时更新所有通道输出。</p>
+
+<p style="text-indent:2em;">多路模拟量必须同步变化时，应使用双缓冲。音频、波形合成和多轴控制都关心通道之间的更新时间差。</p>
+
+<h2 style="text-indent:0;">A/D 转换器接口</h2>
+
+<h3 style="text-indent:0;">A/D 转换的基本过程</h3>
+
+<p style="text-indent:2em;">A/D 转换器把模拟输入电压转换为数字码。</p>
+
+<p style="text-indent:2em;">CPU 控制一次转换通常分为三步。</p>
+
+<ol>
+<li>选择输入通道并发出启动转换信号。</li>
+<li>等待转换结束。可以查询 EOC，也可以让 EOC 触发中断。</li>
+<li>发出输出允许信号，读取转换结果。</li>
+</ol>
+
+<h3 style="text-indent:0;">A/D 的主要指标</h3>
+
+<p style="text-indent:2em;"><b>分辨率</b>是输出数字码变化一位所对应的输入模拟量变化。n 位 ADC 在输入范围 $V_{\mathrm{FS}}$ 上的一级为</p>
+
+$$
+V_{\mathrm{LSB}}=\frac{V_{\mathrm{FS}}}{2^n}.
+$$
+
+<p style="text-indent:2em;"><b>量化误差</b>是有限位数量化造成的误差。理想舍入量化时，最大误差约为</p>
+
+$$
+e_{\max}=\pm\frac{1}{2}V_{\mathrm{LSB}}.
+$$
+
+<p style="text-indent:2em;">实际芯片还把零点误差、增益误差和非线性计入总误差。</p>
+
+<p style="text-indent:2em;"><b>线性度</b>是实际转换特性与理想直线的最大偏差。</p>
+
+<p style="text-indent:2em;"><b>绝对精度</b>是任意数字码对应的实际输入与理论输入之差的最大值。</p>
+
+<p style="text-indent:2em;"><b>转换时间</b>是从启动到输出稳定所需的时间。转换速率是能够重复完成转换的次数，通常为总转换时间的倒数。</p>
+
+<h3 style="text-indent:0;">ADC0809 的特点</h3>
+
+<p style="text-indent:2em;">ADC0809 是 8 位逐次逼近型 A/D 转换器。主要特点为</p>
+
+<ul>
+<li>8 路模拟输入，IN0 到 IN7。</li>
+<li>8 位三态数字输出，直接接数据总线。</li>
+<li>单 +5 V 供电，模拟输入范围 0 到 +5 V。</li>
+<li>时钟频率范围 10 kHz 到 1280 kHz。</li>
+<li>典型时钟 640 kHz，转换时间约 100 微秒。</li>
+<li>精度约小于正负 1 LSB。</li>
+</ul>
+
+<p style="text-indent:2em;">当参考电压正端接 +5 V、负端接地时，一级输入变化为</p>
+
+$$
+V_{\mathrm{LSB}}
+    =\frac{5\ \mathrm{V}}{256}
+    \approx19.53\ \mathrm{mV}.
+$$
+
+<h3 style="text-indent:0;">ADC0809 的引脚</h3>
+
+<table>
+<thead>
+<tr><th><b>引脚</b></th><th><b>方向</b></th><th><b>功能</b></th></tr>
+</thead>
+<tbody>
+<tr><td>IN0–IN7</td><td>输入</td><td>8 路模拟输入</td></tr>
+<tr><td>D0–D7</td><td>输出</td><td>8 位转换结果，三态输出</td></tr>
+<tr><td>A、B、C</td><td>输入</td><td>8 路模拟开关的通道选择，000 到 111 对应 IN0 到 IN7</td></tr>
+<tr><td>ALE</td><td>输入</td><td>地址锁存允许。正脉冲把 A、B、C 锁存并译码</td></tr>
+<tr><td>START</td><td>输入</td><td>启动转换。上升沿复位逐次逼近寄存器，下降沿开始转换</td></tr>
+<tr><td>EOC</td><td>输出</td><td>转换结束标志。转换期间为低，结束后为高</td></tr>
+<tr><td>OE</td><td>输入</td><td>输出允许。有效时 D0 到 D7 驱动数据总线</td></tr>
+<tr><td>CLK</td><td>输入</td><td>转换时钟</td></tr>
+<tr><td>VR+、VR-</td><td>输入</td><td>参考电压正端和负端</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">ADC0809 与 51 的接口</h3>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/mp_ch09_fig1.svg" alt="ADC0809 与 51 单片机的地址、数据和控制接口" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：ADC0809 与 51 单片机的地址、数据和控制接口</figcaption></figure>
+
+<p style="text-indent:2em;">图 1 给出典型接口。P0 既传低位地址又传数据。D0 到 D7 接 P0。片选译码与 WR 组合产生 ALE 和 START，RD 产生 OE。EOC 接一个中断引脚，也可以由普通输入口查询。</p>
+
+<p style="text-indent:2em;">课件的地址为 7FF8H 到 7FFFH。低 3 位变化对应 IN0 到 IN7。</p>
+
+<h3 style="text-indent:0;">查询方式轮流采样八路</h3>
+
+<p style="text-indent:2em;">课件程序如下。</p>
+
+<div class="code-holder"><code><span class="code-line">Assembler}]</span>
+<span class="code-line">MAIN:</span>
+<span class="code-line">    MOV  R1, #DATA</span>
+<span class="code-line">    MOV  DPTR, #7FF8H     ; point to channel 0</span>
+<span class="code-line">    MOV  R7, #08H         ; eight channels</span>
+<span class="code-line">LOOP:</span>
+<span class="code-line">    MOVX @DPTR, A         ; start conversion</span>
+<span class="code-line">WAIT:</span>
+<span class="code-line">    JB   P3.3, WAIT       ; wait until EOC becomes high</span>
+<span class="code-line">    MOVX A, @DPTR         ; read result</span>
+<span class="code-line">    MOV  @R1, A</span>
+<span class="code-line">    INC  DPTR             ; next channel</span>
+<span class="code-line">    INC  R1</span>
+<span class="code-line">    DJNZ R7, LOOP</span></code></div>
+
+<p style="text-indent:2em;"><code>MOVX @DPTR,A</code> 的数据 A 是什么并不影响通道选择。片选与 WR 产生启动脉冲，DPTR 的低 3 位选择 IN0 到 IN7。</p>
+
+<p style="text-indent:2em;"><code>JB P3.3,WAIT</code> 在 EOC 为高时循环，适合课件给出的 EOC 脉冲极性。实际电路若增加了反相器，查询条件也要随之改变。</p>
+
+<h3 style="text-indent:0;">中断方式</h3>
+
+<p style="text-indent:2em;">把 EOC 接到 INT1，并设置</p>
+
+<div class="code-holder"><code><span class="code-line">IT1 = 1;</span>
+<span class="code-line">EX1 = 1;</span>
+<span class="code-line">EA  = 1;</span></code></div>
+
+<p style="text-indent:2em;">转换结束后，EOC 的跳变触发外部中断 1，矢量地址为 0013H。</p>
+
+<p style="text-indent:2em;">中断服务程序完成三件事。</p>
+
+<ol>
+<li>读取当前通道的转换结果并保存。</li>
+<li>修改数据指针。若还有通道，启动下一次转换。</li>
+<li>恢复现场并执行 RETI。</li>
+</ol>
+
+<p style="text-indent:2em;">应先保存数据，再改变 DPTR 并启动下一次转换。若先启动下一通道，再读旧结果，部分接口可能读错通道。</p>
+
+<h3 style="text-indent:0;">查询方式与中断方式的选择</h3>
+
+<p style="text-indent:2em;">查询方式程序简单，CPU 在等待转换时不能处理其他任务。转换时间约 100 微秒，短时间等待可以接受。</p>
+
+<p style="text-indent:2em;">中断方式在转换期间释放 CPU，适合同时处理显示、键盘和通信的系统。中断频率高时需要控制中断服务程序长度，避免占用过多 CPU 时间。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>I/O 接口解决速度、格式、电气特性和地址选择问题。它通常包含缓冲、转换、驱动和联络功能。</li>
+<li>CPU 与设备之间传送数据、状态和控制信息。传递方式包括无条件、查询、中断和 DMA。</li>
+<li>七段数码管用段码控制字形，用位码选择数码管。静态显示稳定但线多，动态显示线少但需要扫描和消隐。</li>
+<li>独立式键盘适合少量按键。矩阵键盘用扫描法或反转法求行列号，并需要消抖和释放判断。</li>
+<li>8279 自动完成键盘扫描、消抖、FIFO 保存和显示扫描，适合按键与显示较多的系统。</li>
+<li>D/A 将数字码转换为模拟量。分辨率、线性度、精度和建立时间是主要指标。DAC0832 可直通、单缓冲或双缓冲工作。</li>
+<li>A/D 将模拟量转换为数字码。ADC0809 有 8 路输入、8 位输出和 EOC 结束标志。</li>
+<li>ADC0809 的典型控制顺序是选择通道、启动、等待 EOC、允许输出和读取数据。</li>
+</ol>
+
+<h2 style="text-indent:0;">复习检查</h2>
+
+<p style="text-indent:2em;"><b>1. 为什么动态显示要消隐。</b></p>
+
+<p style="text-indent:2em;">段码线为多位共用。切换位码的瞬间若旧段码仍在总线上，新选通的数码管会短暂显示旧字形。先把段码清零，再切换位码，可以避免重影。</p>
+
+<p style="text-indent:2em;"><b>2. 矩阵键盘为什么需要消抖。</b></p>
+
+<p style="text-indent:2em;">机械触点在闭合和断开时会产生多次电平跳变。直接读取会把一次按键识别成多次。延时后重新读取可以排除短时抖动。</p>
+
+<p style="text-indent:2em;"><b>3. DAC0832 双缓冲方式解决什么问题。</b></p>
+
+<p style="text-indent:2em;">它让 CPU 有足够时间把多个通道的数据写入输入寄存器。随后统一更新 DAC 寄存器，各通道同时改变输出。</p>
+
+<p style="text-indent:2em;"><b>4. ADC0809 查询程序为什么等待 EOC 变高。</b></p>
+
+<p style="text-indent:2em;">EOC 在转换期间为低，转换结束后变高。检测到高电平说明转换结果已经稳定，可以读取。</p>
+
+<p style="text-indent:2em;"><b>5. 为什么 ADC0809 的 P0 既接地址又接数据。</b></p>
+
+<p style="text-indent:2em;">51 的外部总线采用复用结构。写操作时 P0 提供通道地址并启动转换，读操作时 P0 接收转换结果。ALE 和片选时序保证二者不混淆。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-sans);">
+      <div><a href="../articles/000072.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 微处理器与系统设计学习笔记（八）：单片机系统扩展</a></div>
+      <div><a href="../articles/000074.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">通信原理学习笔记（一）：绪论 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="lv-container" data-id="city" data-uid="MTAyMC81NzY3Ny8zNDE0MA==">
+          <script type="text/javascript">
+            (function(d, s) {
+              var j, e = d.getElementsByTagName(s)[0];
+              if (typeof LivereTower === 'function') { return; }
+              j = d.createElement(s);
+              j.src = 'https://cdn-city.livere.com/js/embed.dist.js';
+              j.async = true;
+              e.parentNode.insertBefore(j, e);
+            })(document, 'script');
+          </script>
+          <noscript>为正常使用来必力评论功能请激活JavaScript</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js"></script>
+  <script src="../js/sweetalert.min.js"></script>
+  <script src="../js/pace.min.js"></script>
+  <script src="../js/base.js"></script>
+  <script src="../js/d-audio.js"></script>
+  <script src="../js/myPagination.js"></script>
+  
+  <script src="../js/article-detail.js"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+  
+  <script src="https://cdn.staticfile.org/layer/3.1.1/layer.js"></script>
+  <script>
+    document.body.oncopy = function() {
+      if (typeof layer !== 'undefined' && layer.msg) {
+        layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+      }
+    };
+    document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+  <script>
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+  </script>
+
+</body>
+</html>

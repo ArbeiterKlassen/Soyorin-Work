@@ -1,0 +1,368 @@
+<div style="font-family:Times New Roman,Times,serif;">
+
+<h1 style="text-indent:0;">微处理器与系统设计学习笔记（八）：单片机系统扩展</h1>
+
+<p style="text-align:center;font-size:16px;color:var(--text-muted);">微处理器与系统设计 · 第八章</p>
+
+<blockquote style="border-left:4px solid var(--text-link);padding:10px 14px;background:var(--bg-secondary);border-radius:0 8px 8px 0;margin:1em 0;">
+<p style="text-indent:0;margin:0 0 6px 0;"><b>本章要点</b></p>
+<ul>
+<li>理解片外程序存储器、数据存储器和 I/O 接口为什么要扩展。</li>
+<li>掌握 51 单片机三总线扩展结构，以及 P0 分时复用的地址和数据总线。</li>
+<li>掌握 ALE 与地址锁存器、PSEN、RD、WR 和 EA 的作用。</li>
+<li>会比较线选法和译码法，能看懂 74LS138 的片选逻辑。</li>
+<li>能分析 8 KB 程序存储器与数据存储器的地址范围。</li>
+<li>掌握用 74LS273、74LS244 扩展简单输出口和输入口的方法。</li>
+<li>了解 8155 的 RAM、I/O 端口、定时器和地址分配。</li>
+<li>了解 SPI 与 I2C 两类串行扩展方式。</li>
+</ul>
+</blockquote>
+
+<h2 style="text-indent:0;">系统扩展的基本原理</h2>
+
+<h3 style="text-indent:0;">为什么要扩展</h3>
+
+<p style="text-indent:2em;">单片机片内已经集成 CPU、RAM、ROM、定时器、中断系统和并行 I/O。基本教学系统可以只依靠片内资源工作。</p>
+
+<p style="text-indent:2em;">实际应用常需要更大的程序空间、更大的数据缓冲区、更多 I/O 引脚和专用接口。片内资源不足时，就需要通过外部总线连接存储器、输入输出芯片、转换器和通信器件。</p>
+
+<p style="text-indent:2em;">常见的扩展部件包括</p>
+
+<ul>
+<li>程序存储器 ROM 或 Flash。</li>
+<li>数据存储器 SRAM。</li>
+<li>并行 I/O 接口。</li>
+<li>中断源扩展。</li>
+<li>A/D、D/A、键盘显示和通信接口。</li>
+</ul>
+
+<h3 style="text-indent:0;">并行扩展与串行扩展</h3>
+
+<p style="text-indent:2em;">并行扩展使用地址总线、数据总线和控制总线。器件之间可以高速传送整字节数据，但占用引脚多，连线复杂。</p>
+
+<p style="text-indent:2em;">串行扩展通过 SPI、I2C、RS-232 或 USB 等接口连接器件。线数少，布线简单，适合距离稍远或器件较多的系统。速度与并行总线相比可能较低，并且需要协议控制。</p>
+
+<p style="text-indent:2em;">一个实际系统可以同时使用两类扩展。高速大容量存储器使用并行总线，温度传感器和 EEPROM 使用 I2C，显示器驱动和 ADC 使用 SPI。</p>
+
+<h2 style="text-indent:0;">51 的外部三总线</h2>
+
+<h3 style="text-indent:0;">三总线的组成</h3>
+
+<p style="text-indent:2em;">51 单片机通过 P0、P2 和若干控制引脚构成外部三总线。</p>
+
+<table>
+<thead>
+<tr><th><b>总线</b></th><th><b>51 引脚</b></th><th><b>作用</b></th></tr>
+</thead>
+<tbody>
+<tr><td>地址总线</td><td>P0 与 P2</td><td>P2 输出高 8 位地址 A15 到 A8。P0 先输出低 8 位地址，再由锁存器保存</td></tr>
+<tr><td>数据总线</td><td>P0</td><td>传送 8 位数据 D7 到 D0，采用分时复用</td></tr>
+<tr><td>控制总线</td><td>ALE、PSEN、RD、WR、EA</td><td>控制地址锁存、程序读、数据读、数据写和片内片外选择</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">P0 同时承担低 8 位地址和 8 位数据。CPU 先让 P0 输出 A7 到 A0，并用 ALE 的下降沿把地址锁存到外部 74LS373 或 74LS573。随后 P0 释放地址总线，改为传送指令字节或数据。</p>
+
+<p style="text-indent:2em;">如果不用锁存器，P0 上的地址会很快被数据覆盖，外部存储器无法稳定取得完整地址。</p>
+
+<h3 style="text-indent:0;">程序读与数据读写控制</h3>
+
+<p style="text-indent:2em;">读取外部程序存储器时，PSEN 有效。CPU 取指期间，程序存储器的 OE 由 PSEN 控制。</p>
+
+<p style="text-indent:2em;">访问外部数据存储器或 I/O 时，RD 与 WR 有效。执行</p>
+
+<div class="code-holder"><code><span class="code-line">Assembler}]</span>
+<span class="code-line">MOVX A, @DPTR</span>
+<span class="code-line">MOVX @DPTR, A</span></code></div>
+
+<p style="text-indent:2em;">时，P2 输出 DPTR 高 8 位，P0 输出低 8 位地址并锁存，随后 RD 或 WR 产生读或写脉冲。</p>
+
+<p style="text-indent:2em;">程序存储器与数据存储器使用不同的控制信号，所以两个地址空间可以重叠。例如程序存储器地址 0000H 与数据存储器地址 0000H 指向不同物理单元。</p>
+
+<h3 style="text-indent:0;">EA 引脚</h3>
+
+<p style="text-indent:2em;">EA 控制片内程序存储器是否参与取指。</p>
+
+<table>
+<caption>表 1：EA 引脚与程序存储器选择</caption>
+<thead>
+<tr><th><b>EA</b></th><th><b>取指范围</b></th></tr>
+</thead>
+<tbody>
+<tr><td>EA=1</td><td>先访问片内程序存储器，超出片内容量后访问片外程序存储器</td></tr>
+<tr><td>EA=0</td><td>全部从片外程序存储器取指</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">扩展外部程序存储器时，通常把 EA 接低电平。若使用片内程序区，EA 应接高电平，并按照具体芯片的片内容量分配地址。
+EA 的选择规则见表 1。</p>
+
+<figure style="text-align:center;margin:1.2em auto;"><img src="../img/notes/mp_ch08_fig1.svg" alt="51 单片机并行扩展的地址、数据与控制通路" style="max-width:100%;height:auto;background:#ffffff;padding:12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.08);"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图 1：51 单片机并行扩展的地址、数据与控制通路</figcaption></figure>
+
+<p style="text-indent:2em;">图 1 给出扩展总线的核心关系。P0 必须经锁存器分离地址和数据。P2 提供高 8 位地址。片选逻辑根据未使用的地址位产生 CE。</p>
+
+<h2 style="text-indent:0;">地址译码</h2>
+
+<h3 style="text-indent:0;">线选法</h3>
+
+<p style="text-indent:2em;">线选法直接用高位地址线控制各芯片的片选端。例如用 P2.7 选择一片 ROM，用 P2.6 选择一片 RAM。</p>
+
+<p style="text-indent:2em;">线选法连线简单，不需要译码器。缺点是同一时刻只能选中一个器件，可用地址空间不连续，并且每增加一个器件就多占用一根高位地址线。</p>
+
+<p style="text-indent:2em;">线选法常因未参与片选的高位地址随意变化而产生地址别名。一个物理单元会对应多个逻辑地址。软件必须避开这些重叠范围。</p>
+
+<h3 style="text-indent:0;">译码法</h3>
+
+<p style="text-indent:2em;">译码法把若干高位地址线送入译码器，由译码器的不同输出产生各个片选信号。</p>
+
+<p style="text-indent:2em;">译码法能产生连续、互不重叠的地址空间，适合多片存储器和接口芯片。代价是增加译码器，片选逻辑稍复杂。</p>
+
+<h3 style="text-indent:0;">74LS138 三线到八线译码器</h3>
+
+<p style="text-indent:2em;">74LS138 有 3 个选择输入 A、B、C，8 个低有效输出 Y0 到 Y7。输出为低电平时表示选中。</p>
+
+<table>
+<thead>
+<tr><th><b>输入 CBA</b></th><th><b>有效输出</b></th><th><b>片选电平</b></th><th><b>典型地址块</b></th></tr>
+</thead>
+<tbody>
+<tr><td>000</td><td>Y0</td><td>低有效</td><td>0000H–1FFFH</td></tr>
+<tr><td>001</td><td>Y1</td><td>低有效</td><td>2000H–3FFFH</td></tr>
+<tr><td>010</td><td>Y2</td><td>低有效</td><td>4000H–5FFFH</td></tr>
+<tr><td>011</td><td>Y3</td><td>低有效</td><td>6000H–7FFFH</td></tr>
+<tr><td>100</td><td>Y4</td><td>低有效</td><td>8000H–9FFFH</td></tr>
+<tr><td>101</td><td>Y5</td><td>低有效</td><td>A000H–BFFFH</td></tr>
+<tr><td>110</td><td>Y6</td><td>低有效</td><td>C000H–DFFFH</td></tr>
+<tr><td>111</td><td>Y7</td><td>低有效</td><td>E000H–FFFFH</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">上表的地址块按每片 8 KB 计算。芯片占用 A0 到 A12，译码器输入取 A15、A14、A13。地址低 13 位在 0000H 到 1FFFH 内变化。</p>
+
+<p style="text-indent:2em;">例如 Y4 有效时，A15A14A13=100，地址范围为</p>
+
+$$
+1000\ 0000\ 0000\ 0000_2
+    \quad\text{到}\quad
+    1001\ 1111\ 1111\ 1111_2,
+$$
+
+<p style="text-indent:2em;">即 8000H 到 9FFFH。</p>
+
+<p style="text-indent:2em;">74LS138 还有三个使能端。G1 高有效，G2A 与 G2B 低有效。三个使能条件同时满足时，器件才译码。可用其中一个使能端接入地址线，扩展更大的地址空间。</p>
+
+<h2 style="text-indent:0;">程序存储器扩展</h2>
+
+<h3 style="text-indent:0;">2764 与 51 的连接</h3>
+
+<p style="text-indent:2em;">以 2764 为例，它是 8K 乘 8 位 EPROM。主要引脚包括</p>
+
+<ul>
+<li>A0 到 A12，共 13 根地址线。</li>
+<li>D0 到 D7，共 8 根数据线。</li>
+<li>CE 片选，低有效。</li>
+<li>OE 输出允许，低有效。</li>
+<li>VPP 编程电源。</li>
+<li>PGM 编程脉冲。</li>
+</ul>
+
+<p style="text-indent:2em;">扩展时，P0 经 74LS373 得到 A0 到 A7，P2 提供 A8 到 A15 中实际需要的位。2764 的 D0 到 D7 接回 P0。CE 由片选逻辑产生，OE 接 PSEN，EA 接低电平。</p>
+
+<h3 style="text-indent:0;">取指时序</h3>
+
+<p style="text-indent:2em;">一次外部程序取指可以概括为以下过程。</p>
+
+<ol>
+<li>P2 输出当前地址的高 8 位。</li>
+<li>P0 输出当前地址的低 8 位。</li>
+<li>ALE 产生锁存脉冲，74LS373 保存 A7 到 A0。</li>
+<li>PSEN 变低，外部 ROM 把选中单元的内容送到 P0。</li>
+<li>CPU 在 PSEN 上升沿附近读入指令字节。</li>
+<li>P0 转入下一阶段的地址或数据处理。</li>
+</ol>
+
+<p style="text-indent:2em;">外部程序存储器读取只使用 PSEN，不使用数据存储器的 RD。这样程序空间与数据空间保持独立。</p>
+
+<h2 style="text-indent:0;">数据存储器扩展</h2>
+
+<h3 style="text-indent:0;">6264 与 51 的连接</h3>
+
+<p style="text-indent:2em;">6264 是 8K 乘 8 位静态 RAM。它与 2764 的地址线和数据线数目相同，控制线不同。</p>
+
+<table>
+<thead>
+<tr><th><b>引脚</b></th><th><b>名称</b></th><th><b>连接</b></th></tr>
+</thead>
+<tbody>
+<tr><td>A0–A12</td><td>地址线</td><td>P0 经锁存器提供 A0–A7，P2 提供 A8–A12</td></tr>
+<tr><td>D0–D7</td><td>数据线</td><td>接 P0</td></tr>
+<tr><td>CE1、CE2</td><td>片选</td><td>CE1 低有效，CE2 高有效，由译码器产生</td></tr>
+<tr><td>OE</td><td>输出允许</td><td>接 RD，读数据时有效</td></tr>
+<tr><td>WE</td><td>写允许</td><td>接 WR，写数据时有效</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">6264 使用 RD 与 WR，不使用 PSEN。执行 MOVX 指令时，地址锁存过程与程序取指相似，读写方向由 RD 或 WR 决定。</p>
+
+<h3 style="text-indent:0;">8 KB 地址范围</h3>
+
+<p style="text-indent:2em;">一片 6264 占 13 根地址线，可在 64 KB 外部数据空间中占 8 个 8 KB 地址块之一。</p>
+
+<p style="text-indent:2em;">若片选接 74LS138 的 Y0，则地址范围为 0000H 到 1FFFH。若接 Y1，则为 2000H 到 3FFFH。未使用的地址位必须由译码器固定，否则会出现地址别名。</p>
+
+<p style="text-indent:2em;">读取与写入的汇编形式为</p>
+
+<div class="code-holder"><code><span class="code-line">Assembler}]</span>
+<span class="code-line">MOV  DPTR, #2000H</span>
+<span class="code-line">MOVX A, @DPTR</span>
+<span class="code-line">MOVX @DPTR, A</span></code></div>
+
+<p style="text-indent:2em;">第一段从外部数据地址 2000H 读入 A。第二段把 A 写入外部数据地址 2000H。两条指令都只访问数据空间。</p>
+
+<h2 style="text-indent:0;">简单并行 I/O 扩展</h2>
+
+<h3 style="text-indent:0;">74LS273 输出口</h3>
+
+<p style="text-indent:2em;">74LS273 是带公共时钟的 8 位 D 触发器。时钟上升沿到来时，D0 到 D7 被锁存到 Q0 到 Q7。输出保持到下一次写入。</p>
+
+<p style="text-indent:2em;">将 74LS273 的输入接 P0，片选和 WR 组合后接时钟端，就构成一个只写输出口。</p>
+
+<div class="code-holder"><code><span class="code-line">Assembler}]</span>
+<span class="code-line">MOV  DPTR, #7FFFH</span>
+<span class="code-line">MOV  A, #DATA</span>
+<span class="code-line">MOVX @DPTR, A</span></code></div>
+
+<p style="text-indent:2em;">执行 MOVX 写指令时，WR 产生写脉冲。若地址选中该芯片，74LS273 在脉冲边沿锁存 A 中的数据，外部负载持续得到该值。</p>
+
+<h3 style="text-indent:0;">74LS244 输入口</h3>
+
+<p style="text-indent:2em;">74LS244 是带三态输出的 8 位缓冲器。输入接外部开关或传感器，输出接 P0。OE 有效时，输入数据被送上总线，否则输出呈高阻。</p>
+
+<p style="text-indent:2em;">将片选和 RD 组合后接 OE，就构成一个只读输入口。</p>
+
+<div class="code-holder"><code><span class="code-line">Assembler}]</span>
+<span class="code-line">MOV  DPTR, #7FFFH</span>
+<span class="code-line">MOVX A, @DPTR</span></code></div>
+
+<p style="text-indent:2em;">读脉冲期间，74LS244 驱动 P0，CPU 读入 8 位状态。读脉冲结束后，244 输出高阻，P0 可以继续承担地址或数据总线。</p>
+
+<h3 style="text-indent:0;">输入口与输出口的地址</h3>
+
+<p style="text-indent:2em;">同一逻辑地址可以对应一个输入口和一个输出口，因为读操作与写操作使用不同控制信号。读 7FFFH 时选中 244，写 7FFFH 时选中 273，二者不会同时驱动总线。</p>
+
+<p style="text-indent:2em;">这种地址复用并不表示输入输出数据相同。软件通过 MOVX 的读或写方向区分访问对象。</p>
+
+<h2 style="text-indent:0;">8155 可编程接口芯片</h2>
+
+<h3 style="text-indent:0;">内部资源</h3>
+
+<p style="text-indent:2em;">8155 是常用多功能接口芯片，片内包含</p>
+
+<ul>
+<li>256 字节静态 RAM。</li>
+<li>A、B 两个 8 位并行口。</li>
+<li>C 口 6 位并行口，可配合 A、B 口作联络信号。</li>
+<li>一个 14 位可编程定时器。</li>
+<li>命令与状态寄存器。</li>
+</ul>
+
+<h3 style="text-indent:0;">地址分配</h3>
+
+<p style="text-indent:2em;">8155 的地址由片选 CE、IO/M 和 AD2 到 AD0 共同决定。</p>
+
+<p style="text-indent:2em;">IO/M=0 时访问片内 RAM，AD7 到 AD0 选择 00H 到 FFH 的 256 个单元。</p>
+
+<p style="text-indent:2em;">IO/M=1 时访问寄存器。AD2 到 AD0 的地址分配见表 2。</p>
+
+<table>
+<caption>表 2：8155 的端口与寄存器地址</caption>
+<thead>
+<tr><th>AD2–AD0</th><th>对象</th><th>作用</th></tr>
+</thead>
+<tbody>
+<tr><td>000</td><td>命令与状态寄存器</td><td>写入工作方式，读出端口和定时器状态</td></tr>
+<tr><td>001</td><td>A 口</td><td>8 位输入或输出</td></tr>
+<tr><td>010</td><td>B 口</td><td>8 位输入或输出</td></tr>
+<tr><td>011</td><td>C 口</td><td>6 位输入或输出，也可作联络线</td></tr>
+<tr><td>100</td><td>定时器低 8 位</td><td>写入计数值低字节</td></tr>
+<tr><td>101</td><td>定时器高 6 位与方式</td><td>写入高 6 位和定时器方式</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">若片选逻辑把 8155 映射到 7F00H 到 7FFFH，命令寄存器基址为 7F00H，则 A 口、B 口、C 口地址分别为 7F01H、7F02H、7F03H。具体地址取决于片选接线，计算时应先确定 CE 对应的地址范围，再加上 AD2 到 AD0。</p>
+
+<h3 style="text-indent:0;">端口与定时器的使用</h3>
+
+<p style="text-indent:2em;">A、B 口可以分别设置输入或输出。C 口既可以作普通 I/O，也可以为 A、B 口提供选通和应答信号。</p>
+
+<p style="text-indent:2em;">14 位定时器采用减 1 计数。先写计数值低字节，再写高 6 位和方式位。启动后定时器按输入时钟减计数，到零时产生输出。</p>
+
+<p style="text-indent:2em;">初始化 8155 时先写命令字，再读写端口。读取状态时访问同一命令与状态地址。</p>
+
+<h2 style="text-indent:0;">串行扩展接口</h2>
+
+<h3 style="text-indent:0;">SPI</h3>
+
+<p style="text-indent:2em;">SPI 是同步串行外设接口。常用信号为</p>
+
+<ul>
+<li>SCK，串行时钟。</li>
+<li>MOSI，主设备输出、从设备输入。</li>
+<li>MISO，主设备输入、从设备输出。</li>
+<li>CS，片选，低有效。</li>
+</ul>
+
+<p style="text-indent:2em;">课件把 SCK、MOSI、MISO 称为三线总线。实际多器件系统通常另有片选线，因此常见说法是四线 SPI。</p>
+
+<p style="text-indent:2em;">SPI 采用主从结构。主机产生时钟，数据在时钟边沿按位交换。它适合 ADC、DAC、Flash、LCD 和传感器。</p>
+
+<h3 style="text-indent:0;">I2C</h3>
+
+<p style="text-indent:2em;">I2C 使用 SDA 和 SCL 两根双向线。器件通过开漏输出和上拉电阻共享总线。</p>
+
+<p style="text-indent:2em;">一次传输由起始条件开始，随后发送从机地址和读写位。接收方用应答位确认。最后由停止条件结束。</p>
+
+<p style="text-indent:2em;">I2C 线数少，能连接多个器件。总线仲裁和时钟同步使它适合多主系统。常见器件包括 EEPROM、温度传感器和实时时钟。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>51 用 P2 提供高 8 位地址，用 P0 分时传送低 8 位地址和数据，用 ALE 控制外部地址锁存。</li>
+<li>PSEN 选择程序存储器，RD 与 WR 选择数据存储器或 I/O。EA 决定取指是否使用片内程序区。</li>
+<li>线选法简单但地址不连续。译码法适合多芯片系统，74LS138 可产生 8 个低有效片选。</li>
+<li>扩展 2764 时，A0 到 A12 接外部地址锁存与 P2，D0 到 D7 接 P0，OE 接 PSEN。</li>
+<li>扩展 6264 时，OE 接 RD，WE 接 WR。MOVX 同时产生地址、数据方向和读写控制。</li>
+<li>74LS273 可作输出锁存器，74LS244 可作三态输入缓冲器。二者依靠写、读脉冲区分。</li>
+<li>8155 提供 256 字节 RAM、A/B/C 三个并行口和一个 14 位定时器。</li>
+<li>SPI 与 I2C 用少量信号线扩展外围器件。并行扩展速度快，串行扩展布线省。</li>
+</ol>
+
+<h2 style="text-indent:0;">复习检查</h2>
+
+<p style="text-indent:2em;"><b>1. P0 为什么必须外接地址锁存器。</b></p>
+
+<p style="text-indent:2em;">P0 先输出低 8 位地址，随后又传送数据。地址必须由 ALE 控制锁存在 74LS373 中，否则 P0 上地址消失后，存储器和接口芯片无法保持低位地址。</p>
+
+<p style="text-indent:2em;"><b>2. 为什么程序存储器与数据存储器可以同址。</b></p>
+
+<p style="text-indent:2em;">两者由不同控制信号访问。程序存储器由 PSEN 选通，数据存储器由 RD 和 WR 选通。CPU 能根据正在执行的是取指还是 MOVX 访问，选择相应空间。</p>
+
+<p style="text-indent:2em;"><b>3. 74LS138 的输出为什么适合直接接低有效片选端。</b></p>
+
+<p style="text-indent:2em;">74LS138 的 Y0 到 Y7 均为低有效。存储器 CE 和接口芯片片选通常也低有效，可以直接连接或再与读写信道组合。</p>
+
+<p style="text-indent:2em;"><b>4. 8 KB 芯片为什么只占 13 根地址线。</b></p>
+
+<p style="text-indent:2em;">因为</p>
+
+$$
+2^{13}=8192=8\mathrm{K}.
+$$
+
+<p style="text-indent:2em;">芯片内部只需 A0 到 A12。高位地址用于片选和地址块分配。</p>
+
+<p style="text-indent:2em;"><b>5. 74LS273 与 74LS244 能否接在同一地址。</b></p>
+
+<p style="text-indent:2em;">可以。写该地址时，WR 控制 273 锁存输出。读该地址时，RD 控制 244 驱动总线。两种操作不会同时发生。</p>
+
+</div>

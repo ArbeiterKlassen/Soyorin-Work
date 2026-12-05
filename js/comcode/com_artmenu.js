@@ -8,6 +8,38 @@ function insertHtml(html) {
   }
 }
 var artmenu = [
+    {number:86,type:"art",class:"tec",subtype:"normal",links:"../articles/000086.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十三）：同步原理",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"载波同步（导频法/平方环/科斯塔斯环）、码元同步、巴克码群同步假同步与漏同步概率分析"},
+    {number:85,type:"art",class:"tec",subtype:"normal",links:"../articles/000085.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十二）：伪随机序列",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"伪随机序列概念、线性反馈移位寄存器与本原多项式、m序列双值自相关特性与加扰/扩频应用"},
+    {number:84,type:"art",class:"tec",subtype:"normal",links:"../articles/000084.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十一）：差错控制编码",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"纠检错基本概念与最小码距、线性分组码监督矩阵与伴随式译码、汉明码、循环码生成多项式与CRC"},
+    {number:83,type:"art",class:"tec",subtype:"normal",links:"../articles/000083.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（十）：信源编码",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"低通与带通抽样定理、均匀与A律13折线非均匀量化、PCM编码、DPCM与增量调制、时分复用TDM"},
+    {number:82,type:"art",class:"tec",subtype:"normal",links:"../articles/000082.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（九）：数字信号的最佳接收",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"MAP与ML统计判决准则、AWGN信道相关接收机、匹配滤波器最大输出信噪比推导及最佳误码率极限"},
+    {number:81,type:"art",class:"tec",subtype:"normal",links:"../articles/000081.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（八）：新型数字带通调制技术",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"MQAM星座结构与带宽效率、MSK正交最小频差与相位连续性、GMSK高斯滤波及OFDM子载波正交与IFFT实现"},
+    {number:80,type:"art",class:"tec",subtype:"normal",links:"../articles/000080.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（七）：数字带通传输系统",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"2ASK/2FSK/2PSK/2DPSK波形产生与解调、带宽与抗噪误码率对比、MPSK/QPSK与多进制调制性能"},
+    {number:79,type:"art",class:"tec",subtype:"normal",links:"../articles/000079.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（六）：数字基带传输系统",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"基带信号波形与功率谱、常用传输码型（AMI/HDB3/曼彻斯特）、奈奎斯特第一准则与眼图/均衡"},
+    {number:78,type:"art",class:"tec",subtype:"normal",links:"../articles/000078.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（五）：模拟调制系统",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"AM/DSB/SSB/VSB线性调制及相干/包络解调、FM非线性调制卡森带宽与抗噪增益、门限效应与FDM"},
+    {number:77,type:"art",class:"tec",subtype:"normal",links:"../articles/000077.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（四）：信道",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"调制信道与编码信道模型、恒参信道无失真条件与多径衰落、加性高斯白噪声与香农信道容量公式"},
+    {number:76,type:"art",class:"tec",subtype:"normal",links:"../articles/000076.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（三）：随机过程",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"随机过程统计特性、严平稳与广义平稳、维纳-辛钦定理、高斯与窄带随机过程及瑞利/莱斯分布"},
+    {number:75,type:"art",class:"tec",subtype:"normal",links:"../articles/000075.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（二）：确知信号",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"确知信号分类、傅里叶级数与连续频谱、能量谱与功率谱密度、自相关与互相关函数及帕塞瓦尔定理"},
+    {number:74,type:"art",class:"tec",subtype:"normal",links:"../articles/000074.html",time:"2026-12-05",author:"AKlassen",name:"通信原理学习笔记（一）：绪论",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"通信系统一般模型、模拟与数字通信特点、信息量与信源熵、有效性（频带利用率）与可靠性指标"},
+    {number:73,type:"art",class:"tec",subtype:"normal",links:"../articles/000073.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（九）：I/O 接口与数模/模数转换",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"LED数码管静态/动态扫描、矩阵键盘行列反转法、DAC0832数模转换与ADC0809逐次逼近接口"},
+    {number:72,type:"art",class:"tec",subtype:"normal",links:"../articles/000072.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（八）：单片机系统扩展",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"51三总线扩展结构与ALE锁存、线选与译码器地址译码、外部ROM/RAM扩展及8255A并行接口"},
+    {number:71,type:"art",class:"tec",subtype:"normal",links:"../articles/000071.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（七）：串行通信接口",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"同步/异步通信、UART全双工结构与SCON/PCON、方式0–3工作原理、波特率与T1初值计算"},
+    {number:70,type:"art",class:"tec",subtype:"normal",links:"../articles/000070.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（六）：定时器与计数器",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"T0/T1结构与TMOD/TCON控制、方式0–3原理对比、定时初值精确计算、PWM与门控测量"},
+    {number:69,type:"art",class:"tec",subtype:"normal",links:"../articles/000069.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（五）：中断系统",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"51五中断源与矢量入口、IE/IP/TCON寄存器控制、中断响应时序、嵌套机制与C51/汇编ISR"},
+    {number:68,type:"art",class:"tec",subtype:"normal",links:"../articles/000068.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（四）：单片机程序设计",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"C51存储类型与寄存器定义、流程图与子程序设计、查表/散转/延时程序及抗干扰软件容错"},
+    {number:67,type:"art",class:"tec",subtype:"normal",links:"../articles/000067.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（三）：指令系统与寻址方式",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"六种寻址方式、数据传送/算术/逻辑/控制转移/位操作五大类111条指令及典型汇编程序段"},
+    {number:66,type:"art",class:"tec",subtype:"normal",links:"../articles/000066.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（二）：MCS-51 单片机硬件结构",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"8051内部资源、片内外ROM/RAM存储器配置与SFR、引脚功能、P0–P3口结构及复位/时钟时序"},
+    {number:65,type:"art",class:"tec",subtype:"normal",links:"../articles/000065.html",time:"2026-12-05",author:"AKlassen",name:"微处理器与系统设计学习笔记（一）：绪论与单片机概述",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"单片机定义与演进、Keil C51/Proteus/Arduino工具链对比、数制转换与补码运算基础"},
+    {number:64,type:"art",class:"tec",subtype:"normal",links:"../articles/000064.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（十）：IIR 数字滤波器设计",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"通阻带容差指标换算、Butterworth与Chebyshev原型、双线性变换预畸变及数字频谱变换"},
+    {number:63,type:"art",class:"tec",subtype:"normal",links:"../articles/000063.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（九）：变换域中的 LTI 系统（相位特性与群延迟）",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"相位延迟与群延迟、零相位正反向滤波、最小相位与全通分解、四种线性相位FIR滤波器"},
+    {number:62,type:"art",class:"tec",subtype:"normal",links:"../articles/000062.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（八）：变换域中的 LTI 系统（幅度特性）",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"零极点几何法分析频率响应、一阶/二阶IIR低高带通滤波器、FIR/IIR陷波器与全通滤波器"},
+    {number:61,type:"art",class:"tec",subtype:"normal",links:"../articles/000061.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（七）：连续时间信号的采样与重建",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"理想采样时频模型、奈奎斯特采样定理与混叠、带通采样两步法、Sinc插值与DAC重建"},
+    {number:60,type:"art",class:"tec",subtype:"normal",links:"../articles/000060.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（六）：Z 变换",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"Z变换定义与收敛域ROC性质、有理Z变换极零点分布、部分分式展开与长除法求逆Z变换"},
+    {number:59,type:"art",class:"tec",subtype:"normal",links:"../articles/000059.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（五）：离散傅里叶变换（DFT）与快速算法",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"N点DFT矩阵形式、周期延拓与圆周移位/卷积、DFT与DTFT关系及基-2 FFT算法思想"},
+    {number:58,type:"art",class:"tec",subtype:"normal",links:"../articles/000058.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（四）：离散时间傅里叶变换（DTFT）",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"DTFT定义与收敛条件、周期共轭对称性、常用变换对、Parseval能量定理与频域滤波分析"},
+    {number:57,type:"art",class:"tec",subtype:"normal",links:"../articles/000057.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（三）：离散时间系统与卷积",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"线性时不变系统性质判定、因果与BIBO稳定充要条件、累加器、滑动平均与差分卷积核"},
+    {number:56,type:"art",class:"tec",subtype:"normal",links:"../articles/000056.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（二）：离散时间信号与序列",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"序列表示与典型序列、基本运算、抽样率转换（上/下抽样）、卷积与LCCDE差分方程"},
+    {number:55,type:"art",class:"tec",subtype:"normal",links:"../articles/000055.html",time:"2026-12-05",author:"AKlassen",name:"数字信号处理学习笔记（一）：绪论与四种变换辨析",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"信号分类、系统性质与卷积复习，Z变换、DTFT、DFT、FFT四种变换的对比与相互关系"},
         {number:54,type:"art",class:"tec",subtype:"normal",links:"../articles/000054.html",time:"2026-8-31",author:"AKlassen",name:"Codex 聊天上下文为什么把请求撑爆，以及正确的清图做法",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"Codex 上下文如何存储、为什么每次请求会因内联 base64 图像而体积爆炸（413/48M），以及正确的清理与救援思路"},
         {number:53,type:"art",class:"tec",subtype:"normal",links:"../articles/000053.html",time:"2026-8-23",author:"AKlassen",name:"Steam 假红信木马：发现、诊断与清除全流程",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"针对 Steam 定制化钓鱼木马的完整处置教程：感染症状、攻击链、排查与清除步骤、IOC 哈希、下载目录查杀脚本"},
         {number:52,type:"art",class:"tec",subtype:"normal",links:"../articles/000052.html",time:"2026-7-5",author:"AKlassen",name:"国内环境安装 Claude Code 与 DeepSeek 后端配置",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"Ubuntu/服务器/Windows三平台安装方案，npx免安装方案，DeepSeek API后端接入与模型映射"},
@@ -173,23 +205,17 @@ var authorlist = [
 ];
 var eachpage = 10;
 var max = artmenu.length;
-var count = 0;
-var specialcount = 0;
-for(var i = 0; i<max;i++){if(artmenu[i].type=='art'){count+=1}};
-for(var i = 0; i<specialartmenu.length;i++){if(specialartmenu[i].type=='art'){specialcount+=1}};
-var pages = (count - count%eachpage)/eachpage + 1;
-var specialpages = (specialcount - specialcount%eachpage)/eachpage + 1;
+var artItems = artmenu.filter(function(item){ return item.type === 'art'; });
+var specialArtItems = specialartmenu.filter(function(item){ return item.type === 'art'; });
+var count = artItems.length;
+var specialcount = specialArtItems.length;
+var pages = Math.max(1, Math.ceil(count / eachpage));
+var specialpages = Math.max(1, Math.ceil(specialcount / eachpage));
 var initpage = 1;
 var x;
 function count_tags(type){
     if(type=='categories')return translate.length;
-    if(type=='articles'){
-        var _ret = 0;
-        for(var i = 0;i<max;i++){
-            if(artmenu[i].type =='art')_ret+=1;
-        }
-        return _ret;
-    }
+    if(type=='articles')return count;
     if(type=='authors'){
         var _ret = 0;
         for(var i = 0;i<authorlist.length;i++){
@@ -199,140 +225,151 @@ function count_tags(type){
     }
 }
 function print_authorlist(cate){
-    var max = authorlist[cate-1].length
-    if(max>6)max = 6;
-    for(var i = 0; i<=max-1;i++){
+    if(!authorlist[cate-1]) return;
+    var len = authorlist[cate-1].length;
+    if(len>6) len = 6;
+    for(var i = 0; i < len; i++){
         insertHtml('<div style="width: 48%;height:35px;margin: 0 auto;display:inline-block;text-align:center"><a style="color: rgb(237,118,137,1);font-size: large;" href="./categories.html?cate='+cate+'&author='+i+'">'+authorlist[cate-1][i]+'</a></div>');
-    };
+    }
 }
 function print_page(pagename){
-    if(pagename == pages){x = count%eachpage+(pagename-1)*eachpage}
-    else{x = 10 + (pagename-1)*eachpage};
+    var p = parseInt(pagename, 10);
+    if (isNaN(p) || p < 1) p = 1;
+    if (p > pages) p = pages;
+    var start = (p - 1) * eachpage;
+    var end = Math.min(start + eachpage, artItems.length);
     var h = '';
-    for(var i = (pagename-1)*eachpage;i<x;){
-        if(artmenu[i].type=="art"){
-            h += '<a href=\"'+artmenu[i].links+'\" style=\"text-decoration:none;\"><div class=\"article-card\"><div class=\"article-card-img\"><img loading=\"lazy\" data-src=\"'+artmenu[i].headpic+'\" alt=\"\" src=\"'+artmenu[i].headpic+'\"></div><div class=\"article-card-body\"><div class=\"article-card-title\">'+artmenu[i].name+'</div><div class=\"article-card-meta\"><span>'+artmenu[i].time+'</span><span>'+artmenu[i].author+'</span></div></div></div></a>';
-            i++;
-        }
+    for(var i = start; i < end; i++){
+        var item = artItems[i];
+        h += '<a href="'+item.links+'" style="text-decoration:none;"><div class="article-card"><div class="article-card-img"><img loading="lazy" data-src="'+item.headpic+'" alt="" src="'+item.headpic+'"></div><div class="article-card-body"><div class="article-card-title">'+item.name+'</div><div class="article-card-meta"><span>'+item.time+'</span><span>'+item.author+'</span></div></div></div></a>';
     }
-    document.getElementById('pages-container').innerHTML = h;
-};
+    var container = document.getElementById('pages-container');
+    if (container) container.innerHTML = h;
+}
 function print_specialpage(pagename){
-    if(pagename == specialpages){x = specialcount%eachpage+(pagename-1)*eachpage}
-    else{x = 10 + (pagename-1)*eachpage};
-    for(var i = (pagename-1)*eachpage;i<x;){
-        if(specialartmenu[i].type=="art"){
-            document.getElementById('pages-container').innerHTML += '<div class="article-box">'+'<div class="ab-content">'+'<a href="'+specialartmenu[i].links+'" class="article-img-box">'+'<img class="lazy-image article-img" data-src="'+specialartmenu[i].headpic+'" alt="" src="'+specialartmenu[i].headpic+'">'+'</a>'+'<div class="article-title">'+'<a href="'+specialartmenu[i].links+'">'+specialartmenu[i].name+'</a>'+'</div>'+'<div class="article-detail-box c-666">'+specialartmenu[i].detail+'</div>'+'<span class="article-tail-box">'+'<span class="article-date c-999">'+specialartmenu[i].time+'</span>'+'<span class="article-author one-line-overflow c-999">'+specialartmenu[i].author+'</span>'+'</span>'+'</div>'+'</div>'
-            i++;
-        }
+    var p = parseInt(pagename, 10);
+    if (isNaN(p) || p < 1) p = 1;
+    if (p > specialpages) p = specialpages;
+    var start = (p - 1) * eachpage;
+    var end = Math.min(start + eachpage, specialArtItems.length);
+    var h = '';
+    for(var i = start; i < end; i++){
+        var item = specialArtItems[i];
+        h += '<div class="article-box"><div class="ab-content"><a href="'+item.links+'" class="article-img-box"><img class="lazy-image article-img" data-src="'+item.headpic+'" alt="" src="'+item.headpic+'"></a><div class="article-title"><a href="'+item.links+'">'+item.name+'</a></div><div class="article-detail-box c-666">'+item.detail+'</div><span class="article-tail-box"><span class="article-date c-999">'+item.time+'</span><span class="article-author one-line-overflow c-999">'+item.author+'</span></span></div></div>';
     }
-};
+    var container = document.getElementById('pages-container');
+    if (container) container.innerHTML += h;
+}
 var searchmode = 1;
 function clearcontent(elementID) {
-    document.getElementById(elementID).innerHTML = "";
-};
+    var el = document.getElementById(elementID);
+    if (el) el.innerHTML = "";
+}
 function print_category(cate,authornum){
-    var max = artmenu.length;
-    var date;
-    date = artmenu[0].time.split("-");
-    var inity = date[0] + 1;
-    if(authornum == -1){
-        for(var i = 0; i<=max-1;i++){
-            if(artmenu[i].class==numcate[cate-1]){
-                date = artmenu[i].time.split("-");
-                if(parseInt(date[0])<inity){inity = date[0];insertHtml('<li class="person-intro-detail" style="font-size:x-large">【'+inity+'】</li>');}
-                insertHtml('<li class="person-intro-detail"><span class="date" style="font-size:small;color:var(--text-muted)">'+date[1]+'-'+date[2]+'  </span><a href="'+artmenu[i].links+'" class="title" style="font-size:x-large">'+artmenu[i].name+'</a><span class="date" style="font-size:small;color:var(--text-muted)"> By '+artmenu[i].author+'</span></li><br>');
+    var c = parseInt(cate, 10);
+    var a = parseInt(authornum, 10);
+    if (isNaN(c) || c < 1 || c > numcate.length) {
+        insertHtml('<li class="person-intro-detail"><h3>无效的分类参数</h3></li>');
+        return;
+    }
+    if (isNaN(a)) a = -1;
+    var targetClass = numcate[c - 1];
+    var targetAuthor = (a >= 0 && authorlist[c - 1] && authorlist[c - 1][a]) ? authorlist[c - 1][a] : null;
+    if (a !== -1 && !targetAuthor) {
+        insertHtml('<li class="person-intro-detail"><h3>无效的作者参数</h3></li>');
+        return;
+    }
+    var lastYear = Infinity;
+    var matched = 0;
+    for(var i = 0; i < artmenu.length; i++){
+        if(artmenu[i].class == targetClass && (targetAuthor === null || artmenu[i].author == targetAuthor)){
+            matched++;
+            var date = (artmenu[i].time || '').split("-");
+            var y = parseInt(date[0], 10);
+            if(!isNaN(y) && y < lastYear){
+                lastYear = y;
+                insertHtml('<li class="person-intro-detail" style="font-size:x-large">【'+lastYear+'】</li>');
             }
+            insertHtml('<li class="person-intro-detail"><span class="date" style="font-size:small;color:var(--text-muted)">'+(date[1]||'')+'-'+(date[2]||'')+' &emsp;</span><a href="'+artmenu[i].links+'" class="title" style="font-size:x-large">'+artmenu[i].name+'</a><span class="date" style="font-size:small;color:var(--text-muted)">&emsp;By '+artmenu[i].author+'</span></li><br>');
         }
-    }else{
-        for(var i = 0; i<=max-1;i++){
-            if(artmenu[i].class==numcate[cate-1] && artmenu[i].author == authorlist[cate-1][authornum]){
-                date = artmenu[i].time.split("-");
-                if(parseInt(date[0])<inity){inity = date[0];insertHtml('<li class="person-intro-detail" style="font-size:x-large">【'+inity+'】</li>');}
-                insertHtml('<li class="person-intro-detail"><span class="date" style="font-size:small;color:var(--text-muted)">'+date[1]+'-'+date[2]+'  </span><a href="'+artmenu[i].links+'" class="title" style="font-size:x-large">'+artmenu[i].name+'</a><span class="date" style="font-size:small;color:var(--text-muted)"> By '+artmenu[i].author+'</span></li><br>');
-            }
-        }
+    }
+    if (matched === 0) {
+        insertHtml('<li class="person-intro-detail" style="color:var(--text-muted);">该分类下暂无文章</li>');
     }
 }
 function print_content(){
-    insertHtml('<li class="column-title">')
-    insertHtml('<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: Georgia, Times New Roman, Times, serif;">文章</a></span>')
-    insertHtml('</li>')
-    var max = artmenu.length;
-    var inity=2020;
-    var date;
-    for(var i = max-1; i>=0;i--){if(artmenu[i].type=='art'){
-        date = artmenu[i].time.split("-");
-        if(parseInt(date[0]) > inity){inity++;insertHtml('<li class="person-intro-detail gradient-text">'+inity+'</li>');}
-        insertHtml('<li class="person-intro-detail"><span class="date">'+date[1]+'-'+date[2]+' </span><a href="'+artmenu[i].links+'" class="title">'+artmenu[i].name+'</a></li>');
-    }};
-};
+    insertHtml('<li class="column-title">');
+    insertHtml('<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: Georgia, Times New Roman, Times, serif;">文章</a></span>');
+    insertHtml('</li>');
+    var lastYear = 0;
+    for(var i = artmenu.length - 1; i >= 0; i--){
+        if(artmenu[i].type=='art'){
+            var date = (artmenu[i].time || '').split("-");
+            var y = parseInt(date[0], 10);
+            if(!isNaN(y) && y > lastYear){ lastYear = y; insertHtml('<li class="person-intro-detail gradient-text">'+lastYear+'</li>'); }
+            insertHtml('<li class="person-intro-detail"><span class="date">'+(date[1]||'')+'-'+(date[2]||'')+' </span><a href="'+artmenu[i].links+'" class="title">'+artmenu[i].name+'</a></li>');
+        }
+    }
+}
 function print_content_to(target){
     var h = '';
     h += '<li class="column-title">';
     h += '<span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl" style="font-family: Georgia, Times New Roman, Times, serif;">文章</a></span>';
     h += '</li>';
-    var max = artmenu.length;
-    var inity=2020;
-    var date;
-    for(var i = max-1; i>=0;i--){if(artmenu[i].type=='art'){
-        date = artmenu[i].time.split("-");
-        if(parseInt(date[0]) > inity){inity++;h += '<li class="person-intro-detail gradient-text">'+inity+'</li>';}
-        h += '<li class="person-intro-detail"><span class="date">'+date[1]+'-'+date[2]+' </span><a href="'+artmenu[i].links+'" class="title">'+artmenu[i].name+'</a></li>';
-    }};
+    var lastYear = 0;
+    for(var i = artmenu.length - 1; i >= 0; i--){
+        if(artmenu[i].type=='art'){
+            var date = (artmenu[i].time || '').split("-");
+            var y = parseInt(date[0], 10);
+            if(!isNaN(y) && y > lastYear){ lastYear = y; h += '<li class="person-intro-detail gradient-text">'+lastYear+'</li>'; }
+            h += '<li class="person-intro-detail"><span class="date">'+(date[1]||'')+'-'+(date[2]||'')+' </span><a href="'+artmenu[i].links+'" class="title">'+artmenu[i].name+'</a></li>';
+        }
+    }
     target.innerHTML = h;
+}
+function _escapeHtmlStr(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function output(){
     var str = document.getElementById('inpele').value;
     str = str.trim();
-    // 空搜索或纯空格 = 显示全部文章
     if(str === ''){
         clearcontent('1');
         clearcontent('3');
         var div1 = document.getElementById('1');
-        div1.innerHTML = '<ul id=\"article-list\" style=\"list-style:none;padding:12px 0;\"></ul>';
+        div1.innerHTML = '<ul id="article-list" style="list-style:none;padding:12px 0;"></ul>';
         if (typeof renderList === 'function') { renderList(); }
         else { print_content_to(div1.querySelector('ul')); }
         return;
     }
-    str = str.split(/\s+/);
+    var terms = str.split(/\s+/);
     clearcontent('1');
     clearcontent('3');
-    // Recreate article-list in div#1 for unified styling
-    document.getElementById('1').innerHTML = '<ul id=\"article-list\" style=\"list-style:none;padding:12px 0;\"></ul>';
+    document.getElementById('1').innerHTML = '<ul id="article-list" style="list-style:none;padding:12px 0;"></ul>';
     var container = document.getElementById('article-list');
-    var ifcan = new Array (artmenu.length);
-    for(var i = 0;i<artmenu.length;i++)ifcan[i] = true;
-    var time = 0;
-    if(searchmode == 1)for(var i = 0;i<artmenu.length;i++){
-        for(var j = 0;j<str.length;j++){
-            if((artmenu[i].time.indexOf(str[j]) != -1 || artmenu[i].name.indexOf(str[j]) != -1 || artmenu[i].author.indexOf(str[j]) != -1) && ifcan[i])
-            { ifcan[i] = true; }else{ ifcan[i] = false; }
+    var results = [];
+    for(var i = 0; i < artmenu.length; i++){
+        if(artmenu[i].type !== 'art') continue;
+        var match = (searchmode == 1);
+        for(var j = 0; j < terms.length; j++){
+            var found = (artmenu[i].time || '').indexOf(terms[j]) != -1 || (artmenu[i].name || '').indexOf(terms[j]) != -1 || (artmenu[i].author || '').indexOf(terms[j]) != -1;
+            if(searchmode == 1 && !found) { match = false; break; }
+            if(searchmode == 2 && found) { match = true; break; }
         }
-    };
-    if(searchmode == 2){
-        for(var i = 0;i<artmenu.length;i++)ifcan[i] = false;
-        for(var i = 0;i<artmenu.length;i++){
-            for(var j = 0;j<str.length;j++){
-                if((artmenu[i].time.indexOf(str[j]) != -1 || artmenu[i].name.indexOf(str[j]) != -1 || artmenu[i].author.indexOf(str[j]) != -1))
-                { ifcan[i] = true; }
-            }
-        }
-    };
-    var resultHTML = '';
-    var inity = 2020;
-    for(var i = 0;i<artmenu.length;i++){
-        if(ifcan[i]){
-            time += 1;
-            var date = artmenu[i].time.split('-');
-            if(parseInt(date[0]) > inity){ inity = parseInt(date[0]); resultHTML += '<li class=\"person-intro-detail gradient-text\">'+inity+'</li>'; }
-            resultHTML += '<li class=\"person-intro-detail\"><span class=\"date\">'+date[1]+'-'+date[2]+' </span><a href=\"'+artmenu[i].links+'\" class=\"title\">'+artmenu[i].name+'</a></li>';
-        }
+        if(match) results.push(artmenu[i]);
     }
-    container.innerHTML += '<li class=\"person-intro-detail\" data-search-header=\"1\"><h2 style=\"text-align:center\">\"'+str.join(' ')+'\" 的搜索结果 ('+time+' 条)</h2><hr></li>';
+    var resultHTML = '';
+    var lastYear = null;
+    for(var i = 0; i < results.length; i++){
+        var date = (results[i].time || '').split('-');
+        var y = parseInt(date[0], 10);
+        if(!isNaN(y) && y !== lastYear){ lastYear = y; resultHTML += '<li class="person-intro-detail gradient-text">'+lastYear+'</li>'; }
+        resultHTML += '<li class="person-intro-detail"><span class="date">'+(date[1]||'')+'-'+(date[2]||'')+' </span><a href="'+results[i].links+'" class="title">'+_escapeHtmlStr(results[i].name)+'</a></li>';
+    }
+    container.innerHTML += '<li class="person-intro-detail" data-search-header="1"><h2 style="text-align:center">"'+_escapeHtmlStr(terms.join(' '))+'" 的搜索结果 ('+results.length+' 条)</h2><hr></li>';
     container.innerHTML += resultHTML;
-    if(time == 0){
-        container.innerHTML += '<li class=\"person-intro-detail\"><h3>无结果</h3></li>';
+    if(results.length == 0){
+        container.innerHTML += '<li class="person-intro-detail"><h3>无结果</h3></li>';
     }
 }
 function print_essays(){
