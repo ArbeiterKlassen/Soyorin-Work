@@ -10,6 +10,10 @@
 /docs_img/*
   Cache-Control: public, max-age=2592000
 
+/css/giscus-*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+  Access-Control-Allow-Origin: *
+
 /css/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 

@@ -1,0 +1,117 @@
+/*! Soyorin.Work Custom Giscus Theme — Warm Editorial Light */
+main {
+  --color-prettylights-syntax-comment: #736f68;
+  --color-prettylights-syntax-constant: #1d5fd6;
+  --color-prettylights-syntax-entity: #7b42b8;
+  --color-prettylights-syntax-storage-modifier-import: #1f1e1c;
+  --color-prettylights-syntax-entity-tag: #1f7a4c;
+  --color-prettylights-syntax-keyword: #c96442;
+  --color-prettylights-syntax-string: #0f4c81;
+  --color-prettylights-syntax-variable: #b45309;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #991b1b;
+  --color-prettylights-syntax-invalid-illegal-text: #faf9f5;
+  --color-prettylights-syntax-invalid-illegal-bg: #991b1b;
+  --color-prettylights-syntax-carriage-return-text: #faf9f5;
+  --color-prettylights-syntax-carriage-return-bg: #c96442;
+  --color-prettylights-syntax-string-regexp: #1f7a4c;
+  --color-prettylights-syntax-markup-list: #7c4d00;
+  --color-prettylights-syntax-markup-heading: #1d5fd6;
+  --color-prettylights-syntax-markup-italic: #1f1e1c;
+  --color-prettylights-syntax-markup-bold: #1f1e1c;
+  --color-prettylights-syntax-markup-deleted-text: #991b1b;
+  --color-prettylights-syntax-markup-deleted-bg: #fef2f2;
+  --color-prettylights-syntax-markup-inserted-text: #166534;
+  --color-prettylights-syntax-markup-inserted-bg: #f0fdf4;
+  --color-prettylights-syntax-markup-changed-text: #9a3412;
+  --color-prettylights-syntax-markup-changed-bg: #fff7ed;
+  --color-prettylights-syntax-markup-ignored-text: #f3f1ea;
+  --color-prettylights-syntax-markup-ignored-bg: #1d5fd6;
+  --color-prettylights-syntax-meta-diff-range: #7b42b8;
+  --color-prettylights-syntax-brackethighlighter-angle: #736f68;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #9e9990;
+  --color-prettylights-syntax-constant-other-reference-link: #0f4c81;
+
+  --color-btn-text: #1f1e1c;
+  --color-btn-bg: #f3f1ea;
+  --color-btn-border: #e2ddd0;
+  --color-btn-shadow: 0 1px 0 rgba(31, 30, 28, 0.04);
+  --color-btn-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --color-btn-hover-bg: #eae6da;
+  --color-btn-hover-border: #d5cfc0;
+  --color-btn-active-bg: #e3ded0;
+  --color-btn-active-border: #cbc4b2;
+  --color-btn-selected-bg: #eae6da;
+
+  --color-btn-primary-text: #ffffff;
+  --color-btn-primary-bg: #1d5fd6;
+  --color-btn-primary-border: rgba(31, 30, 28, 0.12);
+  --color-btn-primary-shadow: 0 1px 2px rgba(29, 95, 214, 0.2);
+  --color-btn-primary-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --color-btn-primary-hover-bg: #3b7cf5;
+  --color-btn-primary-hover-border: rgba(31, 30, 28, 0.15);
+  --color-btn-primary-selected-bg: #1a54be;
+  --color-btn-primary-selected-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.15);
+  --color-btn-primary-disabled-text: rgba(255, 255, 255, 0.8);
+  --color-btn-primary-disabled-bg: rgba(29, 95, 214, 0.45);
+  --color-btn-primary-disabled-border: transparent;
+
+  --color-action-list-item-default-hover-bg: rgba(31, 30, 28, 0.06);
+  --color-segmented-control-bg: #f3f1ea;
+  --color-segmented-control-button-bg: #ffffff;
+  --color-segmented-control-button-selected-border: #d5cfc0;
+
+  --color-fg-default: #1f1e1c;
+  --color-fg-muted: #736f68;
+  --color-fg-subtle: #9e9990;
+
+  --color-canvas-default: #ffffff;
+  --color-canvas-overlay: #ffffff;
+  --color-canvas-inset: #f5f3ec;
+  --color-canvas-subtle: #faf9f5;
+
+  --color-border-default: #e7e3d8;
+  --color-border-muted: #efeae0;
+  --color-neutral-muted: rgba(31, 30, 28, 0.08);
+  --color-accent-fg: #1d5fd6;
+  --color-accent-emphasis: #1d5fd6;
+  --color-accent-muted: rgba(29, 95, 214, 0.35);
+  --color-accent-subtle: rgba(29, 95, 214, 0.08);
+
+  --color-success-fg: #1f7a4c;
+  --color-attention-fg: #b45309;
+  --color-attention-muted: rgba(180, 83, 9, 0.35);
+  --color-attention-subtle: #fffbeb;
+  --color-danger-fg: #d93025;
+  --color-danger-muted: rgba(217, 48, 37, 0.35);
+  --color-danger-subtle: #fef2f2;
+
+  --color-primer-shadow-inset: inset 0 1px 0 rgba(31, 30, 28, 0.04);
+  --color-scale-gray-1: #f3f1ea;
+  --color-scale-blue-1: #e8f0fe;
+
+  --color-social-reaction-bg-hover: #f3f1ea;
+  --color-social-reaction-bg-reacted-hover: rgba(29, 95, 214, 0.14);
+
+  font-family: 'Newsreader', 'Georgia', 'Charter', 'Palatino Linotype', 'Palatino', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'STZhongsong', 'FangSong', 'NSimSun', 'SimSun', serif;
+}
+
+main .gsc-comment-box,
+main .gsc-comment > .color-bg-primary {
+  border-radius: 10px !important;
+}
+
+main .gsc-comment-box-textarea,
+main .gsc-comment-box-buttons .btn,
+main .gsc-direct-reaction-button,
+main .gsc-social-reaction-summary-item {
+  border-radius: 8px !important;
+}
+
+main code,
+main pre {
+  font-family: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+main .gsc-loading-image {
+  background-image: url("https://github.githubassets.com/images/mona-loading-default.gif");
+}
