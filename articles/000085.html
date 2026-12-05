@@ -53,11 +53,14 @@
     function hasadmission() {
       return localStorage.getItem('soyorin-admission') !== null;
     }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
     function syncGiscusTheme(isDark) {
       var frame = document.querySelector('iframe.giscus-frame');
       if (!frame || !frame.contentWindow) return;
       frame.contentWindow.postMessage(
-        { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
         'https://giscus.app'
       );
     }
@@ -526,7 +529,7 @@ $$
                 s.setAttribute('data-reactions-enabled', '1');
                 s.setAttribute('data-emit-metadata', '0');
                 s.setAttribute('data-input-position', 'bottom');
-                s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
                 s.setAttribute('data-lang', 'zh-CN');
                 s.setAttribute('data-loading', 'lazy');
                 s.crossOrigin = 'anonymous';
