@@ -4,6 +4,7 @@ $(function () {
     }
 
     enhanceCodeBlocks();
+    initHeadpageBlur();
 
     // 单击文章内图片放大灯箱
     $(".article-content img").css("cursor", "zoom-in").on("click", function () {
@@ -198,6 +199,29 @@ function enhanceCodeBlocks() {
         toolbar.appendChild(copyBtn);
         holder.insertBefore(toolbar, holder.firstChild);
     });
+}
+
+function initHeadpageBlur() {
+    var headpage = document.querySelector(".headpage");
+    if (!headpage) return;
+    var ticking = false;
+    function updateBlur() {
+        ticking = false;
+        var h = headpage.offsetHeight;
+        if (!h) return;
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        var progress = Math.min(1, Math.max(0, y / (h * 0.85)));
+        headpage.style.setProperty("--head-blur", (progress * 16).toFixed(2) + "px");
+        headpage.style.setProperty("--head-tint", (progress * 0.42).toFixed(3));
+    }
+    window.addEventListener("scroll", function () {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateBlur);
+        }
+    }, { passive: true });
+    window.addEventListener("resize", updateBlur, { passive: true });
+    updateBlur();
 }
 
 function IsPC() {
