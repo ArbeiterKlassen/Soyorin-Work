@@ -26,8 +26,7 @@
   
   <style>.lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   
-  <style>.search {width: 100%;position: relative;display: flex;}.searchTerm {width: 100%;border: 1px solid var(--border-light);border-right: none;padding: 8px 12px;height: 36px;border-radius: 5px 0 0 5px;outline: none;color: var(--text-primary);background: var(--bg-secondary);}.searchTerm:focus{color: var(--text-primary);border-color: var(--text-link);}.searchButton {width: 40px;height: 36px;border: 1px solid var(--text-link);background: var(--text-link);text-align: center;color: #fff;border-radius: 0 5px 5px 0;cursor: pointer;font-size: 20px;}details {transition: height 0.5s ease;overflow: hidden;}summary {cursor: pointer;color: var(--text-primary);}details:not([open]) > div {height: 0;}</style>
-  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
   <script>
     var mode = 1;
     (function() {
@@ -64,13 +63,10 @@
       syncGiscusTheme(isDark);
     }
   </script>
+  <style>.search {width: 100%;position: relative;display: flex;}.searchTerm {width: 100%;border: 1px solid var(--border-light);border-right: none;padding: 8px 12px;height: 36px;border-radius: 5px 0 0 5px;outline: none;color: var(--text-primary);background: var(--bg-secondary);}.searchTerm:focus{color: var(--text-primary);border-color: var(--text-link);}.searchButton {width: 40px;height: 36px;border: 1px solid var(--text-link);background: var(--text-link);text-align: center;color: #fff;border-radius: 0 5px 5px 0;cursor: pointer;font-size: 20px;}details {transition: height 0.5s ease;overflow: hidden;}summary {cursor: pointer;color: var(--text-primary);}details:not([open]) > div {height: 0;}</style>
 </head>
 <body>
   
-  <!-- 悬挂的喵 -->
-  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
-  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
-  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
 
   <!-- PC导航 -->
   <nav class="nav-bar-holder">

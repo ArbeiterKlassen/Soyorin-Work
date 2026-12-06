@@ -26,8 +26,7 @@
   
   <style>.lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   
-  <script type="text/javascript" src="../js/comcode/com_artmenu.js"></script><script>var cate = parseInt(getParams("cate"), 10); if (isNaN(cate) || cate < 1) cate = 1; var _authorParam = getParams("author"); var author = _authorParam !== null ? parseInt(_authorParam, 10) : -1; if (isNaN(author)) author = -1;</script>
-  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
   <script>
     var mode = 1;
     (function() {
@@ -64,13 +63,10 @@
       syncGiscusTheme(isDark);
     }
   </script>
+  <script type="text/javascript" src="../js/comcode/com_artmenu.js"></script><script>var cate = parseInt(getParams("cate"), 10); if (isNaN(cate) || cate < 1) cate = 1; var _authorParam = getParams("author"); var author = _authorParam !== null ? parseInt(_authorParam, 10) : -1; if (isNaN(author)) author = -1;</script>
 </head>
 <body>
   
-  <!-- 悬挂的喵 -->
-  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
-  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
-  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
 
   <!-- PC导航 -->
   <nav class="nav-bar-holder">

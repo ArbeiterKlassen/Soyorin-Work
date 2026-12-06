@@ -31,8 +31,7 @@
   <% } else { %>
   <style>.lazy-image { background: url('<%= basePath %>img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   <% } %>
-  <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
-  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
   <script>
     var mode = 1;
     (function() {
@@ -69,13 +68,10 @@
       syncGiscusTheme(isDark);
     }
   </script>
+  <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
 </head>
 <body>
   <% if (isArticle) { %><div id="reading-progress"></div><% } %>
-  <!-- 悬挂的喵 -->
-  <script type="text/javascript" src="<%= basePath %>js/hangingcat/hangingcat.js" defer></script>
-  <link rel="stylesheet" type="text/css" href="<%= basePath %>css/hangingcat/hangingcat.css">
-  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
 
   <!-- PC导航 -->
   <nav class="nav-bar-holder">

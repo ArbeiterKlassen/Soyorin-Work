@@ -631,23 +631,39 @@ background-color: #e2e3e3;
 }
 
 .headpage {
-width:calc(100vw);
-    height:calc(60vh);
-    background-size: calc(100vw);
+    position: relative;
+    width: 100%;
+    height: 60vh;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     background-image: url('https://img.soyorin.work/article-img/lib.jpg');
+    --head-blur: 0px;
+    --head-tint: 0;
 }
 
 .headpage-cover {
-visibility: hidden;
-        height:0px;
+    position: absolute;
+    inset: 0;
+    visibility: visible;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    backdrop-filter: blur(var(--head-blur));
+    -webkit-backdrop-filter: blur(var(--head-blur));
+    background: rgba(250, 249, 245, var(--head-tint));
+    will-change: backdrop-filter;
 }
 
-@media(max-width:1200px) {
-.headpage{
-        visibility: hidden;
-        height:0px;
+[data-theme="dark"] .headpage-cover {
+    background: rgba(25, 24, 22, var(--head-tint));
 }
 
+@media (max-width: 1200px) {
+    .headpage {
+        display: none;
+    }
 }
 
 /*响应式尺寸*/
