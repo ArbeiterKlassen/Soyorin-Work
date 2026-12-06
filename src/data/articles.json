@@ -61,6 +61,105 @@
   },
   "articles": [
     {
+      "number": 100,
+      "class": "tec",
+      "links": "../articles/000100.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（八）：无失真的信源编码方法",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "霍夫曼码、费诺码、香农-费诺-埃利斯（SFE）码、游程编码与MH传真码、算术编码及LZ77/LZ78/LZW字典码",
+      "hasToc": true
+    },
+    {
+      "number": 99,
+      "class": "tec",
+      "links": "../articles/000099.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（七）：保真度准则下的信源编码",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "失真度与平均失真、信息率失真函数R(D)性质与参量计算、二元与高斯信源R(D)解析式及香农第三定理",
+      "hasToc": true
+    },
+    {
+      "number": 98,
+      "class": "tec",
+      "links": "../articles/000098.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（六）：有噪信道编码定理",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "最大似然译码与Fano不等式、联合典型序列与香农第二定理、纠错码基础（汉明码、循环码、卷积码与Viterbi译码）及分离定理",
+      "hasToc": true
+    },
+    {
+      "number": 97,
+      "class": "tec",
+      "links": "../articles/000097.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（五）：无失真信源编码定理",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "等长码与渐近均分性（AEP）、变长码唯一可译性与Kraft-McMillan不等式、香农第一定理与香农/费诺/霍夫曼最佳码",
+      "hasToc": true
+    },
+    {
+      "number": 96,
+      "class": "tec",
+      "links": "../articles/000096.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（四）：波形信源和波形信道",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "连续信源差熵与最大差熵定理、熵功率、AWGN信道容量与香农公式工程含义（带宽与信噪比互换及香农极限）",
+      "hasToc": true
+    },
+    {
+      "number": 95,
+      "class": "tec",
+      "links": "../articles/000095.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（三）：离散信道及其信道容量",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "离散无记忆信道矩阵、疑义度与平均互信息凸性、对称/准对称信道容量计算、Blahut-Arimoto迭代算法与信道组合",
+      "hasToc": true
+    },
+    {
+      "number": 94,
+      "class": "tec",
+      "links": "../articles/000094.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（二）：离散信源及其信息测度",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "离散信源信息熵与唯一性定理、条件熵/联合熵/互信息、扩展信源、平稳信源极限熵与马尔可夫信源",
+      "hasToc": true
+    },
+    {
+      "number": 93,
+      "class": "tec",
+      "links": "../articles/000093.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "信息论基础学习笔记（一）：绪论",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "信息与不确定性的本质、消息/信息/信号三者关系、自信息量与互信息量定义、通信系统模型与信息论三大基本问题",
+      "hasToc": true
+    },
+    {
+      "number": 92,
+      "class": "rec",
+      "links": "../articles/000092.html",
+      "time": "2026-12-06",
+      "author": "AKlassen",
+      "name": "往事拾遗（五）：家人——三个橙色靠垫、月薪三万与灰黄色面包车",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "关于姥姥、妈妈和爸爸的补记：缝补多年未开线的三个橙色靠垫、2002年中关村月薪三万，与雾霾里驶向山东的灰黄色面包车",
+      "hasToc": true
+    },
+    {
       "number": 91,
       "class": "rec",
       "links": "../articles/000091.html",

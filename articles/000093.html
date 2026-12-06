@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="信息与不确定性的本质、消息/信息/信号三者关系、自信息量与互信息量定义、通信系统模型与信息论三大基本问题">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="信息论基础学习笔记（一）：绪论">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>信息论基础学习笔记（一）：绪论</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（一）：绪论</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第一章</p>
+
+<h2 style="text-indent:0;">本章要点</h2>
+
+<ul>
+<li>理解<strong>信息</strong>的本质定义：事物运动状态或存在方式的<strong>不确定性</strong>的描述；</li>
+<li>掌握<strong>消息、信息、信号</strong>三者的联系与区别；</li>
+<li>了解<strong>哈莱特、香农、维纳</strong>对信息的三种定义（本教材按第一种）；</li>
+<li>理解<strong>信息量</strong>的定义、性质（单调性、可加性）与计算式 $I(x)=-\log P(x)$ 的推导；</li>
+<li>明确信息论的研究对象（通信系统）与三大基本问题。</li>
+</ul>
+
+<h2 style="text-indent:0;">信息的概念</h2>
+
+<h2 style="text-indent:0;">信息与不确定性的本质</h2>
+
+<h3 style="text-indent:0;">什么是信息</h3>
+
+<p style="text-indent:2em;">本课程采用的定义：</p>
+
+$$
+\boxed{\ \text{信息} = \text{事物运动状态或存在方式的不确定性的描述}\ }
+$$
+
+<p style="text-indent:2em;">更简洁地说，信息是<strong>用来减少随机不确定性的东西</strong>。接收者在获得信息之前对某事件存在先验的不确定性，收到信息后这种不确定性被部分或全部消除，被消除掉的部分就是"信息"。</p>
+
+<h3 style="text-indent:0;">不确定性（随机性）</h3>
+
+<ul>
+<li><strong>不确定性</strong>：对客观事物的不了解、不肯定，也就是<strong>随机性</strong>；</li>
+<li><strong>信息的本质</strong>：信息正是针对这种不确定性而言，<strong>信息量的度量与不确定性消除的程度有关</strong>。</li>
+</ul>
+
+<h3 style="text-indent:0;">信息的三种定义（教材按第一种）</h3>
+
+<p style="text-indent:2em;">历史上对"信息"有代表性的三种定义：</p>
+
+<ol>
+<li><strong>哈莱特（Hartley）</strong>：信息是<strong>选择通信符号的方式</strong>。即信源从有限符号表中"选择"符号的方式（本教材采用此定义）；</li>
+<li><strong>香农（Shannon）</strong>：信息是<strong>用来减少随机不确定性的东西</strong>；</li>
+<li><strong>维纳（Wiener）</strong>：信息是我们在适应外部世界、并把这种适应反作用于外部世界的过程中，同外部世界进行<strong>交换的内容的名称</strong>。</li>
+</ol>
+
+<p style="text-indent:2em;">本书以哈莱特的"选择通信符号的方式"作为信息的基本出发点，由此引出信息量的度量。</p>
+
+<h2 style="text-indent:0;">消息、信息、信号的联系和区别</h2>
+
+<h3 style="text-indent:0;">概念的界定</h3>
+
+<ul>
+<li><strong>消息 (Message)</strong>：由信源产生的、描述客观对象状态或事件变化的原始素材，是<strong>信息的载体</strong>；</li>
+<li><strong>信息 (Information)</strong>：包含在消息之中、能够消除接收者对某一事件不确定性的那部分内容，是消息的<strong>实质</strong>；</li>
+<li><strong>信号 (Signal)</strong>：<strong>把消息变换成适合信道传输的物理量</strong>，是消息的<strong>运载工具</strong>。</li>
+</ul>
+
+<h3 style="text-indent:0;">三者的层次关系</h3>
+
+<p style="text-indent:2em;">三者是"信息 $\to$ 消息 $\to$ 信号"的层层封装关系：</p>
+
+$$
+\boxed{\ \text{信息} \ \longrightarrow\ \text{消息} \ \longrightarrow\ \text{信号}\ }
+    \qquad
+    \begin{aligned}
+        \text{信息} &= \text{消息的实质（消除不确定性）}\\
+        \text{消息} &= \text{信息的载体}\\
+        \text{信号} &= \text{消息的运载工具}\\
+    \end{aligned}
+$$
+
+<ul>
+<li>信源产生"消息"，消息中承载着"信息"；</li>
+<li>消息不能直接在信道中传播，必须被变换/调制到"信号"上；</li>
+<li>接收端从信号中还原出消息，再从中提取出信息。</li>
+</ul>
+
+<h2 style="text-indent:0;">信息的分类</h2>
+
+<p style="text-indent:2em;">按照不同标准，信息可作如下分类：</p>
+
+<h3 style="text-indent:0;">按信息性质分类：语法 / 语义 / 语用</h3>
+
+<ol>
+<li><strong>语法信息</strong>：只与形式（符号、结构）有关，不考虑内容与效用；</li>
+<li><strong>语义信息</strong>：与信息的内容、含义有关；</li>
+<li><strong>语用信息</strong>：与信息的效用、价值（对接收者的用处）有关。</li>
+</ol>
+
+<h3 style="text-indent:0;">按取值是否连续分类</h3>
+
+$$
+\begin{aligned}
+        \text{信息}\ &\begin{cases}
+            \text{连续信息}: \begin{cases} \text{明晰信息} \\ \text{模糊信息} \end{cases}\\[4pt]
+            \text{离散信息}: \begin{cases} \text{明晰信息} \\ \text{模糊信息} \end{cases}
+        \end{cases}
+    \end{aligned}
+$$
+
+<h3 style="text-indent:0;">其他分类方式</h3>
+
+<p style="text-indent:2em;">还可按 概率 / 偶发 / 确定 / 模糊 / 有限 / 无限 等标准对信息进行分类。本课程主要讨论<strong>离散、概率型</strong>信息。</p>
+
+<h2 style="text-indent:0;">信息量及其度量</h2>
+
+<h2 style="text-indent:0;">信息量的定义</h2>
+
+<h3 style="text-indent:0;">直觉：概率越小，信息量越大</h3>
+
+<p style="text-indent:2em;">一个事件 $x$ 发生的概率 $P(x)$ 越小，则一旦发生，对接收者而言"出乎意料"的程度越高，带来消除不确定性的能力越大，因此信息量越大：</p>
+
+$$
+\boxed{I(x) = -\log_2 P(x) \quad (\text{bit})}
+$$
+
+<h3 style="text-indent:0;">信息量的单位</h3>
+
+<p style="text-indent:2em;">信息量的取值取决于对数底数：</p>
+
+<table>
+<thead>
+<tr><th><strong>对数底数</strong></th><th><strong>单位</strong></th><th><strong>备注</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>2</td><td>bit（比特，写作 $\mathrm{b}$）</td><td>最常用（二元事件）</td></tr>
+<tr><td>e</td><td>nat（奈特）</td><td>自然对数</td></tr>
+<tr><td>10</td><td>Hartley（哈特）</td><td>十进制对数</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">信息量的性质</h3>
+
+<ol>
+<li><strong>随机性对应</strong>：不确定性就是随机性；</li>
+<li><strong>单调递减性</strong>：信息量是概率的<strong>单调递减函数</strong>，$P$ 越小 $I$ 越大；</li>
+<li><strong>非负性</strong>：$0 < P(x) \le 1 \Rightarrow I(x) \ge 0$；</li>
+<li><strong>可加性</strong>：两个信息之和应是"两个信息的并集"所对应的信息，一般<strong>仅当两个事件不相关（独立）时才能直接相加</strong>。</li>
+</ol>
+
+<h2 style="text-indent:0;">自信息量与互信息量</h2>
+
+<p style="text-indent:2em;">香农所给的信息量公式 $I(x)=-\log P(x)$ 通常指<strong>自信息量</strong>；通信中还关心接收端获知某消息后，与原信源事件之间的<strong>互信息量</strong>。</p>
+
+<h3 style="text-indent:0;">自信息量与条件自信息量</h3>
+
+$$
+\begin{aligned}
+\text{自信息量：}\quad & I(x_i) = -\log P(x_i) \\
+    \text{联合自信息量：}\quad & I(x_i\,y_j) = -\log P(x_i\,y_j) \\
+    \text{条件自信息量：}\quad & I(x_i|y_j) = -\log P(x_i|y_j)
+\end{aligned}
+$$
+
+<h3 style="text-indent:0;">互信息量的定义</h3>
+
+<p style="text-indent:2em;">设已知事件 $y_j$ 发生后，接收者对事件 $x_i$ 不确定性的减少量，即为 $x_i$ 与 $y_j$ 之间的<strong>互信息量</strong>：</p>
+
+$$
+\boxed{I(x_i;\,y_j) = \log\frac{P(x_i|y_j)}{P(x_i)} = I(x_i) - I(x_i|y_j)}
+$$
+
+<p style="text-indent:2em;">独立时 $P(x_i|y_j)=P(x_i)$，故 $I(x_i;y_j)=0$，即无信息可言；$y_j$ 越能"确定" $x_i$，互信息量越大。</p>
+
+<h3 style="text-indent:0;">平均互信息量（互信息量）</h3>
+
+<p style="text-indent:2em;">对全部取值求统计平均，得信源与信道接收端之间<strong>平均互信息量</strong>（本课程常用，第二章将展开）：</p>
+
+$$
+I(X;Y) = \sum_i\sum_j P(x_i\,y_j)\log\frac{P(x_i|y_j)}{P(x_i)}
+    = H(X) - H(X|Y) = H(Y) - H(Y|X)
+$$
+
+<p style="text-indent:2em;">其中 $H(\cdot)$ 为熵，$H(\cdot|\cdot)$ 为条件熵。</p>
+
+<h3 style="text-indent:0;">互信息量的性质</h3>
+
+<ul>
+<li><strong>非负性</strong>：$I(X;Y)\ge 0$，当且仅当 $X$ 与 $Y$ <strong>相互独立</strong>时取等号——观测 $Y$ 不会增加对 $X$ 的不确定性；</li>
+<li><strong>对称性</strong>：$I(X;Y)=I(Y;X)$，互信息不区分"谁观测谁"；</li>
+<li><strong>与熵的关系</strong>：      $$
+I(X;Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)=H(X)+H(Y)-H(XY)
+$$</li>
+<li><strong>取值范围</strong>：$0\le I(X;Y)\le \min\{H(X),H(Y)\}$。</li>
+</ul>
+
+<h2 style="text-indent:0;">信息量计算式的推导（证明补录）</h2>
+
+<p style="text-indent:2em;">设信息量 $I(x)$ 是事件概率 $p$ 的函数，记为 $I(p)$。我们要求它对"独立事件合并"具有<em>可加性</em>，这来自信息的直觉：两个互不相关的事件同时发生所带来的信息，应等于各自信息量之和。</p>
+
+<h3 style="text-indent:0;">数学化：函数方程</h3>
+
+<p style="text-indent:2em;">若事件 $A$ 与 $B$ 相互独立，则 $P(AB)=P(A)\,P(B)$，且二者联合所带来的信息量等于各自信息量之和：</p>
+
+$$
+I(P_A\cdot P_B) = I(P_A) + I(P_B)
+$$
+
+<p style="text-indent:2em;">记为函数方程：</p>
+
+$$
+\boxed{f(p_1\,p_2) = f(p_1) + f(p_2)}
+$$
+
+<p style="text-indent:2em;">令 $p = e^{-t}$，定义 $g(t) \triangleq f(e^{-t}) = I(p)$，则上式化为柯西方程：</p>
+
+$$
+g(t_1 + t_2) = g(t_1) + g(t_2)
+$$
+
+<h3 style="text-indent:0;">解柯西方程</h3>
+
+<p style="text-indent:2em;">在 $g$ 是连续函数（信息量应是概率的连续函数）的假设下，柯西方程的解为线性函数：</p>
+
+$$
+g(t) = K t \quad (K \text{ 为常数})
+$$
+
+<p style="text-indent:2em;">代回 $p = e^{-t}$，得：</p>
+
+$$
+I(p) = f(p) = K \ln\frac{1}{p} = -K \ln p
+$$
+
+<h3 style="text-indent:0;">确定常数：以等概率二元事件为单位</h3>
+
+<p style="text-indent:2em;">规定最简的"两个等可能事件"（如抛一枚硬币）带来 $1$ 个单位的信息量，即</p>
+
+$$
+I\!\left(\tfrac12\right) = 1 \ \Rightarrow\ K\ln 2 = 1
+$$
+
+<p style="text-indent:2em;">取 2 为底，令 $K=1/\ln2$，即用 $\log_2$，于是：</p>
+
+$$
+\boxed{I(p) = -\log_2 p = \log_2\frac{1}{p}\quad (\text{bit})}
+$$
+
+<h3 style="text-indent:0;">结论小结</h3>
+
+<ul>
+<li>信息量由"可加性"这一公理唯一地（在连续单调约束下）定形为<strong>对数</strong>形式；</li>
+<li>底数决定单位（2$\to$bit、$e$ $\to$nat、10$\to$Hartley）；</li>
+<li>等可能二元事件 $I(\tfrac12)=1$ bit 给出了单位的标定。</li>
+</ul>
+
+<h2 style="text-indent:0;">信息论研究的对象、问题</h2>
+
+<h2 style="text-indent:0;">研究对象：通信系统</h2>
+
+<p style="text-indent:2em;">信息论以<strong>通信系统</strong>为研究对象，研究信息在系统各环节中的产生、变换、传输、存储与恢复的规律：</p>
+
+$$
+\text{信源}
+    \xrightarrow{\ \text{消息}\ }
+    \text{编码器}
+    \xrightarrow{\ \text{信号}\ }
+    \text{信道}
+    \xrightarrow{\ \text{接收信号}\ }
+    \text{译码器}
+    \xrightarrow{\ \text{重建消息}\ }
+    \text{信宿}
+$$
+
+<h3 style="text-indent:0;">通信系统的组成环节</h3>
+
+<table>
+<thead>
+<tr><th><strong>环节</strong></th><th><strong>作用</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>信源</td><td>产生消息（离散或连续、有记忆或无记忆）</td></tr>
+<tr><td>信道</td><td>传输信号的物理媒介（有线/无线、恒参/随参）</td></tr>
+<tr><td>编码器</td><td>信源编码（压缩）+ 信道编码（抗噪）</td></tr>
+<tr><td>译码器</td><td>接收端的逆变换，还原消息</td></tr>
+<tr><td>信宿</td><td>接收对象（人/机器）</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">通信系统的细化与实际模型</h2>
+
+<h3 style="text-indent:0;">信道的干扰来源</h3>
+
+<p style="text-indent:2em;">信道在传输过程中会受到干扰影响：</p>
+
+$$
+\text{信源}
+    \xrightarrow{\ \text{消息}\ }
+    \text{编码器}
+    \xrightarrow{\ \text{信号}\ }
+    \begin{array}{c}
+        \text{信道} \longleftarrow \text{噪声 / 干扰源}
+    \end{array}
+    \xrightarrow{\ \text{接收信号}\ }
+    \text{译码器}
+    \xrightarrow{\ \text{重建消息}\ }
+    \text{信宿}
+$$
+
+<h3 style="text-indent:0;">加性干扰与乘性干扰的区别</h3>
+
+<ul>
+<li><strong>加性干扰</strong>：干扰以<strong>相加</strong>方式叠加到信号上：$r(t) = s(t) + n(t)$，如加性高斯白噪声；</li>
+<li><strong>乘性干扰</strong>：干扰以<strong>相乘（调制）</strong>方式作用于信号：$r(t) = [1 + k(t)]\,s(t)$，与信道参量随时间变化（衰落、多径）有关。</li>
+</ul>
+
+<h3 style="text-indent:0;">实际模型：加密/解密与编码译码细化</h3>
+
+<p style="text-indent:2em;">实际通信系统中：</p>
+
+<ul>
+<li>还包含<strong>加密 / 解密</strong>环节，以保证信息安全；</li>
+<li><strong>编码 / 译码</strong>还可细分为<strong>信源编码译码</strong>与<strong>信道编码译码</strong>，这是本课程的重点；</li>
+<li>通信系统各模块可继续细化成各类结构，且具有一定程度的<strong>对称性</strong>。</li>
+</ul>
+
+<h3 style="text-indent:0;">通信系统的要求</h3>
+
+<ol>
+<li><strong>可靠性</strong>：稳定收发、能纠错；</li>
+<li><strong>高速</strong>（有效性）：传得快。</li>
+</ol>
+
+<p style="text-indent:2em;">两者是<strong>权衡（trade-off）关系</strong>，实际通信系统还需考虑其他准则（如带宽、功率、成本）。</p>
+
+<h2 style="text-indent:0;">信息论要解决的三大基本问题</h2>
+
+<ol>
+<li><strong>如何度量信息？</strong>——引出熵与互信息等测度；</li>
+<li><strong>如何有效传输？</strong>——<strong>信源编码</strong>问题，对应无失真/限失真信源编码定理；</li>
+<li><strong>如何可靠传输？</strong>——<strong>信道编码</strong>问题，对应有噪信道编码定理。</li>
+</ol>
+
+$$
+\boxed{
+        \begin{aligned}
+            \text{信息度量} &\to \text{熵、互信息}\\
+            \text{有效传输} &\to \text{信源编码（压缩）}\\
+            \text{可靠传输} &\to \text{信道编码（纠错）}
+        \end{aligned}
+    }
+$$
+
+<h2 style="text-indent:0;">信息论研究的基本问题（进一步细化）</h2>
+
+<h3 style="text-indent:0;">问题一：不失真信源压缩编码的极限编码速率</h3>
+
+<p style="text-indent:2em;">要达到不失真的信源压缩编码，需要保证<strong>原始信息与信源编码后的信息一一对应</strong>，即<strong>信息熵不变</strong>（信息论角度不考虑算法的时空复杂度）。由此引出<strong>信息熵</strong>的定义：</p>
+
+$$
+\boxed{H(X) = -\sum_{i} p(x_i)\log p(x_i)}
+$$
+
+<p style="text-indent:2em;">它实质上是<strong>对自信息量取期望</strong>，即 $H(X) = \mathbb{E}\left[I(x_i)\right]$（定义与证明将在本章后续展开）。</p>
+
+<h3 style="text-indent:0;">问题二：信道传输速率与错误概率之间的矛盾</h3>
+
+<ul>
+<li>当信息传输速率 $R$ <strong>小于信道容量</strong> $C$ 时，可实现错误概率<strong>任意小</strong>；</li>
+<li>波形越长 $\Rightarrow$ 频率越低 $\Rightarrow$ 采样越精准 $\Rightarrow$ 错误概率越低，但传输速率必然越慢；</li>
+<li>真正要问的是：<strong>在错误概率极小的前提下，传输速率如何更快？</strong>以及<strong>任一信道的容量极限是多少？</strong>（需补充数学证明）</li>
+<li>答案即<strong>香农信道容量公式</strong>：      $$
+\boxed{C = B\log_2\!\left(1+\frac{S}{N}\right)}
+$$</li>
+</ul>
+
+<h2 style="text-indent:0;">信息论的分类</h2>
+
+<p style="text-indent:2em;">按研究范围划分：</p>
+
+<ul>
+<li><strong>狭义信息论</strong>：即香农信息论，研究信息度量、信源编码、信道编码与信道容量；</li>
+<li><strong>一般信息论</strong>：在狭义基础上再加入网络信息论、信号处理等相关内容；</li>
+<li><strong>广义信息论</strong>：把信息论扩展到机器、生物、人机等更广泛的学科领域。</li>
+</ul>
+
+<h2 style="text-indent:0;">信源编码与信道编码的目的</h2>
+
+<h3 style="text-indent:0;">信源编码的目的（有效性）</h3>
+
+<ul>
+<li><strong>有效性</strong>：压缩原始信息，<strong>丢弃废话（冗余）</strong>，要求高效地保留有用信息；</li>
+<li>极端例子：连续 100 个 $\mathbf{1}$，可压缩表示为 $(1,\ 11001000)$——即（值，游程长度），实现大幅压缩。</li>
+</ul>
+
+<h3 style="text-indent:0;">信道编码的目的（可靠性）</h3>
+
+<ul>
+<li><strong>可靠性</strong>：把信息<strong>编码成便于发射的形式</strong>；</li>
+<li>为了<strong>稳定</strong>，应加入校验位，如<strong>冗余位、奇偶校验位</strong>，以及<strong>重复传输</strong>等。</li>
+</ul>
+
+<h2 style="text-indent:0;">信息论的发展与内容框架</h2>
+
+<h3 style="text-indent:0;">发展简史</h3>
+
+<ul>
+<li><strong>1948</strong>：Shannon 发表《A Mathematical Theory of Communication》；</li>
+<li>随后由信源编码、信道编码、率失真理论逐步发展为完整数学理论；</li>
+<li>现代信息论已渗透到通信、压缩、密码学、统计推断、机器学习等广泛领域。</li>
+</ul>
+
+<h3 style="text-indent:0;">信息论的历史人物与经典结果</h3>
+
+<ul>
+<li><strong>Shannon</strong>：信息论创始人，提出熵、信道容量与编码定理；</li>
+<li><strong>Fano</strong>：提出 Fano 不等式（<strong>考试考查点</strong>）与 Fano 编码；</li>
+<li><strong>Huffman</strong>：霍夫曼编码（最优前缀码）；</li>
+<li><strong>Kraft / McMillan</strong>：Kraft 不等式与 McMillan 定理（唯一可译码条件）；</li>
+<li><strong>Markov</strong>：马尔可夫信源（马尔可夫不等式）等。</li>
+</ul>
+
+<p style="text-indent:2em;">以上经典内容将在本章及后续章节详细展开。</p>
+
+<h3 style="text-indent:0;">香农信息论的完整结构</h3>
+
+<p style="text-indent:2em;">香农信息论的完整体系包括：</p>
+
+<ul>
+<li><strong>网络信息论</strong>（通常为研究生课程）；</li>
+<li><strong>最优码构成</strong>；</li>
+<li><strong>率失真理论</strong>；</li>
+<li>有失真与无失真的<strong>信源编码</strong>；</li>
+<li><strong>信道编码定理</strong>；</li>
+<li><strong>保密码</strong>（密码学）；</li>
+<li><strong>代数编码</strong> 与 <strong>卷积码</strong>。</li>
+</ul>
+
+<h3 style="text-indent:0;">本课程内容框架</h3>
+
+<ol>
+<li>离散信源及其信息测度（熵、互信息）；</li>
+<li>离散信道及其信道容量；</li>
+<li>波形信源和波形信道（连续熵、香农公式）；</li>
+<li>无失真信源编码定理、有噪信道编码定理、保真度准则下的信源编码；</li>
+<li>无失真的信源编码（Huffman、算术编码、LZ 等）。</li>
+</ol>
+
+<h2 style="text-indent:0;">课堂记录补充</h2>
+
+<ul>
+<li>信息本质 $=$ 事物运动状态或存在方式的不确定性的描述；</li>
+<li>消息是信息的载体，信号是消息的运载工具；</li>
+<li>信息量 $I(x)=-\log P(x)$，底数决定单位；信息量是概率的单调递减函数，独立事件才可直接相加；</li>
+<li>信息量计算式的证明：由可加性公理 $\Rightarrow$ 柯西方程 $\Rightarrow$ 对数形式（见 §推导）；</li>
+<li>香农公式多为<strong>自信息量</strong>，另有<strong>互信息量</strong> $I(x;y)=\log\frac{P(x|y)}{P(x)}$ 及平均互信息；</li>
+<li>信息分类：语法 / 语义 / 语用；连续 / 离散 $\to$ 明晰 / 模糊；</li>
+<li>通信系统：含噪声与干扰源、加密 / 解密、信源 / 信道编码译码；注意<strong>加性干扰</strong>与<strong>乘性干扰</strong>之别；</li>
+<li>通信要求：可靠性（纠错）与高速（有效）的权衡；</li>
+<li>信源编码的目的（有效性）：压缩、丢废话、高效保留有用信息（$100$ 个 $1 \to (1,11001000)$）；信道编码的目的（可靠性）：编码成便于发射的形式、加校验位（冗余/奇偶/重复传输）；</li>
+<li>两大基本问题：(1) 不失真压缩的极限速率（熵不变，$H(X)$ 为对信息的期望）；(2) 信道速率与错误概率的矛盾（$R<C$ 可任意小误码，信道容量极限 $C=B\log_2(1+S/N)$）；</li>
+<li>信息论分类：狭义（香农）/ 一般 / 广义；</li>
+<li>历史人物：Shannon、Fano（Fano 不等式，考）、Huffman、Kraft/McMillan、Markov。</li>
+</ul>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000092.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 往事拾遗（五）：家人——三个橙色靠垫、月薪三万与灰黄色面包车</a></div>
+      <div><a href="../articles/000094.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">信息论基础学习笔记（二）：离散信源及其信息测度 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,705 @@
+<div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（四）：波形信源和波形信道</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第四章</p>
+
+<h2 style="text-indent:0;">本章要点</h2>
+
+<ul>
+<li>理解连续信源为什么不能直接沿用离散熵，掌握差熵的定义、单位和相对性；</li>
+<li>掌握均匀、高斯和指数连续信源的差熵，以及三类最大差熵定理；</li>
+<li>掌握连续变量的坐标变换公式、联合熵、条件熵和平均互信息；</li>
+<li>理解熵功率和信息变差如何把连续信源与离散信源的熵统一起来；</li>
+<li>掌握加性连续信道的模型、噪声熵和高斯信道容量的推导；</li>
+<li>掌握香农公式、带宽与功率的互换关系、带宽趋于无穷时的容量极限和香农限；</li>
+<li>会计算给定带宽、信噪比和信息速率之间的基本工程问题。</li>
+</ul>
+
+<h2 style="text-indent:0;">连续信源与波形信源</h2>
+
+<h3 style="text-indent:0;">通信信号的随机过程模型</h3>
+
+<p style="text-indent:2em;">波形信源输出的是连续时间、连续取值的随机信号。为了研究平均信息量，典型做法是把一个样本函数看成随机过程的一条实现，并用各阶概率密度描述其统计特性。</p>
+
+<p style="text-indent:2em;">连续随机过程 $X(t)$ 在固定时刻 $t$ 上是一个连续随机变量 $X(t)$。若所有有限维联合概率密度都不随时间起点平移而改变，就称该过程平稳。若一条足够长的样本函数的时间平均几乎必然等于随机过程的统计平均，就称该过程遍历。</p>
+
+<p style="text-indent:2em;">通信系统通常把信号看成平稳随机过程，或至少看成在短时间内分段平稳的随机过程。遍历性使工程测量有依据，可以用一条样本记录估计集平均。后续讨论以平稳遍历过程为主。</p>
+
+<p style="text-indent:2em;">连续信源可以分成单变量连续信源和多变量连续信源。多变量连续信源通常有记忆，直接求熵比较困难。工程上先通过变换或抽样把相关变量变成近似独立变量，再逐维计算。</p>
+
+<h3 style="text-indent:0;">从离散信源过渡到连续信源</h3>
+
+<p style="text-indent:2em;">设连续随机变量 $X$ 的概率密度为 $p(x)$。把取值区间分成宽度为 $\Delta$ 的小格，第 $i$ 格取代表值 $x_i$。当 $p(x)$ 连续时，</p>
+
+$$
+P_i=\int_{x_i-\Delta/2}^{x_i+\Delta/2}p(x)\,\mathrm{d} x
+    \approx p(x_i)\Delta.
+$$
+
+<p style="text-indent:2em;">量化后的离散熵为</p>
+
+$$
+H_\Delta
+    =-\sum_iP_i\log P_i
+    =-\sum_i p(x_i)\Delta\log p(x_i)
+    -\sum_i p(x_i)\Delta\log\Delta.
+$$
+
+<p style="text-indent:2em;">令 $\Delta\to0$，第一项趋于积分</p>
+
+$$
+-\int_{-\infty}^{\infty}p(x)\log p(x)\,\mathrm{d} x,
+$$
+
+<p style="text-indent:2em;">第二项则趋于正无穷。把趋于无穷的公共量舍去后，定义连续信源的差熵</p>
+
+$$
+\boxed{H_c(X)=-\int_{-\infty}^{\infty}p(x)\log p(x)\,\mathrm{d} x}.
+$$
+
+<p style="text-indent:2em;">$H_c(X)$ 也写作 $h(X)$，教材称连续信源的熵、相对熵或差熵。它不是连续信源输出的绝对熵。连续信源可能取值有无限多个，绝对熵包含一个与量化间隔有关的无限大量。差熵是去掉这一公共无限量后得到的相对量。</p>
+
+<p style="text-indent:2em;">差熵仍保留可加性、凸性和条件作用等性质，但不再保证非负。若在式 前式 中把对数取以 2 为底，则差熵的单位是 bit，记为 bit。自然对数对应 nat，常用换算为</p>
+
+$$
+1\ \mathrm{nat}=1.4427\ \mathrm{bit},\qquad
+    1\ \mathrm{hart}=3.3219\ \mathrm{bit}.
+$$
+
+<p style="text-indent:2em;">差熵的绝对值随坐标单位改变。若把随机变量从以米为单位改成以厘米为单位，概率密度乘上比例因子，差熵会增加一个常数。因此单独比较不同坐标下的差熵没有意义，有工程意义的是差熵差、平均互信息和由它们导出的容量。</p>
+
+<h3 style="text-indent:0;">坐标变换</h3>
+
+<p style="text-indent:2em;">设 $Y=f(X)$ 是一一映射，并且 $f$ 可微。由概率密度变换公式</p>
+
+$$
+p_Y(y)=p_X(x)\left|\frac{\mathrm{d}x}{\mathrm{d}y}\right|,
+$$
+
+<p style="text-indent:2em;">可得标量差熵的变换关系</p>
+
+$$
+\boxed{H_c(Y)=H_c(X)+\mathbb{E}\left[\log\left|\frac{\mathrm{d}f}{\mathrm{d}X}\right|\right]}.
+$$
+
+<p style="text-indent:2em;">若变换为线性仿射变换 $Y=aX+b$，则</p>
+
+$$
+H_c(Y)=H_c(X)+\log|a|.
+$$
+
+<p style="text-indent:2em;">比例系数 $a$ 改变取值单位和分布宽度，所以差熵改变。</p>
+
+<p style="text-indent:2em;">对 $N$ 维一一映射 $\mathbf{Y}=\mathbf{f}(\mathbf{X})$，推广为</p>
+
+$$
+\boxed{H_c(\mathbf{Y})
+    =H_c(\mathbf{X})
+    +\mathbb{E}\left[\log|\det J_f(\mathbf{X})|\right]},
+$$
+
+<p style="text-indent:2em;">其中 $J_f$ 是映射的雅可比矩阵。两个随机变量分别经过一一变换后，平均互信息保持不变。</p>
+
+$$
+I(f(X);g(Y))=I(X;Y).
+$$
+
+<p style="text-indent:2em;">坐标变换带来的差熵增量在相减时抵消，所以平均互信息不受坐标单位选择影响。</p>
+
+<h2 style="text-indent:0;">连续信源的差熵</h2>
+
+<h3 style="text-indent:0;">联合差熵、条件差熵与互信息</h3>
+
+<p style="text-indent:2em;">两个连续随机变量的联合差熵和条件差熵分别定义为</p>
+
+$$
+\begin{aligned}
+H_c(XY)&=-\iint p(x,y)\log p(x,y)\,\mathrm{d} x\,\mathrm{d} y,\\
+    H_c(Y|X)&=-\iint p(x,y)\log p(y|x)\,\mathrm{d} x\,\mathrm{d} y.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">它们满足与离散熵相同的基本关系。</p>
+
+$$
+\begin{aligned}
+H_c(XY)&=H_c(X)+H_c(Y|X),\\
+    H_c(XY)&=H_c(Y)+H_c(X|Y),\\
+    I(X;Y)&=H_c(X)-H_c(X|Y)\\
+    &=H_c(Y)-H_c(Y|X)\\
+    &=H_c(X)+H_c(Y)-H_c(XY).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">平均互信息由两个差熵相减得到，因而对坐标变换不变，并且仍然满足</p>
+
+$$
+I(X;Y)\ge0.
+$$
+
+<h3 style="text-indent:0;">均匀分布</h3>
+
+<p style="text-indent:2em;">若 $X$ 在区间 $[a,b]$ 上均匀分布，概率密度为</p>
+
+$$
+p(x)=
+    \begin{cases}
+        \dfrac1{b-a}, & a\le x\le b,\\
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">代入差熵定义，得</p>
+
+$$
+\boxed{H_c(X)=\log(b-a)}.
+$$
+
+<p style="text-indent:2em;">当 $b-a<1$ 时，以 bit 为单位的差熵为负。这与离散熵不同，根源是差熵舍去了无限大的绝对项。</p>
+
+<p style="text-indent:2em;">若 $N$ 个分量相互独立，且第 $i$ 个分量在长度为 $L_i$ 的区间内均匀分布，则</p>
+
+$$
+H_c(\mathbf{X})=\sum_{i=1}^N\log L_i.
+$$
+
+<h3 style="text-indent:0;">高斯分布</h3>
+
+<p style="text-indent:2em;">一维高斯随机变量 $X\sim\mathcal N(m,\sigma^2)$ 的差熵为</p>
+
+$$
+\boxed{H_c(X)
+    =\frac12\log(2\pi e\sigma^2)
+    =\frac12\log(2\pi eP_X)},
+$$
+
+<p style="text-indent:2em;">其中 $P_X=\sigma^2$ 是平均功率。差熵只与方差有关，与均值无关。均值平移相当于坐标原点平移，不改变分布宽度。</p>
+
+<p style="text-indent:2em;">若 $N$ 维高斯随机矢量 $\mathbf{X}\sim\mathcal N(\mathbf{m},\mathbf{C})$，则</p>
+
+$$
+H_c(\mathbf{X})
+    =\frac12\log\left((2\pi e)^N\det\mathbf{C}\right).
+$$
+
+<p style="text-indent:2em;">各分量相互独立时，$\det\mathbf{C}=\prod_i\sigma_i^2$，联合差熵等于各分量差熵之和。</p>
+
+<h3 style="text-indent:0;">指数分布</h3>
+
+<p style="text-indent:2em;">若 $X$ 在 $[0,\infty)$ 上服从指数分布，均值为 $\mu$，概率密度为</p>
+
+$$
+p(x)=\frac1\mu e^{-x/\mu},\qquad x\ge0,
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+\boxed{H_c(X)=\log(e\mu)}.
+$$
+
+<p style="text-indent:2em;">指数分布只有一个尺度参数，差熵由均值完全决定。以 bit 为单位时写成 $\log_2(e\mu)$。</p>
+
+<h2 style="text-indent:0;">最大差熵定理</h2>
+
+<h3 style="text-indent:0;">没有约束时没有有限最大值</h3>
+
+<p style="text-indent:2em;">连续随机变量的取值区间可以无限扩大，差熵也能无限增大。对离散信源，符号数固定时等概分布使熵最大；对连续信源，如果不限定取值范围、平均功率或均值，谈论最大差熵没有有限答案。</p>
+
+<p style="text-indent:2em;">最大差熵必须连同约束条件一起说。常见约束有三类，分别对应均匀分布、高斯分布和指数分布。</p>
+
+<h3 style="text-indent:0;">峰值受限条件下的均匀分布</h3>
+
+<p style="text-indent:2em;">若随机变量只能取在 $[a,b]$ 中，则</p>
+
+$$
+H_c(X)\le\log(b-a),
+$$
+
+<p style="text-indent:2em;">等号在 $[a,b]$ 上的均匀分布时成立。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 令</p>
+
+$$
+q(x)=
+    \begin{cases}
+        \dfrac1{b-a}, & a\le x\le b,\\
+        0, & \text{其他}.
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">并在相同支撑区间上取任一概率密度 $p(x)$。连续相对熵满足</p>
+
+$$
+D_{\mathrm{KL}}(p\|q)
+    =\int_a^b p(x)\log\frac{p(x)}{q(x)}\,\mathrm{d} x
+    \ge0.
+$$
+
+<p style="text-indent:2em;">代入 $q(x)$ 后，</p>
+
+$$
+D_{\mathrm{KL}}(p\|q)
+    =-H_c(p)-\int_a^b p(x)\log\frac1{b-a}\,\mathrm{d} x
+    =\log(b-a)-H_c(p).
+$$
+
+<p style="text-indent:2em;">因此 $H_c(p)\le\log(b-a)$，等号仅当 $p=q$。</p>
+
+<p style="text-indent:2em;">若每个分量的峰值分别受限为 $|X_i|\le b_i$，$N$ 维联合均匀分布达到最大差熵</p>
+
+$$
+H_c(\mathbf{X})_{\max}=\sum_{i=1}^N\log(2b_i).
+$$
+
+<h3 style="text-indent:0;">平均功率受限条件下的高斯分布</h3>
+
+<p style="text-indent:2em;">若均值固定、方差或平均功率 $P_X$ 固定，则高斯分布具有最大差熵。</p>
+
+$$
+\boxed{H_c(X)\le\frac12\log(2\pi eP_X)}.
+$$
+
+<p style="text-indent:2em;">等号在 $X$ 为高斯分布时成立。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 设 $p(x)$ 与目标高斯密度 $g(x)$ 具有相同均值和方差。以自然对数讨论时，</p>
+
+$$
+D_{\mathrm{KL}}(p\|g)
+    =\int p(x)\log\frac{p(x)}{g(x)}\,\mathrm{d} x
+    =-h(p)+h(g).
+$$
+
+<p style="text-indent:2em;">由 $D_{\mathrm{KL}}(p\|g)\ge0$ 得 $h(p)\le h(g)$。高斯密度代入定义即得 $h(g)=\frac12\ln(2\pi eP_X)$。等号仅当 $p=g$。</p>
+
+<p style="text-indent:2em;">$N$ 维独立同方差情形把上界推广为</p>
+
+$$
+H_c(\mathbf{X})_{\max}
+    =\frac12\log\left((2\pi e)^N\det\mathbf{C}\right).
+$$
+
+<h3 style="text-indent:0;">均值受限条件下的指数分布</h3>
+
+<p style="text-indent:2em;">若非负随机变量的均值限定为 $\mu$，则指数分布具有最大差熵。</p>
+
+$$
+\boxed{H_c(X)\le\log(e\mu)}.
+$$
+
+<p style="text-indent:2em;">证明仍用相对熵。指数密度与任意同均值、同支撑的合法密度比较，$D_{\mathrm{KL}}(p\|q)\ge0$ 立即给出上界，等号只在指数分布时成立。</p>
+
+<p style="text-indent:2em;">三个定理可以按约束逐项对应。</p>
+
+<table>
+<thead>
+<tr><th><strong>约束</strong></th><th><strong>达到最大差熵的分布</strong></th><th><strong>最大差熵</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>取值区间有限</td><td>均匀分布</td><td>$\log(b-a)$</td></tr>
+<tr><td>均值与平均功率受限</td><td>高斯分布</td><td>$\frac12\log(2\pi eP_X)$</td></tr>
+<tr><td>非负且均值受限</td><td>指数分布</td><td>$\log(e\mu)$</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">熵功率与信息变差</h2>
+
+<h3 style="text-indent:0;">熵功率</h3>
+
+<p style="text-indent:2em;">对差熵为 $H_c(X)$ 的一维连续随机变量，定义熵功率</p>
+
+$$
+\boxed{P_e=\frac{1}{2\pi e}2^{2H_c(X)}}.
+$$
+
+<p style="text-indent:2em;">反解得</p>
+
+$$
+H_c(X)=\frac12\log_2(2\pi eP_e).
+$$
+
+<p style="text-indent:2em;">如果某个高斯随机变量具有与 $X$ 相同的差熵，那么它的方差就是熵功率 $P_e$。</p>
+
+<p style="text-indent:2em;">设 $X$ 的实际平均功率或方差为 $P_X$。由最大差熵定理</p>
+
+$$
+\frac12\log(2\pi eP_e)
+    =H_c(X)
+    \le\frac12\log(2\pi eP_X).
+$$
+
+<p style="text-indent:2em;">所以</p>
+
+$$
+\boxed{P_e\le P_X},
+$$
+
+<p style="text-indent:2em;">等号仅当 $X$ 为高斯分布。非高斯分布的熵功率通常小于实际功率。</p>
+
+<p style="text-indent:2em;">熵功率不是随机变量的实际方差，而是具有相同差熵的等效高斯功率。它把差熵换算成可与信噪比、噪声方差比较的量。</p>
+
+<h3 style="text-indent:0;">信息变差</h3>
+
+<p style="text-indent:2em;">在相同约束下，把最大差熵分布记为 $p_0$，实际分布记为 $p$。信息变差定义为</p>
+
+$$
+\boxed{I_{p_0,p}
+    =H_c[p_0]-H_c[p]}.
+$$
+
+<p style="text-indent:2em;">因为 $p_0$ 在相同约束下达到最大差熵，所以 $I_{p_0,p}\ge0$。</p>
+
+<p style="text-indent:2em;">当 $p_0$ 是为实际分布匹配约束的最大差熵密度时，</p>
+
+$$
+H_c[p_0]-H_c[p]
+    =D_{\mathrm{KL}}(p\|p_0).
+$$
+
+<p style="text-indent:2em;">因此信息变差可以理解为实际分布偏离最大差熵分布所损失的信息量。</p>
+
+<p style="text-indent:2em;">离散信源有</p>
+
+$$
+I_{0\infty}=H_0-H_\infty,
+$$
+
+<p style="text-indent:2em;">其中 $H_0$ 是等概无记忆信源的最大熵，$H_\infty$ 是实际极限熵。连续信源用差熵之差表达同一思想。</p>
+
+$$
+H_c(X)=H_{c,\max}(X)-I_{p_0,p}.
+$$
+
+<p style="text-indent:2em;">只要比较双方满足同一约束，差熵中的无限大量和坐标常数都会抵消，信息变差有明确意义。</p>
+
+<h3 style="text-indent:0;">与离散信源冗余度的关系</h3>
+
+<p style="text-indent:2em;">离散信源的熵相对率和冗余度分别为</p>
+
+$$
+\eta=\frac{H_\infty}{H_0},\qquad
+    \xi=1-\eta.
+$$
+
+<p style="text-indent:2em;">冗余度表示可压缩部分占最大熵的比例。连续信源不能直接把差熵除以最大差熵来解释，因为差熵可正可负。工程上更适合用信息变差或熵功率差来度量偏离程度。</p>
+
+<h2 style="text-indent:0;">连续信道和波形信道</h2>
+
+<h3 style="text-indent:0;">连续信道模型</h3>
+
+<p style="text-indent:2em;">连续信道的输入和输出都取连续值。单符号连续信道可写成</p>
+
+$$
+\{X,\ p(y|x),\ Y\},
+$$
+
+<p style="text-indent:2em;">其中 $p(y|x)$ 是条件概率密度。多维连续信道用联合条件密度 $p(\mathbf{y}|\mathbf{x})$ 描述。若</p>
+
+$$
+p(\mathbf{y}|\mathbf{x})=\prod_{i=1}^Np(y_i|x_i),
+$$
+
+<p style="text-indent:2em;">则信道无记忆；否则为有记忆信道。</p>
+
+<p style="text-indent:2em;">波形信道的输入输出是随机过程。严格处理时，需要对过程作正交展开或时间抽样，再用有限维随机矢量逼近。对限带信号，时间抽样给出最直接的工程模型。</p>
+
+<h3 style="text-indent:0;">连续信道的平均互信息</h3>
+
+<p style="text-indent:2em;">连续信道的平均互信息为</p>
+
+$$
+I(X;Y)
+    =\iint p(x,y)\log\frac{p(x,y)}{p(x)p(y)}
+    \,\mathrm{d} x\,\mathrm{d} y.
+$$
+
+<p style="text-indent:2em;">当输入和输出都是连续随机变量时，它仍满足非负性、对称性、数据处理定理，并且是输入概率密度的上凸函数。</p>
+
+<p style="text-indent:2em;">连续信道的容量定义为</p>
+
+$$
+\boxed{C=\max_{p(x)}I(X;Y)},
+$$
+
+<p style="text-indent:2em;">最大值要在输入功率、峰值或取值区间等约束下取得。没有约束时，连续输入可能使平均互信息无限增大。</p>
+
+<h3 style="text-indent:0;">加性连续信道</h3>
+
+<p style="text-indent:2em;">加性连续信道满足</p>
+
+$$
+Y=X+N,
+$$
+
+<p style="text-indent:2em;">其中输入 $X$ 与噪声 $N$ 相互独立。给定 $X=x$ 后，$Y=x+N$，所以</p>
+
+$$
+p(y|x)=p_N(y-x).
+$$
+
+<p style="text-indent:2em;">条件差熵只由噪声决定。</p>
+
+$$
+\boxed{H_c(Y|X)=H_c(N)}.
+$$
+
+<p style="text-indent:2em;">这称为噪声熵。于是加性信道的平均互信息可写成</p>
+
+$$
+I(X;Y)=H_c(Y)-H_c(N).
+$$
+
+<p style="text-indent:2em;">信道容量等于在输入约束下让输出差熵最大。</p>
+
+$$
+C=\max_{p(x)}\left[H_c(Y)-H_c(N)\right].
+$$
+
+<h2 style="text-indent:0;">高斯加性信道容量</h2>
+
+<h3 style="text-indent:0;">单符号高斯信道</h3>
+
+<p style="text-indent:2em;">设输入和噪声都是零均值连续随机变量，噪声 $N\sim\mathcal N(0,P_N)$，输入平均功率限制为</p>
+
+$$
+\mathbb{E}\left[X^2\right]\le P_X.
+$$
+
+<p style="text-indent:2em;">由于 $X$ 与 $N$ 独立，</p>
+
+$$
+\mathbb{E}\left[Y^2\right]=P_X+P_N.
+$$
+
+<p style="text-indent:2em;">噪声熵为</p>
+
+$$
+H_c(N)=\frac12\log(2\pi eP_N).
+$$
+
+<p style="text-indent:2em;">对任意满足功率约束的输入，输出方差不超过 $P_X+P_N$。由最大差熵定理，</p>
+
+$$
+H_c(Y)\le\frac12\log\left(2\pi e(P_X+P_N)\right).
+$$
+
+<p style="text-indent:2em;">当输入 $X$ 取零均值高斯分布时，$Y=X+N$ 也高斯，上面的等号成立。因此</p>
+
+$$
+\begin{aligned}
+C
+    &=\frac12\log\frac{2\pi e(P_X+P_N)}{2\pi eP_N}\\
+    &=\boxed{\frac12\log_2\left(1+\frac{P_X}{P_N}\right)}
+    \quad\text{bit/次}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">底数取 2 时单位是每次信道使用的比特数，取自然对数时单位是 nat/次。</p>
+
+<p style="text-indent:2em;">结论中的高斯输入不是随意假设。它同时满足平均功率约束，并使输出达到最大差熵；噪声为高斯时，只要输入高斯，输出也高斯。</p>
+
+<h3 style="text-indent:0;">从单次使用到限带波形信道</h3>
+
+<p style="text-indent:2em;">设信号带宽限制在 $W$，观察时间为 $T$。由抽样定理，一个带宽为 $W$ 的实信号可由每秒 $2W$ 个独立样本表示，时间 $T$ 内共有</p>
+
+$$
+N_s=2WT
+$$
+
+<p style="text-indent:2em;">个样本。把波形信道的一次传输看成一次抽样，每样本容量为</p>
+
+$$
+C_s=\frac12\log_2\left(1+\frac{P_S}{P_N}\right).
+$$
+
+<p style="text-indent:2em;">因此单位时间的容量为</p>
+
+$$
+\boxed{C_t=W\log_2\left(1+\frac{P_S}{P_N}\right)}
+    \quad\text{bit/s}.
+$$
+
+<p style="text-indent:2em;">这就是连续限带高斯信道的香农容量公式，也常写成</p>
+
+$$
+C=W\log_2\left(1+\frac SN\right).
+$$
+
+<p style="text-indent:2em;">若加性高斯白噪声的单边功率谱密度为 $N_0$，带宽内噪声功率为</p>
+
+$$
+P_N=N_0W.
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+\boxed{C=W\log_2\left(1+\frac{P_S}{N_0W}\right)}.
+$$
+
+<h2 style="text-indent:0;">香农公式的工程含义</h2>
+
+<h3 style="text-indent:0;">带宽、功率与容量</h3>
+
+<p style="text-indent:2em;">固定信噪比时，容量随带宽线性增加。固定带宽时，容量随信噪比按对数增加。高信噪比区域继续增大功率，带来的容量增量越来越小。</p>
+
+<p style="text-indent:2em;">若要求的信息速率小于或等于 $C$，存在编码方式使错误概率任意小；若信息速率大于 $C$，任何编码都不能保证可靠传输。这是信道编码定理的内容，具体证明放到后续章节。</p>
+
+<p style="text-indent:2em;">带宽和功率可以互换。给定容量，增加带宽可以降低每赫兹所需信噪比；增加功率也可以补偿带宽不足。互换不是无限的，下面的两个极限说明收益会饱和。</p>
+
+<h3 style="text-indent:0;">带宽趋于无穷</h3>
+
+<p style="text-indent:2em;">固定信号功率 $P_S$ 和噪声谱密度 $N_0$，令 $W\to\infty$。记</p>
+
+$$
+x=\frac{P_S}{N_0W}.
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+\begin{aligned}
+C
+    &=W\log_2(1+x)\\
+    &=\frac{P_S}{N_0}\log_2(1+x)^{1/x}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">当 $x\to0$ 时，$(1+x)^{1/x}\to e$，所以</p>
+
+$$
+\boxed{C_\infty=\frac{P_S}{N_0}\log_2e
+    \approx1.4427\frac{P_S}{N_0}}
+    \quad\text{bit/s}.
+$$
+
+<p style="text-indent:2em;">固定功率时，继续增加无限带宽不能让容量无限增长。容量最终受每单位噪声谱密度上的信号能量限制。</p>
+
+<h3 style="text-indent:0;">香农限</h3>
+
+<p style="text-indent:2em;">达到容量 $C$ 时，每 bit 所用能量为</p>
+
+$$
+E_b=\frac{P_S}{C},
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+\frac{E_b}{N_0}=\frac{P_S}{N_0C}.
+$$
+
+<p style="text-indent:2em;">在带宽无限的信道中代入 $C_\infty$，</p>
+
+$$
+\boxed{\left(\frac{E_b}{N_0}\right)_{\min}
+    =\ln2\approx-1.59\ \mathrm{dB}}.
+$$
+
+<p style="text-indent:2em;">这就是加性高斯白噪声信道的香农限。它说明可靠通信对每比特能量的理论最低要求。实际编码受码长、复杂度和时延限制，需要高于这一极限。</p>
+
+<h3 style="text-indent:0;">不同噪声下的解释</h3>
+
+<p style="text-indent:2em;">香农公式建立在加性高斯白噪声模型上。高斯噪声在给定总功率下使输出差熵最难提高，因此常作为最不利的噪声模型。对相同约束、相同噪声总功率的非高斯信道，容量通常不小于按高斯模型计算的值。</p>
+
+<p style="text-indent:2em;">工程中还要考虑衰落、干扰、量化误差和实现复杂度。香农公式给的是理想编码和无限码长下的上界，不是某个具体调制方式实际可达到的速率。</p>
+
+<h2 style="text-indent:0;">典型例题</h2>
+
+<h3 style="text-indent:0;">图像传输所需带宽</h3>
+
+<p style="text-indent:2em;">每帧约有 $2.25\times10^6$ 个像素，每个像素有 16 个等概亮度电平。每个像素的信息量为</p>
+
+$$
+\log_2 16=4\ \mathrm{bit}.
+$$
+
+<p style="text-indent:2em;">每秒传送 30 帧，所需信息速率为</p>
+
+$$
+R=30(2.25\times10^6)(4)
+    =2.7\times10^8\ \mathrm{bit/s}
+    =270\ \mathrm{Mbit/s}.
+$$
+
+<p style="text-indent:2em;">信噪比为 $30\ \mathrm{dB}$，即功率比为 $1000$。按香农公式，</p>
+
+$$
+270\times10^6
+    =W\log_2(1+1000).
+$$
+
+<p style="text-indent:2em;">因此</p>
+
+$$
+W
+    =\frac{270\times10^6}{\log_2 1001}
+    \approx27.09\ \mathrm{MHz}.
+$$
+
+<p style="text-indent:2em;">这是理想编码下的最小带宽。若按未压缩像素直接传输，还需要考虑同步、消隐和纠错等开销。</p>
+
+<h3 style="text-indent:0;">3 kHz 信道与 5 dB 信噪比</h3>
+
+<p style="text-indent:2em;">某平均功率受限高斯信道带宽为 $3\ \mathrm{kHz}$，并给出</p>
+
+$$
+\frac{S+N}{N}=10\ \mathrm{dB}.
+$$
+
+<p style="text-indent:2em;">此时功率比为 10，故 $S/N=9$。信道容量为</p>
+
+$$
+C=3000\log_2(1+9)
+    =3000\log_2 10
+    \approx9.966\ \mathrm{kbit/s}.
+$$
+
+<p style="text-indent:2em;">若功率信噪比降为 $5\ \mathrm{dB}$，则</p>
+
+$$
+\frac{S+N}{N}=10^{0.5}=\sqrt{10},
+$$
+
+<p style="text-indent:2em;">从而</p>
+
+$$
+1+\frac SN=\sqrt{10}.
+$$
+
+<p style="text-indent:2em;">要达到相同容量，需要</p>
+
+$$
+W'=\frac{C}{\log_2\sqrt{10}}
+    =\frac{9965.8}{1.6610}
+    \approx6.0\ \mathrm{kHz}.
+$$
+
+<p style="text-indent:2em;">信噪比减半为约一半的倍数时，带宽约增加为原来的两倍。这个例题直接体现带宽与信噪比的互换。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-indent:2em;">连续信源不能直接使用离散熵。把连续取值量化、再令量化间隔趋于零时，会出现一个与划分有关的无限大量。舍去这一项后得到差熵。差熵保留可加性和许多熵性质，但可正可负，并且随坐标单位改变。</p>
+
+<p style="text-indent:2em;">均匀分布、高斯分布和指数分布分别是峰值受限、平均功率受限和均值受限条件下的最大差熵分布。高斯分布与平均功率约束相对应，因此高斯噪声和高斯信道的容量分析具有基础地位。</p>
+
+<p style="text-indent:2em;">熵功率把差熵换算为等效高斯功率。信息变差表示实际分布相对最大差熵分布所损失的信息量。两者使连续信源和离散信源的冗余、可压缩程度可以用同一套语言理解。</p>
+
+<p style="text-indent:2em;">加性连续信道的条件熵等于噪声熵。高斯信道的输入取高斯分布时，输出差熵达到最大，于是得到单次使用的容量</p>
+
+$$
+C=\frac12\log_2\left(1+\frac{P_S}{P_N}\right)
+    \quad\text{bit/次}.
+$$
+
+<p style="text-indent:2em;">对带宽为 $W$ 的实波形信道，每秒有 $2W$ 个独立样本，因此</p>
+
+$$
+\boxed{C=W\log_2\left(1+\frac{P_S}{P_N}\right)}
+    \quad\text{bit/s}.
+$$
+
+<p style="text-indent:2em;">固定功率并让带宽趋于无穷时，容量趋近 $P_S\log_2e/N_0$；每 bit 能量的理论下限趋近 $\ln2$，即 $-1.59\ \mathrm{dB}$。这两个极限同时说明带宽和功率可以互换，以及互换收益存在边界。</p>
+
+</div>

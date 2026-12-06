@@ -1,0 +1,1330 @@
+<div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（三）：离散信道及其信道容量</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第三章</p>
+
+<h2 style="text-indent:0;">本章要点</h2>
+
+<ul>
+<li>理解信道在通信系统中的地位，掌握信道按信号特性、用户数目、关联性和统计特性的四种分类；</li>
+<li>掌握离散信道的一般数学模型 $\{\mathbf{X},P(\mathbf{y}|\mathbf{x}),\mathbf{Y}\}$，分清无扰信道与有扰信道、无记忆信道与有记忆信道；</li>
+<li>掌握单符号离散信道的信道矩阵及其性质，会区分无损、无噪与有噪三类信道；</li>
+<li>掌握先验熵、后验熵、信道疑义度与噪声熵的定义，理解「看行知有无噪声、看列知有无损失」的由来；</li>
+<li>掌握互信息量、条件互信息量与平均互信息的定义，能从输出端、输入端和系统总体三个角度解释平均互信息；</li>
+<li>掌握平均互信息的五条性质及其证明，特别是上凸性与信道容量的存在性；</li>
+<li>掌握信道容量的定义与计算方法，会计算无噪信道、对称信道与准对称信道的容量；</li>
+<li>掌握串联信道与并联信道的容量关系，理解数据处理定理；</li>
+<li>理解离散信道容量如何推广到连续信道，完整推导见第 4 章；</li>
+<li>理解信源与信道匹配的意义，知道信道编码定理要解决的问题。</li>
+</ul>
+
+<h2 style="text-indent:0;">信道模型及其分类</h2>
+
+<h3 style="text-indent:0;">信道在通信系统中的地位</h3>
+
+<p style="text-indent:2em;">信道是连接发端与收端的传输通道。信号从发送端到接收端要经过编码器、调制器、传输媒介、解调器和译码器，其中除收发两端的信息处理环节之外，凡是信号经过的部分都属于信道，包括传输媒介本身、调制解调器、编译码器和各种变换装置。</p>
+
+<p style="text-indent:2em;">信道的作用有两条。一是提供信号的通路，二是引入干扰。理想的信道只负责传输，实际的信道总会叠加噪声、衰减信号、展宽波形。信息论不研究信道的具体电路结构，只研究输入信号与输出信号之间的统计依赖关系，也就是条件概率 $P(\text{输出}\mid\text{输入})$。这个条件概率完全描述了信道的行为，是本章全部结论的出发点。</p>
+
+<p style="text-indent:2em;">这里可以和第 4 章「信道」的物理讨论对照看。那一章关心的是信道为什么会让信号变形，涉及大气层结构、多径、衰落与噪声的物理来源；本章关心的是变形之后输入与输出之间还剩多少统计关联，两者互为表里。</p>
+
+<h3 style="text-indent:0;">信道的分类</h3>
+
+<p style="text-indent:2em;">信道可以从四个维度分类。</p>
+
+<h4 style="text-indent:0;">按输入输出信号的时间特性和取值特性分类</h4>
+
+<table>
+<thead>
+<tr><th><strong>类型</strong></th><th><strong>特征与例子</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>离散信道</td><td>输入和输出在时间和取值上都是离散的。电报、数字通信中的编码信道属于这一类</td></tr>
+<tr><td>连续信道</td><td>输入和输出在时间上离散、取值上连续。脉冲幅度调制（PAM）信道属于这一类</td></tr>
+<tr><td>半离散信道</td><td>输入在取值上离散、输出在取值上连续，或者相反。也叫半连续信道</td></tr>
+<tr><td>波形信道</td><td>输入和输出在时间和取值上都是连续的。实际的电话线、无线信道属于这一类</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">本章前四节研究离散信道，它是全部结论的基础，第五章的波形信道只是把求和换成积分。</p>
+
+<h4 style="text-indent:0;">按信道用户多少分类</h4>
+
+<ul>
+<li>单用户信道，只有一个输入端和一个输出端，如点对点通信。</li>
+<li>多用户信道，有多个输入端或多个输出端，细分为一对多（广播信道）、多对一（多址接入信道）和多对多（接入网络），后者的研究属于网络信息论。</li>
+</ul>
+
+<h4 style="text-indent:0;">按信道输入输出的关联分类</h4>
+
+<ul>
+<li>反馈信道，输出端可以把结果回送给输入端，输入端据此调整后续发送的信号。</li>
+<li>无反馈信道，输入端得不到输出的任何信息。</li>
+</ul>
+
+<p style="text-indent:2em;">反馈对信道容量的影响是一个经典结论。有反馈的离散无记忆信道，其容量并不比无反馈时大，但反馈可以简化达到容量的编码方案，降低实现复杂度。</p>
+
+<h4 style="text-indent:0;">按信道的统计特性分类</h4>
+
+<ul>
+<li>恒参信道，统计特性不随时间变化，如电缆、光纤。</li>
+<li>变参信道，统计特性随时间变化，如短波信道、移动无线信道。</li>
+</ul>
+
+<p style="text-indent:2em;">此外还有一种常用的分类，按信道是否有记忆分为无记忆信道与有记忆信道，下面在数学模型中展开。</p>
+
+<h3 style="text-indent:0;">离散信道的数学模型</h3>
+
+<h4 style="text-indent:0;">一般模型</h4>
+
+<p style="text-indent:2em;">离散信道用一个三元组描述</p>
+
+$$
+\left\{\mathbf{X},\ P(\mathbf{y}|\mathbf{x}),\ \mathbf{Y}\right\},
+$$
+
+<p style="text-indent:2em;">其中 $\mathbf{X}$ 是输入随机矢量，$\mathbf{Y}$ 是输出随机矢量，$P(\mathbf{y}|\mathbf{x})$ 是转移概率，也叫信道特性。</p>
+
+<p style="text-indent:2em;">设信道输入输出都是长度为 $N$ 的符号序列</p>
+
+$$
+\begin{aligned}
+\mathbf{X}&=(X_1,X_2,\dots,X_N), & X_i&\in\{a_1,a_2,\dots,a_r\},\\
+\mathbf{Y}&=(Y_1,Y_2,\dots,Y_N), & Y_j&\in\{b_1,b_2,\dots,b_s\},
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">其中 $r$ 是输入符号数，$s$ 是输出符号数。转移概率写成</p>
+
+$$
+P(\mathbf{y}|\mathbf{x})=P(Y_1=y_1,\dots,Y_N=y_N\mid X_1=x_1,\dots,X_N=x_N).
+$$
+
+<p style="text-indent:2em;">信道用这个条件概率完全刻画，与信号的物理形式无关。信道框图可以画成</p>
+
+$$
+\mathbf{X}\ \xrightarrow[\quad P(\mathbf{y}|\mathbf{x})\quad]{}\ \fbox{信道}\ \longrightarrow\ \mathbf{Y}.
+$$
+
+<h4 style="text-indent:0;">无扰信道与有扰信道</h4>
+
+<p style="text-indent:2em;"><strong>无扰信道</strong>也叫无噪信道，输入与输出一一对应，转移概率为</p>
+
+$$
+P(\mathbf{y}|\mathbf{x})=
+\begin{cases}
+1, & \mathbf{y}=f(\mathbf{x}),\\
+0, & \mathbf{y}\ne f(\mathbf{x}),
+\end{cases}
+$$
+
+<p style="text-indent:2em;">其中 $f$ 是确定的映射。这种信道的输出完全由输入决定，不存在不确定性，信道容量等于信源熵。</p>
+
+<p style="text-indent:2em;"><strong>有扰信道</strong>的转移概率不满足上式，输出不能由输入唯一确定，再细分为两类。</p>
+
+<table>
+<thead>
+<tr><th><strong>类型</strong></th><th><strong>转移概率</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>无记忆信道</td><td>$P(\mathbf{y}|\mathbf{x})=\prod_{i=1}^{N}P(y_i|x_i)$，当前输出只与当前输入有关，与前后符号无关</td></tr>
+<tr><td>有记忆信道</td><td>上式不成立，当前输出还与前面的输入有关，需要用条件概率链描述</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">无记忆信道的定义式是本课程最重要的一条假设。有了它，长度为 $N$ 的序列信道可以被拆成 $N$ 个独立的单符号信道，联合转移概率是单符号转移概率的乘积，后面讨论的 $N$ 次扩展、信道容量与编码定理都建立在这条性质上。</p>
+
+<h3 style="text-indent:0;">单符号离散信道与信道矩阵</h3>
+
+<p style="text-indent:2em;">取 $N=1$，得到最简单的单符号离散信道，它的转移概率写成一个矩阵，称为信道矩阵</p>
+
+$$
+\mathbf{P}=
+\begin{bmatrix}
+p(b_1|a_1) & p(b_2|a_1) & \cdots & p(b_s|a_1)\\
+p(b_1|a_2) & p(b_2|a_2) & \cdots & p(b_s|a_2)\\
+\vdots & \vdots & \ddots & \vdots\\
+p(b_1|a_r) & p(b_2|a_r) & \cdots & p(b_s|a_r)
+\end{bmatrix}.
+$$
+
+<p style="text-indent:2em;">矩阵共有 $r$ 行 $s$ 列，第 $i$ 行对应输入符号 $a_i$，第 $j$ 列对应输出符号 $b_j$。由条件概率的归一性，每一行之和为 1</p>
+
+$$
+\sum_{j=1}^{s}p(b_j|a_i)=1,\qquad i=1,2,\dots,r.
+$$
+
+<p style="text-indent:2em;">各列之和不一定为 1，列和反映的是输出符号 $b_j$ 由多少个输入符号可能转移而来。</p>
+
+<p style="text-indent:2em;">信道矩阵完整描述了单符号离散信道。输入符号的概率分布是一个 $1\times r$ 的行矢量</p>
+
+$$
+\mathbf{p}_X=\begin{bmatrix}p(a_1)&p(a_2)&\cdots&p(a_r)\end{bmatrix},
+$$
+
+<p style="text-indent:2em;">输出的概率分布由全概率公式得到</p>
+
+$$
+p(b_j)=\sum_{i=1}^{r}p(a_i)p(b_j|a_i),
+\qquad
+\mathbf{p}_Y=\mathbf{p}_X\mathbf{P}.
+$$
+
+<p style="text-indent:2em;">例。二进制对称信道，输入输出符号集都是 $\{0,1\}$，正确传输的概率为 $1-p$，错误传输的概率为 $p$，信道矩阵为</p>
+
+$$
+\mathbf{P}=
+\begin{bmatrix}
+1-p & p\\
+p & 1-p
+\end{bmatrix}.
+$$
+
+<p style="text-indent:2em;">这是通信中最常用也是最重要的信道模型，第五章讨论数字通信误码率时反复用到它。当 $p=0$ 时退化为无扰信道，当 $p=1/2$ 时输出与输入完全无关，信道容量为零。</p>
+
+<p style="text-indent:2em;">另一个常用的模型是二进制删除信道（Binary Erasure Channel，BEC）。输入符号集为 $\{0,1\}$，输出符号集为 $\{0,1,e\}$，其中 $e$ 表示删除，也就是接收端无法判断发来的是 0 还是 1。信道矩阵为</p>
+
+$$
+\mathbf{P}=
+\begin{bmatrix}
+1-p & 0 & p\\
+0 & 1-p & p
+\end{bmatrix}.
+$$
+
+<p style="text-indent:2em;">每一行有两个非零元素，所以既有噪声也有损失；每一列把输入区分开，所以收到 0 或 1 时能唯一确定输入，只有收到 $e$ 时才存在疑义度。删除信道的容量为 $C=1-p$，这个结果在讨论信道编码时经常引用。</p>
+
+<h3 style="text-indent:0;">先验概率与后验概率</h3>
+
+<p style="text-indent:2em;">信道模型里有三个概率需要分清。</p>
+
+<table>
+<thead>
+<tr><th><strong>名称</strong></th><th><strong>含义</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>先验概率 $p(a_i)$</td><td>信源发出符号 $a_i$ 的概率，通信开始之前接收者对信源的判断</td></tr>
+<tr><td>转移概率 $p(b_j|a_i)$</td><td>发出 $a_i$ 而收到 $b_j$ 的概率，由信道本身决定，刻画信道的行为</td></tr>
+<tr><td>后验概率 $p(a_i|b_j)$</td><td>收到 $b_j$ 之后反推信源发出 $a_i$ 的概率，是接收者的判断</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三者由贝叶斯公式联系</p>
+
+$$
+p(a_ib_j)=p(a_i)p(b_j|a_i)=p(b_j)p(a_i|b_j),
+$$
+
+<p style="text-indent:2em;">也就是</p>
+
+$$
+p(a_i|b_j)=\frac{p(a_i)p(b_j|a_i)}{\sum_{k=1}^{r}p(a_k)p(b_j|a_k)}.
+$$
+
+<p style="text-indent:2em;">先验概率由信源决定，转移概率由信道决定，后验概率则由两者共同决定。通信的过程可以这样理解。接收端持有先验概率，观测到 $b_j$ 之后用式 前式 更新为后验概率，判断的不确定性随之减小，减小的量就是下一节要定义的平均互信息。</p>
+
+<h3 style="text-indent:0;">几类特殊的离散信道</h3>
+
+<p style="text-indent:2em;">按信道矩阵中非零元素的分布，可以区分三类特殊信道。</p>
+
+<table>
+<thead>
+<tr><th><strong>类型</strong></th><th><strong>矩阵特征</strong></th><th><strong>说明</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>无损信道</td><td>每一列只有一个非零元素</td><td>一个输出只对应一个输入，收到输出就能确定输入，没有疑义度，但一个输入可能对应多个输出</td></tr>
+<tr><td>无噪信道</td><td>每一行只有一个非零元素</td><td>一个输入只对应一个输出，输出由输入唯一确定，但一个输出可能对应多个输入</td></tr>
+<tr><td>无扰信道</td><td>每行每列都只有一个非零元素且为 1</td><td>输入输出一一对应，既无损又无噪</td></tr>
+<tr><td>有噪有损信道</td><td>每行每列都有多个非零元素</td><td>一般情形，存在信息损失</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">这四类可以用一句口诀判断。<strong>看行知有无噪声，看列知有无损失</strong>。一行只有一个非零元素，说明给定输入时输出确定，没有噪声；一列只有一个非零元素，说明给定输出时输入确定，没有损失。这两个条件互相独立，可以有四种组合。</p>
+
+<p style="text-indent:2em;">把输入符号数 $r$、输出符号数 $s$ 与两类条件熵的关系先记在下面，第 2 节会用条件熵的定义严格说明</p>
+
+$$
+\left\{
+\begin{aligned}
+&\text{有无噪声}:\ \text{行单非零}\ \Longleftrightarrow\ H(Y|X)=0,\\
+&\text{有无损失}:\ \text{列单非零}\ \Longleftrightarrow\ H(X|Y)=0.
+\end{aligned}
+\right.
+$$
+
+<p style="text-indent:2em;">其中 $H(X|Y)$ 称为信道疑义度，是收到输出之后对输入仍然存在的不确定性，下一节详细讨论。</p>
+
+<h2 style="text-indent:0;">信道疑义度与平均互信息</h2>
+
+<p style="text-indent:2em;">本节要解决的问题是，怎样用一个量刻画「经过信道之后输入与输出之间还剩多少关联」。</p>
+
+<h3 style="text-indent:0;">先验熵与后验熵</h3>
+
+<p style="text-indent:2em;">信源发出符号 $a_i$ 的概率 $p(a_i)$ 称为先验概率，它刻画通信开始之前接收者对信源的不确定性。这个不确定性用先验熵度量</p>
+
+$$
+H(X)=-\sum_{i=1}^{r}p(a_i)\log p(a_i)=\sum_{i=1}^{r}p(a_i)\log\frac{1}{p(a_i)}.
+$$
+
+<p style="text-indent:2em;">信宿收到符号 $b_j$ 之后，用贝叶斯公式修正对信源的判断，得到后验概率</p>
+
+$$
+p(a_i|b_j)=\frac{p(a_ib_j)}{p(b_j)}=\frac{p(a_i)p(b_j|a_i)}{\sum_{k=1}^{r}p(a_k)p(b_j|a_k)}.
+$$
+
+<p style="text-indent:2em;">由 $p(a_ib_j)=p(a_i)p(b_j|a_i)=p(b_j)p(a_i|b_j)$ 可以看出，联合概率、先验概率与后验概率、转移概率三者之间的关系是封闭的，知道其中任意两个就能求出第三个。</p>
+
+<p style="text-indent:2em;">收到 $b_j$ 之后对信源剩余的不确定性用后验熵度量</p>
+
+$$
+H(X|b_j)=-\sum_{i=1}^{r}p(a_i|b_j)\log p(a_i|b_j)
+=\sum_{i=1}^{r}p(a_i|b_j)\log\frac{1}{p(a_i|b_j)}.
+$$
+
+<h3 style="text-indent:0;">信道疑义度</h3>
+
+<p style="text-indent:2em;">后验熵依赖具体的输出符号，随 $b_j$ 不同而不同，不能直接衡量信道。对它按输出概率取平均，得到信道疑义度</p>
+
+$$
+H(X|Y)=\mathbb{E}\left[H(X|b_j)\right]=\sum_{j=1}^{s}p(b_j)H(X|b_j)
+=\sum_{i=1}^{r}\sum_{j=1}^{s}p(a_ib_j)\log\frac{1}{p(a_i|b_j)}.
+$$
+
+<p style="text-indent:2em;">这就是条件熵，前面几节已经反复用到。信道疑义度的物理含义是，收到全部输出之后对输入平均仍然剩下多少不确定性，也就是信道造成的损失。</p>
+
+<p style="text-indent:2em;">信道疑义度可以取到零，条件是每一列只有一个非零元素，即收到输出就能唯一确定输入。这与第 1.4 节「看列知有无损失」的判据一致。</p>
+
+<p style="text-indent:2em;">这里顺带澄清笔记里的一句话。$H(X|Y)\le H(X)$ 恒成立，这是条件作用使熵减小；但 $H(X|Y)$ 与另一个变量的无条件熵 $H(Y)$ 之间没有固定的大小关系，谁大谁小要看具体信道。举例来说，设 $X$ 等概取值于 $\{0,1,\dots,7\}$，则 $H(X)=3$ bit，令 $Y$ 取 $X$ 的奇偶性，则 $H(Y)=1$ bit，而给定 $Y$ 之后 $X$ 还有四种等可能取值，$H(X|Y)=2$ bit，大于 $H(Y)$。所以不能把这两个量随意比较。</p>
+
+<h3 style="text-indent:0;">噪声熵</h3>
+
+<p style="text-indent:2em;">把条件反过来写，得到噪声熵</p>
+
+$$
+H(Y|X)=\sum_{i=1}^{r}p(a_i)H(Y|a_i)
+=\sum_{i=1}^{r}\sum_{j=1}^{s}p(a_ib_j)\log\frac{1}{p(b_j|a_i)}.
+$$
+
+<p style="text-indent:2em;">它刻画的是给定输入之后输出的不确定性，来源是信道中的干扰。噪声熵可以取到零，条件是每一行只有一个非零元素，即输入确定时输出也确定。这就是「看行知有无噪声」。</p>
+
+<p style="text-indent:2em;">由第 2 章的强可加性</p>
+
+$$
+H(XY)=H(X)+H(Y|X)=H(Y)+H(X|Y),
+$$
+
+<p style="text-indent:2em;">把两个条件熵和两个无条件熵联系起来，这是下面推导平均互信息的基础。</p>
+
+<h3 style="text-indent:0;">互信息量</h3>
+
+<p style="text-indent:2em;">收到 $b_j$ 之后，对 $a_i$ 的不确定性从 $I(a_i)$ 降到 $I(a_i|b_j)$，两者的差表示收到 $b_j$ 这件事所提供的关于 $a_i$ 的信息量，称为互信息量</p>
+
+$$
+I(a_i;b_j)=\log\frac{p(a_i|b_j)}{p(a_i)}
+=I(a_i)-I(a_i|b_j).
+$$
+
+<p style="text-indent:2em;">把对数内的分式展开，得到三个等价形式</p>
+
+$$
+\begin{aligned}
+I(a_i;b_j)&=\log\frac{p(a_i|b_j)}{p(a_i)}
+&&\text{后验概率与先验概率之比},\\
+&=\log\frac{p(a_ib_j)}{p(a_i)p(b_j)}
+&&\text{联合概率与独立概率之比},\\
+&=\log\frac{p(b_j|a_i)}{p(b_j)}
+&&\text{信道转移概率与输出概率之比}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">对数里的比式 $p(a_ib_j)/[p(a_i)p(b_j)]$ 关于 $a_i$ 与 $b_j$ 完全对称，交换两者不改变数值，于是</p>
+
+$$
+I(a_i;b_j)=I(b_j;a_i).
+$$
+
+<p style="text-indent:2em;">这就是笔记里标了问号的那一条，答案是成立的。物理上它说明「收到 $b_j$ 得到多少关于 $a_i$ 的信息」与「发出 $a_i$ 传递出多少关于 $b_j$ 的信息」是同一个量。</p>
+
+<p style="text-indent:2em;">互信息量可正可负也可为零。后验概率大于先验概率时为正，说明 $b_j$ 提供了有用信息；后验概率小于先验概率时为负，说明 $b_j$ 起了干扰作用；两者相等时为零，说明二者统计独立。</p>
+
+<h3 style="text-indent:0;">条件互信息量</h3>
+
+<p style="text-indent:2em;">三个随机变量的场合要引入条件互信息量，定义为在已知 $c_k$ 的条件下 $b_j$ 提供的关于 $a_i$ 的信息量</p>
+
+$$
+I(a_i;b_j|c_k)=\log\frac{p(a_i|b_jc_k)}{p(a_i|c_k)}.
+$$
+
+<p style="text-indent:2em;">它与无条件互信息量之间有关系</p>
+
+$$
+I(a_i;b_jc_k)=I(a_i;c_k)+I(a_i;b_j|c_k),
+$$
+
+<p style="text-indent:2em;">形式上与联合自信息量的分解式一致。先获得 $c_k$ 的信息，再在其基础上获得 $b_j$ 的信息，两部分之和等于一次获得 $(b_jc_k)$ 的信息。这个式子是把互信息推广到多变量、进而讨论信道级联时的基本工具。</p>
+
+<h3 style="text-indent:0;">平均互信息</h3>
+
+<p style="text-indent:2em;">互信息量依赖具体的符号对，对它按联合概率加权取平均，得到平均互信息</p>
+
+$$
+I(X;Y)=\mathbb{E}\left[I(a_i;b_j)\right]=\sum_{i=1}^{r}\sum_{j=1}^{s}p(a_ib_j)\log\frac{p(a_i|b_j)}{p(a_i)}.
+$$
+
+<p style="text-indent:2em;">单位是 bit/符号。式 前式 换用转移概率与输出概率之比也可以写成</p>
+
+$$
+I(X;Y)=\sum_{i=1}^{r}\sum_{j=1}^{s}p(a_ib_j)\log\frac{p(a_ib_j)}{p(a_i)p(b_j)}.
+$$
+
+<h3 style="text-indent:0;">平均互信息的三种物理含义</h3>
+
+<p style="text-indent:2em;">同一个量可以从三个位置去读，得到三种解释。</p>
+
+<table>
+<thead>
+<tr><th><strong>观察位置</strong></th><th><strong>表达式与含义</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>站在输出端</td><td>$I(X;Y)=H(X)-H(X|Y)$。收到输出之后，对输入的不确定性从先验熵降到信道疑义度，两者之差就是平均获得的信息量</td></tr>
+<tr><td>站在输入端</td><td>$I(X;Y)=H(Y)-H(Y|X)$。信源输出的熵是 $H(Y)$，其中一部分被噪声带来的不确定性 $H(Y|X)$ 抵消，剩下的才是真正传递出去的信息量</td></tr>
+<tr><td>站在系统总体</td><td>$I(X;Y)=H(X)+H(Y)-H(XY)$。两个集合各自的熵之和减去联合熵，形式上与集合论中两个集合的「交集大小」相同</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三种解释说的是同一件事。平均互信息是「消除掉的不确定性」。一旦某个不确定性被消除，接收者就获得了相应的信息量。</p>
+
+<h2 style="text-indent:0;">平均互信息的性质</h2>
+
+<p style="text-indent:2em;">平均互信息有五条常用性质，其中前三条笔记里标了「证明需补」，下面逐条补全。</p>
+
+<h3 style="text-indent:0;">非负性</h3>
+
+<p style="text-indent:2em;">对任意输入分布与任意信道</p>
+
+$$
+I(X;Y)\ge 0,
+$$
+
+<p style="text-indent:2em;">当且仅当 $X$ 与 $Y$ 统计独立时取等号。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由式 前式</p>
+
+$$
+I(X;Y)=\sum_{i,j}p(a_ib_j)\log\frac{p(a_ib_j)}{p(a_i)p(b_j)}
+=D_{\mathrm{KL}}\big(p(a,b)\,\big\|\,p(a)p(b)\big),
+$$
+
+<p style="text-indent:2em;">右端正是第 2 章定义的相对熵。由 Gibbs 不等式，相对熵恒非负，故 $I(X;Y)\ge 0$。取等条件由相对熵的取等条件给出，即 $p(a_ib_j)=p(a_i)p(b_j)$ 对一切 $i,j$ 成立，也就是 $X$ 与 $Y$ 相互独立。</p>
+
+<p style="text-indent:2em;">物理含义很直接。通过信道平均获得的信息量不可能是负的，最坏情况是输出与输入毫无关系，此时信息量为零。</p>
+
+<h3 style="text-indent:0;">极值性</h3>
+
+<p style="text-indent:2em;">平均互信息不超过两个边缘熵中较小的那一个</p>
+
+$$
+0\le I(X;Y)\le\min\left\{H(X),\,H(Y)\right\}.
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由 $I(X;Y)=H(X)-H(X|Y)$，而条件熵非负 $H(X|Y)\ge 0$，故 $I(X;Y)\le H(X)$。同理，由 $I(Y;X)=H(Y)-H(Y|X)$ 得 $I(X;Y)\le H(Y)$。两式合起来即得上界。左端的不等号由非负性给出。</p>
+
+<p style="text-indent:2em;">物理含义是，信道传递的信息量不可能超过信源本身提供的信息量，也不可能超过接收端获得的输出熵。信源一端的信息量不够，或者信道噪声把输出搞乱，都会限制平均互信息。</p>
+
+<p style="text-indent:2em;">笔记里把这一条写成 $0\ge I(X;Y)\ge\min\{H(X),H(Y)\}$，不等号方向写反了，应以式 前式 为准。</p>
+
+<h3 style="text-indent:0;">对称性</h3>
+
+$$
+I(X;Y)=I(Y;X).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由式 前式，被求和的量</p>
+
+$$
+p(a_ib_j)\log\frac{p(a_ib_j)}{p(a_i)p(b_j)}
+$$
+
+<p style="text-indent:2em;">在交换 $a_i$ 与 $b_j$ 之后形式不变，而求和是对全部符号对遍历，次序可以交换，因此交换 $X$ 与 $Y$ 不改变平均互信息的值。</p>
+
+<p style="text-indent:2em;">对称性说明平均互信息描述的是输入与输出之间的关联程度，而不是单向的因果关系。它只与信源分布和信道转移概率这两个因素有关，把哪个叫输入、哪个叫输出并不影响数值。</p>
+
+<h3 style="text-indent:0;">一一变换下的不变性</h3>
+
+<p style="text-indent:2em;">若 $f$ 是可逆映射，则</p>
+
+$$
+I(X;f(Y))=I(X;Y).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 可逆映射保留全部信息，因此</p>
+
+$$
+H(f(Y)|X)=H(Y|X),\qquad H(f(Y))=H(Y).
+$$
+
+<p style="text-indent:2em;">代入 $I(X;Y)=H(Y)-H(Y|X)$，两侧相等。</p>
+
+<p style="text-indent:2em;">这条性质说明平均互信息不依赖输出符号的具体标签或坐标。工程中可以先对接收信号作可逆采样、量化坐标变换或归一化，再做信息度量，所得平均互信息不变。</p>
+
+<h3 style="text-indent:0;">与各类熵的关系</h3>
+
+<p style="text-indent:2em;">由强可加性可以写出三种等价形式</p>
+
+$$
+I(X;Y)=H(X)-H(X|Y)=H(Y)-H(Y|X)=H(X)+H(Y)-H(XY).
+$$
+
+<p style="text-indent:2em;">三式右端相等，从熵的角度再次说明平均互信息是对称的。再补一个常用形式，由信道疑义度、噪声熵与平均互信息三者之和给出联合熵</p>
+
+$$
+H(XY)=H(X|Y)+H(Y|X)+I(X;Y),
+$$
+
+<p style="text-indent:2em;">这正是第 2 章维恩图中的「两个集合的并集等于两个差集加上交集」。</p>
+
+<figure style="text-align:center;margin:1.4em auto;">
+<svg viewBox="0 0 400 220" width="380" style="max-width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="150" cy="110" r="76" fill="rgba(29,95,214,0.08)" stroke="currentColor" stroke-width="1.8"/>
+  <circle cx="250" cy="110" r="76" fill="rgba(201,100,66,0.08)" stroke="currentColor" stroke-width="1.8"/>
+  <text x="200" y="24" font-size="14" fill="var(--text-muted)" text-anchor="middle" font-style="italic">H(XY)</text>
+  <text x="115" y="114" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">H(X|Y)</text>
+  <text x="200" y="114" font-size="14" fill="var(--text-link)" text-anchor="middle" font-weight="600" font-style="italic">I(X;Y)</text>
+  <text x="285" y="114" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">H(Y|X)</text>
+  <text x="108" y="206" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">H(X)</text>
+  <text x="292" y="206" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">H(Y)</text>
+</svg>
+<figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图：两个随机变量的熵、条件熵与平均互信息的关系。</figcaption>
+</figure>
+
+<p style="text-indent:2em;">图 前文 给出这些量的几何关系。左圆是 $H(X)$，右圆是 $H(Y)$，两个圆覆盖的总面积是联合熵 $H(XY)$，中间交叠部分是平均互信息 $I(X;Y)$，两个月牙分别是条件熵 $H(X|Y)$ 与 $H(Y|X)$。把图读成面积关系，就能直接看出对称性与强可加性。</p>
+
+<p style="text-indent:2em;">工程上具体用哪一个表达式取决于已知条件，三种常见情形是：</p>
+
+<ul>
+<li>已知信源分布：用 $H(X)-H(X|Y)$；</li>
+<li>已知输出分布：用 $H(Y)-H(Y|X)$；</li>
+<li>已知联合分布：用 $H(X)+H(Y)-H(XY)$。</li>
+</ul>
+
+<h3 style="text-indent:0;">平均互信息是输入分布的上凸函数</h3>
+
+<p style="text-indent:2em;">固定信道时，平均互信息是输入概率分布 $P(x)$ 的上凸函数。把转移概率代入定义式并利用 $p(b_j)=\sum_i p(a_i)p(b_j|a_i)$，可以把平均互信息写成输入分布与信道转移概率的泛函</p>
+
+$$
+I(X;Y)=\sum_{i,j}p(a_i)p(b_j|a_i)\log\frac{p(b_j|a_i)}{\sum_{k}p(a_k)p(b_j|a_k)}
+\overset{\text{def}}{=}f\big[P(x),P(y|x)\big].
+$$
+
+<p style="text-indent:2em;">信道转移概率固定时，$f$ 只随 $P(x)$ 变化。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 利用 $I(X;Y)=H(Y)-H(Y|X)$，把两项分开看。</p>
+
+<p style="text-indent:2em;"><em>第一项</em>$H(Y|X)$ 是 $P(x)$ 的线性函数。} 信道固定意味着 $p(b_j|a_i)$ 是常数，于是</p>
+
+$$
+H(Y|X)=\sum_{i=1}^{r}p(a_i)H(Y|a_i),
+$$
+
+<p style="text-indent:2em;">每一个 $H(Y|a_i)$ 都是常数，整个表达式是这些常数以 $p(a_i)$ 为权重的加权和，因此关于 $P(x)$ 是线性的。</p>
+
+<p style="text-indent:2em;"><em>第二项</em>$H(Y)$ 是 $P(x)$ 的上凸函数。} 先看 $P(y)$ 与 $P(x)$ 的关系</p>
+
+$$
+p(b_j)=\sum_{i=1}^{r}p(a_i)p(b_j|a_i),
+$$
+
+<p style="text-indent:2em;">信道固定时这是 $P(x)$ 的线性变换，也叫仿射变换。熵 $H(Y)$ 关于概率分布 $P(y)$ 上凸（第 2 章的上凸性），而上凸函数与线性变换的复合仍然是上凸函数，因此 $H(Y)$ 关于 $P(x)$ 上凸。</p>
+
+<p style="text-indent:2em;"><em>两者相减仍是上凸函数。</em> 上凸函数减去线性函数，凸性不变，故 $I(X;Y)$ 关于 $P(x)$ 上凸。</p>
+
+<p style="text-indent:2em;">直观理解是，把两个输入分布按比例混合</p>
+
+$$
+P(x)=\lambda P_1(x)+(1-\lambda)P_2(x),\qquad \lambda\in[0,1],
+$$
+
+<p style="text-indent:2em;">混合之后的平均互信息不小于混合之前各自互信息的加权平均</p>
+
+$$
+I\big[\lambda P_1+(1-\lambda)P_2\big]\ge\lambda I(P_1)+(1-\lambda)I(P_2).
+$$
+
+<h3 style="text-indent:0;">平均互信息关于信道矩阵的下凸性</h3>
+
+<p style="text-indent:2em;">固定输入分布 $P(x)$，把信道看成转移矩阵 $W$。若两个信道按同一输入分布交替使用，</p>
+
+$$
+W=\lambda W_1+(1-\lambda)W_2,\qquad 0\le\lambda\le1,
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+\boxed{I(P,W)\le\lambda I(P,W_1)+(1-\lambda)I(P,W_2)}.
+$$
+
+<p style="text-indent:2em;">也就是说，固定输入时，平均互信息关于信道矩阵是下凸函数。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 令 $q_i=W_iP$ 为第 $i$ 个信道的输出分布。混合信道的输出分布是</p>
+
+$$
+q=\lambda q_1+(1-\lambda)q_2.
+$$
+
+<p style="text-indent:2em;">平均互信息可以写成相对熵的平均：</p>
+
+$$
+I(P,W)=\sum_xP(x)D_{\mathrm{KL}}\bigl(W(\cdot|x)\,\|\,q\bigr).
+$$
+
+<p style="text-indent:2em;">相对熵关于联合变量 $(W,q)$ 是联合下凸函数。把 $(W,q)$ 看成 $(W_1,q_1)$ 与 $(W_2,q_2)$ 的凸组合，逐项应用凸性，再按 $P(x)$ 加权，就得到上式。</p>
+
+<p style="text-indent:2em;">物理含义是，按比例混合两个信道，等价于接收端面对一个更不确定的复合信道。混合后的互信息不会高于两个信道各自互信息的加权平均。求信道容量时固定的是信道、改变输入分布，所以使用输入分布方向的上凸性；设计信道时改变的是转移矩阵，所以使用本小结的下凸性。</p>
+
+<h3 style="text-indent:0;">信道容量的存在性</h3>
+
+<p style="text-indent:2em;">固定信道时一定存在某种输入分布使平均互信息取到最大值。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 输入分布的可行域是所有满足</p>
+
+$$
+p(a_i)\ge 0,\qquad \sum_{i=1}^{r}p(a_i)=1
+$$
+
+<p style="text-indent:2em;">的矢量集合，就是第 2 章出现过的那单纯形。它是有界闭集，因而是紧致的，同时也是凸集。平均互信息关于 $P(x)$ 连续且上凸，连续函数在紧致集上必定取到最大值，因此最大值一定存在。</p>
+
+<p style="text-indent:2em;">把这个最大值定义为信道容量</p>
+
+$$
+C=\max_{P(x)}I(X;Y).
+$$
+
+<p style="text-indent:2em;">它表示给定信道在单位时间内能够可靠传输的最大信息量。后面一节计算信道容量，本质上就是在这个上凸函数上寻找全局最大值。由于函数上凸，不存在内部极小值点，唯一的驻点就是全局最大值点，这一点保证了数值迭代算法求出的解是可靠的。</p>
+
+<h3 style="text-indent:0;">$N$ 次扩展信道的平均互信息</h3>
+
+<p style="text-indent:2em;">把单符号信道连续使用 $N$ 次，输入与输出都变成长度为 $N$ 的序列，这样的信道称为 $N$ 次扩展信道。记</p>
+
+$$
+\bar X=(X_1,X_2,\dots,X_N),\qquad \bar Y=(Y_1,Y_2,\dots,Y_N).
+$$
+
+<p style="text-indent:2em;">第 1 节给出的无记忆条件在序列上写成</p>
+
+$$
+P(\bar y|\bar x)=\prod_{i=1}^{N}P(y_i|x_i).
+$$
+
+<p style="text-indent:2em;">这句话的含义是，第 $i$ 个输出只由第 $i$ 个输入决定，与其余输入和其余输出都无关。</p>
+
+<p style="text-indent:2em;"><strong>例。</strong> 二元对称信道的转移矩阵为</p>
+
+$$
+P=\begin{pmatrix}\bar p & p\\ p & \bar p\end{pmatrix},
+$$
+
+<p style="text-indent:2em;">二次扩展信道的转移矩阵是 $P$ 与自身的克罗内克积 $P\otimes P$，首行为 $\bar p^{2},\ \bar p p,\ p\bar p,\ p^{2}$，</p>
+
+$$
+P^{(2)}=P\otimes P=
+\begin{pmatrix}
+\bar p^{2} & \bar p p & p\bar p & p^{2}\\
+\bar p p & \bar p^{2} & p^{2} & p\bar p\\
+p\bar p & p^{2} & \bar p^{2} & \bar p p\\
+p^{2} & p\bar p & \bar p p & \bar p^{2}
+\end{pmatrix}.
+$$
+
+<p style="text-indent:2em;">每一行之和为 1，矩阵的对称结构来自两个符号的对称性。</p>
+
+<h4 style="text-indent:0;">噪声熵的上界</h4>
+
+<p style="text-indent:2em;"><strong>定理。</strong> 扩展信道的噪声熵不超过各单符号噪声熵之和</p>
+
+$$
+H(\bar Y|\bar X)\le\sum_{i=1}^{N}H(Y_i|X_i),
+$$
+
+<p style="text-indent:2em;">当信道无记忆时取等号。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 用熵的链式法则把联合条件熵逐项展开</p>
+
+$$
+H(Y_1\cdots Y_N|X_1\cdots X_N)=\sum_{k=1}^{N}H\big(Y_k\,\big|\,Y_1\cdots Y_{k-1}X_1\cdots X_N\big).
+$$
+
+<p style="text-indent:2em;">条件增加不会使熵变大。把条件中的 $Y_1\cdots Y_{k-1}$ 去掉，得到</p>
+
+$$
+H\big(Y_k\,\big|\,Y_1\cdots Y_{k-1}X_1\cdots X_N\big)\le H\big(Y_k\,\big|\,X_1\cdots X_N\big).
+$$
+
+<p style="text-indent:2em;">对 $k$ 求和即得式 前式。</p>
+
+<p style="text-indent:2em;">信道无记忆时，$Y_k$ 只由 $X_k$ 决定，与其余输入无关，因此 $H(Y_k|X_1\cdots X_N)=H(Y_k|X_k)$，不等式取等号。$\square$</p>
+
+<p style="text-indent:2em;">这条结论说明，序列长度增加不会让平均每一符号的不确定性变小。信道中的记忆性只会使噪声熵进一步下降。</p>
+
+<h4 style="text-indent:0;">平均互信息的上界</h4>
+
+<p style="text-indent:2em;"><strong>定理。</strong> 对无记忆信道</p>
+
+$$
+I(\bar X;\bar Y)\le\sum_{i=1}^{N}I(X_i;Y_i),
+$$
+
+<p style="text-indent:2em;">等号成立当且仅当信源也是无记忆的。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 信道无记忆时式 前式 给出 $H(\bar Y|\bar X)=\sum_{i}H(Y_i|X_i)$，于是</p>
+
+$$
+I(\bar X;\bar Y)=H(\bar Y)-\sum_{i=1}^{N}H(Y_i|X_i).
+$$
+
+<p style="text-indent:2em;">另一方面，对每一次单符号使用分别写定义，</p>
+
+$$
+\sum_{i=1}^{N}I(X_i;Y_i)=\sum_{i=1}^{N}H(Y_i)-\sum_{i=1}^{N}H(Y_i|X_i).
+$$
+
+<p style="text-indent:2em;">两式相减，噪声熵部分相互抵消，剩下</p>
+
+$$
+\sum_{i=1}^{N}I(X_i;Y_i)-I(\bar X;\bar Y)=\sum_{i=1}^{N}H(Y_i)-H(\bar Y).
+$$
+
+<p style="text-indent:2em;">右端是各输出边缘熵之和减去输出的联合熵。由熵的次可加性，右端非负，式 前式 成立。</p>
+
+<p style="text-indent:2em;">取等号要求 $H(\bar Y)=\sum_i H(Y_i)$，即各 $Y_i$ 相互独立。信道无记忆时，输出之间独立等价于输入之间独立，也就是信源无记忆。反过来，若信源有记忆，$\sum_i H(Y_i)$ 会把这种相关性重复计入，右端严格为正，不等式严格成立。$\square$</p>
+
+<p style="text-indent:2em;">式 前式 是本课程后面所有编码定理的出发点。它的工程含义是，把一条信道分成 $N$ 次独立使用，能够传递的信息量不超过每次使用单独传递量之和；提高传输效率只能靠改变信源的统计结构或信道的使用方式，不能靠简单地多传几次。</p>
+
+<p style="text-indent:2em;">至此第 3 节的结论齐备。下面转到本节的自然延伸，给定信道到底最多能传多少信息。</p>
+
+<h2 style="text-indent:0;">信道容量及其计算</h2>
+
+<p style="text-indent:2em;">平均互信息同时取决于信源的统计特性与信道的转移概率，第二项是客观给定的，第一项可以由设计者选择。这个问题于是有确定的提法。在信道固定不变的前提下，寻找一种输入分布，使平均互信息取到最大值。</p>
+
+<h3 style="text-indent:0;">信息传输率与信道容量</h3>
+
+<p style="text-indent:2em;">把平均互信息直接解释成传输率，就得到两个层次的定义。</p>
+
+<table>
+<thead>
+<tr><th><strong>量</strong></th><th><strong>定义</strong></th><th><strong>单位与说明</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>信息传输率 $R$</td><td>$R=I(X;Y)$</td><td>比特每符号，衡量每一次信道使用传递的平均信息量</td></tr>
+<tr><td>传输速率 $R_t$</td><td>$R_t=R/t=I(X;Y)/t$</td><td>比特每秒，$t$ 为传递一个符号所需的时间</td></tr>
+<tr><td>信道容量 $C$</td><td>$C=\max_{P(x)}I(X;Y)$</td><td>比特每符号，信息传输率的上确界</td></tr>
+<tr><td>信道容量 $C_t$</td><td>$C_t=\dfrac{1}{t}\max_{P(x)}I(X;Y)$</td><td>比特每秒，传输速率的上确界</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">由定义可以直接读出两点。信道容量是对输入分布取最大值之后的结果，一旦信道给定，$C$ 就是一个只由转移概率决定的常数。同时，第 3 节已经证明 $I(X;Y)$ 关于 $P(x)$ 上凸，而输入分布的可行域是紧致凸集，因此这个最大值一定取得到，唯一的驻点就是全局最大值点。求信道容量在数学上就是求一个上凸函数在单纯形上的最大值。</p>
+
+<h3 style="text-indent:0;">无扰信道的容量</h3>
+
+<p style="text-indent:2em;">先看最简单的一类。若转移矩阵 $P$ 的每一行和每一列都只有一个非零元且该元为 1，则 $P$ 是单位阵的某种排列，输入与输出一一对应，信道既不丢符号也不出错。</p>
+
+<p style="text-indent:2em;">此时给定输入后输出完全确定，噪声熵为零，</p>
+
+$$
+H(Y|X)=0,\qquad H(X|Y)=0,
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+I(X;Y)=H(X)=H(Y).
+$$
+
+<p style="text-indent:2em;">平均互信息与输入分布的形式无关，只等于输入熵。输入等概时熵最大，代入得</p>
+
+$$
+C=\max_{P(x)}H(X)=\log_2 n,
+$$
+
+<p style="text-indent:2em;">其中 $n$ 为输入符号数。由于输入输出一一对应，$n$ 也等于输出符号数 $W$，容量可以统一写成</p>
+
+$$
+C=\log_2 W.
+$$
+
+<h3 style="text-indent:0;">有损无扰信道的容量</h3>
+
+<p style="text-indent:2em;">放宽一一对应这一条。若 $P$ 的每一行仍只有一个非零元，但不同的行可以对应同一个输出，则信道不引入噪声，却会丢掉一部分输入信息。这类信道称为有损无扰信道。</p>
+
+<p style="text-indent:2em;">课件举的例子是五个输入、三个输出，转移矩阵为</p>
+
+$$
+P=
+\begin{pmatrix}
+1&0&0\\
+1&0&0\\
+0&1&0\\
+0&1&0\\
+0&0&1
+\end{pmatrix},
+$$
+
+<p style="text-indent:2em;">对应关系是 $p_1,p_2$ 汇入 $y_1$，$p_3,p_4$ 汇入 $y_2$，$p_5$ 单独到 $y_3$。</p>
+
+<p style="text-indent:2em;">每一行仍只有一个 1，给定输入后输出确定，噪声熵为零，</p>
+
+$$
+I(X;Y)=H(Y)-H(Y|X)=H(Y).
+$$
+
+<p style="text-indent:2em;">输出的符号数为 $W=3$，输出熵的最大值为</p>
+
+$$
+H(Y)_{\max}=\log_2 3=\log_2 W.
+$$
+
+<p style="text-indent:2em;">只要三个输出都能被取到，把输入概率集中配置在每一组的一个代表元上就可以让输出等概，因此</p>
+
+$$
+C=\log_2 W.
+$$
+
+<p style="text-indent:2em;">与式 前式 形式相同。结论是，无扰信道的容量只由输出符号数决定，与输入符号数无关。丢符号不损失容量，因为被丢掉的那部分输入本来就不可能出现在输出里。</p>
+
+<p style="text-indent:2em;">需要留心的是这个结论的前提，即每个输出都必须能被取到。若某个输出对应的输入永远不出现，它就不计入 $W$。</p>
+
+<h3 style="text-indent:0;">二元对称信道的容量</h3>
+
+<p style="text-indent:2em;">二元对称信道 BSC 的转移矩阵为</p>
+
+$$
+P=\begin{pmatrix}\bar q & q\\ q & \bar q\end{pmatrix},
+$$
+
+<p style="text-indent:2em;">其中 $q$ 是错误传递概率，$\bar q=1-q$。设输入分布为 $P(X=1)=p$，$P(X=0)=\bar p$。</p>
+
+<p style="text-indent:2em;">先算输出分布。输出为 1 有两条路径，输入为 1 而传递正确，或输入为 0 而传递出错，</p>
+
+$$
+P(Y=1)=p\bar q+\bar p q=p+q-2pq.
+$$
+
+<p style="text-indent:2em;">同理 $P(Y=0)=\bar p\bar q+pq=1-p-q+2pq$。输出熵是这一个概率的函数</p>
+
+$$
+H(Y)=H(p+q-2pq).
+$$
+
+<p style="text-indent:2em;">再算噪声熵。给定输入后输出的不确定性只由信道的错误概率决定，与输入分布无关，</p>
+
+$$
+H(Y|X)=H(q)=-q\log_2 q-\bar q\log_2\bar q.
+$$
+
+<p style="text-indent:2em;">两式相减</p>
+
+$$
+I(X;Y)=H(p+q-2pq)-H(q).
+$$
+
+<p style="text-indent:2em;">求最大值。第二项与 $p$ 无关，只需让第一项最大。二元熵的最大值为 1 比特，在自变量等于 $1/2$ 时取到，即要求 $p+q-2pq=1/2$。当 $q\ne 1/2$ 时解得 $p=1/2$，也就是输入等概。代入得</p>
+
+$$
+C=1-H(q)=-q\log_2 q-\bar q\log_2\bar q\ \text{(比特/符号)}.
+$$
+
+<p style="text-indent:2em;">几个特殊值可以核对这一结果。$q=0$ 时信道无差错，$C=1$ 比特，与无扰信道一致；$q=1/2$ 时输出与输入完全无关，$C=0$，信道传不了任何信息；$q=1$ 时输出是输入的取反，把判决规则反过来读就等价于无差错传递，$C=1$。这条结果也说明 $q>1/2$ 的信道并不可怕，只要在接收端把判决规则取反，等效错误概率就变成 $1-q$。</p>
+
+<h3 style="text-indent:0;">对称信道与强对称信道</h3>
+
+<p style="text-indent:2em;">BSC 是一类更宽的信道的特例。按转移矩阵的结构可以分成三层。</p>
+
+<table>
+<thead>
+<tr><th><strong>类别</strong></th><th><strong>矩阵特征</strong></th><th><strong>容量</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>强对称信道</td><td>$n\times n$ 矩阵，对角线全为 $\bar p$，非对角线全为 $p/(n-1)$，$p$ 为总错误概率</td><td>$C=\log_2 n-H\bigl(\bar p,\tfrac{p}{n-1},\dots,\tfrac{p}{n-1}\bigr)$</td></tr>
+<tr><td>对称信道</td><td>每一行都是其余行的置换，每一列也都是其余列的置换</td><td>$C=\log_2 m-H(\text{任一行})$，$m$ 为输出符号数</td></tr>
+<tr><td>准对称信道</td><td>矩阵按列分块后，每个子块都是对称矩阵</td><td>用同样思路逐块求极值，没有统一闭式</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三层的包含关系是强对称真包含于对称，对称真包含于准对称。</p>
+
+<p style="text-indent:2em;">对称性可以用排列性说清楚。矩阵的行可以互相置换，称为行可排列；列可以互相置换，称为列可排列。行列都可排列的信道就是对称信道，也叫均匀信道。行可排列保证每一行的熵都相同，列可排列保证等概输入产生等概输出，这两条正是下面闭式解成立的前提。</p>
+
+<p style="text-indent:2em;">对称信道容量的推导有统一的套路。矩阵的行置换对称性使每一行的熵都相等，且与行标号无关，因此噪声熵 $H(Y|X)$ 与输入分布无关，是一个常数。容量问题于是归结为让输出熵最大。输出的符号数为 $m$，输出熵的最大值是 $\log_2 m$。输入等概时这一上界可以取到，因为列的置换对称性保证了等概输入产生等概输出。两件事合起来给出</p>
+
+$$
+C=\log_2 m-H(\text{任一行}).
+$$
+
+<p style="text-indent:2em;">强对称信道是其中对称性最强的一种。行分布为 $(\bar p,\frac{p}{n-1},\dots,\frac{p}{n-1})$，行和为 $\bar p+p=1$，代入上式</p>
+
+$$
+C=\log_2 n-H\!\left(\bar p,\frac{p}{n-1},\dots,\frac{p}{n-1}\right).
+$$
+
+<p style="text-indent:2em;">这里 $\bar p$ 是正确传递概率，$p$ 是总错误概率。BSC 是 $n=2$ 的情形，此时行分布为 $(\bar q,q)$，容量回到式 前式。</p>
+
+<p style="text-indent:2em;">强对称信道还有一个便于检验的性质。以 $n=3$ 为例，输入符号 $x_i$ 被正确接收的概率为 $\bar p$，被错误接收时均匀落到其余两个输出上，每个概率为 $p/2$。计算噪声熵时同样得到</p>
+
+$$
+H(Y|X)=-\bar p\log_2\bar p-p\log_2\frac{p}{n-1},
+$$
+
+<p style="text-indent:2em;">与按行熵计算的结果一致。</p>
+
+<h3 style="text-indent:0;">一般离散信道的容量与拉格朗日乘子法</h3>
+
+<p style="text-indent:2em;">对称性只是少数信道才有的性质。对一般离散无记忆信道，容量没有闭式解，需要用条件极值的方法求驻点，再判断驻点是否落在可行域内。</p>
+
+<p style="text-indent:2em;">把平均互信息写成输入分布的函数</p>
+
+$$
+I(X;Y)=f\big(p(a_1),p(a_2),\dots,p(a_n)\big),
+$$
+
+<p style="text-indent:2em;">约束是输入分布归一</p>
+
+$$
+\sum_{i=1}^{n}p(a_i)=1.
+$$
+
+<p style="text-indent:2em;">构造拉格朗日函数</p>
+
+$$
+\phi=f\big(p(a_1),\dots,p(a_n)\big)-\lambda\left[\sum_{i=1}^{n}p(a_i)-1\right],
+$$
+
+<p style="text-indent:2em;">其中 $\lambda$ 是待定的乘子。极值点满足</p>
+
+$$
+\frac{\partial\phi}{\partial p(a_i)}=0,\qquad i=1,2,\dots,n.
+$$
+
+<h4 style="text-indent:0;">求导过程与常数项的来源</h4>
+
+<p style="text-indent:2em;">这一节把上式的求导补全，因为课堂速记在这里记了三个「why」。容易漏掉的是对数求导产生的常数项。</p>
+
+<p style="text-indent:2em;">用 $q_j=P(b_j)=\sum_i p(a_i)P(b_j|a_i)$ 记输出分布，用 $P_{ji}=P(b_j|a_i)$ 记转移概率。把平均互信息拆成两项</p>
+
+$$
+I=H(Y)-H(Y|X).
+$$
+
+<p style="text-indent:2em;">第二项关于 $p(a_i)$ 是线性的</p>
+
+$$
+H(Y|X)=\sum_{i}p(a_i)H(Y|a_i),\qquad H(Y|a_i)=-\sum_{j}P_{ji}\log_2 P_{ji}.
+$$
+
+<p style="text-indent:2em;">第一项对 $p(a_i)$ 求导。先对 $q_j$ 求导，注意 $\frac{\mathrm{d}}{\mathrm{d}x}(-x\log_2 x)=-\log_2 x-\log_2 e$，</p>
+
+$$
+\frac{\partial H(Y)}{\partial q_j}=-\log_2 q_j-\log_2 e.
+$$
+
+<p style="text-indent:2em;">再由链式法则，并且 $\partial q_j/\partial p(a_i)=P_{ji}$，</p>
+
+$$
+\frac{\partial H(Y)}{\partial p(a_i)}=-\sum_{j}P_{ji}\big(\log_2 q_j+\log_2 e\big)
+=-\sum_{j}P_{ji}\log_2 q_j-\log_2 e,
+$$
+
+<p style="text-indent:2em;">最后一步用到 $\sum_j P_{ji}=1$。两边相减</p>
+
+$$
+\frac{\partial I}{\partial p(a_i)}
+=\sum_{j}P_{ji}\log_2\frac{P_{ji}}{q_j}-\log_2 e.
+$$
+
+<p style="text-indent:2em;">常数项 $\log_2 e\approx 1.4427$ 就是「why」的答案。概率求导时对数的底数不会自动消失，一次求导必定带出一个 $\log_2 e$，漏掉它会使驻点方程整体偏移一个常数。</p>
+
+<h4 style="text-indent:0;">驻点方程与容量的表达</h4>
+
+<p style="text-indent:2em;">把上面的导数代入式 前式，得到</p>
+
+$$
+\sum_{j}P(b_j|a_i)\log_2\frac{P(b_j|a_i)}{q_j}=\lambda+\log_2 e,\qquad p(a_i)>0.
+$$
+
+<p style="text-indent:2em;">左端是给定输入为 $a_i$ 时，输出分布相对转移概率的 KL 距离方向的信息量。式 前式 的读法是，在最优输入分布下，凡是被赋以正概率的输入符号，其左端取值都相等。</p>
+
+<p style="text-indent:2em;">把式 前式 两端用 $p(a_i)$ 加权求和。左端的加权和正是平均互信息本身</p>
+
+$$
+\sum_{i}p(a_i)\sum_{j}P_{ji}\log_2\frac{P_{ji}}{q_j}=\sum_{i,j}p(a_i)P_{ji}\log_2\frac{p(a_i)P_{ji}}{p(a_i)q_j}=I(X;Y),
+$$
+
+<p style="text-indent:2em;">右端的加权和是 $\lambda+\log_2 e$。因此</p>
+
+$$
+C=\lambda+\log_2 e.
+$$
+
+<p style="text-indent:2em;">这就是速记中记下的第一条结果。</p>
+
+<p style="text-indent:2em;">求解分四步。把式 前式 右端的 $C$ 移到左端，</p>
+
+$$
+\sum_{j}P(b_j|a_i)\log_2\frac{P(b_j|a_i)}{p(b_j)}=C,\qquad p(a_i)>0.
+$$
+
+<p style="text-indent:2em;">定义</p>
+
+$$
+\beta_j=\log_2 p(b_j)+C,
+$$
+
+<p style="text-indent:2em;">代入上式左边，含 $C$ 的项与右端相消，得到关于 $\beta_j$ 的线性方程组</p>
+
+$$
+\sum_{j=1}^{m}P(b_j|a_i)\beta_j=\sum_{j=1}^{m}P(b_j|a_i)\log_2 P(b_j|a_i),\qquad i=1,2,\dots,n.
+$$
+
+<p style="text-indent:2em;">这一步就是课堂速记里写「求 $\beta_j$」的那一行。它有 $m$ 个未知量与 $n$ 个方程，在最优解处相容，解出的一组 $\beta_j$ 即为所求。</p>
+
+<p style="text-indent:2em;">有了 $\beta_j$，容量可以直接读出。对式 前式 取指数得 $p(b_j)=2^{\beta_j-C}$，对所有 $j$ 求和，左端为 1，于是</p>
+
+$$
+2^{-C}\sum_{j=1}^{m}2^{\beta_j}=1
+\quad\Longrightarrow\quad
+C=\log_2\left(\sum_{j=1}^{m}2^{\beta_j}\right).
+$$
+
+<p style="text-indent:2em;">再由式 前式 回代得到各输出概率</p>
+
+$$
+p(b_j)=2^{\beta_j-C}.
+$$
+
+<p style="text-indent:2em;">最后把输出概率与转移概率联立，反求输入分布</p>
+
+$$
+p(b_j)=\sum_{i=1}^{n}p(a_i)P(b_j|a_i)\quad\Longrightarrow\quad p(a_i).
+$$
+
+<p style="text-indent:2em;">四步的顺序是解 $\beta_j$、算 $C$、回代输出分布、反求输入分布。式 前式 到式 前式 是一步代数，写作 $C=\log_2\sum_j2^{\beta_j}$ 与 $p(b_j)=2^{\beta_j-C}$ 两种形式都可以。</p>
+
+<p style="text-indent:2em;">还要说明解的存在性。输入分布的可行域要求所有 $p(a_i)\ge 0$，它是有界闭集，平均互信息在其上连续，最大值必定取到，所以容量一定存在。求得驻点后还要检验它是否满足非负约束，位于可行域边界上的情形对应部分 $p(a_i)=0$，此时式 前式 只对取正值的那些输入符号成立。</p>
+
+<h3 style="text-indent:0;">例题：一个非对称信道的容量</h3>
+
+<p style="text-indent:2em;">课堂给了一个四输入四输出的非对称信道，转移矩阵为</p>
+
+$$
+P=\begin{pmatrix}
+\tfrac12 & \tfrac14 & 0 & \tfrac14\\[3pt]
+0 & 1 & 0 & 0\\[3pt]
+0 & 0 & 1 & 0\\[3pt]
+\tfrac14 & 0 & \tfrac14 & \tfrac12
+\end{pmatrix}.
+$$
+
+<p style="text-indent:2em;">四行中有两行是混合行，两行是确定行。按上一节的四步求解。</p>
+
+<p style="text-indent:2em;"><strong>第一步，解</strong>$\beta_j$。} 确定行的对数项为零，把它们代入式 前式。第二行只剩 $\beta_2$ 项，给出 $\beta_2=0$；第三行给出 $\beta_3=0$。第一行给出</p>
+
+$$
+\tfrac12\beta_1+\tfrac14\beta_2+\tfrac14\beta_4
+=\tfrac12\log_2\tfrac12+\tfrac14\log_2\tfrac14+\tfrac14\log_2\tfrac14=-\tfrac32,
+$$
+
+<p style="text-indent:2em;">第四行给出</p>
+
+$$
+\tfrac14\beta_1+\tfrac14\beta_3+\tfrac12\beta_4=-\tfrac32.
+$$
+
+<p style="text-indent:2em;">把 $\beta_2=\beta_3=0$ 代入，两式相减得 $\beta_1=\beta_4$，再代回得</p>
+
+$$
+\beta_1=\beta_4=-2,\qquad \beta_2=\beta_3=0.
+$$
+
+<p style="text-indent:2em;"><strong>第二步，算容量。</strong> 代入式 前式</p>
+
+$$
+C=\log_2\left(2^{-2}+2^{0}+2^{0}+2^{-2}\right)=\log_2\frac52\approx1.3219\ \text{(比特每符号)}.
+$$
+
+<p style="text-indent:2em;"><strong>第三步，回代输出分布。</strong> 代入式 前式，注意 $2^{-C}=1/(5/2)=0.4$，</p>
+
+$$
+p(b_1)=2^{-2}\cdot0.4=0.1,\qquad p(b_2)=p(b_3)=0.4,\qquad p(b_4)=0.1.
+$$
+
+<p style="text-indent:2em;">四个分量之和为 1，核对无误。</p>
+
+<p style="text-indent:2em;"><strong>第四步，反求输入分布。</strong> 把式 前式 的各列代入式 前式，</p>
+
+$$
+\begin{aligned}
+0.5p(a_1)+0.25p(a_4)&=0.1, & 0.25p(a_1)+p(a_2)&=0.4,\\
+p(a_3)+0.25p(a_4)&=0.4, & 0.25p(a_1)+0.5p(a_4)&=0.1.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">第一式与第四式相减得 $p(a_1)=p(a_4)$，代回得 $p(a_1)=p(a_4)=2/15$。再代入第二式与第三式，得</p>
+
+$$
+p(a_2)=p(a_3)=\frac{11}{30}.
+$$
+
+<p style="text-indent:2em;">四个概率都为正，驻点落在可行域内部，这组输入分布就是最优的。</p>
+
+<p style="text-indent:2em;">验算。用 $p(a)=\left(\tfrac{2}{15},\tfrac{11}{30},\tfrac{11}{30},\tfrac{2}{15}\right)$ 反算平均互信息</p>
+
+$$
+I(X;Y)=\sum_{i,j}p(a_i)P(b_j|a_i)\log_2\frac{P(b_j|a_i)}{p(b_j)}=1.3219,
+$$
+
+<p style="text-indent:2em;">与第二步的 $C$ 一致。这个例题说明，一般离散信道即使没有对称性，只要把四步走完，容量与最优输入分布都可以手算出来。矩阵规模再大就只能靠迭代算法，那是下一节的内容。</p>
+
+<h3 style="text-indent:0;">手记勘误</h3>
+
+<p style="text-indent:2em;">课堂速记中有两处需要与教材核对，列出如下。</p>
+
+<p style="text-indent:2em;">第一处。第 4 页把 BSC 的输出熵写成</p>
+
+$$
+H(Y)=-(1-p-q)\log(1-p-q)-(p+q)\log(p+q).
+$$
+
+<p style="text-indent:2em;">按速记自己写出的 $P(Y=1)=p\bar q+\bar p q$ 展开，正确结果是 $p+q-2pq$，速记漏掉了交叉项 $2pq$。本讲义采用式 前式。这个差别不影响 $C=1-H(q)$ 的结论，但对 $I(X;Y)$ 的中间曲线有影响。</p>
+
+<p style="text-indent:2em;">第二处。第 3 页把 $I(X^m;Y^n)=\sum_{i=1}^{m}\sum_{j=1}^{n}I(X_i;Y_j)$ 写成无条件下成立。该式一般给出的是上界，等号需要信源与信道同时无记忆，并且 $m=n$。本讲义第 3 节按式 前式 给出可用的形式。</p>
+
+<p style="text-indent:2em;">此前的第三条待核条目已经解决。20261012 的第 5 页记下了 $C=\log_2\sum_j2^{\beta_j}$ 却没有记下 $\beta_j$ 的定义，当时标注为待核。20261013 的两页速记给出了定义，即式 前式 那一组方程，「求 $\beta_j$」指的就是解这组线性方程。完整的四步推导见一般离散信道的容量一节，并已用 $4\times4$ 的例题验证，待核条目撤除。</p>
+
+<h2 style="text-indent:0;">信道容量的迭代算法</h2>
+
+<p style="text-indent:2em;">第 1.4 节 之后“信道容量及其计算”一节给出的闭式解只覆盖无噪信道、对称信道与准对称信道；一般离散信道的容量要靠 拉格朗日乘子法解一个非线性方程组，手工基本算不动。这一节给一个<strong>通用、只需迭代</strong>的算法 （Arimoto–Blahut 算法），它对任意离散无记忆信道都收敛，也是工程上真正在用的算法。</p>
+
+<h3 style="text-indent:0;">迭代公式</h3>
+
+<p style="text-indent:2em;">设信道矩阵为 $W_{ji}=p(b_j\mid a_i)$，记第 $k$ 步的输入分布为 $p^{(k)}(a_i)$。迭代分三步：</p>
+
+<ol>
+<li>算输出分布（前向传播）： $$
+q^{(k)}(b_j)=\sum_i p^{(k)}(a_i)\,W_{ji}.
+$$</li>
+<li>算每个输入符号的“相对熵贡献”： $$
+D_i^{(k)}=\sum_j W_{ji}\log_2\frac{W_{ji}}{q^{(k)}(b_j)}
+=D\bigl(W(\cdot\mid a_i)\,\big\|\,q^{(k)}(\cdot)\bigr).
+$$ 它度量“已知输入是 $a_i$ 时，输出分布与平均输出分布差多远”——差得越远，说明这个输入越有辨识度， 应该给它更大的概率。</li>
+<li>更新输入分布（后向传播）并归一化： $$
+p^{(k+1)}(a_i)=\frac{p^{(k)}(a_i)\,2^{D_i^{(k)}}}{\displaystyle\sum_{i'}p^{(k)}(a_{i'})\,2^{D_{i'}^{(k)}}}
+=\frac{p^{(k)}(a_i)\,2^{D_i^{(k)}}}{Z^{(k)}} .
+$$</li>
+</ol>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 1（容量下界序列）</strong></p>
+<p style="text-indent:2em;">按式 前式--前式 迭代，则</p>
+$$
+C^{(k)}=\log_2 Z^{(k)}
+$$
+<p style="text-indent:2em;">单调不减，且 $C^{(k)}\uparrow C=\max_{p(a)}I(A;B)$；相应的 $p^{(k)}$ 收敛到达到容量的最优输入分布。</p>
+</blockquote>
+
+<p style="text-indent:2em;">注意 $C^{(k)}$ 是<strong>下界</strong>（不是上界）：每一步得到的是一个具体的输入分布，它的互信息一定不超过容量， 所以序列从下方逼近 $C$。这一点与后面第 7 章率失真函数的迭代（从上方逼近）正好相反。</p>
+
+<h3 style="text-indent:0;">收敛判据与停止</h3>
+
+<p style="text-indent:2em;">实用中取</p>
+
+$$
+\bigl|C^{(k)}-C^{(k-1)}\bigr|<\eta,\qquad \eta=10^{-6}\sim10^{-8},
+$$
+
+<p style="text-indent:2em;">或相对变化小于 $10^{-4}$ 即停。收敛速度是线性的，一般 10–50 步足够；信道矩阵越接近对称， 收敛越快（对称信道第一步就到位）。</p>
+
+<h3 style="text-indent:0;">数值例：一个非对称 $2\times2$ 信道</h3>
+
+<p style="text-indent:2em;">取</p>
+
+$$
+\mathbf{W}=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}
+$$
+
+<p style="text-indent:2em;">（行是输入 $a_1,a_2$，列是输出 $b_1,b_2$）。这个信道行向量不是彼此的置换，属于非对称信道， 该节的闭式解不适用。取初值 $p^{(0)}=(0.5,0.5)$ 迭代：</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：Arimoto–Blahut 迭代（$2\times2$ 非对称信道）</strong></p>
+<table>
+<thead>
+<tr><th>$k$</th><th>$p^{(k)}(a_1)$</th><th>$C^{(k)}$ / bit</th><th>该分布的 $I(A;B)$ / bit</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>0.5087</td><td>0.397532</td><td>0.397313</td></tr>
+<tr><td>2</td><td>0.5131</td><td>0.397698</td><td>0.397642</td></tr>
+<tr><td>3</td><td>0.5153</td><td>0.397740</td><td>0.397726</td></tr>
+<tr><td>5</td><td>0.5170</td><td>0.397753</td><td>0.397753</td></tr>
+<tr><td>10</td><td>0.5175</td><td>0.397754</td><td>0.397754</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">10 步之后 $C$ 已稳定在 $0.397754$ bit，最优输入分布 $p^\ast=(0.5176,0.4824)$——<strong>不是等概</strong>。 用网格搜索（把 $p(a_1)$ 在 $[0,1]$ 上细扫）独立验证，最大值同样在 $p(a_1)=0.5176$ 处取到 $I=0.397754$， 与迭代结果一致。</p>
+
+<p style="text-indent:2em;">这个例子的教学价值在于：很多人以为“容量总在等概输入处取到”，这只对<strong>对称</strong>信道成立。 上面这个信道里 $a_1$ 的转移更“干净”（$0.9$ vs $0.8$），所以给它稍大的概率更划算。</p>
+
+<h3 style="text-indent:0;">与闭式解的一致性检查</h3>
+
+<p style="text-indent:2em;">拿二元对称信道（$W$ 两行互为置换）试这个算法：迭代第一步就得到 $p^{(1)}=(0.5,0.5)$ 并保持不变， $C^{(1)}=\log_2Z=1-H_b(p)$，与式 前式 的闭式解完全相同。 这也提供了一个调试手段：<strong>先用 BSC 验证代码，再算一般信道</strong>。</p>
+
+<h2 style="text-indent:0;">信道的组合</h2>
+
+<p style="text-indent:2em;">实际系统里的信道很少是单独一条。放大、滤波、量化、判决逐级相接，构成串联信道；多路并行传输构成并联信道。本节讨论这两种组合方式对容量的影响。</p>
+
+<h3 style="text-indent:0;">串联信道与数据处理定理</h3>
+
+<p style="text-indent:2em;">两个信道首尾相接，输入 $X$ 先经过第一个信道得到 $Y$，$Y$ 再经过第二个信道得到 $Z$，</p>
+
+$$
+X\longrightarrow Y\longrightarrow Z,\qquad
+P(z|x)=\sum_{j}P(y_j|x)P(z|y_j).
+$$
+
+<p style="text-indent:2em;">用矩阵写出来就是两个信道矩阵相乘。这条链上的三个变量构成一阶马尔可夫链，给定 $Y$ 之后 $Z$ 与 $X$ 条件独立，</p>
+
+$$
+P(z|xy)=P(z|y).
+$$
+
+<p style="text-indent:2em;"><strong>数据处理定理。</strong> 串联之后互信息只减不增，</p>
+
+$$
+I(X;Z)\le I(X;Y),\qquad I(X;Z)\le I(Y;Z).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由熵的链式法则把 $I(X;YZ)$ 按两种顺序展开，</p>
+
+$$
+I(X;YZ)=I(X;Y)+I(X;Z|Y)=I(X;Z)+I(X;Y|Z).
+$$
+
+<p style="text-indent:2em;">马尔可夫性式 前式 使 $I(X;Z|Y)=0$，于是 $I(X;YZ)=I(X;Y)$。另一方面，联合变量 $YZ$ 含有的信息不少于单独的 $Z$，即 $I(X;YZ)\ge I(X;Z)$。两式合起来给出 $I(X;Z)\le I(X;Y)$。把 $X$ 与 $Z$ 的地位对调，同样得到 $I(X;Z)\le I(Y;Z)$。$\square$</p>
+
+<p style="text-indent:2em;">速记上记的是另一条等价证法，用琴生不等式，写出来如下。</p>
+
+<p style="text-indent:2em;"><strong>定理。</strong> 对 $X\to Y\to Z$，</p>
+
+$$
+I(XY;Z)\ge I(Y;Z),
+$$
+
+<p style="text-indent:2em;">当且仅当 $P(z|xy)=P(z|y)$ 时取等号。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 作差并合并两项的对数，</p>
+
+$$
+\begin{aligned}
+I(Y;Z)-I(XY;Z)&=\sum_{x,y,z}p(xyz)\log_2\frac{p(z|y)}{p(z)}\\
+&\quad-\sum_{x,y,z}p(xyz)\log_2\frac{p(z|xy)}{p(z)}\\
+&=\mathbb{E}\left[\log_2\frac{p(z|y)}{p(z|xy)}\right].
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">对数函数上凸，由琴生不等式</p>
+
+$$
+\mathbb{E}\left[\log_2\frac{p(z|y)}{p(z|xy)}\right]
+\le\log_2\mathbb{E}\left[\frac{p(z|y)}{p(z|xy)}\right]
+=\log_2\sum_{x,y,z}p(xyz)\frac{p(z|y)}{p(z|xy)}.
+$$
+
+<p style="text-indent:2em;">先对 $z$ 求和，分子与分母中的 $p(z|xy)$ 相消，剩下 $\sum_z p(z|y)=1$，于是</p>
+
+$$
+\log_2\sum_{x,y}p(xy)\sum_{z}p(z|y)=\log_2 1=0.
+$$
+
+<p style="text-indent:2em;">所以 $I(Y;Z)\le I(XY;Z)$。琴生不等式取等号的条件是括号内的量几乎处处为常数，即 $P(z|xy)=P(z|y)$。$\square$</p>
+
+<p style="text-indent:2em;">式 前式 的含义是，往已知量里再加入一个变量 $X$，不会让 $Z$ 关于 $Y$ 的信息变多。如果这个 $X$ 本身就是经过 $Y$ 才影响到 $Z$ 的，它一点新信息也带不来，这正是取等号的情形。</p>
+
+<p style="text-indent:2em;">工程上的典型例子是接收机。天线之后的放大、滤波、量化与判决逐级处理，每一级只能保留或损失上一级的信息，不可能凭空造出关于原始信号的新信息。这就是「信息处理不增加信息」的含义。</p>
+
+<p style="text-indent:2em;">串联信道的容量不超过任一环节的容量，</p>
+
+$$
+C_{XZ}\le\min\{C_{XY},C_{YZ}\}.
+$$
+
+<h3 style="text-indent:0;">并联信道</h3>
+
+<p style="text-indent:2em;">多个信道并排使用构成并联信道，输入分布可以在各分路上分配。各分路互相独立时，总容量等于各分路容量之和</p>
+
+$$
+C=\sum_{k}C_k.
+$$
+
+<p style="text-indent:2em;">串联损失容量，并联累加容量，两者合起来给出信道组合的完整规律。</p>
+
+<h2 style="text-indent:0;">从离散信道到连续信道</h2>
+
+<p style="text-indent:2em;">本章讨论离散输入、离散输出的信道及其容量。若输入和输出都在连续集合中取值，信道要用条件概率密度描述，离散熵也应由差熵代替。加性高斯连续信道在平均功率受限时的容量仍可采用输出熵减噪声熵的同一思路计算。</p>
+
+<p style="text-indent:2em;">连续信源的差熵、最大差熵定理、加性连续信道和高斯波形信道的香农公式统一放在第 4 章。这里只需保留结论：离散互信息的上凸性、下凸性和数据处理关系可以平行推广到连续变量，信道容量仍定义为约束条件下平均互信息的最大值。</p>
+
+<h2 style="text-indent:0;">信源与信道的匹配</h2>
+
+<h3 style="text-indent:0;">信源剩余度</h3>
+
+<p style="text-indent:2em;">信源的极限熵 $H_\infty$ 是考虑符号之间全部相关性之后，每个符号平均携带的信息量。把符号看作彼此独立且等概时能达到的最大熵记作</p>
+
+$$
+H_0=\log_2 n,
+$$
+
+<p style="text-indent:2em;">其中 $n$ 为符号数。信源剩余度定义为</p>
+
+$$
+r=1-\frac{H_\infty}{H_0}.
+$$
+
+<p style="text-indent:2em;">它反映的是信源中可以去掉的成分，也就是不承载信息却仍然占着码元的那一部分。自然语言的剩余度通常很高，这正是文本压缩能把文件显著缩小的原因。极限熵越小，符号之间的相关性越强，可以去掉的部分越多。</p>
+
+<h3 style="text-indent:0;">信道剩余度</h3>
+
+<p style="text-indent:2em;">信道剩余度衡量信道容量被实际利用的程度，定义为</p>
+
+$$
+\frac{C-I(X;Y)}{C}=1-\frac{I(X;Y)}{C}.
+$$
+
+<p style="text-indent:2em;">$I(X;Y)$ 等于 $C$ 时剩余度为零，信道被用满；$I(X;Y)$ 远小于 $C$ 时信道潜力没有发挥。对一般信源直接接入一般信道，$I(X;Y)$ 通常远小于 $C$，原因是信源的统计特性与信道的最佳输入分布一般不一致。</p>
+
+<h3 style="text-indent:0;">匹配的含义</h3>
+
+<p style="text-indent:2em;">匹配问题问的是，在给定信源和给定信道之下怎样把信息传得最好。设信源每秒钟输出的信息量为 $R_s$，信道每秒钟能传的信息量上限为 $C_t$。两种情形要分开处理。</p>
+
+<p style="text-indent:2em;">$R_s>C_t$ 时信源速率超过信道容量，无论怎样编码都不可能可靠传送。必须先用信源编码压缩信源，把式 前式 里的剩余度去掉，使速率降到 $C_t$ 以下。</p>
+
+<p style="text-indent:2em;">$R_s<C_t$ 时信道有余量，但直接传送仍然达不到容量。这时要用信道编码改变码字的统计结构，让送入信道的符号分布接近最佳输入分布，同时利用式 前式 的剩余度换取抗干扰能力。</p>
+
+<p style="text-indent:2em;">两个方向对应两类编码，各自有定量结论。信源编码解决「信息最少能压到多少」，由第五章的无失真信源编码定理给出；信道编码解决「有噪信道里可靠传输的上限是多少」，由第六章的有噪信道编码定理给出。连续信源和信息测度的完整定义放在第 4 章。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-indent:2em;">本章从「信道是干什么的」出发，逐步建立描述信道的数学工具。</p>
+
+<ol>
+<li>信道按信号特性、用户数目、关联性和统计特性分类，工程中最重要的是离散无记忆信道；</li>
+<li>信道用转移概率 $P(\mathbf{y}|\mathbf{x})$ 完全刻画，单符号信道的转移概率排成信道矩阵，每行之和为 1；</li>
+<li>看行知有无噪声，看列知有无损失，据此可以把信道分成无损、无噪、无扰和有噪有损四类；</li>
+<li>信道疑义度是收到输出后对输入剩余的不确定性，噪声熵是给定输入后输出的不确定性，两者由强可加性联系起来；</li>
+<li>平均互信息衡量输入与输出之间的关联，它等于输入熵减去信道疑义度，也等于输出熵减去噪声熵，还等于两个边缘熵之和减去联合熵；</li>
+<li>平均互信息非负、对称、不超过两个边缘熵中的较小者，并且在信道固定时是输入分布的上凸函数；</li>
+<li>输入分布的可行域是紧致凸集，连续的上凸函数在其上必取到最大值，这保证了信道容量 $\max_{P(x)}I(X;Y)$ 的存在；</li>
+<li>信道容量是平均互信息对输入分布的最大值，对称信道的最佳输入是等概分布，容量有闭式解 $C=\log_2 m-H(\text{任一行})$；</li>
+<li>一般离散信道用拉格朗日乘子法求容量，先解出 $\beta_j$，再由 $C=\log_2\sum_j2^{\beta_j}$ 得到容量，最后回代求最优输入分布；</li>
+<li>串联信道不增加信息，容量不超过其中任一环节，并联信道容量相加，这就是数据处理定理；</li>
+<li>信源剩余度 $r=1-H_\infty/H_0$ 衡量信源中可以去掉的成分，信道剩余度 $1-I(X;Y)/C$ 衡量容量被利用的程度，两者分别对应信源编码与信道编码；</li>
+<li>连续高斯信道的容量由第 4 章的香农公式给出，带宽与信噪比可以互换。</li>
+</ol>
+
+</div>

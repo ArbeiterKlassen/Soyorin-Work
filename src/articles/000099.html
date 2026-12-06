@@ -1,0 +1,517 @@
+<div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（七）：保真度准则下的信源编码</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第七章</p>
+
+<h2 style="text-indent:0;">保真度准则下的信源编码</h2>
+
+<h3 style="text-indent:0;">为什么需要“限失真”</h3>
+
+<p style="text-indent:2em;">前几章讨论的都是<strong>无失真</strong>信源编码：要求译码后与原文一字不差。这个要求在离散信源上是有极限的—— 香农第一定理告诉我们，无失真编码的平均码长不可能低于信源熵 $H(S)$。也就是说，一个每秒输出 64 kbit 熵的信源， 无论算法多聪明，都无法压到 64 kbit/s 以下。</p>
+
+<p style="text-indent:2em;">但很多场合根本不需要“一字不差”：</p>
+
+<ul>
+<li>连续信源（语音、图像）的熵是无穷大（差熵只是相对度量），逐样本无失真编码既不可能也无意义；</li>
+<li>人耳对 20 kHz 以上的成分、人眼对细微色差不敏感，这些信息丢掉也不影响使用；</li>
+<li>允许一定失真，往往能换来成倍的压缩率。</li>
+</ul>
+
+<p style="text-indent:2em;">于是问题变成：<strong>在允许的平均失真不超过某个门限</strong>$D$ 的前提下，信息率最低能压到多少？} 回答这个问题的就是<strong>信息率失真函数</strong> $R(D)$，以及保证它能达到的<strong>保真度准则下的信源编码定理</strong> （香农第三定理）。本章的结构是：先把“失真”量化（第 2 节）， 再定义 $R(D)$ 并研究其性质（第 3 节），然后依次解决离散源（第 4 节）、 参量计算（第 5 节）、迭代算法（第 6 节）、连续源（第 7 节）， 最后给出编码定理（第 8 节）与其工程含义（第 9 节、第 10 节）。</p>
+
+<h3 style="text-indent:0;">本章在三大定理中的位置</h3>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：香农三大定理的对照</strong></p>
+<table>
+<thead>
+<tr><th>定理</th><th>研究的问题</th><th>结论的形态</th></tr>
+</thead>
+<tbody>
+<tr><td>第一定理（无失真信源编码）</td><td>离散信源、要求无失真</td><td>码率下界是信源熵 $H(S)$：$R\ge H(S)$</td></tr>
+<tr><td>第二定理（有噪信道编码）</td><td>给定信道、要求错误概率任意小</td><td>可可靠传输的最高速率是容量 $C$：$R<C$</td></tr>
+<tr><td>第三定理（限失真信源编码）</td><td>允许平均失真 $\le D$</td><td>码率下界是 $R(D)$：$R\ge R(D)$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">这三条定理是同一枚硬币的三面：第一、第三定理都在说“<strong>压缩有下界</strong>”，只是第三定理把“下界”从固定值 $H(S)$ 换成了随允许失真变化的一条曲线 $R(D)$；第二定理说的是“<strong>传输有上界</strong>”。 本章补上第三定理，三大定理就齐了。</p>
+
+<h2 style="text-indent:0;">失真度与平均失真度</h2>
+
+<h3 style="text-indent:0;">失真度</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 1（失真度）</strong></p>
+<p style="text-indent:2em;">设信源符号集为 $A=\{a_1,\dots,a_r\}$，接收（再现）符号集为 $B=\{b_1,\dots,b_s\}$。 定义在 $A\times B$ 上的非负函数</p>
+$$
+d(a_i,b_j)\ \ge 0,\qquad d(a_i,b_j)=0 \iff a_i=b_j
+$$
+<p style="text-indent:2em;">称为<strong>失真度</strong>（或单个符号的失真函数）。它度量“把 $a_i$ 判成（再现为）$b_j$”所付出的代价。</p>
+</blockquote>
+
+<p style="text-indent:2em;">失真度是人为选定的，选什么取决于“什么算差”。常用的几种：</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：常用失真度</strong></p>
+<table>
+<thead>
+<tr><th>名称</th><th>定义</th><th>适用场景</th></tr>
+</thead>
+<tbody>
+<tr><td>汉明失真</td><td>$d(a_i,b_j)=0\ (i=j)$，$=1\ (i\neq j)$</td><td>离散信源、判决对错</td></tr>
+<tr><td>平方误差失真</td><td>$d(x,y)=(x-y)^2$</td><td>连续信源、波形再现（最常用）</td></tr>
+<tr><td>绝对误差失真</td><td>$d(x,y)=|x-y|$</td><td>稳健性要求高的场合</td></tr>
+<tr><td>均匀失真</td><td>$|x-y|<\Delta/2$ 记 0，否则记 1</td><td>容差判决</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">失真度可以写成矩阵形式 $\mathbf{D}=[d(a_i,b_j)]_{r\times s}$。例如二元信源的汉明失真矩阵是 $\mathbf{D}=\begin{pmatrix}0&1\\1&0\end{pmatrix}$。</p>
+
+<h3 style="text-indent:0;">平均失真度</h3>
+
+<p style="text-indent:2em;">单个符号的失真没有统计意义，真正关心的是<strong>平均</strong>失真。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 2（平均失真度）</strong></p>
+<p style="text-indent:2em;">设信源概率分布为 $p(a_i)$，信道的转移概率为 $p(b_j\mid a_i)$，则平均失真度为</p>
+$$
+\bar D=\mathbb{E}\left[d(a,b)\right]=\sum_{i=1}^{r}\sum_{j=1}^{s}p(a_i)\,p(b_j\mid a_i)\,d(a_i,b_j).
+$$
+</blockquote>
+
+<p style="text-indent:2em;">注意 $\bar D$ 依赖三样东西：信源分布 $p(a_i)$、试验信道 $p(b_j\mid a_i)$、失真矩阵 $\mathbf{D}$。 其中信源与失真度由“问题”给定，只有 $p(b_j\mid a_i)$ 是可以设计的——这一点是理解 $R(D)$ 的关键， 后面 $R(D)$ 的定义就是在<strong>所有满足失真约束的转移概率</strong>中挑一个使互信息最小。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 3（保真度准则）</strong></p>
+<p style="text-indent:2em;">给定允许的平均失真上限 $D$，称满足</p>
+$$
+\bar D\le D
+$$
+<p style="text-indent:2em;">的编码（或试验信道）是<strong>满足保真度准则</strong>的。所有满足该准则的转移概率构成<strong>允许试验信道集合</strong></p>
+$$
+\ps_D=\bigl\{p(b_j\mid a_i)\ \big|\ \bar D\le D\bigr\}.
+$$
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 1（二元信源的汉明平均失真）</strong></p>
+<p style="text-indent:2em;">设信源等概 $p(a_1)=p(a_2)=1/2$，失真度取汉明失真，试验信道为二元对称信道且错误概率为 $q$，即 $p(b_1\mid a_1)=p(b_2\mid a_2)=1-q$，$p(b_1\mid a_2)=p(b_2\mid a_1)=q$。求 $\bar D$。 <br> <strong>解：</strong>只有 $i\neq j$ 的四项非零，每项为 $\frac12 q\cdot 1$，故</p>
+$$
+\bar D=\sum_{i\neq j}p(a_i)p(b_j\mid a_i)\cdot 1=\frac12q+\frac12q=q.
+$$
+<p style="text-indent:2em;">即<strong>汉明失真下，平均失真就等于错误概率</strong>。这条结论在后面反复用到：二元对称信源的 $R(D)$ 里，$D$ 直接就是允许的误码率。</p>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 2（不均匀信源的平均失真）</strong></p>
+<p style="text-indent:2em;">设 $p(a_1)=0.3,\ p(a_2)=0.7$，失真矩阵为 汉明失真，试验信道取 $p(b_1\mid a_1)=0.9,\ p(b_2\mid a_1)=0.1$，$p(b_1\mid a_2)=0.2,\ p(b_2\mid a_2)=0.8$。 <br> <strong>解：</strong>$\bar D=0.3\times0.1+0.7\times0.2=0.03+0.14=0.17$。</p>
+</blockquote>
+
+<h2 style="text-indent:0;">信息率失真函数及其性质</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 4（信息率失真函数）</strong></p>
+<p style="text-indent:2em;">给定信源分布与失真度，定义</p>
+$$
+\boxed{R(D)=\min_{p(b_j\mid a_i)\in\ps_D} I(A;B)}
+$$
+<p style="text-indent:2em;">为<strong>信息率失真函数</strong>，简称率失真函数。其中 $I(A;B)$ 是信源与再现之间的平均互信息。</p>
+</blockquote>
+
+<p style="text-indent:2em;">直观含义：$I(A;B)$ 度量“再现 $B$ 里含有多少关于 $A$ 的信息”，也就是<strong>至少要传多少比特才能把</strong>$A$ 还原到 $B$ 这个程度}。 在允许失真不超过 $D$ 的所有方案里取最小值，就是“达到该保真度所需的最低信息率”。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 1（定义域与端点）</strong></p>
+<p style="text-indent:2em;">记</p>
+$$
+D_{\min}=\sum_i p(a_i)\min_j d(a_i,b_j),\qquad
+D_{\max}=\min_j\sum_i p(a_i)d(a_i,b_j),
+$$
+<p style="text-indent:2em;">则 $R(D)$ 的定义域为 $[D_{\min},D_{\max}]$，且两端点满足</p>
+$$
+R(D_{\max})=0,
+$$
+<p style="text-indent:2em;">而当 $D_{\min}=0$ 时还有 $R(0)=H(A)$。</p>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>说明</strong></p>
+<p style="text-indent:2em;">$D_{\max}$ 对应“所有符号都判成同一个 $b_j$”，此时 $B$ 与 $A$ 独立，$I(A;B)=0$，故 $R(D_{\max})=0$。 $D_{\min}$ 是逐个符号取最近再现符号所得到的最小平均失真，它通常<strong>大于 0</strong>：只有当对每个 $a_i$ 都存在 某个 $d(a_i,b_j)=0$ 时才有 $D_{\min}=0$（例如 $A=B$ 且取汉明失真）。这时 $D=0$ 迫使 $B=A$， $I(A;B)=H(A)$。中间取值由凸性与连续性插值得到。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">基本性质</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 2（$R(D)$ 的性质）</strong></p>
+<p style="text-indent:2em;">$R(D)$ 在 $[D_{\min},D_{\max}]$ 上满足：</p>
+<ol>
+<li><strong>非负性：</strong>$R(D)\ge0$；</li>
+<li><strong>单调递减：</strong>$D_1<D_2\Rightarrow R(D_1)\ge R(D_2)$；</li>
+<li><strong>下凸性：</strong>对任意 $\theta\in[0,1]$， $R(\theta D_1+(1-\theta)D_2)\le\theta R(D_1)+(1-\theta)R(D_2)$；</li>
+<li><strong>连续性：</strong>在开区间 $(D_{\min},D_{\max})$ 内连续，且在 $(D_{\min},D_{\max})$ 上严格递减。</li>
+</ol>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>证明思路</strong></p>
+<p style="text-indent:2em;"><em>单调性</em>：$D$ 增大时允许集合 $\ps_D$ 扩大（是个“嵌套”的族），最小值只可能变小，不会变大。</p>
+<p style="text-indent:2em;"><em>下凸性</em>：设 $p_1,p_2$ 分别在 $D_1,D_2$ 处达到最小，构造混合试验信道 $p_\theta=\theta p_1+(1-\theta)p_2$。由于 $\bar D$ 关于 $p$ 是线性的，$p_\theta$ 的失真为 $\theta D_1+(1-\theta)D_2$； 又因为 $I(A;B)$ 关于转移概率是<strong>凸函数</strong>（第 3 章"平均互信息的性质"一节已证）， $I(p_\theta)\le\theta I(p_1)+(1-\theta)I(p_2)$。于是 $R(\theta D_1+(1-\theta)D_2)\le I(p_\theta)\le\theta R(D_1)+(1-\theta)R(D_2)$。</p>
+<p style="text-indent:2em;"><em>连续性</em>：凸函数在开区间内连续。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">与信道容量的对偶</h3>
+
+<p style="text-indent:2em;">$R(D)$ 与信道容量 $C$ 在数学形式上是“镜像”的：</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：$R(D)$ 与 $C$ 的对偶关系</strong></p>
+<table>
+<thead>
+<tr><th></th><th>信道容量 $C$</th><th>率失真函数 $R(D)$</th></tr>
+</thead>
+<tbody>
+<tr><td>优化对象</td><td>输入分布 $p(a_i)$</td><td>试验信道 $p(b_j\mid a_i)$</td></tr>
+<tr><td>目标</td><td>$\max I(A;B)$</td><td>$\min I(A;B)$</td></tr>
+<tr><td>约束</td><td>$\sum_i p(a_i)=1$</td><td>$\bar D\le D$</td></tr>
+<tr><td>曲线形状</td><td>关于 $p(a_i)$ 上凸</td><td>关于 $D$ 下凸</td></tr>
+<tr><td>物理含义</td><td>信道能传多少</td><td>信源至少需要传多少</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">两者的对偶性不只是形式上的好看：很多求解 $R(D)$ 的算法（尤其 第 6 节 的迭代法） 就是把求信道容量的 Blahut–Arimoto 算法“反过来用”。</p>
+
+<h2 style="text-indent:0;">二元信源与离散对称信源的 $R(D)$</h2>
+
+<h3 style="text-indent:0;">二元对称信源</h3>
+
+<p style="text-indent:2em;">设信源 $p(a_1)=p,\ p(a_2)=1-p$（记 $p\le1/2$），失真度为汉明失真。由例 1 知 $\bar D=q$（$q$ 为翻转概率）， 所以“允许失真 $D$”等价于“允许误码率 $D$”。</p>
+
+<p style="text-indent:2em;">在给定 $q$ 的二元对称试验信道上，$I(A;B)=H(B)-H(B\mid A)=H(B)-H_b(q)$，其中 $H_b(q)=-q\log_2q-(1-q)\log_2(1-q)$。 要在 $q\le D$ 下最小化它，就得让 $H(B)$ 尽量小——$H(B)$ 最小当且仅当输出分布尽量不均匀，而这又受 $q=p$ 的限制。 求极值可得最优 $q=D$，且此时 $H(B)=H_b(p)$，于是</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 3（二元对称信源的 $R(D)$）</strong></p>
+$$
+\boxed{R(D)=\begin{cases}
+H_b(p)-H_b(D), & 0\le D\le\min(p,1-p),\\[2pt]
+0, & D>\min(p,1-p).
+\end{cases}}
+$$
+</blockquote>
+
+<p style="text-indent:2em;">注意端点自洽：$D=0$ 时 $R(0)=H_b(p)=H(A)$（回到无失真）；$D=p$ 时 $R(p)=0$（全判成一个符号，不传信息）。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 3（二元信源的 $R(D)$ 数值）</strong></p>
+<p style="text-indent:2em;">$p=0.5$（等概）：</p>
+<ul>
+<li>$D=0.1$：$R=H_b(0.5)-H_b(0.1)=1-0.4690=0.5310$ bit/符号；</li>
+<li>$D=0.4$：$R=1-H_b(0.4)=1-0.9710=0.0290$ bit/符号。</li>
+</ul>
+<p style="text-indent:2em;">$p=0.3$：</p>
+<ul>
+<li>$D=0.1$：$R=H_b(0.3)-H_b(0.1)=0.8813-0.4690=0.4123$ bit/符号；</li>
+<li>$D=0.2$：$R=0.8813-0.7219=0.1594$ bit/符号；</li>
+<li>$D=0.3=\min(p,1-p)$：$R=0$。</li>
+</ul>
+<p style="text-indent:2em;">这组数字说明两件事：其一，<strong>同样的允许失真，信源越不均匀越省</strong>（$p=0.3$ 在 $D=0.1$ 时只需 0.412 bit， 而等概要 0.531 bit）；其二，$D$ 接近 $p$ 时曲线急速掉到零——允许“大面积判错”时几乎不需要传信息。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">$r$ 元离散对称信源</h3>
+
+<p style="text-indent:2em;">设信源 $r$ 个符号等概，失真度为汉明失真。结论是</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 4（$r$ 元等概信源的 $R(D)$）</strong></p>
+$$
+R(D)=\log_2 r-H_b(D)-D\log_2(r-1),\qquad 0\le D\le\frac{r-1}{r}.
+$$
+</blockquote>
+
+<p style="text-indent:2em;">推导思路与二元情形同：最优试验信道是“以概率 $1-D$ 正确、以 $D/(r-1)$ 均匀地错到其余 $r-1$ 个符号”， 此时输出仍等概，$H(B)=\log_2r$，而条件熵 $H(B\mid A)=H_b(D)+D\log_2(r-1)$。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 4（四元等概信源）</strong></p>
+<p style="text-indent:2em;">$r=4$，$D=0.25$：</p>
+$$
+R=2-H_b(0.25)-0.25\log_2 3=2-0.8113-0.25\times1.5850=0.7925\ \text{bit/符号}.
+$$
+<p style="text-indent:2em;">若无失真（$D=0$），$R=\log_24=2$ bit/符号；允许 1/4 的符号判错后，码率降到 0.79 bit，压缩到原来的 40%。</p>
+</blockquote>
+
+<h2 style="text-indent:0;">$R(D)$ 的参量表述与计算</h2>
+
+<p style="text-indent:2em;">上面的闭式解只对“对称 + 汉明失真”这类结构才存在。对一般信源，$R(D)$ 没有显式表达式，需要解一个带约束的凸优化。 标准做法是<strong>拉格朗日乘子法</strong>，并把解写成以乘子 $s$ 为参数的参数方程。</p>
+
+<h3 style="text-indent:0;">拉格朗日形式</h3>
+
+<p style="text-indent:2em;">要解</p>
+
+$$
+\min_{p(b_j\mid a_i)}\Bigl[I(A;B)+s\,\bar D\Bigr],\qquad s\le0,
+$$
+
+<p style="text-indent:2em;">约束为 $\sum_j p(b_j\mid a_i)=1$（对每个 $i$）。对 $p(b_j\mid a_i)$ 求偏导并整理，得到最优试验信道的结构：</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 5（$R(D)$ 的参数解）</strong></p>
+$$
+\begin{aligned}
+p(b_j\mid a_i)&=\frac{p(b_j)\,e^{s\,d(a_i,b_j)}}{\displaystyle\sum_{j'}p(b_{j'})\,e^{s\,d(a_i,b_{j'})}},
+\\[4pt]
+p(b_j)&=\sum_i p(a_i)\,p(b_j\mid a_i),
+\end{aligned}
+$$
+<p style="text-indent:2em;">而失真与信息率由参数方程给出：</p>
+$$
+\begin{aligned}
+D(s)&=\sum_i\sum_j p(a_i)\,\frac{p(b_j)e^{s d_{ij}}}{\sum_{j'}p(b_{j'})e^{s d_{ij'}}}\;d_{ij},
+\\[4pt]
+R(s)&=sD(s)+\sum_i p(a_i)\log_2\sum_j p(b_j)e^{s d_{ij}} .
+\end{aligned}
+$$
+<p style="text-indent:2em;">令 $s$ 从 $-\infty$ 扫到 $0$，即得整条 $R(D)$ 曲线：$s\to-\infty$ 对应 $D\to D_{\min}$（$R\to H$）， $s\to0^-$ 对应 $D\to D_{\max}$（$R\to0$）。</p>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>说明</strong></p>
+<p style="text-indent:2em;">$s$ 是失真约束的乘子，其几何意义是 $R(D)$ 曲线斜率的负值：$\mathrm{d} R/\mathrm{d} D=-s^{-1}$（在乘子符号约定下）。 因此 $s$ 越接近 0，曲线越平（$D$ 大、$R$ 小）；$s\to-\infty$ 时曲线最陡（$D$ 小、$R$ 大）。 式 前式前式 之间是恒等关系 $R=sD+\sum_ip_i\log_2(\cdot)$，可用于校验数值计算。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">用参量法复算二元信源</h3>
+
+<p style="text-indent:2em;">对二元对称信源（$p=0.5$，汉明失真），把 $d_{ij}$ 代入式 前式 可解出 $q=\frac{e^{s}}{1+e^{s}}$，即 $s=\ln\frac{q}{1-q}$，代回 前式前式 得 $D=q$、$R=1-H_b(q)$，与式 前式 完全一致。这说明参量表述是对的， 但也说明<strong>能用闭式解时就不必用参量法</strong>——参量法的价值在闭式解不存在的一般情形。</p>
+
+<h2 style="text-indent:0;">$R(D)$ 的迭代算法</h2>
+
+<p style="text-indent:2em;">式 前式前式 是“互相依赖”的：$p(b_j\mid a_i)$ 里含 $p(b_j)$， 而 $p(b_j)$ 又由 $p(b_j\mid a_i)$ 汇总而来。这正好可以<strong>交替迭代</strong>：固定一个、更新另一个， 直到收敛。这就是 Blahut–Arimoto 算法（与求信道容量的 BA 算法同源）。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 6（Blahut–Arimoto 迭代）</strong></p>
+<p style="text-indent:2em;">给定 $s<0$ 与初值 $p^{(0)}(b_j)\ (j=1,\dots,s)$，按</p>
+$$
+\begin{aligned}
+W_{ij}^{(k)}&=\frac{p^{(k)}(b_j)\,e^{s\,d_{ij}}}{\sum_{j'}p^{(k)}(b_{j'})\,e^{s\,d_{ij'}}},
+\\
+p^{(k+1)}(b_j)&=\sum_i p(a_i)\,W_{ij}^{(k)}
+\end{aligned}
+$$
+<p style="text-indent:2em;">迭代。记相应的平均失真为</p>
+$$
+D^{(k)}=\sum_{i}\sum_{j}p(a_i)\,W^{(k)}_{ij}\,d_{ij},
+$$
+<p style="text-indent:2em;">则 $I(W^{(k)})$ 由上方单调收敛到该 $s$ 下 $R(D)$ 的最优值，$D^{(k)}\to D(s)$。</p>
+</blockquote>
+
+<p style="text-indent:2em;">收敛判据一般取 $|I^{(k)}-I^{(k-1)}|<\eta$（$\eta$ 取 $10^{-6}$ 量级）或相对变化小于 $10^{-4}$。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 5（BA 迭代实测）</strong></p>
+<p style="text-indent:2em;">二元信源 $p(a_1)=0.3,\ p(a_2)=0.7$，汉明失真，取 $s=-2$，初值 $p^{(0)}=(0.5,0.5)$。 迭代过程中 $D$ 与 $I$ 的变化如下（$I$ 用式 $I=\sum_{ij}p(a_i)W_{ij}\log_2\frac{W_{ij}}{p(b_j)}$ 计算）：</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：BA 迭代过程（$s=-2$）</strong></p>
+<table>
+<thead>
+<tr><th>迭代次数 $k$</th><th>$p^{(k)}(b_1)$</th><th>$D^{(k)}$</th><th>$I^{(k)}$ / bit</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>0.3477</td><td>0.1192</td><td>0.4729</td></tr>
+<tr><td>2</td><td>0.2863</td><td>0.1078</td><td>0.4092</td></tr>
+<tr><td>5</td><td>0.2429</td><td>0.1171</td><td>0.3605</td></tr>
+<tr><td>10</td><td>0.2376</td><td>0.1191</td><td>0.3544</td></tr>
+<tr><td>20</td><td>0.2374</td><td>0.1192</td><td>0.3542</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">收敛后 $D=0.1192$、$R=0.3542$ bit。用闭式解交叉验证：$R(D)=H_b(0.3)-H_b(0.1192)=0.8813-0.5271=0.3542$， 两者吻合到小数点后四位。<strong>注意</strong>$I^{(k)}$ 不是单调下降到某个“最小互信息”}，而是从上方逼近 $R(D)$—— 迭代的每一步都是一个可行的试验信道，$I$ 只会逼近下界。</p>
+</blockquote>
+
+<h2 style="text-indent:0;">连续信源的信息率失真函数</h2>
+
+<h3 style="text-indent:0;">定义</h3>
+
+<p style="text-indent:2em;">连续情形把求和换成积分、把概率换成概率密度，$R(D)$ 的定义形式不变：</p>
+
+$$
+R(D)=\inf_{p(y\mid x):\ \mathbb{E}\left[d(x,y)\right]\le D} I(X;Y),
+$$
+
+<p style="text-indent:2em;">其中 $I(X;Y)$ 用差熵表示。</p>
+
+<h3 style="text-indent:0;">高斯信源与平方误差失真</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 7（高斯信源的 $R(D)$）</strong></p>
+<p style="text-indent:2em;">设 $X\sim\mathcal N(0,\sigma^2)$，失真度为平方误差 $d(x,y)=(x-y)^2$，则</p>
+$$
+\boxed{R(D)=\begin{cases}
+\dfrac12\log_2\dfrac{\sigma^2}{D}, & 0<D\le\sigma^2,\\[6pt]
+0, & D>\sigma^2.
+\end{cases}}
+$$
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>证明思路</strong></p>
+<p style="text-indent:2em;">反向思考：把“再现”看成过一个加性信道 $Y=X+Z$，$Z\sim\mathcal N(0,D)$ 且与 $X$ 独立。 此时 $\mathbb{E}\left[(X-Y)^2\right]=\mathbb{E}\left[Z^2\right]=D$，正好卡在约束边界上；而</p>
+$$
+I(X;Y)=h(Y)-h(Y\mid X)=h(Y)-h(Z)=\frac12\log_2\frac{2\pi e(\sigma^2+D)}{2\pi eD}=\frac12\log_2\frac{\sigma^2+D}{D}.
+$$
+<p style="text-indent:2em;">这个值还偏大，因为 $Y$ 的方差被“撑大”了。真正的最优做法是让 $Y$ 的方差恰为 $\sigma^2-D$（而不是 $\sigma^2+D$）， 用信源自身的正态性把“额外噪声”折进去，得 $R(D)=\frac12\log_2\frac{\sigma^2}{D}$。 严格证明还要说明：在平均功率约束下，使 $I(X;Y)$ 最小的高斯假设是可达的（高斯分布在给定方差下差熵最大）。</p>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 6（高斯信源的数值）</strong></p>
+<p style="text-indent:2em;">$\sigma^2=1$：</p>
+<ul>
+<li>$D=0.25$：$R=\frac12\log_2 4=1$ bit/样本；</li>
+<li>$D=0.1$：$R=\frac12\log_2 10=1.661$ bit/样本；</li>
+<li>$D=2^{-16}$：$R=\frac12\log_2 2^{16}=8$ bit/样本。</li>
+</ul>
+<p style="text-indent:2em;">最后一行值得记住：<strong>8 bit 均匀量化恰好等于</strong>$D=2^{-16}$ 时的率失真下界}（取 $\sigma^2=1$）。 这解释了为什么 8 bit PCM 在语音里是“刚刚好”的选择——它已经在 $R(D)$ 曲线上，再减比特必然有明显失真。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">连续情形的参量表述</h3>
+
+<p style="text-indent:2em;">与离散情形同构：解 $\min[I(X;Y)+s\bar D]$，最优试验信道是</p>
+
+$$
+p(y\mid x)=p(y)\,e^{s\,d(x,y)}\Big/\int p(y')e^{s\,d(x,y')}\mathrm{d} y',
+$$
+
+<p style="text-indent:2em;">$D(s)$、$R(s)$ 由对应的积分给出。对高斯信源代入 $d=(x-y)^2$，可解出 $D=\sigma^2\frac{\alpha}{1+\alpha}$ （$\alpha$ 与 $s$ 一一对应），从而复现式 前式。</p>
+
+<h2 style="text-indent:0;">保真度准则下的信源编码定理</h2>
+
+<h3 style="text-indent:0;">失真 $\varepsilon$ 典型序列</h3>
+
+<p style="text-indent:2em;">要证明“$R(D)$ 可达”，需要一个与无失真情形平行的工具：不是“典型序列”，而是<strong>失真典型序列</strong>。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 5（失真 $\varepsilon$ 典型序列）</strong></p>
+<p style="text-indent:2em;">对序列对 $(x^n,y^n)$，定义其样本平均失真</p>
+$$
+d(x^n,y^n)=\frac1n\sum_{i=1}^{n}d(x_i,y_i).
+$$
+<p style="text-indent:2em;">若 $\bigl|d(x^n,y^n)-D\bigr|\le\varepsilon$，则称 $(x^n,y^n)$ 为<strong>失真</strong>$\varepsilon$ 典型序列对}， 全体记为 $T_{D\varepsilon}^{(n)}$。</p>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 8（失真典型序列的三条性质）</strong></p>
+<p style="text-indent:2em;">对任意 $\varepsilon>0$，当 $n$ 足够大时：</p>
+<ol>
+<li>若 $(x^n,y^n)\in T_{D\varepsilon}^{(n)}$，则 $P(x^n)\ge 2^{-n(H(X)+\varepsilon)}$ 且 $P(y^n\mid x^n)\ge2^{-n(H(Y\mid X)+\varepsilon)}$；</li>
+<li>失真典型对的“数量”不超过 $2^{n(H(XY)+\varepsilon)}$；</li>
+<li>给定 $x^n$，与它配成失真典型对的 $y^n$ 的个数不超过 $2^{n(H(Y\mid X)+\varepsilon)}$， 且以概率 $1-\varepsilon$ 不少于 $2^{n(H(Y\mid X)-\varepsilon)}$。</li>
+</ol>
+</blockquote>
+
+<p style="text-indent:2em;">这三条与第 6 章联合典型序列的结论一一对应，只是把“概率典型”换成了“失真典型”。 它们的作用也一样：性质 3 告诉我们，每个 $x^n$ 只与“很少”的 $y^n$ 相容，所以为每个码字准备 $2^{n(H(Y|X)+\varepsilon)}$ 个候选就够；性质 2 保证不同码字的候选集合几乎不重叠。</p>
+
+<h3 style="text-indent:0;">定理的陈述</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 9（保真度准则下的信源编码定理，香农第三定理）</strong></p>
+<p style="text-indent:2em;">设离散无记忆信源的信息率失真函数为 $R(D)$。则：</p>
+<ol>
+<li><strong>正定理（可达性）：</strong>对任意 $R>R(D)$ 与任意 $\varepsilon>0$，存在一种编码，当码长 $n$ 足够大时， 其信息率为 $R$，平均失真 $\bar D\le D+\varepsilon$；</li>
+<li><strong>逆定理（不可达性）：</strong>若 $R<R(D)$，则不存在任何编码能使平均失真 $\bar D\le D$。</li>
+</ol>
+</blockquote>
+
+<p style="text-indent:2em;">换句话说：<strong></strong>$R(D)$ 是“在平均失真不超过 $D$ 的前提下能够压缩到的最低信息率”}， 再低就必然超出失真门限。</p>
+
+<h3 style="text-indent:0;">正定理的证明思路</h3>
+
+<p style="text-indent:2em;">证明分三步，思路与第 6 章的信道编码定理互为镜像：</p>
+
+<ol>
+<li><strong>构造码本。</strong>按“给定 $x^n$ 的试验信道”$p(y^n\mid x^n)=\prod_i p(y_i\mid x_i)$ 独立随机地生成 $2^{nR}$ 个码字 $y^n$， 每个码字被选中的概率按其边缘分布。这一步不构造具体码，只在平均意义上讨论。</li>
+<li><strong>编码。</strong>对每个信源输出 $x^n$，在码本中找一个与它组成失真典型对的 $y^n$，把它的序号传出去。 由性质 3，每个 $x^n$ 的候选码字数约为 $2^{nH(Y|X)}$，而码本大小是 $2^{nR}$，只要 $R>H(Y\mid X)$ 就能以高概率命中。</li>
+<li><strong>译码与失真。</strong>收到序号后输出对应 $y^n$。命中时 $d(x^n,y^n)\le D+\varepsilon$；未命中时失真最坏记为 $d_{\max}$。 只要 $R>I(X;Y)$（即 $R>R(D)$），未命中的概率可以压到任意小，故平均失真 $\le D+\varepsilon$。</li>
+</ol>
+
+<p style="text-indent:2em;">关键一步是 $R>R(D)$ 与 $R>H(Y\mid X)$ 的衔接：由 $I(X;Y)=H(Y)-H(Y\mid X)$ 与 $R(D)=\min I(X;Y)$ 可知，在最优试验信道处 $R(D)=H(Y)-H(Y\mid X)$，于是 “码本足够大”这一条件正好落在 $R>R(D)$ 上。</p>
+
+<h3 style="text-indent:0;">逆定理的思路</h3>
+
+<p style="text-indent:2em;">若 $R<R(D)$，设某编码的平均失真 $\bar D\le D$。由数据处理不等式 $I(X^n;\hat X^n)\le I(X^n;Y^n)$ 与 $R(D)$ 对 $n$ 次扩展的定义，可推出</p>
+
+$$
+nR\ \ge\ H(\hat X^n)\ \ge\ I(X^n;\hat X^n)\ \ge\ nR(D),
+$$
+
+<p style="text-indent:2em;">与 $R<R(D)$ 矛盾。逆定理的意义在于<strong>封死退路</strong>：不存在“比 $R(D)$ 更聪明”的编码， $R(D)$ 是硬下界而不是某个算法的性能上限。</p>
+
+<h2 style="text-indent:0;">联合有失真信源信道编码定理</h2>
+
+<p style="text-indent:2em;">第 6 章末尾讨论了无失真情形下的“分离定理”：只要信源熵率小于信道容量，信源编码与信道编码可以分开设计。 限失真情形有完全平行的结论：</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 10（联合有失真信源信道编码定理）</strong></p>
+<p style="text-indent:2em;">设信源的信息率失真函数为 $R(D)$，信道的容量为 $C$。若</p>
+$$
+R(D)<C,
+$$
+<p style="text-indent:2em;">则存在信源—信道联合编码，使平均失真 $\bar D\le D$ 且传输错误概率任意小； 反之若 $R(D)>C$，则不可能。</p>
+</blockquote>
+
+<p style="text-indent:2em;">这条定理的工程含义很直接：<strong>把“压缩到什么程度”和“信道能传多少”分开算，只要前者小于后者就够</strong>。 所以实际系统里可以先用一个信源编码器把数据压到 $R<C$，再套一个信道编码器——不必做联合优化。 代价是：分离结论是渐近的（码长 $\to\infty$），实际系统必须留余量。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 7（分离设计的余量）</strong></p>
+<p style="text-indent:2em;">设某信源 $R(D)=0.8$ bit/符号，信道 $C=1.0$ bit/符号。按定理，$R(D)<C$ 成立，理论上可无损传输。 但实际编码器 $\bar L$ 通常比 $R(D)$ 大 10%--20%（有限码长、实现约束），若取 $\bar L=0.95$， 留给信道编码的余量只剩 $0.05$ bit，几乎做不出有效纠错。 工程上更常见的做法是：要么把 $D$ 放宽让 $R(D)$ 降到 0.7 以下，要么换容量更大的信道。</p>
+</blockquote>
+
+<h2 style="text-indent:0;">限失真信源编码定理的实用意义</h2>
+
+<p style="text-indent:2em;">$R(D)$ 不是只用来做题的。它在工程上有三个直接用途。</p>
+
+<h3 style="text-indent:0;">给编码器定“及格线”</h3>
+
+<p style="text-indent:2em;">给定失真要求，$R(D)$ 告诉你需要多少比特；反之给定比特预算，$R(D)$ 告诉你最少会有多大失真。 若某个编码方案的性能<strong>明显低于</strong> $R(D)$ 曲线，说明它不是“接近最优”，而是“还有很大空间”； 若某方案<strong>声称</strong>在给定 $D$ 下用了比 $R(D)$ 更少的比特，那一定是失真定义或统计假设不一致 （这是审查论文时的常用手段）。</p>
+
+<h3 style="text-indent:0;">指导量化器设计</h3>
+
+<p style="text-indent:2em;">对均匀分布的连续信源 + 平方误差，$R(D)=\frac12\log_2\frac{\sigma^2}{D}$ 直接给出“比特数—失真”的兑换率： 每多 1 bit，失真降为原来的 $1/4$（即 -6 dB）。这与标量量化的经验公式 $D=\frac{\Delta^2}{12}$、 $\Delta\propto2^{-b}$ 导出的“每比特 6 dB”是一致的，但 $R(D)$ 给出的是<strong>不可逾越的下界</strong>—— 任何量化器都不可能比它更好。</p>
+
+<h3 style="text-indent:0;">说明“为什么还要块编码”</h3>
+
+<p style="text-indent:2em;">$R(D)$ 是渐近结果（$n\to\infty$）。实际系统用小块长，性能必然有差距。 这也解释了工程上的一些选择：</p>
+
+<ul>
+<li>语音的 8 bit PCM 恰好落在高斯 $R(D)$ 曲线上（见前面的例子），所以在“简单 + 够用”这条线上是最优的；</li>
+<li>想把码率压到 4 bit 以下，就必须利用样本间的相关性（DPCM、ADPCM）或听觉掩蔽（子带、变换编码）， 因为独立量化的 $R(D)$ 已经不允许；</li>
+<li>图像编码里 JPEG 的量化表本质上是“按视觉敏感度分配失真预算”，即让不同频带的 $d(x,y)$ 加权不同—— 这正是“失真度可以人为选”的直接应用。</li>
+</ul>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：第 7 章要点</strong></p>
+<table>
+<thead>
+<tr><th>概念</th><th>定义 / 公式</th><th>要点</th></tr>
+</thead>
+<tbody>
+<tr><td>失真度 $d(a_i,b_j)$</td><td>非负，相等时为 0</td><td>人为选定，决定“什么算差”</td></tr>
+<tr><td>平均失真 $\bar D$</td><td>$\sum_ip(a_i)p(b_j\mid a_i)d(a_i,b_j)$</td><td>依赖信源、试验信道、失真矩阵三者</td></tr>
+<tr><td>率失真函数</td><td>$R(D)=\min_{\bar D\le D}I(A;B)$</td><td>给定失真下的最低信息率</td></tr>
+<tr><td>端点</td><td>$R(D_{\max})=0$；$D_{\min}=0$ 时 $R(0)=H(A)$</td><td>两端分别回到无失真与“不传信息”</td></tr>
+<tr><td>性质</td><td>非负、递减、下凸、连续</td><td>凸性来自 $I$ 对 $p(y\mid x)$ 的凸性</td></tr>
+<tr><td>二元对称源</td><td>$H_b(p)-H_b(D)$</td><td>$D$ 就是允许误码率</td></tr>
+<tr><td>$r$ 元等概源</td><td>$\log r-H_b(D)-D\log(r-1)$</td><td>最优信道是“均匀错到其余符号”</td></tr>
+<tr><td>高斯源</td><td>$\frac12\log_2(\sigma^2/D)$</td><td>8 bit 量化恰为 $D=2^{-16}$ 的下界</td></tr>
+<tr><td>参量解</td><td>$p(b_j\mid a_i)\propto p(b_j)e^{sd_{ij}}$</td><td>$s\le0$ 是斜率参数</td></tr>
+<tr><td>BA 迭代</td><td>$W_{ij}\leftarrow\dfrac{p_je^{sd_{ij}}}{\sum_{j'}p_{j'}e^{sd_{ij'}}}$；<br> $p_j\leftarrow\sum_ip_iW_{ij}$</td><td>交替更新，$I$ 从上方收敛</td></tr>
+<tr><td>第三定理</td><td>$R>R(D)$ 可达；$R<R(D)$ 不可达</td><td>$R(D)$ 是硬下界</td></tr>
+<tr><td>联合定理</td><td>$R(D)<C$ 即可靠传输</td><td>分离设计仍最优（渐近）</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">与前后章的联系</h3>
+
+<ul>
+<li><strong>与第 2 章：</strong>$R(0)=H(A)$ 说明限失真理论把无失真熵作为特例包含进来；信源越不均匀， 同样的 $D$ 下 $R(D)$ 越低（见 $p=0.3$ 与 $p=0.5$ 的对比）。</li>
+<li><strong>与第 3 章：</strong>$R(D)$ 与信道容量 $C$ 是对偶的凸优化问题，一个取 max、一个取 min， 求解手法（拉格朗日 + 迭代）完全同构。</li>
+<li><strong>与第 5、8 章：</strong>$R(D)$ 只给下界，具体怎么逼近是“实用编码”的任务——霍夫曼、算术、LZ 处理无失真， 变换编码、预测编码处理限失真。本章不展开算法，只立标准。</li>
+<li><strong>与第 6 章：</strong>第三定理与第二定理的证明结构互为镜像（随机编码 + 典型译码 vs 随机码本 + 失真典型编码）， 两条合起来就是“联合信源信道编码定理”。</li>
+</ul>
+
+</div>

@@ -1,0 +1,690 @@
+<div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（八）：无失真的信源编码方法</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第八章</p>
+
+<h2 style="text-indent:0;">无失真的信源编码</h2>
+
+<h3 style="text-indent:0;">从熵界到算法</h3>
+
+<p style="text-indent:2em;">第 5 章把无失真编码的边界钉死了：香农第一定理给出 $\bar L\ge H_r(S)$，等长编码与变长编码都绕不过这条线。 但定理只回答“最低能压到多少”，不回答“怎么压”。一个每秒输出 $H=2.12$ bit 的五符号信源， 理论上每符号只需 $2.12$ bit，可若每个符号都老老实实占 3 bit，压缩率就只有 $70\%$。 本章补的就是这段：<strong>给定信源统计特性，怎样构造一个平均码长尽量接近熵的实用码</strong>。</p>
+
+<p style="text-indent:2em;">六种方法按“压缩单元”分成三类，见表 1。理解这张表比记住任何单个算法都重要： 逐符号变长码把“一个符号”当作压缩单元，因此码长只能是整数，误差最多 1 bit/符号； 算术编码把“整条消息”当作压缩单元，误差摊到整条消息上； 字典码干脆不用概率模型，把“重复出现的串”当作压缩单元。</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：本章六种无失真编码的定位</strong></p>
+<table>
+<thead>
+<tr><th>方法</th><th>压缩单元与依据</th><th>主要局限</th></tr>
+</thead>
+<tbody>
+<tr><td>霍夫曼码</td><td>单符号，按概率自底向上合并建树</td><td>需已知概率；每符号至少 1 bit</td></tr>
+<tr><td>费诺码</td><td>单符号，按概率自顶向下二分</td><td>贪心分组，不保证最佳</td></tr>
+<tr><td>SFE 码</td><td>单符号，按累积概率取二进制展开</td><td>平均码长比熵最多高 2 bit</td></tr>
+<tr><td>游程编码</td><td>连续同值段（游程），与概率无关</td><td>只对“长游程”信源有效</td></tr>
+<tr><td>MH 编码</td><td>传真行的黑白游程，查表 + 组合码</td><td>仅适用于二值图像</td></tr>
+<tr><td>算术编码</td><td>整条消息，区间细分</td><td>需高精度/重整化，有专利史</td></tr>
+<tr><td>字典码</td><td>消息中重复出现的子串</td><td>短消息上字典开销占主导</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">记号沿用前文：信源 $S=\{x_1,\dots,x_n\}$，概率 $p_i=\operatorname{P}(x_i)$，$r$ 元码元，码长 $l_i$，平均码长</p>
+
+$$
+\bar L=\sum_{i=1}^{n}p_i l_i ,
+$$
+
+<p style="text-indent:2em;">编码效率 $\eta=H_r(S)/\bar L$，其中 $H_r=H/\log_2 r$ 是以 $r$ 进制码元为单位的熵。 本章所有数值算例都用同一个五符号信源</p>
+
+$$
+p=(0.4,\ 0.2,\ 0.2,\ 0.1,\ 0.1),\qquad
+H=-\sum_i p_i\log_2 p_i=2.1219\ \text{bit/符号},
+$$
+
+<p style="text-indent:2em;">以便横向比较。</p>
+
+<h2 style="text-indent:0;">霍夫曼码</h2>
+
+<h3 style="text-indent:0;">二元霍夫曼码的算法</h3>
+
+<p style="text-indent:2em;">霍夫曼（Huffman，1952）码的思路是“自底向上合并”：概率小的符号先合并，合并出来的节点再按新概率参与竞争， 最后得到一棵满二叉树，从根到叶读出码字。概率越小的符号被合并的次数越多，码字越长——这正是最优码该有的样子。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 1（霍夫曼树）</strong></p>
+<p style="text-indent:2em;">给定概率 $p_1,\dots,p_n$，把每个符号看作带权 $p_i$ 的叶节点。反复取权最小的两个节点， 用一个新节点作它们的父节点、权取两者之和，直到只剩一个根节点（权为 1）。所得二叉树称为<strong>霍夫曼树</strong>， 叶子的深度就是码长，左支记 0、右支记 1 即得码字。</p>
+</blockquote>
+
+<p style="text-indent:2em;">算法步骤：</p>
+
+<ol>
+<li>把 $n$ 个信源符号按概率递减排列；</li>
+<li>取概率最小的两个符号（或已合并的节点），合并成一个新节点，概率为二者之和；</li>
+<li>把新节点按概率大小重新插入序列，重复第 2 步，直到只剩一个概率为 1 的根节点；</li>
+<li>从根出发反向赋值：每次二分的两支分别记 0 与 1（$r$ 元码则记 $0,1,\dots,r-1$）；</li>
+<li>沿根到各叶的路径读出码元，即得各符号的码字。</li>
+</ol>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 1（五符号信源）</strong></p>
+<p style="text-indent:2em;">对式 前式 的信源作二元霍夫曼编码。合并过程为</p>
+$$
+0.1+0.1=0.2\ \Rightarrow\ 0.2+0.2=0.4\ \Rightarrow\ 0.2+0.4=0.6\ \Rightarrow\ 0.6+0.4=1.0 .
+$$
+<p style="text-indent:2em;">最后一步把 $0.6$ 与剩下的 $0.4$ 合并，所以 $x_1$ 只占 1 位。码字与码长见表 2。</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：五符号信源的二元霍夫曼码</strong></p>
+<table>
+<thead>
+<tr><th>符号</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$x_4$</th><th>$x_5$</th></tr>
+</thead>
+<tbody>
+<tr><td>概率 $p_i$</td><td>0.4</td><td>0.2</td><td>0.2</td><td>0.1</td><td>0.1</td></tr>
+<tr><td>码字</td><td>0</td><td>100</td><td>101</td><td>110</td><td>111</td></tr>
+<tr><td>码长 $l_i$</td><td>1</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">平均码长与效率：</p>
+$$
+\begin{aligned}
+\bar L &= 0.4\times 1+0.2\times 3+0.2\times 3+0.1\times 3+0.1\times 3 \notag\\
+       &= 0.4+0.6\times 3=2.20\ \text{bit/符号},\\
+\eta &= \frac{H}{\bar L}=\frac{2.1219}{2.20}=96.45\% .
+\end{aligned}
+$$
+<p style="text-indent:2em;">验证熵界：$H=2.1219\le \bar L=2.20<H+1=3.1219$，成立。 码长满足克拉夫特不等式 $2^{-1}+4\times 2^{-3}=0.5+0.5=1$，说明这是一棵满树、没有浪费分支。</p>
+</blockquote>
+
+<p style="text-indent:2em;">三点说明。第一，码字不唯一：每次合并的两支交换 0/1、或概率相同的符号互换位置，都会得到不同的码字， 但<strong>平均码长唯一</strong>（这一点由下文的交换论证保证）。第二，不同等价码的码长方差不同， 方差小的方案译码缓冲更省（短码集中在少数符号上）。第三，霍夫曼码必须先把码表传给收端， 码表开销在小数据块上不可忽略。</p>
+
+<h3 style="text-indent:0;">$r$ 元霍夫曼码与虚假符号</h3>
+
+<p style="text-indent:2em;">$r$ 元霍夫曼码每次合并 $r$ 个节点，问题是：<strong>符号数</strong>$n$ 必须满足什么条件，最后一次才能刚好合并 $r$ 个？}</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 1（满 $r$ 叉树的叶子数）</strong></p>
+<p style="text-indent:2em;">一棵每个内节点恰有 $r$ 个孩子的 $r$ 叉树，其叶节点数 $L$ 与内节点数 $I$ 满足</p>
+$$
+L=(r-1)I+1 .
+$$
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>证明</strong></p>
+<p style="text-indent:2em;">节点总数 $L+I$，除根以外每个节点对应一条从父节点来的边，而每个内节点发出 $r$ 条边，故 $L+I-1=rI$，整理即得式 前式。</p>
+</blockquote>
+
+<p style="text-indent:2em;">于是 $L\equiv 1\pmod{r-1}$。若信源符号数 $n$ 不满足这个同余式，就要补 $d$ 个概率为 0 的<strong>虚假符号</strong>， 使 $n+d=(r-1)k+1$。最小补数</p>
+
+$$
+d=\bigl(-(n-1)\bigr)\bmod (r-1)\in\{0,1,\dots,r-2\}.
+$$
+
+<p style="text-indent:2em;">直观理由：若最后一次只合并 $j<r$ 个节点，码树里就有 $r-j$ 个分支空着； 把这些空位分给概率为 0 的符号，它们不贡献 $\bar L$，却让真实符号整体上移一层， 平均码长严格不增。所以“补到 $(r-1)k+1$”不是技巧，而是满树的硬约束。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 2（六符号信源的三元霍夫曼码）</strong></p>
+<p style="text-indent:2em;">设 $p=(0.30,0.22,0.18,0.12,0.10,0.08)$。$n=6$，$r=3$，由式 前式 $d=(-5)\bmod 2=1$，补一个虚假符号 $x_0$（$p_0=0$），共 $7=2\times 3+1$ 个叶子。 三次合并：</p>
+$$
+\begin{aligned}
+&\{0,\ 0.08,\ 0.10\}\to 0.18,\notag\\
+&\{0.12,\ 0.18,\ 0.18\}\to 0.48,\\
+&\{0.22,\ 0.30,\ 0.48\}\to 1.00 .\notag
+\end{aligned}
+$$
+<p style="text-indent:2em;">码字见表 3。虚假符号分到码字 012，发送时永不使用，收端也不会收到。</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：六符号信源的三元霍夫曼码（补 1 个虚假符号）</strong></p>
+<table>
+<thead>
+<tr><th>符号</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$x_4$</th><th>$x_5$</th><th>$x_6$</th></tr>
+</thead>
+<tbody>
+<tr><td>概率</td><td>0.30</td><td>0.22</td><td>0.18</td><td>0.12</td><td>0.10</td><td>0.08</td></tr>
+<tr><td>码字</td><td>1</td><td>2</td><td>00</td><td>02</td><td>010</td><td>011</td></tr>
+<tr><td>码长（三进制码元）</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">平均码长（以三进制码元计）：</p>
+$$
+\bar L_3=0.30\times 1+0.22\times 1+0.18\times 2+0.12\times 2+0.10\times 3+0.08\times 3=1.66 .
+$$
+<p style="text-indent:2em;">而 $H=2.4377$ bit，$H_3=H/\log_2 3=1.5380$，故</p>
+$$
+1.5380=H_3\le \bar L_3=1.66<H_3+1=2.5380 ,
+$$
+<p style="text-indent:2em;">熵界成立。注意比较口径：三进制码元每个携带 $\log_2 3=1.585$ bit， 所以 $1.66$ 个码元相当于 $1.66\times 1.585=2.631$ bit/符号； 而同一信源的二元霍夫曼码码长为 $(2,2,3,3,3,3)$，$\bar L_2=2.48$ bit/符号。 <strong>三元码在这里反而更差</strong>——因为 $H_3=1.538$ 与 $1.66$ 的差距（$0.122$ 码元 $=0.193$ bit） 大于二元码的 $2.48-2.4377=0.042$ bit。码元数 $r$ 不是越大越好，要看 $\log_2 r$ 与 $H$ 的匹配。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">霍夫曼码的最佳性：交换论证</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 2（霍夫曼码的最佳性）</strong></p>
+<p style="text-indent:2em;">在“逐符号、$r$ 元、前缀码、整数码长、已知概率”这一类码中，霍夫曼码的平均码长最小。</p>
+</blockquote>
+
+<p style="text-indent:2em;">证明靠三条引理，每条都用“交换两个码字不增大平均码长”的论证，故称<strong>交换论证</strong>。</p>
+
+<p style="text-indent:2em;"><strong>引理 1（短码给大概率）</strong>：若 $p_i>p_j$ 而 $l_i>l_j$，交换两者的码字后</p>
+
+$$
+\Delta \bar L=(p_i l_j+p_j l_i)-(p_i l_i+p_j l_j)=(p_i-p_j)(l_j-l_i)<0 ,
+$$
+
+<p style="text-indent:2em;">即平均码长严格下降。故最佳码中概率越大码长越短。</p>
+
+<p style="text-indent:2em;"><strong>引理 2（最小两概率可并为兄弟）</strong>：最佳码必是满 $r$ 叉树（否则把空分支剪掉可缩短最长码）， 故最深层的叶子成组出现、有共同的父节点。把概率最小的两个符号换到最深的一对兄弟位置上， 由引理 1，$\bar L$ 不增；交换后它们的码长相等且最长，只差最后一位。</p>
+
+<p style="text-indent:2em;"><strong>引理 3（合并后问题规模减一）</strong>：把这两个符号合并成一个概率为 $p_a+p_b$ 的新符号， 得到 $n-1$ 个符号的新信源。任给新信源的一个前缀码，把新符号的码字末尾接 0 和 1 分给 $a$、$b$， 就得到原信源的一个前缀码，且</p>
+
+$$
+\bar L_{\text{原}}=\bar L_{\text{新}}+p_a+p_b .
+$$
+
+<p style="text-indent:2em;">式 前式 表明两个问题的最优值是“同一个数加常量”，故最优解可以互相翻译。</p>
+
+<p style="text-indent:2em;">归纳：$n=2$ 时只能编成 0、1，显然最优。设 $n-1$ 个符号时霍夫曼算法最优， 则 $n$ 个符号时由引理 2 可限定最优码具有“最小两概率为最深兄弟”的形状， 再由引理 3 化为 $n-1$ 个符号的问题——而霍夫曼算法第一步恰好就是这次合并。归纳成立。  □</p>
+
+<p style="text-indent:2em;">定理 前文 的适用范围必须记牢：它只管“逐符号码”这一格。 一旦允许把多个符号拼成块（算术编码、字典码），最佳性就不再由它垄断， 因为块编码能突破“每符号至少 1 bit”的整数约束。</p>
+
+<h3 style="text-indent:0;">霍夫曼码的局限</h3>
+
+<ul>
+<li><strong>需要已知概率。</strong>实际中概率靠统计得到，若用错分布 $q$ 去设计码长 $l_i=-\log q_i$， 则 $\bar L=\sum p_i(-\log q_i)=H(p)+D_{\mathrm{KL}}(p\|q)$，多出来的正是相对熵（见第 2 章）。 概率失配的代价不是线性的，尾部符号估错最伤。</li>
+<li><strong>每符号至少 1 bit。</strong>若 $p_1=0.99$，最短码长只能是 1，$\bar L\ge 1$ 而 $H=0.08$ bit， 效率不到 $8\%$。这是逐符号码的死穴，只能靠块编码（8.5 节）解决。</li>
+<li><strong>码长方差与缓冲。</strong>霍夫曼码是变长码，收发需缓冲；方差大时缓冲需求大。 工程上常用“码长受限霍夫曼码”（如 deflate 的 15 bit 上限），用少量效率换实现简单。</li>
+<li><strong>自适应困难。</strong>概率随数据变化时要重建码表，重建期间无法编码； 实用系统改用自适应算术编码或“半自适应”的分块霍夫曼。</li>
+</ul>
+
+<h2 style="text-indent:0;">费诺码</h2>
+
+<h3 style="text-indent:0;">编码步骤</h3>
+
+<p style="text-indent:2em;">费诺（Fano）码走相反的方向：自顶向下分组。</p>
+
+<ol>
+<li>把符号按概率递减排列；</li>
+<li>把当前序列切成上下两组，使两组概率之和尽量接近（差值最小），上组赋 0、下组赋 1；</li>
+<li>对每组递归执行第 2 步，直到每组只剩一个符号。</li>
+</ol>
+
+<p style="text-indent:2em;">分组过程天然形成一棵二叉树：每次切一刀就是一次二分，切到单个符号为止，所以费诺码一定是前缀码。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 3（同一信源上的费诺码）</strong></p>
+<p style="text-indent:2em;">仍取 $p=(0.4,0.2,0.2,0.1,0.1)$。 第一刀：$\{0.4\}\mid\{0.2,0.2,0.1,0.1\}$，两侧 $0.4$ 与 $0.6$，差 $0.2$（若切在 $0.4+0.2=0.6$ 处差也是 $0.2$， 两者等价，取前者）。 第二刀：右侧 $\{0.2\}\mid\{0.2,0.1,0.1\}$，差 $0.2$。 第三刀：$\{0.2\}\mid\{0.1,0.1\}$，差 $0$。 第四刀：$\{0.1\}\mid\{0.1\}$。 码字：$x_1=0$，$x_2=10$，$x_3=110$，$x_4=1110$，$x_5=1111$，码长 $(1,2,3,4,4)$。于是</p>
+$$
+\bar L=0.4\times 1+0.2\times 2+0.2\times 3+0.1\times 4+0.1\times 4=0.4+0.4+0.6+0.4+0.4=2.20\ \text{bit/符号},
+$$
+<p style="text-indent:2em;">与霍夫曼码相同，效率同为 $96.45\%$，但<strong>码长分布不同</strong>：费诺码是 $(1,2,3,4,4)$， 霍夫曼码是 $(1,3,3,3,3)$。前者的码长方差更大，最大码长 4 对 3，缓冲需求更高。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">费诺码为什么不一定最佳</h3>
+
+<p style="text-indent:2em;">费诺码的每一步都是“当前切得最均匀”，但均匀分组不等于平均码长最小： 切分只影响“谁跟谁同组”，并不直接控制码长，而平均码长对概率分布的形状是敏感的。 反例见表 4。</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：费诺码非最佳的反例：$p=(0.42,0.15,0.15,0.15,0.13)$，$H=2.1399$ bit</strong></p>
+<table>
+<thead>
+<tr><th>方法</th><th>码长 $l_i$</th><th>平均码长 $\bar L$</th><th>冗余 $\bar L-H$</th></tr>
+</thead>
+<tbody>
+<tr><td>霍夫曼码</td><td>$(1,3,3,3,3)$</td><td>2.16</td><td>0.020</td></tr>
+<tr><td>费诺码</td><td>$(2,2,2,3,3)$</td><td>2.28</td><td>0.140</td></tr>
+<tr><td>香农码</td><td>$(2,3,3,4,4)$</td><td>2.80</td><td>0.660</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">费诺码的切分是：$\{0.42,0.15\}\mid\{0.15,0.15,0.13\}$（差 $0.14$），左侧再切 $\{0.42\}\mid\{0.15\}$， 右侧切 $\{0.15\}\mid\{0.15,0.13\}$，得码长 $(2,2,2,3,3)$，$\bar L=2.28$。 霍夫曼算法则先合并 $0.13+0.15=0.28$ 与 $0.15+0.15=0.30$，再合并成 $0.58$，最后与 $0.42$ 合并， 得 $(1,3,3,3,3)$，$\bar L=0.42+3\times 0.58=2.16$。两者差 $0.12$ bit/符号， 在每秒 $10^6$ 符号的信源上就是 $120$ kbit/s 的差距。</p>
+
+<p style="text-indent:2em;">原因是费诺码在第一步就把 $0.42$ 单独分了出去（为了“切得均匀”）， 此后 $0.42$ 只能拿 1 位、其余四个符号分剩下的一支，码长被迫拉长； 霍夫曼算法则允许 $0.42$ 与合并后的大节点并列，把 4 个符号压到 3 位。 换句话说，<strong>费诺码优化的是“分组概率差”，霍夫曼码优化的是“码长加权和”</strong>， 目标函数不同，最优解自然不同。</p>
+
+<p style="text-indent:2em;">费诺码的优点是实现简单（只需一次排序加递归切分，$O(n\log n)$）、 不需要建树、可以边读边分，且常常已经很接近最优；缺点是没有最优性保证， 在概率分布“一个特别大、其余较均匀”的场合最容易吃亏（如表 4）。</p>
+
+<h2 style="text-indent:0;">香农-费诺-埃利斯码</h2>
+
+<h3 style="text-indent:0;">累积概率与码字构造</h3>
+
+<p style="text-indent:2em;">香农-费诺-埃利斯（Shannon-Fano-Elias，SFE）码把“概率”翻译成“数轴上的区间”， 再用区间的中点做二进制展开。它是算术编码的雏形，也是“用累积分布函数编码”这一思想的最简形式。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 2（累积概率与修正累积概率）</strong></p>
+<p style="text-indent:2em;">设 $p_1,\dots,p_n>0$，按任意固定顺序排列。定义</p>
+$$
+F(x_i)=\sum_{j\le i}p_j,\qquad
+\bar F(x_i)=F(x_{i-1})+\frac{p_i}{2}=\sum_{j<i}p_j+\frac{p_i}{2},
+$$
+<p style="text-indent:2em;">称 $\bar F(x_i)$ 为 $x_i$ 的<strong>修正累积概率</strong>，它是 $x_i$ 概率区间的中点。</p>
+</blockquote>
+
+<p style="text-indent:2em;">码长取</p>
+
+$$
+l_i=\bigl\lceil -\log_2 p_i\bigr\rceil+1 ,
+$$
+
+<p style="text-indent:2em;">即比“理想码长”多 1 bit。编码就是把 $\bar F(x_i)$ 写成二进制小数，截取前 $l_i$ 位：</p>
+
+$$
+c_i=\bigl\lfloor \bar F(x_i)\,2^{l_i}\bigr\rfloor \ \text{的 } l_i \text{ 位二进制表示}.
+$$
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 4（五符号信源的 SFE 码）</strong></p>
+<p style="text-indent:2em;">$p=(0.4,0.2,0.2,0.1,0.1)$，由式 前式 得 $\bar F=(0.2,\ 0.5,\ 0.7,\ 0.85,\ 0.95)$； 由式 前式 得 $l=(3,4,4,5,5)$。逐个做二进制展开并截断：</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：五符号信源的 SFE 码</strong></p>
+<table>
+<thead>
+<tr><th>符号</th><th>$p_i$</th><th>$\bar F(x_i)$</th><th>$l_i$</th><th>码字 $c_i$</th><th>码字对应的值</th></tr>
+</thead>
+<tbody>
+<tr><td>$x_1$</td><td>0.4</td><td>0.2</td><td>3</td><td>001</td><td>$0.125$</td></tr>
+<tr><td>$x_2$</td><td>0.2</td><td>0.5</td><td>4</td><td>1000</td><td>$0.5$</td></tr>
+<tr><td>$x_3$</td><td>0.2</td><td>0.7</td><td>4</td><td>1011</td><td>$0.6875$</td></tr>
+<tr><td>$x_4$</td><td>0.1</td><td>0.85</td><td>5</td><td>11011</td><td>$0.84375$</td></tr>
+<tr><td>$x_5$</td><td>0.1</td><td>0.95</td><td>5</td><td>11110</td><td>$0.9375$</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">平均码长</p>
+$$
+\bar L=0.4\times 3+0.2\times 4+0.2\times 4+0.1\times 5+0.1\times 5=1.2+1.6+1.0=3.80\ \text{bit/符号},
+$$
+<p style="text-indent:2em;">效率只有 $2.1219/3.80=55.8\%$。它比霍夫曼码（2.20）多花 $1.60$ bit，但仍在 $H+2=4.1219$ 以内。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">为什么满足前缀条件</h3>
+
+<p style="text-indent:2em;">SFE 码的前缀性来自“区间不相交”，这是全章最值得记住的论证。</p>
+
+<p style="text-indent:2em;">记 $I_i=\bigl[\bar F(x_i)-p_i/2,\ \bar F(x_i)+p_i/2\bigr)=[F(x_{i-1}),F(x_i))$ 为 $x_i$ 的概率区间。 由式 前式，</p>
+
+$$
+2^{-l_i}=2^{-\lceil-\log p_i\rceil-1}\le 2^{\log_2 p_i-1}=\frac{p_i}{2},
+$$
+
+<p style="text-indent:2em;">即码字代表的二进制区间 $J_i=\bigl[m_i/2^{l_i},(m_i+1)/2^{l_i}\bigr)$（$m_i=\lfloor \bar F2^{l_i}\rfloor$） 长度不超过 $p_i/2$，而它的左端点离 $x_i$ 区间左端至少 $p_i/2$（因为 $\bar F$ 在中点），故</p>
+
+$$
+J_i\subseteq I_i=[F(x_{i-1}),F(x_i)),\qquad i=1,\dots,n .
+$$
+
+<p style="text-indent:2em;">不同符号的 $I_i$ 只在端点相接、内部互不相交，于是不同的 $J_i$ 也互不相交。</p>
+
+<p style="text-indent:2em;">若码字 $c_j$ 是 $c_i$ 的前缀（$l_j<l_i$），则 $J_i\subseteq J_j$（二进制区间随位数增加而嵌套）， 与 $J_i\subseteq I_i$、$J_j\subseteq I_j$、$I_i\cap I_j=\varnothing$ 矛盾。 故任意两个码字互不为前缀，SFE 码是前缀码。 本例验证：$\{001,1000,1011,11011,11110\}$ 两两不互为前缀； 克拉夫特和 $\sum 2^{-l_i}=2^{-3}+2^{-4}+2^{-4}+2^{-5}+2^{-5}=0.3125\le 1$，远未用满—— 这正是它效率不高的原因（树没长满，浪费了分支）。</p>
+
+<h3 style="text-indent:0;">平均码长与熵的差距</h3>
+
+<p style="text-indent:2em;">由式 前式，$l_i<-\log_2 p_i+2$，两边加权求和得</p>
+
+$$
+\bar L=\sum_i p_i l_i<\sum_i p_i(-\log_2 p_i)+2\sum_i p_i=H(S)+2 .
+$$
+
+<p style="text-indent:2em;">与香农码的 $\bar L<H+1$ 相比，SFE 的界松了 1 bit，换来的是“不需要建树、不需要排序、 可按累积概率随机访问”的结构——它是流式/并行实现的基础。</p>
+
+<p style="text-indent:2em;">三种“单符号”码在本例上的对比很有教育意义： 香农码（$l_i=\lceil-\log p_i\rceil$）取 $(2,3,3,4,4)$，$\bar L=2.80$； SFE 码再各加 1 bit，得 $(3,4,4,5,5)$，$\bar L=3.80$； 霍夫曼码 $2.20$。按效率排：霍夫曼 $96.5\%>$ 香农 $75.8\%>$ SFE $55.8\%$， 但实现复杂度正好相反。工程上若要求“极低延迟、可随机访问”，SFE 的 1 bit 学费是值得交的。</p>
+
+<h2 style="text-indent:0;">游程编码与 MH 编码</h2>
+
+<h3 style="text-indent:0;">游程编码</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 3（游程）</strong></p>
+<p style="text-indent:2em;">信源输出序列中，连续出现的同一符号构成一个<strong>游程</strong>（run），其长度称<strong>游程长度</strong>。 把“符号 + 长度”作为编码单元的编码方法称为<strong>游程编码</strong>（run-length coding，RLE）。</p>
+</blockquote>
+
+<p style="text-indent:2em;">游程编码不依赖概率模型，只利用“相邻符号高度相关”这一事实。二值图像是它最典型的舞台： 一页传真里绝大多数像素是白，黑只是稀疏的笔画，一行往往只有几十段游程。</p>
+
+<p style="text-indent:2em;">压缩比可以这样估：设平均游程长度为 $\bar L_{\text{run}}$，每个游程用 $b$ 位记录长度（二值图像不必记符号， 因为黑白交替、起始颜色已知），则</p>
+
+$$
+\frac{\text{原始位数}}{\text{编码位数}}=\frac{\bar L_{\text{run}}\cdot 1}{b}=\frac{\bar L_{\text{run}}}{b},
+\qquad\text{每像素比特数}=\frac{b}{\bar L_{\text{run}}} .
+$$
+
+<p style="text-indent:2em;">可见 RLE 的收益完全取决于 $\bar L_{\text{run}}>b$。若图像是随机噪点（$\bar L_{\text{run}}\approx 2$）， $b=6$ 时反而膨胀 3 倍。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 5（一行 39 像素的二值图像）</strong></p>
+<p style="text-indent:2em;">取一行像素，用“$0^{k}$ 表示 $k$ 个白像素、$1^{k}$ 表示 $k$ 个黑像素”的紧凑记法写成</p>
+$$
+0^{8}1^{8}0^{20}1^{3},
+$$
+<p style="text-indent:2em;">即 8 个白、8 个黑、20 个白、3 个黑，共 $39$ 像素、3 段游程。 若用 6 位记录长度（最长 63），编码为 $(8,8,20,3)$ 四个数，共 $4\times 6=24$ 位； 若起始颜色已知、黑白交替，则只需 $(8,8,20)$ 三个长度，共 $18$ 位。 原始需 $39$ 位，压缩比 $39/18=2.17$，每像素 $0.46$ bit。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">一维 MH 编码的规则</h3>
+
+<p style="text-indent:2em;">MH（Modified Huffman）编码是 ITU-T T.4 规定的传真一维编码，本质是“游程 + 霍夫曼”： 游程长度不直接写二进制，而是查一张按统计特性设计的霍夫曼表。规则有五条。</p>
+
+<ol>
+<li><strong>每行固定 1728 像素</strong>（A4 纸 215 mm，8 像素/mm），不足补白。</li>
+<li><strong>每行以白游程开始</strong>，黑白交替；若实际以黑开头，则先发一个长度为 0 的白游程。</li>
+<li><strong>终止码</strong>（terminating code）表示 $0\sim 63$ 的游程，黑白各一张表，白码普遍更短 （白像素更常见，霍夫曼表把它压短了）。</li>
+<li><strong>组合码</strong>：长度 $64\sim 1727$ 的游程写成“$64k$ 的<strong>补齐码</strong>（make-up code）+ 余数的<strong>终止码</strong>”， 两段拼接。即使余数为 0，也必须补一个终止码 0，收端靠它判断游程结束。</li>
+<li>每行末尾发 <strong>EOL</strong>（行结束码）$000000000001$，共 12 位，兼作行同步。</li>
+</ol>
+
+<p style="text-indent:2em;">第 4 条是 MH 的关键：单张表最多表示 $63$，长游程靠“$64$ 的整数倍 + 余数”拆开， 这既让表保持小（每色 $64$ 个终止码 $+27$ 个补齐码），又让最长游程可达 $1728+63$。</p>
+
+<h3 style="text-indent:0;">一个具体行的编码</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 6（1728 像素行）</strong></p>
+<p style="text-indent:2em;">设某行的游程依次为：白 200、黑 4、白 132、黑 6、白 264、黑 5、白 196、黑 3、白 918。 校验总长：$200+4+132+6+264+5+196+3+918=1728$，符合一行宽度。 查 ITU-T T.4 表（片段见表 6）逐段编码。</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：本例用到的 MH 码字（摘自 ITU-T T.4 表，长度单位：像素）</strong></p>
+<table>
+<thead>
+<tr><th>游程</th><th>白码字</th><th>游程</th><th>黑码字</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>00110101</td><td>0</td><td>0000110111</td></tr>
+<tr><td>4</td><td>1011</td><td>3</td><td>10</td></tr>
+<tr><td>8</td><td>10011</td><td>4</td><td>011</td></tr>
+<tr><td>22</td><td>0000011</td><td>5</td><td>0011</td></tr>
+<tr><td>64（补齐）</td><td>11011</td><td>6</td><td>0010</td></tr>
+<tr><td>128（补齐）</td><td>10010</td><td>7</td><td>00011</td></tr>
+<tr><td>192（补齐）</td><td>010111</td><td></td><td></td></tr>
+<tr><td>256（补齐）</td><td>0110111</td><td></td><td></td></tr>
+<tr><td>896（补齐）</td><td>011010011</td><td></td><td></td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">逐段拼接：</p>
+$$
+\begin{aligned}
+\text{白 }200&=192+8 &\ 010111\,10011\quad&(6+5=11\ \text{位})\notag\\
+\text{黑 }4& &\ 011\quad&(3\ \text{位})\notag\\
+\text{白 }132&=128+4 &\ 10010\,1011\quad&(5+4=9\ \text{位})\notag\\
+\text{黑 }6& &\ 0010\quad&(4\ \text{位})\\
+\text{白 }264&=256+8 &\ 0110111\,10011\quad&(7+5=12\ \text{位})\notag\\
+\text{黑 }5& &\ 0011\quad&(4\ \text{位})\notag\\
+\text{白 }196&=192+4 &\ 010111\,1011\quad&(6+4=10\ \text{位})\notag\\
+\text{黑 }3& &\ 10\quad&(2\ \text{位})\notag\\
+\text{白 }918&=896+22 &\ 011010011\,0000011\quad&(9+7=16\ \text{位})\notag
+\end{aligned}
+$$
+<p style="text-indent:2em;">合计 $11+3+9+4+12+4+10+2+16=71$ 位，加 EOL 的 12 位共 $83$ 位。 原始一行 $1728$ 位，压缩比</p>
+$$
+\frac{1728}{83}=20.8,\qquad \text{每像素 }0.048\ \text{bit}.
+$$
+<p style="text-indent:2em;">若把白 918 误写成“补齐码 896 就结束”，收端会一直等到下一个终止码，整行译码错位—— 第 4 条规则里“余数为 0 也要补终止码 0”正是为此。</p>
+</blockquote>
+
+<p style="text-indent:2em;">注意表 6 的一个坑：GSM 04.60 版本为了跳频吞吐，把黑游程 1 与 3 的码字互换了 （在 GSM 表里黑 3 是 010），引用时必须以 ITU-T T.4 原表为准，本例黑 3 取 $10$。</p>
+
+<h3 style="text-indent:0;">二维扩展</h3>
+
+<p style="text-indent:2em;">一维 MH 只看本行的游程，冗余仍然很大：相邻两行的黑白边界往往只差几个像素。 T.4 的二维编码（MR）改用“相对地址”：记参考行上变化点的位置 $a_0,a_1,a_2$， 把当前行下一个变化点 $b_1$ 相对 $a_1$ 的偏移量 $b_1-a_1$ 编码，偏移量小则码短。 T.6（MMR）进一步取消 EOL、全部改用二维码，是当今传真与 TIFF G4 的主流。 二维编码的压缩比通常比一维 MH 再高 $30\%\sim50\%$，代价是需要缓存上一行。</p>
+
+<h2 style="text-indent:0;">算术编码</h2>
+
+<h3 style="text-indent:0;">区间细分原理</h3>
+
+<p style="text-indent:2em;">算术编码（arithmetic coding）放弃“一个符号一个码字”，把<strong>整条消息</strong>映射成 $[0,1)$ 内的一个实数。 思想只有一句：按累积概率把当前区间切给各个符号，逐符号收缩，最后在剩余区间里取一个数， 把小数的二进制展开当码字。</p>
+
+<p style="text-indent:2em;">设当前区间为 $[L^{(k)},U^{(k)})$，宽 $P^{(k)}=U^{(k)}-L^{(k)}$。读入符号 $x$ 后</p>
+
+$$
+\begin{aligned}
+L^{(k+1)}&=L^{(k)}+P^{(k)}\,F(x),\\
+U^{(k+1)}&=L^{(k)}+P^{(k)}\,\bigl(F(x)+p(x)\bigr),
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">其中 $F(x)=\sum_{y<x}p(y)$ 是累积概率。递推 $N$ 步后区间宽度恰为</p>
+
+$$
+P^{(N)}=\prod_{k=1}^{N}p(x_k)=\operatorname{P}(\text{整条消息}),
+$$
+
+<p style="text-indent:2em;">所以“消息越不可能，区间越窄，需要的位数越多”——编码长度自动跟随概率，不需要查表。</p>
+
+<h3 style="text-indent:0;">编码算例</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 7（消息 cabd 的算术编码）</strong></p>
+<p style="text-indent:2em;">字母表 $\{a,b,c,d,e\}$，$p=(0.4,0.2,0.2,0.1,0.1)$，累积概率 $F(a)=0,\ F(b)=0.4,\ F(c)=0.6,\ F(d)=0.8,\ F(e)=0.9$。编码消息 $cabd$：</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：消息 $cabd$ 的区间收缩过程</strong></p>
+<table>
+<thead>
+<tr><th>步</th><th>输入符号</th><th>新区间 $[L,U)$</th><th>宽度 $P$</th><th>计算式</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>—</td><td>$[0,1)$</td><td>1</td><td>初始</td></tr>
+<tr><td>1</td><td>$c$</td><td>$[0.6,0.8)$</td><td>0.2</td><td>$0+1\times 0.6$</td></tr>
+<tr><td>2</td><td>$a$</td><td>$[0.6,0.68)$</td><td>0.08</td><td>$0.6+0.2\times 0$</td></tr>
+<tr><td>3</td><td>$b$</td><td>$[0.632,0.648)$</td><td>0.016</td><td>$0.6+0.08\times 0.4$</td></tr>
+<tr><td>4</td><td>$d$</td><td>$[0.6448,0.6464)$</td><td>0.0016</td><td>$0.632+0.016\times 0.8$</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">区间宽度 $0.0016=1/625$，与 $\operatorname{P}(cabd)=0.2\times 0.4\times 0.2\times 0.1=0.0016$ 一致， 验证了式 前式。理想码长</p>
+$$
+-\log_2 \operatorname{P}(cabd)=-\log_2 0.0016=9.288\ \text{bit}.
+$$
+<p style="text-indent:2em;">在 $[0.6448,0.6464)$ 内取最短的二进制小数：$k=9$ 位时 $331/512=0.64648\notin$ 区间（偏大）， $k=10$ 位时 $661/1024=0.6455078125\in[0.6448,0.6464)$，故码字取</p>
+$$
+661=(1010010101)_2 ,
+$$
+<p style="text-indent:2em;">共 $10$ 位，比理想值只多 $0.71$ 位。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">译码</h3>
+
+<p style="text-indent:2em;">译码是编码的逆运算，只需“查区间、减下界、除宽度”三步循环。 收到小数 $z=0.6455078125$：</p>
+
+$$
+\begin{aligned}
+&\text{第 1 步：}z=0.6455\in[0.6,0.8)\Rightarrow c,\quad
+z\leftarrow\frac{0.6455-0.6}{0.2}=0.2275;\notag\\
+&\text{第 2 步：}z=0.2275\in[0,0.4)\Rightarrow a,\quad
+z\leftarrow\frac{0.2275-0}{0.4}=0.5688;\notag\\
+&\text{第 3 步：}z=0.5688\in[0.4,0.6)\Rightarrow b,\quad
+z\leftarrow\frac{0.5688-0.4}{0.2}=0.8442;\\
+&\text{第 4 步：}z=0.8442\in[0.8,0.9)\Rightarrow d .\notag
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">译出 $cabd$。一般地</p>
+
+$$
+z^{(k+1)}=\frac{z^{(k)}-F(x_k)}{p(x_k)},\qquad
+x_k\ \text{由}\ F(x_k)\le z^{(k)}<F(x_k)+p(x_k)\ \text{确定}.
+$$
+
+<p style="text-indent:2em;">实际系统不必等全部消息，边收边译；只要当前 $z$ 的小数位数足以确定符号，就可以输出。</p>
+
+<h3 style="text-indent:0;">有限精度与重整化</h3>
+
+<p style="text-indent:2em;">式 前式 要求无限精度——区间宽度以 $\prod p_i$ 的速度指数缩小， 定点实现很快就会下溢。解决办法是<strong>重整化</strong>：一旦区间落在 $[0,1)$ 的某个半区，就输出已知的位并把区间放大。 设 $L$ 与 $U$ 用 $b$ 位定点表示（$U$ 用 $1.0$ 表示上界），三种情形：</p>
+
+$$
+\begin{aligned}
+\text{E1}:&\quad [L,U)\subseteq[0,\,0.5)\ \Rightarrow\ \text{输出 }0;\\
+\text{E2}:&\quad [L,U)\subseteq[0.5,\,1)\ \Rightarrow\ \text{输出 }1;\\
+\text{E3}:&\quad [L,U)\subseteq[0.25,\,0.75)\ \Rightarrow\ \text{暂不输出，记一次待定}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">三种情形随后统一缩放：$L\leftarrow 2L-c$、$U\leftarrow 2U-c$，$c$ 依次取 $0$、$1$、$0.5$。 E1、E2 每执行一次就确定 1 位；E3 表示“下一位还定不下来”，先把区间拉到中间，记一个待定计数， 等到某次 E1/E2 再一并输出（输出位取反，数量为计数）。三者循环执行，直到区间窄到需要下一个符号。 只要 $b$ 位精度保证区间宽度不小于 $2^{-b+2}$，就不会出现 $L=U$ 的退化， 工程上 $b=16$ 或 $32$ 位足够，压缩损失可忽略。</p>
+
+<h3 style="text-indent:0;">为什么能逼近熵极限</h3>
+
+<p style="text-indent:2em;">霍夫曼码的误差是“每符号”的：$l_i$ 是整数，最坏要多花近 1 bit/符号，且这个 1 bit 永远存在。 算术编码的误差是“整条消息”的：由式 前式，码长只需</p>
+
+$$
+l=\Bigl\lceil -\log_2\operatorname{P}(\text{消息})\Bigr\rceil+1\le -\log_2\operatorname{P}(\text{消息})+2 ,
+$$
+
+<p style="text-indent:2em;">即<strong>无论消息多长，总共最多浪费 2 bit</strong>。折算到每符号是 $2/N$，随 $N\to\infty$ 趋于 0， 这就是“算术编码能达到熵极限”的准确含义。</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：同一信源（$H=2.1219$）上两种码的总码长随消息长度 $N$ 的变化（bit）</strong></p>
+<table>
+<thead>
+<tr><th>$N$</th><th>理想 $N\cdot H$</th><th>霍夫曼 $2.20N$</th><th>算术 $\le N\cdot H+2$</th></tr>
+</thead>
+<tbody>
+<tr><td>4</td><td>8.49</td><td>8.80</td><td>10.49</td></tr>
+<tr><td>10</td><td>21.22</td><td>22.00</td><td>23.22</td></tr>
+<tr><td>25</td><td>53.05</td><td>55.00</td><td>55.05</td></tr>
+<tr><td>100</td><td>212.19</td><td>220.00</td><td>214.19</td></tr>
+<tr><td>1000</td><td>2121.9</td><td>2200.0</td><td>2123.9</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">表 8 给出 crossover：当 $N>2/0.0781\approx 26$ 时，算术编码的总码长开始短于霍夫曼码， 且差距随 $N$ 线性拉开（每符号 $0.078$ bit）。$N$ 很大时霍夫曼码的 $0.078$ bit/符号冗余全部变成浪费， 而算术编码的 2 bit 早已摊薄到可以忽略。</p>
+
+<p style="text-indent:2em;">代价也要说清：算术编码的每次更新都涉及乘法与除法（式 前式）， 比霍夫曼码的查表慢一个量级；且历史上受专利影响（IBM、ICM 的算术编码专利到 2004 年前后才基本失效）， PNG、JPEG 等早期标准因此绕开它，改用霍夫曼或区间编码的变体。</p>
+
+<h2 style="text-indent:0;">字典码</h2>
+
+<h3 style="text-indent:0;">LZ77：滑动窗口</h3>
+
+<p style="text-indent:2em;">LZ77（Ziv-Lempel，1977）不建概率模型，而是维护一个“已编码数据”的窗口， 把当前要编的串与窗口中某个串比对，用“回指多远、复制多长、下一个新字符”三元组代替原文。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 4（LZ77 三元组）</strong></p>
+<p style="text-indent:2em;">设窗口长度 $W$。编码位置 $i$ 处，在 $s[i-W,i)$ 中找与 $s[i,\cdot)$ 匹配最长的子串， 记匹配长度 $\ell$、回指距离 $d$，则输出三元组 $(d,\ell,s[i+\ell])$，指针前移 $\ell+1$。 若 $\ell=0$ 则输出 $(0,0,s[i])$，即一个字面字符。</p>
+</blockquote>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 8（15 字符的串）</strong></p>
+<p style="text-indent:2em;">$s=\text{ABABABAABABABAB}$，取 $W=8$，逐段匹配得</p>
+$$
+(0,0,\mathrm{A}),\ (0,0,\mathrm{B}),\ (2,2,\mathrm{A}),\ (4,2,\mathrm{A}),\ (7,6,\mathrm{B}).
+$$
+<p style="text-indent:2em;">第一段无匹配，输出字面 A；第二段同理输出 B；第三段在位置 2 处看到前面的 “AB”（距离 2）， 复制 2 个字符后接 A；第四段复制 “BA”（距离 4）后接 A； 第五段在位置 8 处匹配到位置 1 起的 “BABABA” 共 6 个字符，接 B 收尾。</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：LZ77 编码过程（$W=8$）</strong></p>
+<table>
+<thead>
+<tr><th>序号</th><th>输出三元组</th><th>复制的串</th><th>已输出长度</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>$(0,0,\mathrm{A})$</td><td>—</td><td>1</td></tr>
+<tr><td>2</td><td>$(0,0,\mathrm{B})$</td><td>—</td><td>2</td></tr>
+<tr><td>3</td><td>$(2,2,\mathrm{A})$</td><td>AB</td><td>5</td></tr>
+<tr><td>4</td><td>$(4,2,\mathrm{A})$</td><td>BA</td><td>8</td></tr>
+<tr><td>5</td><td>$(7,6,\mathrm{B})$</td><td>BABABA</td><td>15</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">若按“偏移 4 位 + 长度 3 位 + 字符 8 位”共 $15$ 位编码，5 个三元组共 $75$ 位， 原始 $15$ 字符需 $15\times 8=120$ 位，压缩比 $120/75=1.6$。</p>
+</blockquote>
+
+<p style="text-indent:2em;">LZ77 的实用要点：窗口 $W$ 决定“能看多远”，$W$ 越大压缩比越高但查找越慢； 朴素实现在窗口内逐位置比对，复杂度 $O(nW)$，用哈希链或后缀树可降到接近 $O(n)$。 gzip、zip、zlib 用的都是 LZ77 的变体（deflate），只是把三元组再送一级霍夫曼编码。</p>
+
+<h3 style="text-indent:0;">LZ78：增量字典</h3>
+
+<p style="text-indent:2em;">LZ78（1978）换了个方向：不回头找匹配，而是<strong>边编码边建字典</strong>。 字典初始为空，每次从当前位置起取“字典中最长匹配的短语 + 一个新字符”， 输出（短语序号，新字符）二元组，并把这个新短语加入字典。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 9（TOBEORNOTTOBEORTOBEORNOT）</strong></p>
+<p style="text-indent:2em;">编码结果（括号内为字典序号，空短语序号记 0）：</p>
+$$
+(0,\mathrm{T})(0,\mathrm{O})(0,\mathrm{B})(0,\mathrm{E})(2,\mathrm{R})(0,\mathrm{N})(2,\mathrm{T})(1,\mathrm{O})
+(3,\mathrm{E})(5,\mathrm{T})(2,\mathrm{B})(4,\mathrm{O})(0,\mathrm{R})(6,\mathrm{O})(1,\varnothing)
+$$
+<p style="text-indent:2em;">共 15 个短语，字典增至 15 项。前四个短语都是单字符（字典还空）； 第 5 个短语 “OR” 由短语 2（“O”）加 R 构成；最后一个 (1,$\varnothing$) 表示“剩下的 ‘TO’ 已是字典里的短语 1”， 不需要新字符。</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：LZ78 的字典增长（$s=$ TOBEORNOTTOBEORTOBEORNOT）</strong></p>
+<table>
+<thead>
+<tr><th>序号</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+</thead>
+<tbody>
+<tr><td>二元组</td><td>(0,T)</td><td>(0,O)</td><td>(0,B)</td><td>(0,E)</td><td>(2,R)</td><td>(0,N)</td><td>(2,T)</td><td>(1,O)</td></tr>
+<tr><td>新短语</td><td>T</td><td>O</td><td>B</td><td>E</td><td>OR</td><td>N</td><td>OT</td><td>TO</td></tr>
+<tr><td>序号</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td></td></tr>
+<tr><td>二元组</td><td>(3,E)</td><td>(5,T)</td><td>(2,B)</td><td>(4,O)</td><td>(0,R)</td><td>(6,O)</td><td>(1,$\varnothing$)</td><td></td></tr>
+<tr><td>新短语</td><td>BE</td><td>ORT</td><td>OB</td><td>EO</td><td>R</td><td>NO</td><td>—</td><td></td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">按“序号 4 位 + 字符 8 位”共 12 位算，15 个短语共 $180$ 位，原始 24 字符 $192$ 位， 只有 $1.07$ 倍——<strong>几乎没压缩</strong>。原因很直白：短语平均长度才 $24/15=1.6$ 个字符， 而每个短语却要付 4 位序号。字典码的收益来自“短语越来越长”， 而短语长度只随 $\log n$ 增长，短消息上必然亏本。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">LZW：只输出码字</h3>
+
+<p style="text-indent:2em;">LZW（Welch，1984）对 LZ78 做了两处改动，使它成为工程上最常用的字典码：</p>
+
+<ol>
+<li>字典预置全部单字符（ASCII 时 256 项），因此不需要“新字符”这一项，只输出码字；</li>
+<li>编码端每输出一个码字，就把“当前短语 + 下一字符”作为新词条加入字典； 字典的增长只依赖已经发出去的码字，因此<strong>字典本身不必传输</strong>，译码端按完全相同的新增规则即可重建出同一本字典。</li>
+</ol>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 10（同一串的 LZW 编码）</strong></p>
+<p style="text-indent:2em;">初始字典 $0\sim 255$ 对应单字节，新码字从 256 起。对 $s=$ TOBEORNOTTOBEORTOBEORNOT：</p>
+$$
+84,\ 79,\ 66,\ 69,\ 79,\ 82,\ 78,\ 79,\ 84,\ 256,\ 258,\ 260,\ 265,\ 259,\ 261,\ 263 .
+$$
+<p style="text-indent:2em;">前 9 个码字都是单字符（字典还没长出多字符短语），第 10 个码字 256 代表 “TO”， 第 13 个码字 265 代表 “TOB”，可见短语在快速变长。字典增长过程见表 11。</p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：LZW 的码字与字典增长</strong></p>
+<table>
+<thead>
+<tr><th>码字</th><th>串</th><th>新增项</th><th>码字</th><th>串</th><th>新增项</th></tr>
+</thead>
+<tbody>
+<tr><td>84</td><td>T</td><td>256: TO</td><td>84</td><td>T</td><td>264: TT</td></tr>
+<tr><td>79</td><td>O</td><td>257: OB</td><td>256</td><td>TO</td><td>265: TOB</td></tr>
+<tr><td>66</td><td>B</td><td>258: BE</td><td>258</td><td>BE</td><td>266: BEO</td></tr>
+<tr><td>69</td><td>E</td><td>259: EO</td><td>260</td><td>OR</td><td>267: ORT</td></tr>
+<tr><td>79</td><td>O</td><td>260: OR</td><td>265</td><td>TOB</td><td>268: TOBE</td></tr>
+<tr><td>82</td><td>R</td><td>261: RN</td><td>259</td><td>EO</td><td>269: EOR</td></tr>
+<tr><td>78</td><td>N</td><td>262: NO</td><td>261</td><td>RN</td><td>270: RNO</td></tr>
+<tr><td>79</td><td>O</td><td>263: OT</td><td>263</td><td>OT</td><td>—（结束）</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">共 16 个码字；字典最终 $256+15=271$ 项，需 9 位/码字，故 $16\times 9=144$ 位， 相对 24 字符 $\times 8$ 位 $=192$ 位，压缩比 $1.33$。仍然不高， 但注意码字 265 已经代表 3 个字符，再长一倍的消息收益就会翻倍。</p>
+</blockquote>
+
+<p style="text-indent:2em;">译码端有一个必须处理的特殊情形：若收到的码字正好是“刚刚新增、还没进字典”的那一项 （形如 $KwKwK$，如串 “ABABABA” 中的情形），则用上一个短语加其首字符还原。这是 LZW 唯一的陷阱。</p>
+
+<h3 style="text-indent:0;">复杂度与性能</h3>
+
+<p style="text-indent:2em;">字典码的时间复杂度：LZW 编码是 $O(n)$ 均摊（每次查表 $O(1)$，哈希实现）， 译码同样是 $O(n)$；LZ77 朴素实现 $O(nW)$，用哈希链后接近 $O(n)$，但最坏情况仍可能退化。 它们的空间复杂度由字典/窗口大小决定，是“用内存换压缩比”的典型。</p>
+
+<p style="text-indent:2em;">字典大小与压缩比不是单调关系：字典越大，能记住的短语越多（匹配更长）， 但每个码字需要的位数 $\lceil\log_2 M\rceil$ 也越大。表 12 是在本讲义 <code>chapter5.tex</code>（30468 字节）上实测的 LZ78 结果，码字位数取 $\lceil\log_2 M\rceil+8$。</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：字典上限 $M$ 对 LZ78 压缩性能的影响（30468 字节的 TeX 源文件）</strong></p>
+<table>
+<thead>
+<tr><th>字典上限 $M$</th><th>码字位数</th><th>短语数</th><th>比特/字节</th><th>压缩比</th></tr>
+</thead>
+<tbody>
+<tr><td>256</td><td>16</td><td>15406</td><td>8.090</td><td>0.99</td></tr>
+<tr><td>1024</td><td>18</td><td>10886</td><td>6.431</td><td>1.24</td></tr>
+<tr><td>4096</td><td>20</td><td>8454</td><td>5.549</td><td>1.44</td></tr>
+<tr><td>16384</td><td>22</td><td>7836</td><td>5.658</td><td>1.41</td></tr>
+<tr><td>65536</td><td>24</td><td>7836</td><td>6.173</td><td>1.30</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">数据读出三条结论。第一，$M=4096$ 是拐点：再增大字典，短语数不再减少（7836 已饱和）， 但码字位数继续增加，压缩比反而下降——这就是“字典不是越大越好”的量化证据。 第二，该文件的零阶熵是 $6.384$ bit/字节，LZ78 最好做到 $5.549$，已经低于零阶熵， 说明它利用的是<strong>高阶冗余</strong>（重复的 LaTeX 命令、重复的句式），而不是符号频率。 第三，同一文件 <code>gzip -9</code> 压到 $10931$ 字节，即 $2.870$ bit/字节（压缩比 $2.79$）， 远好于 LZ78——因为 deflate 把“LZ77 找重复”与“霍夫曼压符号”两级串联： 字典码负责消除长串重复，熵编码负责压掉剩余符号的频率不均。这也是当代压缩工具的统一架构。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：第 8 章要点</strong></p>
+<table>
+<thead>
+<tr><th>方法</th><th>核心规则</th><th>关键结论</th></tr>
+</thead>
+<tbody>
+<tr><td>霍夫曼码</td><td>自底向上合并建树</td><td>逐符号前缀码中最优</td></tr>
+<tr><td>$r$ 元霍夫曼</td><td>需补 $d$ 个虚假符号</td><td>满树要求 $n+d=(r-1)k+1$</td></tr>
+<tr><td>霍夫曼局限</td><td>每符号至少 1 bit</td><td>$p\to 1$ 时效率崩溃</td></tr>
+<tr><td>费诺码</td><td>自顶向下按概率半分</td><td>非最佳：$2.28$ 对 $2.16$</td></tr>
+<tr><td>SFE 码</td><td>$l_i=\lceil-\log p_i\rceil+1$</td><td>$\bar L<H+2$，区间不交即前缀</td></tr>
+<tr><td>游程编码</td><td>符号 + 长度</td><td>收益看 $\bar L_{\text{run}}/b$</td></tr>
+<tr><td>MH 编码</td><td>终止码 + 补齐码</td><td>一行 1728 像素，本例 83 位</td></tr>
+<tr><td>算术编码</td><td>区间按概率细分</td><td>总冗余 $\le 2$ bit</td></tr>
+<tr><td>LZ77</td><td>三元组 $(d,\ell,c)$</td><td>窗口越大压缩越高</td></tr>
+<tr><td>LZ78</td><td>二元组（序号，字符）</td><td>短语长度随 $\log n$ 增长</td></tr>
+<tr><td>LZW</td><td>预置字典，只发码字</td><td>字典自建，$O(n)$ 均摊</td></tr>
+<tr><td>字典大小</td><td>码字位数 $\lceil\log_2 M\rceil$</td><td>$M=4096$ 为拐点</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">与前后章的联系</h3>
+
+<ul>
+<li><strong>与第 2 章：</strong>霍夫曼码用错概率时的损失恰是 $D_{\mathrm{KL}}(p\|q)$， 把“熵、相对熵”这两个抽象量落到了“估错概率要赔多少 bit”上； SFE 码则是把累积分布函数 $F$ 直接当码本，说明分布函数本身就是一种编码资源。</li>
+<li><strong>与第 5 章：</strong>第 5 章给出 $\bar L\ge H_r(S)$ 这条硬界与克拉夫特不等式， 本章所有构造都在这个约束下做文章：霍夫曼码把界压到 $H+1$ 以内， 算术编码把界的“粒度”从每符号 1 bit 改成每条消息 2 bit。 第 5 章原有的“补充：其他无失真编码方法”一节已并入本章，此处不再重复。</li>
+<li><strong>与第 7 章：</strong>限失真编码给出 $R(D)$ 这条更松的下界， 本章的游程编码、字典码在“允许失真”的场合（如 JPEG 的 AC 系数）仍然是变换后的第二级， 两者的分工是“先量化、再无损压缩”。</li>
+<li><strong>与第 6 章：</strong>信道编码要加冗余，信源编码要去冗余，二者方向相反但同源： 本章的“码字集合 + 前缀约束”与第 6 章的“码字集合 + 最小距离”是同一套组合工具的两个极端用法。</li>
+</ul>
+
+</div>
