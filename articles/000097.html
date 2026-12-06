@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="等长码与渐近均分性（AEP）、变长码唯一可译性与Kraft-McMillan不等式、香农第一定理与香农/费诺/霍夫曼最佳码">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="信息论基础学习笔记（五）：无失真信源编码定理">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>信息论基础学习笔记（五）：无失真信源编码定理</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（五）：无失真信源编码定理</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第五章</p>
+
+<h2 style="text-indent:0;">编码器与码的基本概念</h2>
+
+<h3 style="text-indent:0;">信源编码的作用</h3>
+
+<p style="text-indent:2em;">信源编码的任务是<strong>有效地代表信源输出的消息</strong>，完成这一功能的器件称为编码器。 "有效"有两层意思：一是把信源符号变成适合信道传输的符号序列，二是尽量压缩每个信源符号所占的码元数。</p>
+
+<p style="text-indent:2em;">离散信源输出的消息是由一个个离散符号组成的随机序列</p>
+
+$$
+X=(X_1X_2\cdots X_l\cdots X_L),\qquad X_l\in\{x_1,x_2,\ldots,x_i,\ldots,x_n\},
+$$
+
+<p style="text-indent:2em;">共有 $n$ 种可能的取值（源码元）。信源编码就是把信源输出的随机符号序列变成码序列</p>
+
+$$
+Y=(Y_1Y_2\cdots Y_k\cdots Y_K),\qquad Y_k\in\{y_1,y_2,\ldots,y_j,\ldots,y_m\},
+$$
+
+<p style="text-indent:2em;">码序列的取值集合有 $m$ 种码元，称为码符号集。$m=2$ 时称为二元码，$m>2$ 时称为 $m$ 元码。</p>
+
+<h3 style="text-indent:0;">码字与码长</h3>
+
+<p style="text-indent:2em;">编码器把长为 $L$ 的信源符号序列变换成长度为 $k_i$ 的码元序列，这个码元序列</p>
+
+$$
+Y=(y_1,\ldots,y_{k_i})
+$$
+
+<p style="text-indent:2em;">称为<strong>码字</strong>，$k_i$ 称为码字长度，简称<strong>码长</strong>。全体码字的集合称为<strong>码</strong>（码集）。</p>
+
+<p style="text-indent:2em;">需要注意三个层次的区别：</p>
+
+<ul>
+<li><strong>信源符号</strong>是编码器的输入，取自 $n$ 元符号集；</li>
+<li><strong>码元</strong>（码符号）是编码器的输出，取自 $m$ 元符号集；</li>
+<li><strong>码字</strong>是一个信源符号（或一个信源符号组）对应的码元串。</li>
+</ul>
+
+<h3 style="text-indent:0;">无失真编码的条件</h3>
+
+<p style="text-indent:2em;">信源编码是从信源符号到码符号的一种映射。若要实现无失真编码，这种映射必须是一一对应的、可逆的： 信源符号序列与码字序列之间可以双向唯一确定。否则译码端无法从码序列恢复原始消息，无论传输过程多么可靠都不算无失真。</p>
+
+<h3 style="text-indent:0;">码的分类</h3>
+
+<p style="text-indent:2em;">按码长、按映射性质、按可译性可以对码做三层划分，见表 1。</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：码的分类</strong></p>
+<table>
+<thead>
+<tr><th>分类依据</th><th>类型</th><th>含义</th></tr>
+</thead>
+<tbody>
+<tr><td>码符号集大小</td><td>二元码</td><td>码符号集 $Y=\{0,1\}$，码字都是二元序列</td></tr>
+<tr><td></td><td>$m$ 元码</td><td>码符号集有 $m$ 个码元</td></tr>
+<tr><td>码长</td><td>定长码（等长码）</td><td>所有码字码长相同，即 $k_i=K,\ \forall i$</td></tr>
+<tr><td></td><td>变长码</td><td>各码字码长不完全相同</td></tr>
+<tr><td>映射是否单射</td><td>非奇异码</td><td>所有码字互不相同</td></tr>
+<tr><td></td><td>奇异码</td><td>存在两个信源符号对应同一个码字</td></tr>
+<tr><td>可译性</td><td>唯一可译码</td><td>任意码元序列只能唯一切成对应的信源符号</td></tr>
+<tr><td></td><td>非唯一可译码</td><td>存在两种以上译法</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">几条包含关系要记牢：</p>
+
+<ol>
+<li>奇异码一定不是唯一可译码（一个码字对应两个消息，译码时无法分辨）；</li>
+<li>非奇异码也不一定是唯一可译码，因为多个码字串起来可能出现"可分割点"的歧义；</li>
+<li>定长码若为非奇异码，则一定是唯一可译码（每个码字长度相同，按长度切分即可）。</li>
+</ol>
+
+<h3 style="text-indent:0;">译码延时与译码同步</h3>
+
+<p style="text-indent:2em;">变长码会带来两个等长码没有的问题：</p>
+
+<ul>
+<li><strong>译码延时</strong>：收到一个码元序列后，不能马上断定当前码字是否真正结束，要等到后面的码元收到后才敢译出；</li>
+<li><strong>译码同步</strong>：一旦传输中丢失或插入一个码元，后续码字的边界可能整体错位，错误会传播下去。</li>
+</ul>
+
+<p style="text-indent:2em;">减小译码延时的办法是使用<strong>异前置码</strong>（前缀码），见 3 节。</p>
+
+<h2 style="text-indent:0;">等长码与等长编码定理</h2>
+
+<h3 style="text-indent:0;">等长码的唯一可译性</h3>
+
+<p style="text-indent:2em;">若等长码是非奇异码，则它的任意有限长 $N$ 次扩展码一定也是非奇异码，因此等长非奇异码是唯一可译码。 理由很直接：扩展码的每个码字长度都是 $NK$，按固定长度切分不可能切错。</p>
+
+<p style="text-indent:2em;">对信源 $S$ 进行等长编码，设码长为 $l$、码符号集有 $r$ 个码元，则信源符号集中的符号数 $q$ 必须满足</p>
+
+$$
+q\le r^{l}.
+$$
+
+<p style="text-indent:2em;">这是因为 $l$ 位 $r$ 元码最多只能表示 $r^l$ 个不同码字。</p>
+
+<h3 style="text-indent:0;">$N$ 次扩展的码长下界</h3>
+
+<p style="text-indent:2em;">实际中常对 $N$ 次扩展信源统一编码。此时信源符号集有 $q^N$ 个元素，须满足</p>
+
+$$
+q^{N}\le r^{l},
+$$
+
+<p style="text-indent:2em;">两边取对数并整理，得到每个信源符号平均所需的码元数下界</p>
+
+$$
+\frac{l}{N}\ge \frac{\log q}{\log r}.
+$$
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 1（英文电报）</strong></p>
+<p style="text-indent:2em;">英文电报有 32 个符号（26 个字母加 6 个字符），$q=32$。取 $r=2$、$N=1$（逐个符号做二元编码），由式 前式 得</p>
+$$
+l\ge \frac{\log q}{\log r}=\log_2 32=5.
+$$
+<p style="text-indent:2em;">即每个英文字报符号至少要用 5 位二元符号编码。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">等长编码定理</h3>
+
+<p style="text-indent:2em;">式 前式 只考虑了"码字够不够用"，没有考虑信源符号出现的概率。 把概率放进来就得到等长编码定理。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 1（等长编码定理）</strong></p>
+<p style="text-indent:2em;">设离散无记忆信源 $S$ 的熵为 $H(S)$，对长为 $N$ 的信源符号序列进行等长编码，码字由 $r$ 元符号集中的 $l$ 个码元组成。 对任意小的正数 $\varepsilon>0$，只要</p>
+$$
+\frac{l}{N}\ge \frac{H(S)+\varepsilon}{\log r},
+$$
+<p style="text-indent:2em;">则当 $N$ 足够大时，必可使译码误差任意小；反之，若</p>
+$$
+\frac{l}{N}< \frac{H(S)+\varepsilon}{\log r},
+$$
+<p style="text-indent:2em;">则不可能实现无失真编码。</p>
+</blockquote>
+
+<p style="text-indent:2em;">定理把式 前式 中的 $\log q$ 换成了 $H(S)$。 由于 $H(S)\le \log q$（熵的极值性），定理给出的下界更紧：等长码的效率不需要按"最坏情况"（$q$ 个符号等概率）付代价，只要按信源的真实不确定性付代价。 这正是"等长编码定理比式 前式 更强"的含义。</p>
+
+<h3 style="text-indent:0;">定理的证明思路：典型序列</h3>
+
+<p style="text-indent:2em;">证明的关键是从"给所有序列编码"退缩到"只给典型序列编码"。</p>
+
+<ol>
+<li><strong>典型序列</strong>：由大数定律，对离散无记忆信源的 $N$ 长序列，自信息的时间平均以概率 1 收敛于熵，      $$
+-\frac{1}{N}\log_2 \operatorname{P}(x_1,x_2,\ldots,x_N)\ \xrightarrow{\ \operatorname{P}\ }\ H(S).
+$$</li>
+<li><strong>典型序列的个数</strong>约为 $2^{NH(S)}$ 个，只占总序列数的极小比例。</li>
+<li><strong>只对典型序列编号</strong>：把典型序列集合用 $l\ge N(H(S)+\varepsilon)/\log r$ 位等长码逐个编号。</li>
+<li><strong>误码率</strong>只来自"非典型序列"或"两个序列被编成同一个码字"，其概率可用 Markov 不等式控制。</li>
+</ol>
+
+<p style="text-indent:2em;">记随机变量 $I(S)=-\log_2 \operatorname{P}(X_1,\ldots,X_N)$，对非典型事件用 Markov 不等式</p>
+
+$$
+\begin{aligned}
+        P_E &\le \operatorname{P}\{\text{not typical}\}
+             =\operatorname{P}\left\{\left|\frac{1}{N}I(S)-H(S)\right|>\varepsilon\right\}\\
+            &=\operatorname{P}\left\{\left|I(S)-NH(S)\right|>N\varepsilon\right\}
+             \le \frac{\mathbb{E}\left[\left(I(S)-NH(S)\right)^{2}\right]}{N^{2}\varepsilon^{2}}
+             =\frac{D[I(S)]}{N\varepsilon^{2}},
+    \end{aligned}
+$$
+
+<p style="text-indent:2em;">其中 $D[I(S)]$ 是平均自信息量的方差。由于信源无记忆，方差关于 $N$ 线性增长，于是</p>
+
+$$
+P_E\le \frac{D[I(S)]}{N\varepsilon^{2}}\ \longrightarrow\ 0\quad (N\to\infty).
+$$
+
+<p style="text-indent:2em;">若每个信源符号可用的码元数低于式 前式 的界，则典型序列的个数超过可用码字数， 由鸽笼原理必有两个典型序列共用一个码字，而典型序列的总概率趋于 1，故误码率不能任意小，这就证明了式 前式。</p>
+
+<h3 style="text-indent:0;">编码效率与信息率</h3>
+
+<p style="text-indent:2em;">信源熵 $H(S)$ 就是一个界限、临界值：当编码器输出的信息率超过这个临界值时就能无失真译码，否则就不行。</p>
+
+<p style="text-indent:2em;">定义等长编码的<strong>编码效率</strong></p>
+
+$$
+\eta=\frac{H(S)}{\dfrac{l}{N}\log_2 r}\le 1 .
+$$
+
+<p style="text-indent:2em;">定理说明存在使 $\eta\to 1$ 的编码器，即</p>
+
+$$
+\frac{H(S)}{\dfrac{l}{N}\log_2 r}\ \longrightarrow\ 1 ,
+$$
+
+<p style="text-indent:2em;">代价是编码时需要对无限长的信源符号（$N\to\infty$）进行统一编码。 当 $l/N=(H(S)+\varepsilon)/\log r$ 时达到最佳，</p>
+
+$$
+\eta_{\text{best}}=\frac{H(S)}{H(S)+\varepsilon},\qquad \varepsilon>0 .
+$$
+
+<h2 style="text-indent:0;">变长码与唯一可译性</h2>
+
+<h3 style="text-indent:0;">变长编码的动机</h3>
+
+<p style="text-indent:2em;"><strong>变长编码</strong>是把等长的消息变换成不等长的码序列。基本思想是： 经常出现的消息编成短码，不常出现的消息编成长码，以减小平均码长；代价是增加了编译码设备的复杂度。</p>
+
+<p style="text-indent:2em;">变长编码的优越性在于总体上减少码字的长度。等长码对每个符号一视同仁， 而信源符号的概率本来就不均匀，给大概率符号分配长码字是纯粹的浪费。</p>
+
+<h3 style="text-indent:0;">唯一可译性</h3>
+
+<p style="text-indent:2em;">变长码要解决的第一个特殊问题是<strong>唯一可译性</strong>，也叫可识别性。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 1（唯一可译码）</strong></p>
+<p style="text-indent:2em;">若存在一种译码方法，使任意若干个码字所组成的字母串只能唯一地被翻译成这几个码字所对应的事件序列， 则称这个码为唯一可译码。</p>
+</blockquote>
+
+<p style="text-indent:2em;">唯一可译性有两种解决途径：<strong>逗点码</strong>与<strong>异前置码</strong>（前缀码）。</p>
+
+<h3 style="text-indent:0;">逗点码</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定义 2（逗点码）</strong></p>
+<p style="text-indent:2em;">若一个码满足：</p>
+<ol>
+<li>事件与码字一一对应；</li>
+<li>每个码字的结尾部分都是一个相同的字母串；</li>
+<li>这个字母串仅仅出现在码字的结尾，</li>
+</ol>
+<p style="text-indent:2em;">则称这个字母串为<strong>逗号</strong>，称此码为逗点码。</p>
+</blockquote>
+
+<p style="text-indent:2em;">逗点码显然是唯一可译的：见到逗号就识别为一个码字的开始（或结束），码字边界一目了然。 例如 $\{0,\ 10,\ 110,\ 1110\}$ 中，每个码字都以 0 结尾，而 0 不出现在其他位置，它就是逗点码。 逗点码的缺陷是效率低：为了插入逗号要额外付出码元。</p>
+
+<h3 style="text-indent:0;">码树构造法</h3>
+
+<p style="text-indent:2em;">用树图描述码既直观又便于论证。设码符号集有 $m$ 个码元，构造一棵 $m$ 叉树：</p>
+
+<ul>
+<li><strong>树根</strong>：最顶部的起始点；</li>
+<li><strong>树枝</strong>：从根（或节点）引出的 $m$ 条线段，每条线段标注一个码元；</li>
+<li><strong>一级节点</strong>：自根部经一条树枝到达的节点，最多有 $m$ 个；</li>
+<li><strong></strong>$n$ 级节点}：经 $n$ 条树枝到达的节点，最多有 $m^n$ 个；</li>
+<li><strong>终节点</strong>（终端节点）：下面不再有树枝的节点；</li>
+<li><strong>中间节点</strong>：除树根和终节点以外的节点；</li>
+<li><strong>联枝</strong>：串联的树枝；</li>
+<li><strong>满树</strong>：每个码字的联枝数都相同时的码树，此时对应定长码。</li>
+</ul>
+
+<p style="text-indent:2em;">码字就是从根到某个终节点路径上各树枝标号的串联。 $l$ 级满树的终节点个数为 $m^l$，可表示 $m^l$ 个码字，这与式 前式 一致。</p>
+
+<p style="text-indent:2em;">若一棵树中选作码字的终节点都不是其他码字终节点的祖先，则任何码字都不是其他码字的前缀， 这样的码称为<strong>异前置码</strong>（前缀码）。前缀码的译码可以即时完成，没有译码延时，且必然唯一可译。</p>
+
+<figure style="text-align:center;margin:1.4em auto;">
+<svg viewBox="0 0 380 215" width="360" style="max-width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="currentColor" stroke-width="1.5" fill="none">
+    <line x1="190" y1="24" x2="110" y2="74"/>
+    <line x1="190" y1="24" x2="270" y2="74"/>
+    <line x1="110" y1="74" x2="65" y2="128"/>
+    <line x1="110" y1="74" x2="155" y2="128"/>
+    <line x1="270" y1="74" x2="225" y2="128"/>
+    <line x1="270" y1="74" x2="315" y2="128"/>
+    <line x1="155" y1="128" x2="125" y2="182"/>
+    <line x1="155" y1="128" x2="185" y2="182"/>
+  </g>
+  <g fill="var(--bg-card)" stroke="currentColor" stroke-width="1.5">
+    <circle cx="190" cy="24" r="9"/>
+    <circle cx="110" cy="74" r="9"/>
+    <circle cx="270" cy="74" r="9"/>
+    <circle cx="155" cy="128" r="9"/>
+  </g>
+  <g fill="var(--bg-secondary)" stroke="var(--text-link)" stroke-width="1.8">
+    <circle cx="65" cy="128" r="14"/>
+    <circle cx="225" cy="128" r="14"/>
+    <circle cx="315" cy="128" r="14"/>
+    <circle cx="125" cy="182" r="15"/>
+    <circle cx="185" cy="182" r="15"/>
+  </g>
+  <g font-size="12" fill="var(--text-muted)" text-anchor="middle">
+    <text x="142" y="45">0</text><text x="238" y="45">1</text>
+    <text x="80" y="99">0</text><text x="140" y="99">1</text>
+    <text x="240" y="99">0</text><text x="300" y="99">1</text>
+    <text x="131" y="154">0</text><text x="179" y="154">1</text>
+  </g>
+  <g font-size="11.5" fill="var(--text-link)" font-weight="600" text-anchor="middle">
+    <text x="65" y="132">00</text>
+    <text x="225" y="132">10</text>
+    <text x="315" y="132">11</text>
+    <text x="125" y="186">010</text>
+    <text x="185" y="186">011</text>
+  </g>
+</svg>
+<figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图：即时码（前缀码）的二元码树示例——所有码字均位于叶节点，互不为前缀。</figcaption>
+</figure>
+
+<h3 style="text-indent:0;">克拉夫特不等式</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 2（克拉夫特（Kraft）不等式）</strong></p>
+<p style="text-indent:2em;">$m$ 元码、码长为 $k_i\ (i=1,2,\ldots,n)$ 的异前置码存在的充要条件是</p>
+$$
+\sum_{i=1}^{n} m^{-k_i}\le 1 .
+$$
+</blockquote>
+
+<p style="text-indent:2em;"><strong>必要性（证明）</strong>：设异前置码的第 $i$ 个码字长度为 $k_i$。构造一棵码树，在第 $k_i$ 级共有 $m^{k_i}$ 个节点， 第 $i$ 个码字占据第 $k_i$ 级全部节点的 $1/m^{k_i}$。根据异前置码的定义，该节点以下的树枝不能再被其他码字使用。</p>
+
+<p style="text-indent:2em;">对 $N$ 级满树（$N\ge \max_i k_i$），一个占在第 $k_i$ 级的码字，其后不能用的枝数为 $m^{N-k_i}$， 于是总共不能用的枝数为</p>
+
+$$
+\sum_{i=1}^{n} m^{N-k_i}.
+$$
+
+<p style="text-indent:2em;">$N$ 级满树第 $N$ 级上的总枝数已知为 $m^N$，这些被占用的枝不可能超过总数，故必有</p>
+
+$$
+\sum_{i=1}^{n} m^{N-k_i}\le m^{N},
+$$
+
+<p style="text-indent:2em;">两边除以 $m^N$ 即得式 前式。</p>
+
+<p style="text-indent:2em;"><strong>充分性</strong>：把 $k_i$ 按不减次序排列，自左向右在树中选择深度为 $k_i$ 的节点作为码字； 由于式 前式 保证每层可用的节点数不为负，选择总能完成，得到的码即为异前置码。</p>
+
+<p style="text-indent:2em;">克拉夫特不等式直接把码长与码元数联系了起来，它是后面构造最佳码的基本约束： 只要一组整数码长满足式 前式，就一定存在对应的前缀码。</p>
+
+<h3 style="text-indent:0;">唯一可译码的判断：尾随后缀法</h3>
+
+<p style="text-indent:2em;">满足克拉夫特不等式的码<strong>不一定</strong>唯一可译，因此还需要一个判定唯一可译性的算法， 即 Sardinas--Patterson 的<strong>尾随后缀法</strong>。</p>
+
+<ol>
+<li>设码 $C$ 中 $k_{\min}$ 是最短码字的长度。观察最短码字是否是其他码字的前缀。</li>
+<li>若是，把所有其他码字序列中截去与最短码字相同的前缀部分，剩下的序列称为<strong>尾随后缀</strong>，全部列出。</li>
+<li>这些尾随后缀又可能是某些码字的前缀，或者最短码字又仍是这些尾随后缀的前缀；           于是再由这些尾随后缀产生新的尾随后缀，继续列出。</li>
+<li>反复进行，直到没有一个尾随后缀是码字的前缀，也不再产生新的尾随后缀为止。</li>
+<li>对次短码字、更长的码字重复上述步骤，最终得到由码 $C$ 的所有可能尾随后缀组成的集合 $F$。</li>
+</ol>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 3（尾随后缀判据）</strong></p>
+<p style="text-indent:2em;">码 $C$ 是唯一可译码，当且仅当所得集合 $F$ 中不包含任何一个码字。</p>
+</blockquote>
+
+<p style="text-indent:2em;">直觉是：$F$ 中的元素代表"某个码字序列剩下的、还没被识别的部分"。若这个残余部分本身就是一个码字， 说明同一串码元可以有两种切分方式，译码出现歧义。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 2（两个例子）</strong></p>
+<p style="text-indent:2em;">设 $C_1=\{0,\ 10,\ 110,\ 1110\}$。最短码字为 0，它不是其他码字的前缀，故 $F=\varnothing$，$C_1$ 是唯一可译码 （它正是逗点码）。</p>
+<p style="text-indent:2em;">设 $C_2=\{0,\ 01,\ 10\}$。最短码字 0 是码字 01 的前缀，截去后得尾随后缀 $1$，故 $F=\{1\}$； 而 1 是码字 10 的前缀，截去后得 $0$，$0$ 本身是一个码字，于是 $0\in F$， 判断 $C_2$ 不是唯一可译码。验证：码元串 $010$ 既可切成 $0\,|\,10$，也可切成 $01\,|\,0$。</p>
+</blockquote>
+
+<h2 style="text-indent:0;">变长信源编码定理</h2>
+
+<h3 style="text-indent:0;">平均码长与编码效率</h3>
+
+<p style="text-indent:2em;">设信源 $S$ 的符号概率为 $p_i=P(x_i)$，给符号 $x_i$ 分配的码字长度为 $k_i$，则<strong>平均码长</strong>为</p>
+
+$$
+\bar{L}=\sum_{i=1}^{n} p_i k_i .
+$$
+
+<p style="text-indent:2em;">把 $k_i$ 解释为随机变量，$\bar{L}$ 就是这个随机变量的数学期望，单位是"码元/信源符号"。</p>
+
+<p style="text-indent:2em;">以 $r$ 元码元计，编码后每个码元携带的平均信息量（<strong>信息率</strong>）为</p>
+
+$$
+R=\frac{H_r(S)}{\bar{L}},\qquad H_r(S)=-\sum_i p_i\log_r p_i ,
+$$
+
+<p style="text-indent:2em;"><strong>编码效率</strong>定义为</p>
+
+$$
+\eta=\frac{H_r(S)}{\bar{L}}=\frac{H(S)}{\bar{L}\log_2 r}\le 1 .
+$$
+
+<h3 style="text-indent:0;">香农第一定理</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 4（无失真变长信源编码定理，香农第一定理）</strong></p>
+<p style="text-indent:2em;">设离散无记忆信源 $S$ 的熵为 $H_r(S)$（以 $r$ 元为单位），用 $r$ 元码对 $S$ 的 $N$ 次扩展信源作变长编码， 则总可以构造一种唯一可译码，其平均码长 $\bar{L}_N$ 满足</p>
+$$
+H_r(S)\le \frac{\bar{L}_N}{N}<H_r(S)+\frac{1}{N},
+$$
+<p style="text-indent:2em;">从而</p>
+$$
+\lim_{N\to\infty}\frac{\bar{L}_N}{N}=H_r(S).
+$$
+</blockquote>
+
+<p style="text-indent:2em;">定理给出两个方向的结论：<strong>下界</strong>说明平均码长不可能低于信源熵（无损压缩的极限）， <strong>上界</strong>说明用稍大于熵的码长一定能构造出唯一可译码；把扩展长度 $N$ 取大，冗余可以任意小。</p>
+
+<p style="text-indent:2em;"><strong>下界证明</strong>：设码字长度 $k_i$ 满足克拉夫特不等式 前式，令 $q_i=p_i/\sum_j p_j$ 只作归一。 构造辅助分布 $w_i=r^{-k_i}/\sum_j r^{-k_j}$，由对数和不等式（Gibbs 不等式）</p>
+
+$$
+\sum_i p_i\log_r\frac{p_i}{w_i}\ \ge\ 0 ,
+$$
+
+<p style="text-indent:2em;">展开得</p>
+
+$$
+\sum_i p_i\log_r p_i\ \ge\ \sum_i p_i\log_r w_i
+    =-\sum_i p_i k_i-\log_r\sum_j r^{-k_j},
+$$
+
+<p style="text-indent:2em;">即</p>
+
+$$
+-H_r(S)\ \ge\ -\bar{L}-\log_r\sum_j r^{-k_j}.
+$$
+
+<p style="text-indent:2em;">由克拉夫特不等式 $\sum_j r^{-k_j}\le 1$，故 $\log_r\sum_j r^{-k_j}\le 0$，于是 $\bar{L}\ge H_r(S)$。</p>
+
+<p style="text-indent:2em;"><strong>上界构造</strong>：取整数码长</p>
+
+$$
+k_i=\left\lceil -\log_r p_i \right\rceil ,
+$$
+
+<p style="text-indent:2em;">则 $r^{-k_i}\le p_i$，从而 $\sum_i r^{-k_i}\le \sum_i p_i=1$，满足克拉夫特不等式，前缀码存在； 同时 $k_i<-\log_r p_i+1$，加权平均得</p>
+
+$$
+\bar{L}=\sum_i p_i k_i<-\sum_i p_i\log_r p_i+1=H_r(S)+1 .
+$$
+
+<p style="text-indent:2em;">对 $N$ 次扩展信源重复上述论证即得式 前式。</p>
+
+<h3 style="text-indent:0;">与等长编码定理的关系</h3>
+
+<p style="text-indent:2em;">两个定理说的是同一件事的两种编码方式： 等长编码定理约束的是"每个信源符号分摊的码元数"$l/N$ 不能低于 $H(S)/\log r$； 变长编码定理约束的是"平均码长"$\bar L$ 不能低于 $H_r(S)$。 变长编码在同样信源上的平均码长通常远低于等长编码，代价是译码设备复杂、存在译码延时。</p>
+
+<h2 style="text-indent:0;">最佳码的构造</h2>
+
+<h3 style="text-indent:0;">最佳码的定义</h3>
+
+<p style="text-indent:2em;">在给定信源和给定码元数 $r$ 的条件下，使平均码长 $\bar L$ 达到最小的唯一可译码称为<strong>最佳码</strong>。 对离散无记忆信源，最佳码一定是异前置码（前缀码）：若一个码不是前缀码，把它的码树整理成前缀形式不会增大平均码长。</p>
+
+<h3 style="text-indent:0;">霍夫曼编码</h3>
+
+<p style="text-indent:2em;">霍夫曼（Huffman）编码是构造最佳码的经典算法，步骤如下。</p>
+
+<ol>
+<li>把 $n$ 个信源符号按概率递减排列。</li>
+<li>取概率最小的两个符号（或已合并的节点），合并成一个新节点，概率为二者之和。</li>
+<li>把新节点按概率大小重新插入序列，重复第 2 步，直到只剩一个概率为 1 的根节点。</li>
+<li>从根节点出发反向赋值：每次二分时给一支赋 0、另一支赋 1（$r$ 元码则赋 $0,\ldots,r-1$）。</li>
+<li>沿根到各叶子路径读出码元，即得各符号的码字。</li>
+</ol>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 3（五符号信源）</strong></p>
+<p style="text-indent:2em;">设 $p=(0.4,\ 0.2,\ 0.2,\ 0.1,\ 0.1)$，作二元霍夫曼编码。 合并过程：$0.1+0.1=0.2$；$0.2+0.2=0.4$；$0.2+0.4=0.6$；$0.6+0.4=1.0$。 一种可行的码字分配为</p>
+<table>
+<thead>
+<tr><th>符号</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$x_4$</th><th>$x_5$</th></tr>
+</thead>
+<tbody>
+<tr><td>概率</td><td>0.4</td><td>0.2</td><td>0.2</td><td>0.1</td><td>0.1</td></tr>
+<tr><td>码字</td><td>0</td><td>100</td><td>101</td><td>110</td><td>111</td></tr>
+<tr><td>码长</td><td>1</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">平均码长</p>
+$$
+\bar L=0.4\times 1+0.6\times 3=2.2\ \text{bit/符号},
+$$
+<p style="text-indent:2em;">信源熵</p>
+$$
+H(S)=-0.4\log_2 0.4-2\times 0.2\log_2 0.2-2\times 0.1\log_2 0.1=2.122\ \text{bit/符号},
+$$
+<p style="text-indent:2em;">编码效率</p>
+$$
+\eta=\frac{H(S)}{\bar L}=\frac{2.122}{2.2}=96.5\%.
+$$
+<p style="text-indent:2em;">结果满足定理 前文 的界 $2.122\le 2.2<3.122$。</p>
+</blockquote>
+
+<p style="text-indent:2em;">霍夫曼码的几个性质：</p>
+
+<ul>
+<li>码字不唯一（合并时两个分支的 0/1 可以互换），但平均码长唯一；</li>
+<li>不同等价码的码长方差可能不同，短码集中在一个码字上的方案缓冲需求更小；</li>
+<li>霍夫曼码在"逐符号、前缀码、整数码长"这一受限类中是最优的，           但不能达到 $H_r(S)$ 以下，且当某个 $p_i>0.5$ 时码长只能取 1，效率受限。</li>
+</ul>
+
+<h3 style="text-indent:0;">香农编码</h3>
+
+<p style="text-indent:2em;">按式 前式 直接取码长 $k_i=\lceil -\log_r p_i\rceil$， 再把累积概率 $\sum_{j<i}p_j$ 写成 $r$ 进制小数，截取前 $k_i$ 位作为码字，即得香农码。 它满足克拉夫特不等式，因此是前缀码，且 $\bar L<H_r(S)+1$。 对上面的例子，$k=(2,3,3,4,4)$，$\bar L=0.4\times2+0.4\times3+0.2\times4=2.8$，效率只有 $75.8\%$， 明显不如霍夫曼码——香农码保证存在性，不追求最优。</p>
+
+<h3 style="text-indent:0;">费诺编码</h3>
+
+<p style="text-indent:2em;">费诺（Fano）编码用逐次分组代替合并：</p>
+
+<ol>
+<li>把符号按概率递减排列；</li>
+<li>把序列分成上下两组，使两组概率之和尽量接近，上组赋 0，下组赋 1；</li>
+<li>对每组递归执行第 2 步，直到每组只剩一个符号。</li>
+</ol>
+
+<p style="text-indent:2em;">对本例，分组为 $\{0.4\}\mid\{0.2,0.2,0.1,0.1\}$，再分为 $\{0.2,0.2\}\mid\{0.1,0.1\}$， 得到与霍夫曼相同的码长分布 $(1,3,3,3,3)$，$\bar L=2.2$。 费诺码不一定最优，但对概率分布较均匀的信源通常接近最优，且实现比霍夫曼简单。</p>
+
+<h3 style="text-indent:0;">三种方法对比</h3>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);margin:0.8em 0 0.3em 0;"><strong>表：同一信源 $p=(0.4,0.2,0.2,0.1,0.1)$ 上三种编码的比较</strong></p>
+<table>
+<thead>
+<tr><th>方法</th><th>码长 $k_i$</th><th>平均码长 $\bar L$</th><th>效率 $\eta$</th></tr>
+</thead>
+<tbody>
+<tr><td>霍夫曼编码</td><td>$1,3,3,3,3$</td><td>2.2</td><td>$96.5\%$</td></tr>
+<tr><td>费诺编码</td><td>$1,3,3,3,3$</td><td>2.2</td><td>$96.5\%$</td></tr>
+<tr><td>香农编码</td><td>$2,3,3,4,4$</td><td>2.8</td><td>$75.8\%$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">算术编码、游程编码与 LZ 系列属于实用无失真编码，其算法、算例与性能分析已独立成第 8 章： 算术编码见 相关章节，游程编码与 MH 编码见 相关章节， LZ77/LZ78/LZW 见 相关章节。本章只保留它们的定理层结论。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>无失真编码要求信源符号序列与码字序列一一对应、可逆；奇异码一定不可唯一译码。</li>
+<li>等长非奇异码必唯一可译；$q^N\le r^l$ 给出码长下界 $l/N\ge \log q/\log r$。</li>
+<li>等长编码定理把下界收紧为 $l/N\ge (H(S)+\varepsilon)/\log r$，证明靠典型序列与 Markov 不等式；           编码效率 $\eta=H(S)/\left(\frac{l}{N}\log_2 r\right)$，理想情形 $\eta\to 1$ 需 $N\to\infty$。</li>
+<li>变长编码按概率分配码长以降低平均码长；唯一可译性可用逗点码、异前置码两种方式保证。</li>
+<li>克拉夫特不等式 $\sum_i m^{-k_i}\le 1$ 是前缀码存在的充要条件，也是最佳码构造的约束。</li>
+<li>唯一可译性的判定用尾随后缀法：$F$ 中不含任何码字当且仅当码唯一可译。</li>
+<li>香农第一定理：$H_r(S)\le \bar L_N/N<H_r(S)+1/N$，即无损压缩的极限是信源熵。</li>
+<li>霍夫曼码在逐符号前缀码类中最优；香农码、费诺码给出满足界的构造；算术编码可逼近熵极限（详见第 8 章 相关章节）。</li>
+</ol>
+
+<h3 style="text-indent:0;">本章补充说明</h3>
+
+<p style="text-indent:2em;">本章第 1–4 节依据课堂投影幻灯片（2026 年 10 月 27 日实拍 19 张，覆盖幻灯片第 6–46 页）整理， 其中"编码效率与信息率""尾随后缀法"两处课堂只给了结论与步骤，推导按教材补全； 原第 5 节之后的「其他无失真编码方法」已移入第 8 章（相关章节），本章不再重复。</p>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000096.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 信息论基础学习笔记（四）：波形信源和波形信道</a></div>
+      <div><a href="../articles/000098.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">信息论基础学习笔记（六）：有噪信道编码定理 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

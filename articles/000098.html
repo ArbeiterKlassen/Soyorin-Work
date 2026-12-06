@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="最大似然译码与Fano不等式、联合典型序列与香农第二定理、纠错码基础（汉明码、循环码、卷积码与Viterbi译码）及分离定理">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="信息论基础学习笔记（六）：有噪信道编码定理">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>信息论基础学习笔记（六）：有噪信道编码定理</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（六）：有噪信道编码定理</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第六章</p>
+
+<h2 style="text-indent:0;">引论：为什么需要信道编码</h2>
+
+<h3 style="text-indent:0;">两类编码的分工</h3>
+
+<p style="text-indent:2em;">第五章解决的是"如何用最少的码元代表信源"，前提是传输过程不出错。 实际信道总有噪声，传输必然出现差错。信道编码（差错控制编码）的任务正相反： <strong>以增加冗余为代价，换取在噪声信道下可靠传输的能力</strong>。</p>
+
+<p style="text-indent:2em;">两类编码的作用方向可以并列写出：</p>
+
+<ul>
+<li>信源编码：$\bar L\to H(S)$，压缩冗余，提高有效性；</li>
+<li>信道编码：$R\to C$，增加冗余，提高可靠性。</li>
+</ul>
+
+<p style="text-indent:2em;">香农第二定理说明这两件事可以同时逼近极限而不互相破坏，这正是现代通信系统的理论基础。</p>
+
+<h3 style="text-indent:0;">信道编码的基本思路</h3>
+
+<p style="text-indent:2em;">在 $k$ 位信息位后附加 $r=n-k$ 位校验（监督）位，构成 $n$ 位码字。 这 $n$ 位中只有 $2^k$ 个是合法码字，而 $n$ 位空间共有 $2^n$ 个可能组合， 于是接收端可以借助"合法码字集合"识别并纠正一部分错误。 <strong>编码增益</strong>就来自这部分被利用的结构冗余。</p>
+
+<p style="text-indent:2em;">在工程中常用<strong>编码增益</strong>衡量信道编码的收益：在达到相同误比特率（例如 $P_b=10^{-5}$）的条件下，未编码系统所需信噪比 $(E_b/N_0)_{\text{uncoded}}$ 与采用编码后所需信噪比 $(E_b/N_0)_{\text{coded}}$ 的分贝差值即为编码增益。按反馈与重传机制不同，差错控制分为三类：<strong>ARQ</strong>（自动请求重传，仅检错、出错则请求重发，需要反向信道且时延不固定）、<strong>FEC</strong>（前向纠错，接收端直接纠正一定数量错误，无需反馈，适合广播与深空通信）以及<strong>HEC / 混合 ARQ</strong>（先纠错，超出纠错能力再请求重传，兼顾效率与可靠性）。</p>
+
+<h3 style="text-indent:0;">差错控制的基本方式</h3>
+
+<table>
+<thead>
+<tr><th>方式</th><th>工作机理</th><th>适用场合</th></tr>
+</thead>
+<tbody>
+<tr><td>检错重发（ARQ）</td><td>检错 + 反馈重传</td><td>有反向信道、实时性要求不高</td></tr>
+<tr><td>前向纠错（FEC）</td><td>直接纠错，无需反馈</td><td>单向信道、实时业务</td></tr>
+<tr><td>混合纠错（HEC）</td><td>纠随机错 + 检突发错重发</td><td>多数实际系统</td></tr>
+<tr><td>信息反馈（IRQ）</td><td>回送原信息比对</td><td>简单系统</td></tr>
+</tbody>
+</table>
+
+<h2 style="text-indent:0;">译码规则与错误概率</h2>
+
+<p style="text-indent:2em;">本节对应 2026-11-10 课堂第一部分（幻灯片 12–19 页）。考试与作业在这一节的主要题型是： <strong>给定译码函数与信道矩阵，用最大似然准则求译码规则并计算平均错误概率</strong>。</p>
+
+<h3 style="text-indent:0;">译码规则</h3>
+
+<p style="text-indent:2em;">设输入符号集 $A=\{a_i\},\ i=1,2,\ldots,r$，输出符号集 $B=\{b_j\},\ j=1,2,\ldots,s$， 信道由转移概率矩阵 $P=\{P(b_j\mid a_i)\}$ 描述（行对应输入、列对应输出，每行之和为 1）。</p>
+
+<p style="text-indent:2em;"><strong>译码规则</strong>就是给每一个可能的接收符号指定一个"判为哪个发送符号"的映射</p>
+
+$$
+F:\ B\to A,\qquad F(b_j)=a_i ,
+$$
+
+<p style="text-indent:2em;">即收到 $b_j$ 就译成 $a_i$。$s$ 个输出符号各自独立选一个输入符号，因此译码规则一共有 $r^{s}$ 种。</p>
+
+<h3 style="text-indent:0;">条件正确概率与条件错误概率</h3>
+
+<p style="text-indent:2em;">有了译码规则，收到 $b_j$ 时"译对"的条件概率是</p>
+
+$$
+P\bigl(F(b_j)\mid b_j\bigr),
+$$
+
+<p style="text-indent:2em;">它等于收到 $b_j$ 后、$F(b_j)$ 这个输入符号的后验概率。 于是收到 $b_j$ 时的条件错误概率为</p>
+
+$$
+P(e\mid b_j)=1-P\bigl(F(b_j)\mid b_j\bigr),
+$$
+
+<p style="text-indent:2em;">含义是"收到 $b_j$ 后，除了 $F(b_j)$ 以外其它符号才可能是真正发出的"那一部分概率。</p>
+
+<h3 style="text-indent:0;">平均错误概率的三种写法</h3>
+
+<p style="text-indent:2em;">对输出符号求统计平均，得到<strong>平均错误概率</strong></p>
+
+$$
+P_E=\sum_{j=1}^{s}P(b_j)\,P(e\mid b_j)
+       =\sum_{j=1}^{s}P(b_j)\Bigl[1-P\bigl(F(b_j)\mid b_j\bigr)\Bigr].
+$$
+
+<p style="text-indent:2em;">它表示经过译码后，平均每收到一个符号产生错误的大小，也叫平均错误译码概率。</p>
+
+<p style="text-indent:2em;">把 $P(b_j)P(F(b_j)\mid b_j)=P\bigl(F(b_j),b_j\bigr)$ 代回，式 前式 可化成两种等价形式。</p>
+
+<p style="text-indent:2em;"><strong>（1）联合概率形式</strong></p>
+
+$$
+P_E=1-\sum_{j=1}^{s}P\bigl(F(b_j),b_j\bigr)
+       =\sum_{i,j}P(a_i,b_j)-\sum_{j}P\bigl(a_j^{*},b_j\bigr)
+       =\sum_{j}\ \sum_{i:\,a_i\neq a_j^{*}}P(a_i,b_j),
+$$
+
+<p style="text-indent:2em;">其中 $a_j^{*}=F(b_j)$ 是收到 $b_j$ 时判定的发送符号；最后一步表示"把所有'判错'的联合概率加起来"。</p>
+
+<p style="text-indent:2em;"><strong>（2）行和形式</strong>（按输入符号归并，实际计算最省事）</p>
+
+$$
+P_E=\sum_{i=1}^{r}P(a_i)\sum_{j:\,F(b_j)\neq a_i}P(b_j\mid a_i)
+       =\sum_{i=1}^{r}P(a_i)\,P_e^{(i)},
+    \qquad
+    P_e^{(i)}\triangleq\sum_{j:\,F(b_j)\neq a_i}P(b_j\mid a_i).
+$$
+
+<p style="text-indent:2em;">$P_e^{(i)}$ 的含义是"发送 $a_i$ 时被判错的总概率"，就是在信道矩阵第 $i$ 行里、 把那些<strong>不判给</strong>$a_i$} 的列元素加起来。</p>
+
+<p style="text-indent:2em;">若先验概率相等（$P(a_i)=1/r$），式 前式 简化为</p>
+
+$$
+P_E=\frac{1}{r}\sum_{i=1}^{r}P_e^{(i)} .
+$$
+
+<table>
+<thead>
+<tr><th>写法</th><th>表达式</th><th>适用</th></tr>
+</thead>
+<tbody>
+<tr><td>列和（条件概率）</td><td>$\sum_j P(b_j)\bigl[1-P(F(b_j)\mid b_j)\bigr]$</td><td>已给 $P(b_j)$ 与后验</td></tr>
+<tr><td>联合概率</td><td>$\sum_{j}\sum_{i\neq a_j^{*}}P(a_i,b_j)$</td><td>理论推导、证不等式</td></tr>
+<tr><td>行和（转移概率）</td><td>$\sum_i P(a_i)\sum_{F(b_j)\neq a_i}P(b_j\mid a_i)$</td><td><strong>做题首选</strong>，直接查矩阵</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">注意 $P(b_j\mid b_j)$ 是<strong>后验</strong>概率，要先做归一化；直接把矩阵元素当后验概率代进式 前式 是这一类题最常见的失分点。</p>
+
+<h3 style="text-indent:0;">例 1：二元对称信道上的两种译码规则</h3>
+
+<p style="text-indent:2em;">设 BSC 的转移概率为</p>
+
+$$
+P(0\mid 0)=P(1\mid 1)=\tfrac{1}{3},\qquad
+    P(1\mid 0)=P(0\mid 1)=\tfrac{2}{3},
+$$
+
+<p style="text-indent:2em;">信源等概率发出 0 和 1。</p>
+
+<p style="text-indent:2em;"><strong>规则一</strong>：收到 0 译作 0，收到 1 译作 1，即 $F(0)=0,\ F(1)=1$。此时</p>
+
+$$
+P_E=P(0)P_e^{(0)}+P(1)P_e^{(1)}
+       =\tfrac{1}{2}\cdot\tfrac{2}{3}+\tfrac{1}{2}\cdot\tfrac{2}{3}
+       =\tfrac{2}{3}.
+$$
+
+<p style="text-indent:2em;"><strong>规则二</strong>：反其道而行，收到 0 译作 1，收到 1 译作 0，即 $F(0)=1,\ F(1)=0$。此时</p>
+
+$$
+P_E=\tfrac{1}{2}\cdot\tfrac{1}{3}+\tfrac{1}{2}\cdot\tfrac{1}{3}=\tfrac{1}{3}.
+$$
+
+<p style="text-indent:2em;">同一信道、同一信源，只因为换了译码规则，平均错误概率就从 $2/3$ 掉到 $1/3$。 结论：<strong>错误概率与译码准则有关</strong>。当信道的交叉概率大于 $1/2$ 时， "故意译反"反而更可靠——这正是最大似然准则会自动发现的事情。</p>
+
+<h3 style="text-indent:0;">最大后验概率准则</h3>
+
+<p style="text-indent:2em;">$r^{s}$ 种译码规则里该选哪一个？依据是使平均错误概率最小。 由式 前式，$P(b_j)\ge 0$ 与译码规则无关，逐项最小化 $P(e\mid b_j)$ 即可， 也就是逐项最大化 $P(F(b_j)\mid b_j)$。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 1（最大后验概率准则）</strong></p>
+<p style="text-indent:2em;">使平均错误概率最小的译码规则为</p>
+$$
+F(b_j)=a_j^{*}\quad\text{当且仅当}\quad
+    P(a_j^{*}\mid b_j)\ \ge\ P(a_i\mid b_j),\qquad \forall i\neq j .
+$$
+<p style="text-indent:2em;">即收到一个符号后，译成<strong>后验概率最大</strong>的那个输入符号。该准则也称为"最小错误概率准则"。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">最大似然准则</h3>
+
+<p style="text-indent:2em;">对式 前式 用贝叶斯公式 $P(a_i\mid b_j)=P(b_j\mid a_i)P(a_i)/P(b_j)$， 分母与 $i$ 无关，约去后得</p>
+
+$$
+P(b_j\mid a_j^{*})\,P(a_j^{*})\ \ge\ P(b_j\mid a_i)\,P(a_i).
+$$
+
+<p style="text-indent:2em;"><strong>当信源等概分布</strong>时 $P(a_i)$ 为常数，式 前式 化为</p>
+
+$$
+P(b_j\mid a_j^{*})\ \ge\ P(b_j\mid a_i),\qquad \forall i .
+$$
+
+<p style="text-indent:2em;">这就是<strong>最大似然译码准则</strong>：只比较信道转移概率，不需要知道先验分布。</p>
+
+<p style="text-indent:2em;"><strong>操作法（做题就照这个走）</strong>：收到 $b_j$ 后，在信道矩阵的<strong>第</strong>$j$ 列}里挑最大值， 该最大值所在的行所对应的输入符号就是译码输出。 若一列中有并列最大值，任取其一，因为条件错误概率相同，平均错误概率不变。</p>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>例 1（三输入三输出信道）</strong></p>
+<p style="text-indent:2em;">设信道矩阵（行 $a_1,a_2,a_3$，列 $b_1,b_2,b_3$）为</p>
+$$
+P=\begin{bmatrix}
+        0.5 & 0.3 & 0.2\\
+        0.2 & 0.3 & 0.5\\
+        0.3 & 0.3 & 0.4
+    \end{bmatrix},
+    \qquad P(a_i)=\tfrac{1}{3}.
+$$
+<p style="text-indent:2em;"><strong>第一步，按最大似然准则定译码规则</strong>：逐列取最大。</p>
+<table>
+<thead>
+<tr><th>列</th><th>三个候选</th><th>最大值</th><th>译码输出</th><th>条件错误概率</th></tr>
+</thead>
+<tbody>
+<tr><td>$b_1$</td><td>$0.5,\ 0.2,\ 0.3$</td><td>$0.5$</td><td>$F(b_1)=a_1$</td><td>$1-0.5=0.5$</td></tr>
+<tr><td>$b_2$</td><td>$0.3,\ 0.3,\ 0.3$</td><td>并列</td><td>$F(b_2)=a_1$ 任取</td><td>$1-\tfrac{1}{3}=\tfrac{2}{3}$</td></tr>
+<tr><td>$b_3$</td><td>$0.2,\ 0.5,\ 0.4$</td><td>$0.5$</td><td>$F(b_3)=a_2$</td><td>$1-\tfrac{0.5}{1.1}=\tfrac{6}{11}$</td></tr>
+</tbody>
+</table>
+<p style="text-indent:2em;">$b_2$ 一列三行相等，任取哪个输入符号都不影响结果（见第二步的说明）。</p>
+<p style="text-indent:2em;"><strong>第二步，算平均错误概率</strong>。先用行和形式 前式，只需查矩阵：</p>
+<ul>
+<li>发 $a_1$：只有 $b_3$ 被判给了 $a_2$，故 $P_e^{(1)}=P(b_3\mid a_1)=0.2$；</li>
+<li>发 $a_2$：$b_1,b_2$ 都被判给了 $a_1$，故 $P_e^{(2)}=0.2+0.3=0.5$；</li>
+<li>发 $a_3$：三列都判给了别人，故 $P_e^{(3)}=0.3+0.3+0.4=1.0$。</li>
+</ul>
+<p style="text-indent:2em;">于是</p>
+$$
+P_E=\frac{1}{3}\left(0.2+0.5+1.0\right)=\frac{1.7}{3}=\frac{17}{30}\approx 0.5667 .
+$$
+<p style="text-indent:2em;">用列和形式验算（注意后验概率要归一化）。各列的和为 $1.0,\ 0.9,\ 1.1$，等概时 $P(b_1)=1/3$、$P(b_2)=0.3$、$P(b_3)=1.1/3$，故</p>
+$$
+\begin{aligned}
+        P_E&=\tfrac{1}{3}\Bigl(1-\tfrac{0.5}{1.0}\Bigr)
+            +0.3\Bigl(1-\tfrac{0.3}{0.9}\Bigr)
+            +\tfrac{1.1}{3}\Bigl(1-\tfrac{0.5}{1.1}\Bigr)\\
+           &=\tfrac{1}{6}+\tfrac{1}{5}+\tfrac{1}{5}
+            =\frac{17}{30},
+    \end{aligned}
+$$
+<p style="text-indent:2em;">与行和结果一致。$b_2$ 那一项为 $0.3\times\frac{2}{3}$，与选哪个符号无关，故并列最大值任取即可。</p>
+<p style="text-indent:2em;"><strong>第三步，反例：不用最大似然会怎样</strong>。若把 $b_3$ 错判给 $a_3$（该列 $0.4<0.5$）， 则 $P_e^{(2)}=0.2+0.3+0.5=1.0$、$P_e^{(3)}=0.3+0.3+0=0.6$，</p>
+$$
+P_E=\frac{1}{3}\left(0.2+1.0+0.6\right)=0.6\ >\ \frac{17}{30},
+$$
+<p style="text-indent:2em;">确实变差。若把 $b_1$ 判给 $a_3$（$0.3<0.5$），则 $P_E=1/3(0.7+0.5+0.7)=0.6333$，更差。 这说明最大似然准则给出的 $\frac{17}{30}$ 是本例中平均错误概率的最小值。</p>
+</blockquote>
+
+<h3 style="text-indent:0;">Fano 不等式</h3>
+
+<p style="text-indent:2em;">把错误概率与条件熵挂钩，可得到证明逆定理时不可替代的工具：</p>
+
+$$
+H(X\mid Y)\ \le\ 1+P_E\log_2(r-1),
+$$
+
+<p style="text-indent:2em;">其中 $r$ 为输入符号数，$P_E$ 为平均错误概率。 直观含义是：<strong>译码越准</strong>$P_E$ 越小），接收端对发送端残余的不确定度就越小}； 反过来，只要 $P_E\to 0$，$H(X\mid Y)$ 也必须趋于 0。</p>
+
+<p style="text-indent:2em;"><strong>Fano 不等式与香农第二定理逆定理思路。</strong> 设等概发送 $M=2^{nR}$ 条消息之一 $W$，经 $n$ 次离散无记忆信道传输收到 $\mathbf{Y}^n$ 并译为 $\hat W$，错误概率 $P_E=\operatorname{P}(\hat W\neq W)$。定义错误指示随机变量 $E=\mathbf{1}(\hat W\neq W)$，由链式法则展开 $H(E,W|\mathbf{Y}^n)$ 得</p>
+
+$$
+H(W|\mathbf{Y}^n) \le H(P_E) + P_E \log_2(M-1) \le 1 + P_E \cdot nR .
+$$
+
+<p style="text-indent:2em;">另一方面，$nR = H(W) = I(W;\mathbf{Y}^n) + H(W|\mathbf{Y}^n) \le nC + 1 + P_E \cdot nR$，两边同除以 $n$ 得</p>
+
+$$
+P_E \ge 1 - \frac{C}{R} - \frac{1}{nR} .
+$$
+
+<p style="text-indent:2em;">可见当 $R>C$ 时，无论码长 $n$ 多大、采用何种编解码方式，$P_E$ 均被正数 $1-C/R$ 从下方锁死，不可能趋于 $0$。</p>
+
+<h2 style="text-indent:0;">错误概率与编码方法</h2>
+
+<p style="text-indent:2em;">上一节固定信道、只改译码规则，说明译码准则会影响错误概率。这一节把译码规则固定为最大似然，只改编码方法，看错误概率还能不能降。答案是能，但代价是码率。这个权衡是香农第二定理的直接铺垫。</p>
+
+<h3 style="text-indent:0;">$(n,1)$ 重复码</h3>
+
+<p style="text-indent:2em;">最简单的编码是把每个二进制符号重复 $n$ 次（$n$ 取奇数）：</p>
+
+$$
+0\longmapsto\underbrace{00\cdots0}_{n},\qquad
+1\longmapsto\underbrace{11\cdots1}_{n}.
+$$
+
+<p style="text-indent:2em;">这就是 $(n,1)$ 重复码：$k=1$ 位信息位，$n$ 位码长，码率</p>
+
+$$
+R=\frac{k}{n}=\frac1n\ \text{bit/码元}.
+$$
+
+<p style="text-indent:2em;">两个码字一个是全 0、一个是全 1，汉明距离 $d_{\min}=n$。按最大似然译码，收到 $\mathbf{y}$ 后与哪个码字更近就判哪个，也就是<strong>多数表决</strong>：$n$ 位中 0 多判 0，1 多判 1。</p>
+
+<p style="text-indent:2em;">设 BSC 的交叉概率为 $p<1/2$，各码元独立出错。译码错误当且仅当翻转的位数不少于 $(n+1)/2$，于是</p>
+
+$$
+P_E(n)=\sum_{i=(n+1)/2}^{n}\binom{n}{i}p^{i}(1-p)^{n-i}.
+$$
+
+<h3 style="text-indent:0;">算例：$p=0.01$</h3>
+
+<p style="text-indent:2em;">不编码（$n=1$）时 $P_E=p=10^{-2}$。下面逐项算出短码的结果。</p>
+
+<p style="text-indent:2em;">$n=3$：错 2 位或 3 位，</p>
+
+$$
+\begin{aligned}
+P_E(3)&=\binom32 p^2(1-p)+p^3\\
+&=3(0.01)^2(0.99)+(0.01)^3\\
+&=2.97\times10^{-4}+1.0\times10^{-6}
+=2.98\times10^{-4}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">$n=5$：错 3 位及以上，</p>
+
+$$
+\begin{aligned}
+P_E(5)&=\binom53 p^3(1-p)^2+\binom54 p^4(1-p)+p^5\\
+&=10(10^{-6})(0.9801)+5(10^{-8})(0.99)+10^{-10}\\
+&=9.801\times10^{-6}+4.95\times10^{-8}+1.0\times10^{-10}
+\approx9.85\times10^{-6}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">$n=7$：只需算前两项，后面的项可以忽略，</p>
+
+$$
+P_E(7)\approx\binom74 p^4(1-p)^3
+=35(10^{-8})(0.9703)
+=3.40\times10^{-7},
+$$
+
+<p style="text-indent:2em;">加上 $\binom75p^5(1-p)^2\approx2.06\times10^{-9}$ 等项后为 $3.42\times10^{-7}$。汇总如下表。</p>
+
+<table>
+<thead>
+<tr><th>$n$</th><th>$R=1/n$</th><th>$P_E$</th><th>$0.01/P_E$</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>$1.00\times10^{-2}$</td><td>1</td></tr>
+<tr><td>3</td><td>0.333</td><td>$2.98\times10^{-4}$</td><td>34</td></tr>
+<tr><td>5</td><td>0.200</td><td>$9.85\times10^{-6}$</td><td>$1.0\times10^{3}$</td></tr>
+<tr><td>7</td><td>0.143</td><td>$3.42\times10^{-7}$</td><td>$2.9\times10^{4}$</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">表里读出两件事。第一，错误概率确实随码长下降：每加长 2 位，大约降为原来的 $1/30$（$2.98\times10^{-4}$ 到 $9.85\times10^{-6}$ 是 30.3 倍，$9.85\times10^{-6}$ 到 $3.42\times10^{-7}$ 是 28.8 倍）。第二，代价是码率：$R$ 从 1 掉到 $1/7\approx0.143$。</p>
+
+<h3 style="text-indent:0;">码率与可靠性的权衡</h3>
+
+<p style="text-indent:2em;">对 BSC($0.01$)，信道容量</p>
+
+$$
+C=1-H(0.01)=1-0.0808=0.9192\ \text{bit/码元}.
+$$
+
+<p style="text-indent:2em;">把重复码的码率与容量相比：$n=3$ 时 $0.333/0.9192=0.363$，$n=5$ 时 $0.218$，$n=7$ 时 $0.155$。可靠性提高一个数量级，码率就掉一大截，而且越往下越不划算。</p>
+
+<p style="text-indent:2em;">重复码的问题不在于「增加冗余」这个方向错了，而在于冗余加得太笨：它把每一位独立重复，没有利用信道的统计结构，也没有把冗余分摊到长块的校验关系上。香农第二定理将指出，在 $R<C$ 的整个范围内都存在使 $P_E$ 任意小的码，不必把码率牺牲到 $1/n$。后文给出这个定理及其证明思路。</p>
+
+<h2 style="text-indent:0;">联合 $\varepsilon$ 典型序列</h2>
+
+<p style="text-indent:2em;">下一节的正定理证明只有两个零件：随机编码和典型译码。随机编码的思想上一节已经用重复码演示过，即把码字在序列空间里拉开距离；典型译码则需要把「典型」从单个随机变量推广到一对随机变量。本节补齐这套工具：定义、三条结论，以及它们怎样拼出错误概率的上界。</p>
+
+<h3 style="text-indent:0;">定义</h3>
+
+<p style="text-indent:2em;">设 $(X^n,Y^n)$ 由离散无记忆信源 $P(x^n,y^n)=\prod_{t=1}^{n}P(x_t,y_t)$ 产生。给定 $\varepsilon>0$，<strong>联合</strong>$\varepsilon$ 典型序列}的集合定义为</p>
+
+$$
+\begin{aligned}
+A_\varepsilon^{(n)}=\Bigl\{(x^n,y^n):\ 
+&\Bigl|-\tfrac1n\log P(x^n)-H(X)\Bigr|<\varepsilon,\\
+&\Bigl|-\tfrac1n\log P(y^n)-H(Y)\Bigr|<\varepsilon,\\
+&\Bigl|-\tfrac1n\log P(x^n,y^n)-H(XY)\Bigr|<\varepsilon\Bigr\}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">三个条件缺一不可：前两个要求两个边缘序列各自典型，第三个要求它们的联合经验分布贴近真实联合分布。满足三条的序列对，其联合概率约为 $2^{-nH(XY)}$，边缘概率分别约为 $2^{-nH(X)}$ 与 $2^{-nH(Y)}$。</p>
+
+<p style="text-indent:2em;"><strong>数例。</strong> 取无记忆 BSC($0.01$)，输入等概，$n=100$。此时 $H(X)=1$，$H(Y\mid X)=H(0.01)=0.0808$，故</p>
+
+$$
+H(XY)=H(X)+H(Y\mid X)=1.0808,\qquad I(X;Y)=0.9192 .
+$$
+
+<p style="text-indent:2em;">典型对的数目约为 $2^{100\times1.0808}=2^{108.08}\approx3.4\times10^{32}$，而全部序列对有 $2^{200}\approx1.6\times10^{60}$ 个，典型对只占 $2^{-91.92}$。固定一个典型 $x^{100}$，与它联合典型的 $y^{100}$ 只有约 $2^{100\times0.0808}=2^{8.08}\approx271$ 条，而 $y^{100}$ 总共有 $2^{100}\approx1.3\times10^{30}$ 条。这个「271」就是典型译码的全部候选空间。</p>
+
+<h3 style="text-indent:0;">联合典型引理</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 2（联合典型引理）</strong></p>
+<p style="text-indent:2em;">设 $(X^n,Y^n)\sim P(x^n,y^n)$，$A_\varepsilon^{(n)}$ 如式 前式。则：</p>
+<ol>
+<li>$\operatorname{P}\{(X^n,Y^n)\in A_\varepsilon^{(n)}\}\ge1-\varepsilon$（$n$ 足够大）；</li>
+<li>$(1-\varepsilon)2^{n(H(XY)-\varepsilon)}\le|A_\varepsilon^{(n)}|\le2^{n(H(XY)+\varepsilon)}$；</li>
+<li>若 $(\tilde X^n,\tilde Y^n)$ 按 $P(x^n)P(y^n)$ 独立产生，则 $$
+\operatorname{P}\{(\tilde X^n,\tilde Y^n)\in A_\varepsilon^{(n)}\}\le2^{-n(I(X;Y)-3\varepsilon)} .
+$$</li>
+</ol>
+</blockquote>
+
+<p style="text-indent:2em;">第三条的直接推论是条件计数：对典型的 $x^n$，记</p>
+
+$$
+N(x^n)=\bigl|\{y^n:(x^n,y^n)\in A_\varepsilon^{(n)}\}\bigr|,
+$$
+
+<p style="text-indent:2em;">则</p>
+
+$$
+N(x^n)\le2^{n(H(Y\mid X)+\varepsilon)},
+\qquad\text{且以高概率}\qquad
+N(x^n)\ge2^{n(H(Y\mid X)-\varepsilon)} .
+$$
+
+<p style="text-indent:2em;">证明中会出现 $2\varepsilon$、$3\varepsilon$ 这样的常数，一律并入 $\varepsilon$，不影响指数。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 只写要点，三条都从典型序列的定义直接读出来。</p>
+
+<p style="text-indent:2em;">(1) 是弱大数定律。$-\frac1n\log P(x^n)=\frac1n\sum_t[-\log P(x_t)]$ 是 $n$ 个独立同分布随机变量的平均，依概率收敛到 $H(X)$；边缘项与联合项同理。三条同时成立的概率趋于 1。</p>
+
+<p style="text-indent:2em;">(2) 上界：每个典型对的概率不小于 $2^{-n(H(XY)+\varepsilon)}$，所有典型对的概率之和不超过 1，故 $|A|2^{-n(H(XY)+\varepsilon)}\le1$。下界：典型对的概率之和至少为 $1-\varepsilon$，而每个典型对的概率不超过 $2^{-n(H(XY)-\varepsilon)}$，故 $(1-\varepsilon)\le|A|2^{-n(H(XY)-\varepsilon)}$。</p>
+
+<p style="text-indent:2em;">(3) 独立时每个具体对的概率是 $P(x^n)P(y^n)$，落在 $2^{-n(H(X)+H(Y)\pm2\varepsilon)}$ 的范围内。用 (2) 的上界估计</p>
+
+$$
+\begin{aligned}
+\operatorname{P}\{(\tilde X,\tilde Y)\in A\}
+&\le|A|\,2^{-n(H(X)+H(Y)-2\varepsilon)}\\
+&\le2^{n(H(XY)+\varepsilon)-n(H(X)+H(Y)-2\varepsilon)}\\
+&=2^{-n(I(X;Y)-3\varepsilon)}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">条件计数：对典型的 $x^n$，由 $P(y^n\mid x^n)=P(x^n,y^n)/P(x^n)$ 与三个典型条件得</p>
+
+$$
+\Bigl|-\tfrac1n\log P(y^n\mid x^n)-H(Y\mid X)\Bigr|<2\varepsilon .
+$$
+
+<p style="text-indent:2em;">集合内每个 $y^n$ 的条件概率不小于 $2^{-n(H(Y\mid X)+2\varepsilon)}$，条件概率之和不超过 1，故 $N(x^n)\le2^{n(H(Y\mid X)+2\varepsilon)}$。另一方面，给定典型 $x^n$ 时 $Y^n$ 落入该集合的概率趋于 1，而每个条件概率不超过 $2^{-n(H(Y\mid X)-2\varepsilon)}$，故以高概率 $N(x^n)\ge(1-\varepsilon)2^{n(H(Y\mid X)-2\varepsilon)}$。把 $2\varepsilon$ 记作 $\varepsilon$，即得式 前式。</p>
+
+<h3 style="text-indent:0;">从典型性到错误概率上界</h3>
+
+<p style="text-indent:2em;">现在把三条结论拼成随机编码的论证。设输入分布为 $p(x)$，按 $p(x)$ 独立产生 $2^{nR}$ 个码字 $X^n(1),\dots,X^n(2^{nR})$，构成随机码本。发送 $w=1$，接收端得到 $Y^n$。</p>
+
+<p style="text-indent:2em;"><strong>典型译码</strong>：在码本中找与 $Y^n$ 联合典型的码字。若恰有一个，就判给它；若没有或有多个，判错。</p>
+
+<p style="text-indent:2em;">错误只可能来自两个事件：</p>
+
+<ul>
+<li>$E_0$：$(X^n(1),Y^n)$ 不联合典型。由引理 (1)，$\operatorname{P}(E_0)\le\varepsilon$。</li>
+<li>$E_w$：$(X^n(w),Y^n)$ 联合典型，$w\ne1$。码字 $X^n(w)$ 与 $Y^n$ 独立，由式 前式，$\operatorname{P}(E_w)\le2^{-n(I(X;Y)-3\varepsilon)}$。</li>
+</ul>
+
+<p style="text-indent:2em;">对 $w=2,\dots,2^{nR}$ 用联合界：</p>
+
+$$
+\bar P_E\le\operatorname{P}(E_0)+\sum_{w=2}^{2^{nR}}\operatorname{P}(E_w)
+\le\varepsilon+(2^{nR}-1)2^{-n(I(X;Y)-3\varepsilon)}
+\le2^{-n(I(X;Y)-R-3\varepsilon)}+\varepsilon .
+$$
+
+<p style="text-indent:2em;">只要 $R<I(X;Y)-3\varepsilon$，右端随 $n\to\infty$ 趋于 0。把 $3\varepsilon$ 记作 $\varepsilon$，就是下一节式 前式 的形式 $2^{nR}\cdot2^{-n(I(X;Y)-\varepsilon)}$。</p>
+
+<p style="text-indent:2em;"><strong>数例。</strong> BSC($0.01$)，$n=100$，取 $R=0.5$、$\varepsilon=0.05$。此时 $I=0.9192$，</p>
+
+$$
+2^{nR}\cdot2^{-n(I-3\varepsilon)}
+=2^{50}\cdot2^{-100(0.9192-0.15)}
+=2^{50-76.92}
+=2^{-26.92}\approx7.9\times10^{-9}.
+$$
+
+<p style="text-indent:2em;">也就是说，在 $n=100$、码率 0.5 的随机码本上，把某个错误码字误判成发送码字的联合界已经在 $10^{-8}$ 以下。这个数只说明上界，不是说每个具体码本都这么好；但足以看出典型译码为什么能把错误概率压下去。</p>
+
+<p style="text-indent:2em;">最后，$I(X;Y)$ 依赖输入分布 $p(x)$，对 $p(x)$ 取最大得容量 $C$。若 $R<C$，总可以选到使 $I(X;Y)>R+3\varepsilon$ 的输入分布，于是 $\bar P_E\to0$；平均错误概率趋于 0 意味着至少存在一个具体码本满足要求。这正是正定理的证明骨架。</p>
+
+<h2 style="text-indent:0;">有噪信道编码定理（香农第二定理）</h2>
+
+<h3 style="text-indent:0;">定理陈述</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 3（有噪信道编码定理，香农第二定理）</strong></p>
+<p style="text-indent:2em;">设离散无记忆信道的容量为 $C$。对任意 $R<C$ 与任意 $\varepsilon>0$，存在一种编码方式， 当码长 $n$ 足够大时，可使信息传输速率达到 $R$ 而平均错误概率 $P_E<\varepsilon$； 反之，若 $R>C$，则不存在使 $P_E$ 任意小的编码方式。</p>
+</blockquote>
+
+<p style="text-indent:2em;">定理的核心是"$R<C$ 时 $P_E$ 可以任意小"：<strong>只要速率不超过信道容量，误码率就能压到任意低</strong>。 这与直觉相反——直觉认为有噪声就必然出错，香农指出错的是"没有用足够长的码"。 代价是编译码复杂度与译码延时随码长指数增长。</p>
+
+<h3 style="text-indent:0;">正定理的证明思路：随机编码 + 典型译码</h3>
+
+<p style="text-indent:2em;">证明分三步，每一步都只用到"平均意义上存在"，不构造具体码。</p>
+
+<ol>
+<li><strong>随机编码</strong>：按输入分布 $p(x)$ 独立随机地产生 $2^{nR}$ 个码字，构成码本 $\mathcal{C}$。</li>
+<li><strong>典型译码</strong>：收到 $\mathbf{y}$ 后，在所有与 $\mathbf{y}$ 联合典型的码字中任选一个作为译码结果；           若无联合典型码字或不止一个，则判为错误。</li>
+<li><strong>错误概率上界</strong>：对随机码本取平均，由联合典型性得      $$
+\bar P_E\ \le\ \operatorname{P}\{\text{发送与接收不联合典型}\}
+                 +2^{nR}\cdot 2^{-n(I(X;Y)-\varepsilon)} ,
+$$     当 $R<I(X;Y)-\varepsilon$ 时右端随 $n\to\infty$ 趋于 0。</li>
+</ol>
+
+<p style="text-indent:2em;">由于<strong>平均</strong>错误概率趋于 0，必然存在至少一个具体码本满足要求，正定理得证。</p>
+
+<h3 style="text-indent:0;">逆定理与错误指数</h3>
+
+<p style="text-indent:2em;">若 $R>C$，由 Fano 不等式 前式 与 $I(X;Y)\le C$ 可推出 $P_E$ 不能任意小 （否则不等式右端与左端矛盾）。</p>
+
+<p style="text-indent:2em;">进一步，误码率随 $R$ 的下降并非线性，而由<strong>可靠性函数</strong>（误差指数）$E(R)$ 控制</p>
+
+$$
+P_E\ \lesssim\ 2^{-nE(R)},\qquad
+    E(R)=
+    \begin{cases}
+        E_r(R), & 0\le R\le R_{\mathrm{crit}},\\
+        E_{sp}(R), & R_{\mathrm{crit}}\le R\le C,
+    \end{cases}
+$$
+
+<p style="text-indent:2em;">指数在 $R\to 0$ 时取最大值 $E(0)=\max_{p(x)}D\bigl(P_{Y\mid X}\,\|\,P_Y\bigr)$。</p>
+
+<p style="text-indent:2em;">Gallager 随机编码误差指数可写作</p>
+
+$$
+E_r(R) = \max_{0\le \rho\le 1} \max_{\mathbf{p}} \left[ E_0(\rho,\mathbf{p}) - \rho R \right], \qquad E_0(\rho,\mathbf{p}) = -\log_2 \sum_{y} \left( \sum_{x} p(x) P(y|x)^{\frac{1}{1+\rho}} \right)^{1+\rho} .
+$$
+
+<p style="text-indent:2em;">记最佳输入分布下 $\partial E_0/\partial \rho$ 在 $\rho=1$ 处的值为临界速率 $R_{\mathrm{crit}}$：当 $0\le R\le R_{\mathrm{crit}}$ 时，最优 $\rho=1$，$E_r(R)=E_0(1,\mathbf{p}^*)-R$ 呈斜率为 $-1$ 的直线段；当 $R_{\mathrm{crit}}<R<C$ 时，$E_r(R)$ 为严格凸减曲线并与球堆积界 $E_{sp}(R)$ 重合，在 $R\to C$ 时平滑降为 $0$。</p>
+
+<h3 style="text-indent:0;">编码效率与信道冗余度</h3>
+
+<p style="text-indent:2em;">以 $r$ 元码计，编码后的信息率 $R=k\log_2 r/n$（bit/码元）。定义相对于容量的 <strong>编码效率</strong>与<strong>信道冗余度</strong></p>
+
+$$
+\eta=\frac{R}{C},\qquad R_{\text{red}}=1-\eta=\frac{C-R}{C} .
+$$
+
+<p style="text-indent:2em;">第二定理说 $\eta<1$ 时可靠传输可行，$\eta$ 越接近 1 所需码长越长。</p>
+
+<h2 style="text-indent:0;">纠错码的基本概念</h2>
+
+<h3 style="text-indent:0;">差错类型与码的分类</h3>
+
+<table>
+<thead>
+<tr><th>分类依据</th><th>类型</th></tr>
+</thead>
+<tbody>
+<tr><td>差错分布</td><td>随机差错（独立错）、突发差错（成串错）</td></tr>
+<tr><td>校验位与信息位关系</td><td>线性码 / 非线性码</td></tr>
+<tr><td>信息位是否保持</td><td>系统码 / 非系统码</td></tr>
+<tr><td>纠错能力</td><td>检错码 / 纠错码 / 纠删码</td></tr>
+<tr><td>码的循环结构</td><td>循环码 / 非循环码</td></tr>
+</tbody>
+</table>
+
+<h3 style="text-indent:0;">汉明距离与最小距离</h3>
+
+<p style="text-indent:2em;">两个码字 $\mathbf{x},\mathbf{y}$ 之间的<strong>汉明距离</strong> $d(\mathbf{x},\mathbf{y})$ 是二者对应位不同的个数。 码 $\mathcal{C}$ 的<strong>最小距离</strong></p>
+
+$$
+d_{\min}=\min_{\mathbf{x}\neq\mathbf{y}\in\mathcal{C}} d(\mathbf{x},\mathbf{y}).
+$$
+
+<p style="text-indent:2em;">$d_{\min}$ 决定码的能力：</p>
+
+<ul>
+<li>检 $e$ 个错：$d_{\min}\ge e+1$；</li>
+<li>纠 $t$ 个错：$d_{\min}\ge 2t+1$；</li>
+<li>纠 $t$ 个错同时检 $e$ 个错（$e>t$）：$d_{\min}\ge t+e+1$。</li>
+</ul>
+
+<h3 style="text-indent:0;">汉明界</h3>
+
+<p style="text-indent:2em;">$(n,k)$ 码要纠正 $t$ 个错误，码字周围的"球"不能重叠，由此得到</p>
+
+$$
+2^{n-k}\ \ge\ \sum_{i=0}^{t}\binom{n}{i}.
+$$
+
+<p style="text-indent:2em;">等号成立时称为<strong>完备码</strong>，汉明码与 Golay 码是典型例子。</p>
+
+<h2 style="text-indent:0;">线性分组码</h2>
+
+<h3 style="text-indent:0;">定义与生成矩阵</h3>
+
+<p style="text-indent:2em;">$(n,k)$ 线性分组码是 $\mathrm{GF}(2)$ 上 $n$ 维空间的一个 $k$ 维子空间，编码可写成矩阵乘法</p>
+
+$$
+\mathbf{c}=\mathbf{u}\,\mathbf{G},
+$$
+
+<p style="text-indent:2em;">其中 $\mathbf{u}$ 是 $k$ 维信息矢量，$\mathbf{G}$ 是 $k\times n$ 的<strong>生成矩阵</strong>。 系统码形式下 $\mathbf{G}=[\mathbf{I}_k\mid \mathbf{P}]$，码字前 $k$ 位即信息位。</p>
+
+<h3 style="text-indent:0;">校验矩阵与伴随式</h3>
+
+<p style="text-indent:2em;">与 $\mathbf{G}$ 正交的 $(n-k)\times n$ 矩阵 $\mathbf{H}$ 称为<strong>校验矩阵</strong>，满足</p>
+
+$$
+\mathbf{G}\mathbf{H}^{\mathrm T}=\mathbf{0},\qquad \mathbf{c}\mathbf{H}^{\mathrm T}=\mathbf{0} .
+$$
+
+<p style="text-indent:2em;">接收矢量 $\mathbf{r}=\mathbf{c}+\mathbf{e}$ 的<strong>伴随式</strong>为</p>
+
+$$
+\mathbf{S}=\mathbf{r}\mathbf{H}^{\mathrm T}=\mathbf{e}\mathbf{H}^{\mathrm T},
+$$
+
+<p style="text-indent:2em;">它只与错误图样 $\mathbf{e}$ 有关，因此可用 $\mathbf{S}$ 查表定位错误。</p>
+
+<h3 style="text-indent:0;">最小距离与纠错能力</h3>
+
+<p style="text-indent:2em;">线性码的最小距离等于非零码字的最小重量：</p>
+
+$$
+d_{\min}=\min_{\mathbf{c}\neq \mathbf{0}} w(\mathbf{c}).
+$$
+
+<p style="text-indent:2em;">若 $\mathbf{H}$ 的任意 $t$ 列线性无关，则 $d_{\min}\ge t+1$；若存在 $t+1$ 列线性相关，则 $d_{\min}\le t+1$。</p>
+
+<h3 style="text-indent:0;">汉明码</h3>
+
+<p style="text-indent:2em;">取 $m\ge 2$，令 $n=2^{m}-1$、$k=n-m$，则 $(n,k)$ 汉明码的最小距离 $d_{\min}=3$， 可纠 1 位错，且达到汉明界 前式 的等号，是完备码。 最常用的是 $(7,4)$ 汉明码。</p>
+
+<p style="text-indent:2em;">以系统 $(7,4)$ 汉明码为例，取校验矩阵 $\mathbf{H}=[\mathbf{P}^T \mid \mathbf{I}_3]$ 与生成矩阵 $\mathbf{G}=[\mathbf{I}_4 \mid \mathbf{P}]$：</p>
+
+$$
+\mathbf{G} = \begin{bmatrix} 1&0&0&0&1&1&0\\ 0&1&0&0&1&0&1\\ 0&0&1&0&0&1&1\\ 0&0&0&1&1&1&1 \end{bmatrix}, \qquad \mathbf{H} = \begin{bmatrix} 1&1&0&1&1&0&0\\ 1&0&1&1&0&1&0\\ 0&1&1&1&0&0&1 \end{bmatrix} .
+$$
+
+<p style="text-indent:2em;"><strong>译码算例：</strong> 设信息位 $\mathbf{u}=(1,0,1,1)$，编码得 $\mathbf{c}=\mathbf{u}\mathbf{G}=(1,0,1,1,0,1,0)$。若传输中第 2 位出错，接收矢量 $\mathbf{r}=(1,1,1,1,0,1,0)$，计算伴随式 $\mathbf{S}=\mathbf{r}\mathbf{H}^T=(1,0,1)^T$，恰好与 $\mathbf{H}$ 的第 2 列相同，故判定第 2 位出错，翻转后即恢复原码字 $\hat{\mathbf{c}}=(1,0,1,1,0,1,0)$。</p>
+
+<h3 style="text-indent:0;">标准阵列与译码</h3>
+
+<p style="text-indent:2em;">把 $2^n$ 个接收矢量按伴随式排成<strong>标准阵列</strong>：每一行是一个陪集，行首为陪集首（最可能的错误图样）。 译码时先算 $\mathbf{S}$，找到对应行首 $\hat{\mathbf{e}}$，再令 $\hat{\mathbf{c}}=\mathbf{r}+\hat{\mathbf{e}}$。</p>
+
+<h2 style="text-indent:0;">循环码</h2>
+
+<h3 style="text-indent:0;">多项式表示与生成多项式</h3>
+
+<p style="text-indent:2em;">把码字看成 $\mathrm{GF}(2)$ 上次数小于 $n$ 的多项式。循环码的特点是任一码字的循环移位仍是码字， 其结构由<strong>生成多项式</strong> $g(x)$ 完全确定：</p>
+
+$$
+g(x)\mid x^{n}-1,\qquad \deg g(x)=n-k .
+$$
+
+<p style="text-indent:2em;">系统码的编码步骤：$x^{n-k}u(x)$ 除以 $g(x)$ 得余式 $r(x)$，码字为 $x^{n-k}u(x)+r(x)$。</p>
+
+<h3 style="text-indent:0;">编码电路与译码</h3>
+
+<p style="text-indent:2em;">用线性反馈移位寄存器（LFSR）实现除以 $g(x)$ 的运算，$n-k$ 级寄存器即可完成编码。 译码用伴随式寄存器计算 $S(x)=r(x)\bmod g(x)$，再用 Meggitt 译码器或捕错译码。</p>
+
+<p style="text-indent:2em;">对于 $(7,4)$ 循环码，在 $\mathrm{GF}(2)$ 上分解 $x^7+1=(x+1)(x^3+x+1)(x^3+x^2+1)$，因此存在两个 3 次生成多项式 $g_1(x)=x^3+x+1$ 与 $g_2(x)=x^3+x^2+1$。以 $g(x)=x^3+x+1$ 为例，系统编码电路由 3 级移位寄存器构成，在 $x^0$ 与 $x^1$ 位置接模 2 加反馈抽头：前 4 拍输入信息位同时输出并送入除法反馈回路，4 拍结束后寄存器中保存的即为余式 $r(x)$ 的 3 位校验位，随后断开反馈依次移出即可拼成 7 位系统码字。</p>
+
+<h3 style="text-indent:0;">BCH 码与 RS 码</h3>
+
+<p style="text-indent:2em;">BCH 码由指定根构造，能纠正 $t$ 个随机错，码长 $n=2^{m}-1$； RS 码是 $\mathrm{GF}(2^m)$ 上的 BCH 码，擅长纠正突发错，广泛用于光盘、QR 码与深空通信。</p>
+
+<h2 style="text-indent:0;">卷积码</h2>
+
+<h3 style="text-indent:0;">编码器结构</h3>
+
+<p style="text-indent:2em;">卷积码的编码输出不仅与当前 $k$ 位输入有关，还与前面 $m$ 段输入有关，约束长度 $N=m+1$。 用 $(n,k,N)$ 表示，常用生成多项式或生成矩阵描述。</p>
+
+<h3 style="text-indent:0;">状态图、树图与网格图</h3>
+
+<p style="text-indent:2em;">编码器的 $m$ 段记忆构成 $2^{km}$ 个状态，状态转移画出<strong>状态图</strong>； 把状态图按时间展开得到<strong>网格图（trellis）</strong>，它是 Viterbi 译码的基础。</p>
+
+<h3 style="text-indent:0;">Viterbi 译码</h3>
+
+<p style="text-indent:2em;">在每个时刻对每条幸存路径累加分支度量，保留度量最小的一条，复杂度与状态数成正比而与码长无关：</p>
+
+$$
+M_{t}(s)=\min_{s'\to s}\left[M_{t-1}(s')+\lambda_t(s',s)\right],
+$$
+
+<p style="text-indent:2em;">其中 $\lambda_t$ 为分支度量（硬判决用汉明距离，软判决用欧氏距离）。</p>
+
+<p style="text-indent:2em;">以典型 $(2,1,3)$ 卷积码为例，生成序列 $g^{(1)}=(1,1,1)$、$g^{(2)}=(1,0,1)$，移位寄存器存有前 2 拍输入 $(u_{t-1},u_{t-2})$，共 $2^2=4$ 个状态（00、01、10、11）。译码从状态 00 出发，每拍按接收到的 2 比特计算各分支的汉明距离并累加到路径度量上；到达第 3 拍起每个状态汇入两条候选路径，Viterbi 算法在每个状态仅保留累计汉明距离更小的 1 条幸存路径（加—比—选，ACS）。帧尾经 2 个归零比特回到 00 状态后，沿最终幸存路径回溯即可输出最大似然译码序列。</p>
+
+<h2 style="text-indent:0;">联合信源信道编码定理</h2>
+
+<p style="text-indent:2em;">前面两章分开处理两件事：第 5 章把信源压到熵率附近，本章把差错压到容量允许的范围。一个自然的问题是：分开做会不会损失最优性？联合信源信道编码定理回答：在无失真、块长趋于无穷的条件下，分开做不损失任何东西。</p>
+
+<h3 style="text-indent:0;">分离定理</h3>
+
+<blockquote>
+<p style="text-indent:0;margin-bottom:0.5em;"><strong>定理 4（联合信源信道编码定理）</strong></p>
+<p style="text-indent:2em;">设离散无记忆信源 $\{S_k\}$ 的熵率为 $H_s$，离散无记忆信道的容量为 $C$。若 $H_s<C$，则存在信源编码与信道编码的串联方案，当块长足够长时译码错误概率任意小；若 $H_s>C$，则不存在使错误概率任意小的方案。</p>
+</blockquote>
+
+<p style="text-indent:2em;">熵率对无记忆信源就是单符号熵 $H(S)$，对平稳遍历信源是 $\lim_{n\to\infty}\frac1nH(S^n)$。</p>
+
+<p style="text-indent:2em;"><strong>证明思路。</strong> 正向是两次编码的串联。取 $\delta>0$ 使 $H_s+\delta<C$。由第 5 章的无失真信源编码定理，存在码率 $R_s=H_s+\delta$ 的信源编码，使恢复错误概率 $P_{E1}\to0$；由于 $R_s<C$，由香农第二定理存在码率 $R_s$ 的信道编码，使译码错误概率 $P_{E2}\to0$。把两者串联，总错误概率不超过两个环节之和</p>
+
+$$
+P_E\le P_{E1}+P_{E2}\longrightarrow0 .
+$$
+
+<p style="text-indent:2em;">反向用 Fano 不等式：若 $P_E\to0$，则信道每次使用传输的信息量不超过 $C$，而信源每次产生 $H_s$ 的信息量；$H_s>C$ 时入不敷出，矛盾。</p>
+
+<h3 style="text-indent:0;">定理成立的条件</h3>
+
+<p style="text-indent:2em;">定理的结论很强，但四个前提不能忽略。</p>
+
+<ol>
+<li><strong>无失真。</strong> 信源编码要求把符号序列原样恢复。若允许失真 $D$，把 $H_s$ 换成率失真函数 $R(D)$，条件变为 $R(D)<C$。</li>
+<li><strong>块长趋于无穷。</strong> 两个编码器都取长块，编译码时延与复杂度不受限制。有限块长下定理不成立，只有「可以逼近」。</li>
+<li><strong>统计特性已知且平稳。</strong> 信源与信道的概率模型不随时间变化，且二者独立。</li>
+<li><strong>只保证存在性。</strong> 定理不给出构造方法，具体码要另外设计，例如纠错码、LDPC 码与 Polar 码。</li>
+</ol>
+
+<h3 style="text-indent:0;">工程含义：分离设计，留有余量</h3>
+
+<p style="text-indent:2em;">定理的工程价值在于它给分层设计提供了依据：信源编码去冗余，信道编码加冗余，中间用比特流连接，两部分可以独立优化。实际系统几乎都这么搭。</p>
+
+<p style="text-indent:2em;">但定理是渐近的，实际设计要留余量。以英文文本为例，第 2 章估计其极限熵约 $H_s=1.4$ bit/符号；取 BSC($0.01$)，$C=0.9192$ bit/码元。于是每传一个英文字符，至少需要</p>
+
+$$
+\frac{H_s}{C}=\frac{1.4}{0.9192}=1.523
+$$
+
+<p style="text-indent:2em;">个二进制信道码元。传 1000 个字符，需要约 1523 个信道码元。若留 5% 的余量，取 1.6 个码元/字符，即 1600 个码元，此时信道码的实际码率 $R=1.4/1.6=0.875$，只及容量的 $0.875/0.9192=95.2\%$。信道再差一些，比如 $p=0.1$ 时 $C=1-H(0.1)=0.531$，每个字符要 $1.4/0.531=2.64$ 个码元，余量需求更明显。</p>
+
+<p style="text-indent:2em;">需要说明的是，分离的最优性只在渐近意义下成立。块长受限、时延受限或多用户场景中，联合信源信道编码可能优于分离设计；这些内容超出本课程范围，但边界应当记住。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<ol>
+<li>信源编码压缩冗余提高有效性，信道编码增加冗余提高可靠性，二者在香农极限处统一。</li>
+<li>最佳译码是 MAP；输入等概时退化为 ML 译码。</li>
+<li>Fano 不等式 $H(X\mid Y)\le 1+P_E\log_2(r-1)$ 把误码率与不确定度绑定，是逆定理的关键。</li>
+<li>香农第二定理：$R<C$ 时存在使 $P_E$ 任意小的码，$R>C$ 时不存在；证明靠随机编码与典型译码。</li>
+<li>纠错能力由最小距离决定：检 $e$ 错需 $d_{\min}\ge e+1$，纠 $t$ 错需 $d_{\min}\ge 2t+1$。</li>
+<li>线性分组码用 $\mathbf{G}$、$\mathbf{H}$ 描述，伴随式只与错误图样有关；汉明码达到汉明界，是完备码。</li>
+<li>循环码由 $g(x)\mid x^n-1$ 确定，可用 LFSR 编码；BCH/RS 适合纠随机错与突发错。</li>
+<li>卷积码的记忆性用网格图刻画，Viterbi 译码在网格上做最大似然路径搜索。</li>
+</ol>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000097.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 信息论基础学习笔记（五）：无失真信源编码定理</a></div>
+      <div><a href="../articles/000099.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">信息论基础学习笔记（七）：保真度准则下的信源编码 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

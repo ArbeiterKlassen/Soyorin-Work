@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="离散信源信息熵与唯一性定理、条件熵/联合熵/互信息、扩展信源、平稳信源极限熵与马尔可夫信源">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="信息论基础学习笔记（二）：离散信源及其信息测度">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>信息论基础学习笔记（二）：离散信源及其信息测度</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <!-- 悬挂的喵 -->
+  <script type="text/javascript" src="../js/hangingcat/hangingcat.js" defer></script>
+  <link rel="stylesheet" type="text/css" href="../css/hangingcat/hangingcat.css">
+  <div class="back-to-top cd-top faa-float animated cd-is-visible" style="top: -300px; z-index: 999;"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">信息论基础学习笔记（二）：离散信源及其信息测度</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">信息论基础 · 第二章</p>
+
+<h2 style="text-indent:0;">本章要点</h2>
+
+<ul>
+<li>掌握信源的数学模型与分类，分清离散与连续、无记忆与有记忆、单符号与符号序列；</li>
+<li>掌握自信息量、条件自信息量、互信息量、联合自信息量的定义、单位与相互关系；</li>
+<li>掌握信源熵、条件熵、联合熵与平均互信息量的定义，能用熵的关系图写出各种分解式；</li>
+<li>掌握熵的十条基本性质，并能独立完成可扩展性、强可加性、递增性、极值性和上凸性的证明；</li>
+<li>掌握詹森不等式、$\ln x\le x-1$ 与 Gibbs 不等式，会用它们证明条件作用使熵减小；</li>
+<li>掌握 $N$ 次扩展信源的熵 $H(\mathbf{X}^N)=NH(\mathbf{X})$ 及其证明；</li>
+<li>掌握离散平稳信源极限熵的四条性质与完整证明；</li>
+<li>掌握马尔可夫信源的状态转移矩阵、平稳分布与熵率计算；</li>
+<li>理解实际信源的平稳近似、马尔可夫近似和时间熵；</li>
+<li>掌握信源熵的相对率、冗余度与信息变差三个量的定义与相互关系，理解自然语言冗余的来源。</li>
+</ul>
+
+<h2 style="text-indent:0;">信源的数学模型及分类</h2>
+
+<h3 style="text-indent:0;">信源的数学模型</h3>
+
+<p style="text-indent:2em;">信源是产生消息或消息序列的源。信息论不研究消息的具体内容，只研究消息在统计意义上的不确定性，因此信源用概率空间描述。</p>
+
+<p style="text-indent:2em;">离散信源输出的消息是离散符号，其数学模型为</p>
+
+$$
+\begin{bmatrix}
+X\\ P(X)
+\end{bmatrix}
+=
+\begin{bmatrix}
+x_1 & x_2 & \cdots & x_q\\
+p(x_1) & p(x_2) & \cdots & p(x_q)
+\end{bmatrix},
+\qquad
+\sum_{i=1}^{q}p(x_i)=1,\quad p(x_i)\ge 0.
+$$
+
+<p style="text-indent:2em;">式中 $X$ 表示信源输出的随机变量，取值集合 $\{x_1,x_2,\dots,x_q\}$ 称为样本空间，$p(x_i)$ 是概率测度。这一概率空间满足概率论的三条公理，因此信源输出的消息可以用随机变量来描述。</p>
+
+<p style="text-indent:2em;">连续信源输出的消息取值连续，模型为</p>
+
+$$
+\begin{bmatrix}
+X\\ p(x)
+\end{bmatrix},
+\qquad
+\int_{-\infty}^{+\infty}p(x)\,\mathrm{d}x=1,
+$$
+
+<p style="text-indent:2em;">其中 $p(x)$ 是概率密度函数。</p>
+
+<p style="text-indent:2em;">如果信源输出的不是单个符号而是一串符号，就要用随机矢量描述，</p>
+
+$$
+\mathbf{X}=(X_1,X_2,\dots,X_N),\qquad N>1,
+$$
+
+<p style="text-indent:2em;">称为多维信源。$N$ 维离散信源对应 $q^N$ 个可能的消息，$N$ 维连续信源对应连续取值序列。</p>
+
+<h3 style="text-indent:0;">信源的分类</h3>
+
+<p style="text-indent:2em;">信源可以按四个维度分类。</p>
+
+<table>
+<thead>
+<tr><th><strong>分类依据</strong></th><th><strong>类别</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>取值是否连续</td><td>离散信源（电报、文字、数字）与连续信源（语音、连续电信号）</td></tr>
+<tr><td>符号之间是否有关联</td><td>无记忆信源与有记忆信源</td></tr>
+<tr><td>每次发出的符号个数</td><td>单符号信源与符号序列信源</td></tr>
+<tr><td>统计特性是否随时间变化</td><td>平稳信源与非平稳信源</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">四类划分互相独立，一个具体信源往往同时属于几个类别。例如中文文本既是离散信源，又是有记忆的符号序列平稳信源。</p>
+
+<h3 style="text-indent:0;">记忆性</h3>
+
+<p style="text-indent:2em;">离散无记忆信源发出各个符号的事件相互独立，每个符号出现的概率就是它的先验概率，</p>
+
+$$
+p(x_{i_1}x_{i_2}\cdots x_{i_N})=\prod_{k=1}^{N}p(x_{i_k}).
+$$
+
+<p style="text-indent:2em;">离散有记忆信源发出的各个符号之间存在统计相关性，后一个符号出现的概率与前一个或前若干个符号有关。智能输入法就是典型的例子，输入一个汉字之后候选词的顺序会变化，说明它利用了前一个符号提供的信息。</p>
+
+<h3 style="text-indent:0;">单符号信源与符号序列信源</h3>
+
+<p style="text-indent:2em;">单符号信源每次只发出一个符号，一个符号代表一个消息。符号序列信源每次发出一组含两个以上符号的序列，一个序列代表一个消息。</p>
+
+<p style="text-indent:2em;">符号序列信源又分两种。符号序列有记忆信源用一组符号序列的整体概率即联合概率来反映信源的特征；符号序列马尔可夫信源规定某个符号出现的概率只与前面一个或有限个符号有关，用条件概率来描述符号之间的关联，这种模型在第 8 节详细讨论。</p>
+
+<h2 style="text-indent:0;">离散信源的信息熵</h2>
+
+<h3 style="text-indent:0;">自信息量与条件自信息量</h3>
+
+<p style="text-indent:2em;">事件 $x_i$ 的自信息量定义为</p>
+
+$$
+I(x_i)=-\log p(x_i)=\log\frac{1}{p(x_i)}.
+$$
+
+<p style="text-indent:2em;">自信息量的单位由对数的底决定。</p>
+
+<table>
+<thead>
+<tr><th><strong>底</strong></th><th><strong>单位</strong></th><th><strong>说明</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>2</td><td>比特（bit）</td><td>最常用，等概率二元事件的自信息量为 1 bit</td></tr>
+<tr><td>$\mathrm{e}$</td><td>奈特（nat）</td><td>自然对数，理论推导方便</td></tr>
+<tr><td>10</td><td>哈特（hart）</td><td>工程上偶有使用</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">三种单位之间只差一个常数因子，</p>
+
+$$
+1\ \text{nat}=1.4427\ \text{bit},\qquad 1\ \text{hart}=3.3219\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">自信息量有三条直观性质。概率越小的事件信息量越大，这是单调递减性；必然事件的信息量为零，$I(x_i)=0$ 当 $p(x_i)=1$；不可能事件的信息量为无穷大。此外自信息量非负，$I(x_i)\ge 0$。</p>
+
+<p style="text-indent:2em;">两个事件同时发生时给出联合自信息量</p>
+
+$$
+I(x_iy_j)=-\log p(x_iy_j).
+$$
+
+<p style="text-indent:2em;">当两事件统计独立时 $p(x_iy_j)=p(x_i)p(y_j)$，于是</p>
+
+$$
+I(x_iy_j)=-\log p(x_i)-\log p(y_j)=I(x_i)+I(y_j),
+$$
+
+<p style="text-indent:2em;">这就是自信息量的可加性。可加性只在两个事件独立时成立，一般情况下要用条件自信息量。</p>
+
+<p style="text-indent:2em;">在已知 $y_j$ 的条件下，$x_i$ 的条件自信息量定义为</p>
+
+$$
+I(x_i|y_j)=-\log p(x_i|y_j).
+$$
+
+<p style="text-indent:2em;">由 $p(x_iy_j)=p(y_j)p(x_i|y_j)$ 取负对数得</p>
+
+$$
+I(x_iy_j)=I(y_j)+I(x_i|y_j)=I(x_i)+I(y_j|x_i).
+$$
+
+<p style="text-indent:2em;">式 前式 是联合自信息量的分解式，当两事件独立时退化为可加性。</p>
+
+<h3 style="text-indent:0;">互信息量</h3>
+
+<p style="text-indent:2em;">条件自信息量刻画的是收到 $y_j$ 之后 $x_i$ 还剩多少不确定性。把它与收到 $y_j$ 之前的不确定性相减，就得到 $y_j$ 提供的关于 $x_i$ 的信息量，称为互信息量</p>
+
+$$
+I(x_i;y_j)=I(x_i)-I(x_i|y_j)=\log\frac{p(x_i|y_j)}{p(x_i)}.
+$$
+
+<p style="text-indent:2em;">式 前式 有三种等价写法，分别从不同角度解释同一个量。</p>
+
+$$
+\begin{aligned}
+I(x_i;y_j)&=\log\frac{p(x_i|y_j)}{p(x_i)}
+&&\text{后验概率与先验概率之比}\\
+&=\log\frac{p(x_iy_j)}{p(x_i)p(y_j)}
+&&\text{联合概率与独立概率之比}\\
+&=\log\frac{p(y_j|x_i)}{p(y_j)}
+&&\text{对称形式}
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">由式 前式 立刻看出互信息量对 $x_i$ 和 $y_j$ 是对称的</p>
+
+$$
+I(x_i;y_j)=I(y_j;x_i),
+$$
+
+<p style="text-indent:2em;">所以它描述的是两个事件之间的关联程度，而不区分谁是原因谁是结果。</p>
+
+<p style="text-indent:2em;">互信息量可正可负也可为零。</p>
+
+<ul>
+<li>$I(x_i;y_j)>0$，即 $p(x_i|y_j)>p(x_i)$，收到 $y_j$ 后对 $x_i$ 的把握变大，$y_j$ 提供了正的信息；</li>
+<li>$I(x_i;y_j)<0$，即 $p(x_i|y_j)<p(x_i)$，收到 $y_j$ 后对 $x_i$ 的把握反而变小，$y_j$ 起了干扰作用；</li>
+<li>$I(x_i;y_j)=0$，两个事件统计独立，$y_j$ 不提供关于 $x_i$ 的任何信息。</li>
+</ul>
+
+<p style="text-indent:2em;"><strong>例 1.</strong> 二元对称信道中，信源等概发出 $x_1$ 与 $x_2$，信道正确传输概率为 $p$，错误概率为 $1-p$。计算收到 $y_1$ 时关于 $x_1$ 的互信息量。</p>
+
+<p style="text-indent:2em;">先验概率 $p(x_1)=0.5$。收到 $y_1$ 后由贝叶斯公式</p>
+
+$$
+p(x_1|y_1)=\frac{p(y_1|x_1)p(x_1)}{p(y_1)}
+=\frac{p\cdot 0.5}{p\cdot 0.5+(1-p)\cdot 0.5}=p.
+$$
+
+<p style="text-indent:2em;">于是</p>
+
+$$
+I(x_1;y_1)=\log\frac{p}{0.5}=1+\log p\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">当 $p=0.5$ 时 $I=0$，信道完全无用；当 $p=1$ 时 $I=1$ bit，信道完全可靠。</p>
+
+<h3 style="text-indent:0;">信源的信息熵</h3>
+
+<p style="text-indent:2em;">自信息量是某一个具体事件的信息量，随事件不同而不同，不能直接用来衡量整个信源。对自信息量取数学期望，得到与具体事件无关的量，称为信源的信息熵，也叫平均自信息量</p>
+
+$$
+H(X)=\mathbb{E}\left[I(x_i)\right]=\sum_{i=1}^{q}p(x_i)I(x_i)
+=-\sum_{i=1}^{q}p(x_i)\log p(x_i).
+$$
+
+<p style="text-indent:2em;">信源熵的单位是 bit/sym（比特每符号），它表示信源输出一个符号平均提供的信息量，也表示接收者在收到一个符号之前对信源输出的平均不确定度。两个解释在数值上相同，因为消除不确定度所需的平均信息量等于原来存在的不确定度。</p>
+
+<p style="text-indent:2em;">式 前式 中规定 $p(x_i)=0$ 时 $p(x_i)\log p(x_i)=0$，这一点由极限</p>
+
+$$
+\lim_{\varepsilon\to 0}\varepsilon\log\varepsilon=0
+$$
+
+<p style="text-indent:2em;">保证。式 前式 在后面证明可扩展性时还要用到，证明方法见第 3.4 节。</p>
+
+<p style="text-indent:2em;"><strong>例 2.</strong> 二元信源的概率空间为 $\{p,1-p\}$，其熵为</p>
+
+$$
+H(X)=-p\log p-(1-p)\log(1-p)\overset{\text{def}}{=}H(p).
+$$
+
+<p style="text-indent:2em;">$H(p)$ 称为熵函数，它关于 $p=0.5$ 对称，在 $p=0.5$ 处取最大值 1 bit，在 $p=0$ 和 $p=1$ 处取值为 0。</p>
+
+<p style="text-indent:2em;"><strong>例 3.</strong> 重复抛一枚均匀硬币，直到第一次出现正面为止，记录所需次数 $X$，求 $H(X)$。</p>
+
+<p style="text-indent:2em;">次数 $X$ 服从几何分布</p>
+
+$$
+p(X=k)=\left(\frac{1}{2}\right)^{k},\qquad k=1,2,3,\dots
+$$
+
+<p style="text-indent:2em;">代入熵的定义式</p>
+
+$$
+H(X)=-\sum_{k=1}^{\infty}\left(\frac{1}{2}\right)^{k}\log\left(\frac{1}{2}\right)^{k}
+=\sum_{k=1}^{\infty}k\left(\frac{1}{2}\right)^{k}.
+$$
+
+<p style="text-indent:2em;">利用幂级数 $\sum_{k=1}^{\infty}kx^{k}=\dfrac{x}{(1-x)^{2}}$，取 $x=1/2$ 得</p>
+
+$$
+H(X)=\frac{1/2}{(1/2)^{2}}=2\ \text{bit/sym}.
+$$
+
+<p style="text-indent:2em;">这个结果与随机变量 $X$ 的期望相同，$E[X]=2$，因为该几何分布恰好是等概率事件的自然编码。它说明一次实验可以只含 1 bit 的不确定性，但一串实验序列的平均符号熵可以大于 1 bit。</p>
+
+<h3 style="text-indent:0;">条件熵、联合熵与平均互信息量</h3>
+
+<p style="text-indent:2em;">条件熵是条件自信息量的数学期望</p>
+
+$$
+H(Y|X)=\sum_{i=1}^{q}\sum_{j=1}^{r}p(x_iy_j)I(y_j|x_i)
+=-\sum_{i=1}^{q}\sum_{j=1}^{r}p(x_iy_j)\log p(y_j|x_i).
+$$
+
+<p style="text-indent:2em;">按条件概率的定义展开也可以写成先对每个 $x_i$ 求条件熵再加权</p>
+
+$$
+H(Y|X)=\sum_{i=1}^{q}p(x_i)H(Y|x_i),
+\qquad
+H(Y|x_i)=-\sum_{j=1}^{r}p(y_j|x_i)\log p(y_j|x_i).
+$$
+
+<p style="text-indent:2em;">联合熵是联合自信息量的数学期望</p>
+
+$$
+H(XY)=-\sum_{i=1}^{q}\sum_{j=1}^{r}p(x_iy_j)\log p(x_iy_j).
+$$
+
+<p style="text-indent:2em;">平均互信息量是互信息量的数学期望</p>
+
+$$
+I(X;Y)=\sum_{i=1}^{q}\sum_{j=1}^{r}p(x_iy_j)I(x_i;y_j)
+=\sum_{i=1}^{q}\sum_{j=1}^{r}p(x_iy_j)\log\frac{p(x_iy_j)}{p(x_i)p(y_j)}.
+$$
+
+<p style="text-indent:2em;">四种熵之间的关系可以由三条分解式完全确定</p>
+
+$$
+\begin{aligned}
+H(XY)&=H(X)+H(Y|X)=H(Y)+H(X|Y),\\
+I(X;Y)&=H(X)-H(X|Y)=H(Y)-H(Y|X),\\
+I(X;Y)&=H(X)+H(Y)-H(XY).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">式 前式 叫强可加性，证明见第 3.6 节。式 前式 说明平均互信息量等于不确定性减少的量。式 前式 说明两个集合的「交集」大小等于两个集合大小之和减去并集大小。</p>
+
+<h3 style="text-indent:0;">各种熵的关系</h3>
+
+<p style="text-indent:2em;">把 $H(X)$、$H(Y)$、$H(X|Y)$、$H(Y|X)$、$I(X;Y)$ 看成两个圆盘的面积，关系一目了然。</p>
+
+<figure style="text-align:center;margin:1.4em auto;">
+<svg viewBox="0 0 380 210" width="360" style="max-width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="135" cy="95" r="72" fill="rgba(29,95,214,0.08)" stroke="currentColor" stroke-width="1.8"/>
+  <circle cx="235" cy="95" r="72" fill="rgba(201,100,66,0.08)" stroke="currentColor" stroke-width="1.8"/>
+  <text x="102" y="88" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">H(X|Y)</text>
+  <text x="268" y="88" font-size="14" fill="currentColor" text-anchor="middle" font-style="italic">H(Y|X)</text>
+  <text x="185" y="102" font-size="14" fill="var(--text-link)" text-anchor="middle" font-weight="600" font-style="italic">I(X;Y)</text>
+  <text x="185" y="196" font-size="12.5" fill="var(--text-muted)" text-anchor="middle">左圆为 H(X)，右圆为 H(Y)，两圆并集为 H(XY)</text>
+</svg>
+</figure>
+
+<p style="text-indent:2em;">由图可以读出四条结论，它们与式 前式 到式 前式 一一对应。</p>
+
+$$
+H(XY)=H(X|Y)+I(X;Y)+H(Y|X),
+$$
+
+$$
+H(X|Y)=H(X)-I(X;Y)\le H(X),
+\qquad
+H(Y|X)=H(Y)-I(X;Y)\le H(Y).
+$$
+
+<p style="text-indent:2em;">第二式说明条件作用不会使熵变大，这是一条非常重要的性质，第 5.3 节给出严格证明。</p>
+
+<h2 style="text-indent:0;">熵的基本性质</h2>
+
+<p style="text-indent:2em;">熵是概率矢量的函数。设 $\mathbf{p}=(p_1,p_2,\dots,p_q)$，$\sum_i p_i=1$，$p_i\ge 0$，则</p>
+
+$$
+H(\mathbf{p})=-\sum_{i=1}^{q}p_i\log p_i.
+$$
+
+<p style="text-indent:2em;">下面逐条给出性质与证明。证明中约定对数底为 2，这一约定不影响任何结论，因为换底只差一个常数因子。</p>
+
+<h3 style="text-indent:0;">对称性</h3>
+
+<p style="text-indent:2em;">熵函数对概率矢量的分量次序无关</p>
+
+$$
+H(p_1,p_2,\dots,p_q)=H(p_{i_1},p_{i_2},\dots,p_{i_q}),
+$$
+
+<p style="text-indent:2em;">其中 $(i_1,i_2,\dots,i_q)$ 是 $(1,2,\dots,q)$ 的任意排列。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 求和对指标可交换，把求和次序按新排列重写即可</p>
+
+$$
+H(p_{i_1},\dots,p_{i_q})=-\sum_{k=1}^{q}p_{i_k}\log p_{i_k}
+=-\sum_{i=1}^{q}p_i\log p_i=H(p_1,\dots,p_q).
+$$
+
+<p style="text-indent:2em;">物理含义是信源熵只取决于概率分布的取值组，与哪个符号对应哪个概率无关。交换概率空间矩阵的两列，$H(X)$ 不变。</p>
+
+<h3 style="text-indent:0;">确定性</h3>
+
+<p style="text-indent:2em;">若信源有一个符号必然出现，即某个 $p_i=1$，其余为零，则</p>
+
+$$
+H(1,0,\dots,0)=0.
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由 $0\log 0=0$ 的约定，只有 $p_i=1$ 的一项是 $1\cdot\log 1=0$，其余各项为零，故熵为 0。</p>
+
+<p style="text-indent:2em;">物理含义是必然事件的输出不含任何信息。这也是自信息量为零的直接推论。</p>
+
+<h3 style="text-indent:0;">非负性</h3>
+
+<p style="text-indent:2em;">对离散信源</p>
+
+$$
+H(X)\ge 0,
+$$
+
+<p style="text-indent:2em;">等号当且仅当信源是确定信源时成立。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 因为 $0\le p_i\le 1$，所以 $\log(1/p_i)\ge 0$，于是</p>
+
+$$
+H(X)=\sum_{i=1}^{q}p_i\log\frac{1}{p_i}\ge 0.
+$$
+
+<p style="text-indent:2em;">只有当所有非零概率都等于 1 时，每一项才为零。</p>
+
+<p style="text-indent:2em;">非负性只对离散信源成立，连续信源的微分熵可以为负，因为概率密度可以大于 1。这一点在第 4 章会再讨论。</p>
+
+<h3 style="text-indent:0;">可扩展性</h3>
+
+<p style="text-indent:2em;">增加一个概率为零的符号，熵不变</p>
+
+$$
+\lim_{\varepsilon\to 0}H_{q+1}(p_1,p_2,\dots,p_{q-1},p_q-\varepsilon,\varepsilon)=H_q(p_1,p_2,\dots,p_{q-1},p_q).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 记 $p_q'=p_q-\varepsilon$，把两边之差写出来</p>
+
+$$
+\begin{aligned}
+H_{q+1}&-H_q
+=\Big[-\sum_{i=1}^{q-1}p_i\log p_i-p_q'\log p_q'-\varepsilon\log\varepsilon\Big]
+-\Big[-\sum_{i=1}^{q-1}p_i\log p_i-p_q\log p_q\Big]\\
+&=-p_q'\log p_q'+p_q\log p_q-\varepsilon\log\varepsilon.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">第一、二项当 $\varepsilon\to 0$ 时由 $p_q'\to p_q$ 与对数函数的连续性得</p>
+
+$$
+-p_q'\log p_q'+p_q\log p_q\to 0,
+$$
+
+<p style="text-indent:2em;">第三项由式 前式 的极限为零。因此式 前式 成立。</p>
+
+<p style="text-indent:2em;">式 前式 的证明如下。当 $0<\varepsilon<1$ 时 $\log\varepsilon<0$，令 $\varepsilon=2^{-t}$，$t\to+\infty$，则</p>
+
+$$
+|\varepsilon\log\varepsilon|=\frac{t}{2^{t}}\to 0.
+$$
+
+<p style="text-indent:2em;">分子按线性增长、分母按指数增长，故极限为零。若取自然对数，令 $\varepsilon=\mathrm{e}^{-t}$ 得到同样结论。</p>
+
+<h3 style="text-indent:0;">可加性</h3>
+
+<p style="text-indent:2em;">两个统计独立的信源 $X$ 与 $Y$，其联合信源的熵等于各自熵之和</p>
+
+$$
+H(XY)=H(X)+H(Y).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由独立性 $p(x_iy_j)=p(x_i)p(y_j)$ 代入联合熵定义</p>
+
+$$
+\begin{aligned}
+H(XY)&=-\sum_{i,j}p(x_iy_j)\log\big[p(x_i)p(y_j)\big]\\
+&=-\sum_{i,j}p(x_iy_j)\log p(x_i)-\sum_{i,j}p(x_iy_j)\log p(y_j)\\
+&=-\sum_{i}p(x_i)\log p(x_i)-\sum_{j}p(y_j)\log p(y_j)=H(X)+H(Y),
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">其中用到了边缘化 $\sum_j p(x_iy_j)=p(x_i)$ 与 $\sum_i p(x_iy_j)=p(y_j)$。</p>
+
+<h3 style="text-indent:0;">强可加性</h3>
+
+<p style="text-indent:2em;">对一般的两个信源，不论是否独立，都有</p>
+
+$$
+H(XY)=H(X)+H(Y|X)=H(Y)+H(X|Y).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由 $p(x_iy_j)=p(x_i)p(y_j|x_i)$ 取对数</p>
+
+$$
+\log p(x_iy_j)=\log p(x_i)+\log p(y_j|x_i).
+$$
+
+<p style="text-indent:2em;">两边乘 $-p(x_iy_j)$ 并对 $i$、$j$ 求和</p>
+
+$$
+\begin{aligned}
+H(XY)&=-\sum_{i,j}p(x_iy_j)\log p(x_i)-\sum_{i,j}p(x_iy_j)\log p(y_j|x_i)\\
+&=-\sum_{i}p(x_i)\log p(x_i)-\sum_{i,j}p(x_iy_j)\log p(y_j|x_i)\\
+&=H(X)+H(Y|X).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">把 $X$ 与 $Y$ 的位置对调，用 $p(x_iy_j)=p(y_j)p(x_i|y_j)$ 同样可证另一个等号。</p>
+
+<p style="text-indent:2em;">把式 前式 逐次展开，得到多个随机变量的链式法则</p>
+
+$$
+H(X_1X_2\cdots X_N)=\sum_{k=1}^{N}H(X_k|X_1X_2\cdots X_{k-1}),
+$$
+
+<p style="text-indent:2em;">其中约定 $H(X_1|X_0)=H(X_1)$。链式法则在平稳信源部分会反复使用。</p>
+
+<p style="text-indent:2em;"><strong>需要注意的一处笔误。</strong> 强可加性给出的是 $H(XY)=H(X)+H(Y|X)=H(Y)+H(X|Y)$，两个条件熵一般不相等，不能把中间两项写成同一个量。只有当 $X$ 与 $Y$ 独立时，$H(Y|X)=H(Y)$ 且 $H(X|Y)=H(X)$，三个式子才同时相等。</p>
+
+<h3 style="text-indent:0;">递增性</h3>
+
+<p style="text-indent:2em;">把一个概率 $p_n$ 拆成 $m$ 项 $q_1,q_2,\dots,q_m$，且 $\sum_{j=1}^{m}q_j=p_n$，则</p>
+
+$$
+H_{n+m-1}(p_1,\dots,p_{n-1},q_1,\dots,q_m)
+=H_n(p_1,\dots,p_{n-1},p_n)
++p_nH_m\!\left(\frac{q_1}{p_n},\dots,\frac{q_m}{p_n}\right).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 把右边第二项展开</p>
+
+$$
+\begin{aligned}
+p_nH_m\!\left(\frac{q_1}{p_n},\dots,\frac{q_m}{p_n}\right)
+&=-p_n\sum_{j=1}^{m}\frac{q_j}{p_n}\log\frac{q_j}{p_n}
+=-\sum_{j=1}^{m}q_j\log q_j+\sum_{j=1}^{m}q_j\log p_n\\
+&=-\sum_{j=1}^{m}q_j\log q_j+p_n\log p_n,
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">最后一步用了 $\sum_j q_j=p_n$。代回右边</p>
+
+$$
+\begin{aligned}
+\text{右边}&=\Big[-\sum_{i=1}^{n-1}p_i\log p_i-p_n\log p_n\Big]
++\Big[-\sum_{j=1}^{m}q_j\log q_j+p_n\log p_n\Big]\\
+&=-\sum_{i=1}^{n-1}p_i\log p_i-\sum_{j=1}^{m}q_j\log q_j,
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">两个 $p_n\log p_n$ 项互相抵消，剩下的表达式与左边完全一致。</p>
+
+<p style="text-indent:2em;">递增性的直观含义是，把一个事件细分成若干个互斥子事件，熵会增加，增加量等于细分本身带来的不确定度 $p_nH_m(\cdot)$。若细分后各子事件等概，即 $q_j=p_n/m$，则增加量为 $p_n\log m$。</p>
+
+<h3 style="text-indent:0;">极值性</h3>
+
+<p style="text-indent:2em;">离散信源的熵不超过等概分布时的熵</p>
+
+$$
+H(p_1,p_2,\dots,p_q)\le H\!\left(\frac{1}{q},\frac{1}{q},\dots,\frac{1}{q}\right)=\log q,
+$$
+
+<p style="text-indent:2em;">等号当且仅当 $p_i=1/q$ 时成立。</p>
+
+<p style="text-indent:2em;">式 前式 称为最大离散熵定理，它说明符号数为 $q$ 的离散信源在等概输出时不确定性最大。下面给出两种证明。</p>
+
+<p style="text-indent:2em;"><strong>证明一，用</strong>$\ln x\le x-1$。} 先证明对任意 $x>0$ 有 $\ln x\le x-1$。令 $f(x)=\ln x-x+1$，则</p>
+
+$$
+f'(x)=\frac{1}{x}-1,\qquad f''(x)=-\frac{1}{x^{2}}<0,
+$$
+
+<p style="text-indent:2em;">故 $f$ 在 $x=1$ 处取最大值 $f(1)=0$，不等式成立，等号仅在 $x=1$ 时取得。用它估计</p>
+
+$$
+\begin{aligned}
+H(X)-\log q&=-\sum_{i}p_i\log p_i-\sum_{i}p_i\log q
+=\sum_{i}p_i\log\frac{1}{qp_i}\\
+&=\frac{1}{\ln 2}\sum_{i}p_i\ln\frac{1}{qp_i}
+\le\frac{1}{\ln 2}\sum_{i}p_i\left(\frac{1}{qp_i}-1\right)\\
+&=\frac{1}{\ln 2}\left(\sum_{i}\frac{1}{q}-1\right)=\frac{1}{\ln 2}(1-1)=0.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">所以 $H(X)\le\log q$。由于 $\ln x\le x-1$ 的等号仅在 $x=1$ 时取得，即 $qp_i=1$，故等号当且仅当所有 $p_i=1/q$。</p>
+
+<p style="text-indent:2em;"><strong>证明二，用詹森不等式。</strong> 把 $H(X)$ 写成期望形式。取 $Y=1/p_i$，$p_i$ 以概率 $p_i$ 取值，则 $\mathbb{E}\left[Y\right]=\sum_i p_i\cdot\frac{1}{p_i}=q$。由于 $\log x$ 上凸，由式 前式</p>
+
+$$
+H(X)=\mathbb{E}\left[\log Y\right]\le\log\mathbb{E}\left[Y\right]=\log q,
+$$
+
+<p style="text-indent:2em;">等号条件由 $Y$ 以概率 1 取常值给出，即 $p_i=1/q$。这个证明只用了詹森不等式一行，是最简洁的证法。</p>
+
+<p style="text-indent:2em;"><strong>证明三，用拉格朗日乘子法。</strong> 在约束 $\sum_i p_i=1$ 下求 $H$ 的极值，构造</p>
+
+$$
+L=-\sum_{i}p_i\log p_i+\lambda\left(\sum_{i}p_i-1\right),
+$$
+
+<p style="text-indent:2em;">令偏导为零</p>
+
+$$
+\frac{\partial L}{\partial p_i}=-\log p_i-\frac{1}{\ln 2}+\lambda=0
+\;\Longrightarrow\;
+p_i=2^{\lambda-1/\ln 2}=\text{常数}.
+$$
+
+<p style="text-indent:2em;">结合约束得 $p_i=1/q$。由第 3.9 节证明的上凸性，驻点即为最大值点。</p>
+
+<h3 style="text-indent:0;">上凸性</h3>
+
+<p style="text-indent:2em;">熵函数是概率矢量的上凸函数，即对任意两个概率矢量 $\mathbf{p}$ 与 $\mathbf{q}$ 和任意 $\alpha\in[0,1]$，</p>
+
+$$
+H\big[\alpha\mathbf{p}+(1-\alpha)\mathbf{q}\big]\ge\alpha H(\mathbf{p})+(1-\alpha)H(\mathbf{q}).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 先回顾一元函数的情形。函数 $f$ 在区间上上凸（凹函数）等价于 $f''(x)\le 0$，此时对任意 $x_1,x_2$ 与 $\alpha\in[0,1]$ 有</p>
+
+$$
+f(\alpha x_1+(1-\alpha)x_2)\ge\alpha f(x_1)+(1-\alpha)f(x_2),
+$$
+
+<p style="text-indent:2em;">几何上是曲线位于两点连线之上。推广到多元函数，用二阶偏导矩阵即 Hessian 矩阵判定：若 Hessian 在凸集上处处负半定，则函数在该凸集上上凸。</p>
+
+<p style="text-indent:2em;">现在计算 $H(\mathbf{p})=-\sum_i p_i\log p_i$ 的二阶偏导</p>
+
+$$
+\frac{\partial H}{\partial p_i}=-\log p_i-\frac{1}{\ln 2},
+\qquad
+\frac{\partial^2H}{\partial p_i^2}=-\frac{1}{p_i\ln 2},
+\qquad
+\frac{\partial^2H}{\partial p_i\partial p_j}=0\ (i\ne j).
+$$
+
+<p style="text-indent:2em;">因此 Hessian 矩阵是对角矩阵</p>
+
+$$
+\mathbf{H}(\mathbf{p})=-\frac{1}{\ln 2}\operatorname{diag}\!\left(\frac{1}{p_1},\frac{1}{p_2},\dots,\frac{1}{p_q}\right).
+$$
+
+<p style="text-indent:2em;">对角元全为负，非对角元为零，故 Hessian 负定。概率矢量的取值集合</p>
+
+$$
+\mathcal{P}=\left\{\mathbf{p}:\sum_{i=1}^{q}p_i=1,\ p_i\ge 0\right\}
+$$
+
+<p style="text-indent:2em;">是凸集，因为两个概率矢量的凸组合仍是概率矢量。函数在凸集上 Hessian 负定，故严格上凸，式 前式 成立，且等号当且仅当 $\mathbf{p}=\mathbf{q}$。</p>
+
+<p style="text-indent:2em;"><strong>与极值性的关系。</strong> 上凸性说明熵函数没有内部极小值，唯一的驻点是全局最大值。这为极值性提供了几何解释，也说明用梯度法或乘子法求最大熵是可靠的。</p>
+
+<h3 style="text-indent:0;">熵与凸性的方向</h3>
+
+<p style="text-indent:2em;">课堂上容易记反的一点是凸性的方向。信息论中的熵是上凸（凹）函数，条件熵、平均互信息量也是上凸函数；而相对熵是下凸函数。判断方向的办法是看二阶导数的符号：$H$ 的二阶导为负，故上凸。</p>
+
+<h2 style="text-indent:0;">信息熵的唯一性定理</h2>
+
+<p style="text-indent:2em;">前面的做法是先由自信息量取期望定义 $H$，再逐条验证它的性质。这留下一个没有回答的问题：度量不确定性的函数为什么必须是 $-\sum_i p_i\log p_i$？换一个形式，例如 $1-\sum_i p_i^2$，难道不行？本节说明，只要对「信息度量」提出三条最基本的要求，函数形式就被完全钉死，只剩一个常数因子。教材把这部分列为 2.4 节，结论称为信息熵的唯一性定理。</p>
+
+<h3 style="text-indent:0;">三条公理</h3>
+
+<p style="text-indent:2em;">设 $H_n(p_1,\dots,p_n)$ 是定义在 $n$ 个概率上的信息度量，$\sum_{i=1}^{n}p_i=1$，$p_i\ge0$，并约定 $H_1(1)=0$，即只有一个必然事件时没有不确定性。要求它满足三条公理。</p>
+
+<p style="text-indent:2em;"><strong>(A1) 连续性。</strong> $H_n$ 对每个 $p_i$ 连续，概率的微小变化只引起信息量的微小变化。</p>
+
+<p style="text-indent:2em;"><strong>(A2) 等概单调性。</strong> 记等概信源的度量为</p>
+
+$$
+A(n)=H_n\!\left(\frac1n,\frac1n,\dots,\frac1n\right),
+$$
+
+<p style="text-indent:2em;">要求 $A(n)$ 随 $n$ 严格单调递增。$n$ 越大，等概选择的结果越多，不确定性越大。</p>
+
+<p style="text-indent:2em;"><strong>(A3) 分组可加性。</strong> 把 $n$ 个概率分成前 $m$ 个和后 $n-m$ 个两组，记两组的概率和分别为</p>
+
+$$
+P_1=\sum_{i=1}^{m}p_i,\qquad P_2=\sum_{i=m+1}^{n}p_i=1-P_1,
+$$
+
+<p style="text-indent:2em;">要求</p>
+
+$$
+\begin{aligned}
+H_n(p_1,\dots,p_n)
+={}&H_2(P_1,P_2)
++P_1H_m\!\left(\frac{p_1}{P_1},\dots,\frac{p_m}{P_1}\right)\\
+&+P_2H_{n-m}\!\left(\frac{p_{m+1}}{P_2},\dots,\frac{p_n}{P_2}\right).
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">它的意思是：先判断结果落在哪一组，再判断组内是哪一个，两步的不确定性之和应当等于直接判断的不确定性。$m=1$ 时式 前式 就是链式法则的熵形式。</p>
+
+<p style="text-indent:2em;">三条要求都只涉及「不确定性应当怎样随概率变化」，没有预设任何具体函数形式。定理说，这就够了。</p>
+
+<h3 style="text-indent:0;">定理与证明</h3>
+
+<p style="text-indent:2em;"><strong>定理（唯一性）。</strong> 若 $H_n$ 满足 (A1) 到 (A3)，则存在常数 $K>0$，使对任意 $n$ 与任意概率矢量</p>
+
+$$
+H_n(p_1,\dots,p_n)=-K\sum_{i=1}^{n}p_i\log_2 p_i .
+$$
+
+<p style="text-indent:2em;">取 $K=1$、对数底为 2，就是通常的熵。证明采用 Khinchin 的经典论证，其原型可追溯到 Fadiev。</p>
+
+<p style="text-indent:2em;"><strong>第一步：等概值满足</strong>$A(km)=A(k)+A(m)$。} 取 $n=km$，$p_i=1/(km)$。把这 $km$ 个等概符号分成 $k$ 组、每组 $m$ 个，对组数归纳地使用式 前式，每次分出一组，得</p>
+
+$$
+A(km)=A(k)+k\cdot\frac1kA(m)=A(k)+A(m).
+$$
+
+<p style="text-indent:2em;">由此立即得到 $A(n^k)=kA(n)$。</p>
+
+<p style="text-indent:2em;"><strong>第二步：单调性把等概值夹成对数。</strong> 对任意 $n\ge2$ 和正整数 $k$，取整数 $m$ 使</p>
+
+$$
+2^m\le n^k<2^{m+1}.
+$$
+
+<p style="text-indent:2em;">由 (A2) 与 $A(2^m)=mA(2)$、$A(n^k)=kA(n)$，</p>
+
+$$
+mA(2)\le kA(n)<(m+1)A(2).
+$$
+
+<p style="text-indent:2em;">两边除以 $k$，得</p>
+
+$$
+\frac{m}{k}A(2)\le A(n)<\frac{m+1}{k}A(2).
+$$
+
+<p style="text-indent:2em;">对 $2^m\le n^k<2^{m+1}$ 取以 2 为底的对数，得 $m\le k\log_2 n<m+1$，即 $|m/k-\log_2 n|<1/k$。令 $k\to\infty$，左右两端都趋于 $A(2)\log_2 n$，由夹逼得</p>
+
+$$
+A(n)=A(2)\log_2 n.
+$$
+
+<p style="text-indent:2em;"><strong>一个数例。</strong> 取 $n=3$、$k=4$，则 $3^4=81$ 落在 $2^6=64$ 与 $2^7=128$ 之间，于是</p>
+
+$$
+\frac{6}{4}\le\log_2 3<\frac{7}{4},
+\qquad\text{即}\qquad
+1.5\le1.58496<1.75 .
+$$
+
+<p style="text-indent:2em;">$k$ 越大区间越窄，这就是「有理数逼近」的含义：用 2 的幂去卡 $n$ 的幂，把 $\log_2 n$ 挤到唯一的值。</p>
+
+<p style="text-indent:2em;"><strong>第三步：有理概率被完全确定。</strong> 设 $p_i=n_i/n$ 为有理数，$\sum_i n_i=n$。把 $n$ 个等概符号分成 $r$ 组，第 $i$ 组有 $n_i$ 个。先分出一组、再对剩下的组归纳，反复使用式 前式，得</p>
+
+$$
+A(n)=H_r(p_1,\dots,p_r)+\sum_{i=1}^{r}p_iA(n_i).
+$$
+
+<p style="text-indent:2em;">把式 前式 代入并整理：</p>
+
+$$
+\begin{aligned}
+H_r(p_1,\dots,p_r)
+&=\log_2 n-\sum_{i=1}^{r}p_i\log_2 n_i\\
+&=-\sum_{i=1}^{r}p_i\log_2\frac{n_i}{n}
+=-\sum_{i=1}^{r}p_i\log_2 p_i .
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">这一步是证明的核心：分组可加性把「$n$ 个等概事件的总不确定性」拆成组间与组内两部分，等概值已知，任意有理概率上的值就只能是被减出来的那一个，没有任何自由度。</p>
+
+<p style="text-indent:2em;"><strong>数例验证。</strong> 取 $p=(1/2,1/3,1/6)$，通分后 $n=6$，$n_i=(3,2,1)$。式 前式 给出</p>
+
+$$
+H=A(6)-\frac12A(3)-\frac13A(2)-\frac16A(1)
+=2.58496-0.79248-0.33333-0=1.45915 .
+$$
+
+<p style="text-indent:2em;">与直接计算 $-\frac12\log_2\frac12-\frac13\log_2\frac13-\frac16\log_2\frac16=1.45915$ 一致。分组可加性也可直接核对：</p>
+
+$$
+H\!\left(\frac56,\frac16\right)+\frac56H\!\left(\frac35,\frac25\right)
+=0.65002+0.80913=1.45915 .
+$$
+
+<p style="text-indent:2em;"><strong>第四步：连续延拓到实数概率。</strong> 有理概率在单纯形 $\mathcal{P}$ 中稠密，任一实概率矢量都可由有理概率矢量逼近。(A1) 保证 $H$ 连续，式 前式 在极限下仍成立，故对一切概率成立。记 $K=A(2)$，即得式 前式。</p>
+
+<h3 style="text-indent:0;">这条定理说明了什么</h3>
+
+<p style="text-indent:2em;">第一，熵不是众多可选度量中的一个。只要接受三条公理，函数形式没有选择余地，常数 $K$ 只是单位的选择：$K=1$、对数底为 2 时单位是 bit，换成自然对数则单位是 nat，两者只差 $\ln 2$ 这个因子。换底不改变任何结论，原因正在这里。</p>
+
+<p style="text-indent:2em;">第二，三条公理都是可检验、可反驳的。要求「分组不改变总信息量」，就直接排除了 $1-\sum_i p_i^2$ 这类 Gini 型度量：取 $p=(1/2,1/3,1/6)$，它给出 $0.6111$，而按两组展开给出 $0.2778+0.4000=0.6778$，两者不等。Rényi 熵只在独立时具有可加性，不满足任意分组的分组可加性；Tsallis 熵连普通可加性都放弃。它们在密码学、非广延统计等特定问题里有用，但不是「信息量」的度量。唯一性定理划出的正是 Shannon 熵与这些「长得像熵」的量之间的界线。</p>
+
+<p style="text-indent:2em;">第三，这条定理决定了后续理论的地基。因为 $H$ 唯一，由它导出的条件熵、平均互信息、信道容量、率失真函数才有「唯一合理」的地位；否则每换一种熵就换一套理论，香农理论不会成为一个统一框架。这也是为什么教材把一条看似技术性的公理放在全章性质之后：它回答的是「凭什么用它」，而不只是「它有什么性质」。</p>
+
+<h2 style="text-indent:0;">常用不等式与几条重要结论</h2>
+
+<h3 style="text-indent:0;">詹森不等式</h3>
+
+<p style="text-indent:2em;">设 $f$ 是区间 $I$ 上的上凸函数，$X$ 是取值于 $I$ 的随机变量，则</p>
+
+$$
+\mathbb{E}\left[f(X)\right]\le f\big(\mathbb{E}\left[X\right]\big).
+$$
+
+<p style="text-indent:2em;">若 $f$ 下凸，不等号反向。式 前式 称为詹森不等式，也叫琴生不等式，两种译法指的是同一个不等式。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 只证可微情形。由上凸性，函数图像位于任意点 $x_0$ 处切线的下方</p>
+
+$$
+f(x)\le f(x_0)+f'(x_0)(x-x_0).
+$$
+
+<p style="text-indent:2em;">取 $x_0=\mathbb{E}\left[X\right]$，令 $x=X$ 后两边取期望</p>
+
+$$
+\mathbb{E}\left[f(X)\right]\le f(\E X)+f'(\E X)\big(\E X-\E X\big)=f(\E X).
+$$
+
+<p style="text-indent:2em;">在信息论中用得最多的是 $f(x)=\log x$ 时的形式。由于 $\log x$ 上凸</p>
+
+$$
+\mathbb{E}\left[\log Y\right]\le\log\mathbb{E}\left[Y\right],
+$$
+
+<p style="text-indent:2em;">等号当且仅当 $Y$ 以概率 1 取常值时成立。</p>
+
+<h3 style="text-indent:0;">相对熵与 Gibbs 不等式</h3>
+
+<p style="text-indent:2em;">设 $p$ 与 $q$ 是同一符号集上的两个概率分布，相对熵也叫 KL 散度，定义为</p>
+
+$$
+D_{\mathrm{KL}}(p\|q)=\sum_{i}p_i\log\frac{p_i}{q_i}.
+$$
+
+<p style="text-indent:2em;">约定 $q_i=0$ 而 $p_i>0$ 时 $D_{\mathrm{KL}}=+\infty$，且 $p_i=0$ 的项按零计。</p>
+
+<p style="text-indent:2em;"><strong>Gibbs 不等式。</strong> 相对熵非负</p>
+
+$$
+D_{\mathrm{KL}}(p\|q)\ge 0,
+$$
+
+<p style="text-indent:2em;">等号当且仅当 $p=q$ 时成立。</p>
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由 $\ln x\le x-1$</p>
+
+$$
+\begin{aligned}
+-D_{\mathrm{KL}}(p\|q)&=-\sum_i p_i\log\frac{p_i}{q_i}
+=\frac{1}{\ln2}\sum_i p_i\ln\frac{q_i}{p_i}\\
+&\le\frac{1}{\ln2}\sum_i p_i\left(\frac{q_i}{p_i}-1\right)
+=\frac{1}{\ln2}\Big(\sum_i q_i-\sum_i p_i\Big)=0.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">故 $D_{\mathrm{KL}}(p\|q)\ge 0$，等号条件由 $\ln x\le x-1$ 的取等条件 $q_i/p_i=1$ 给出。</p>
+
+<p style="text-indent:2em;">相对熵不是距离，因为它不满足对称性和三角不等式，但它可以衡量两个分布之间的「差别」，这在第 3 章讨论信道容量和第 5 章讨论编码定理时反复使用。</p>
+
+<h3 style="text-indent:0;">条件作用使熵减小</h3>
+
+<p style="text-indent:2em;">对任意两个随机变量</p>
+
+$$
+H(X|Y)\le H(X),
+\qquad
+H(Y|X)\le H(Y),
+$$
+
+<p style="text-indent:2em;">等号当且仅当 $X$ 与 $Y$ 相互独立时成立。</p>
+
+<p style="text-indent:2em;">下面给出三种证明思路。</p>
+
+<p style="text-indent:2em;"><strong>证明一，用相对熵与 Gibbs 不等式。</strong></p>
+
+$$
+\begin{aligned}
+H(X|Y)-H(X)
+&=-\sum_{i,j}p(x_iy_j)\log p(x_i|y_j)+\sum_{i,j}p(x_iy_j)\log p(x_i)\\
+&=\sum_{i,j}p(x_iy_j)\log\frac{p(x_i)p(y_j)}{p(x_iy_j)}
+=-D_{\mathrm{KL}}\big(p(x,y)\big\|p(x)p(y)\big)\\
+&\le 0,
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">第二步把 $\log p(x_i)$ 写成 $\sum_j p(x_iy_j)\log p(x_i)$ 并合并同类项，第三步由 $p(x_i|y_j)=p(x_iy_j)/p(y_j)$ 得到。由 Gibbs 不等式，最后一步成立，等号条件是两个分布相同，即 $p(x,y)=p(x)p(y)$，也就是 $X$ 与 $Y$ 独立。</p>
+
+<p style="text-indent:2em;"><strong>证明二，用詹森不等式。</strong> 由条件熵的定义</p>
+
+$$
+H(X|Y)-H(X)=\sum_i p(x_i)\sum_j p(y_j|x_i)\log\frac{p(x_i)p(y_j)}{p(x_iy_j)}.
+$$
+
+<p style="text-indent:2em;">对每个固定的 $i$，把 $y_j$ 看成以 $p(y_j|x_i)$ 为权重的随机变量，上式内层是对 $\log[\cdot]$ 取期望。由式 前式</p>
+
+$$
+\begin{aligned}
+\sum_j p(y_j|x_i)&\log\frac{p(x_i)p(y_j)}{p(x_iy_j)}\\
+&\le\log\left(\sum_j p(y_j|x_i)\frac{p(x_i)p(y_j)}{p(x_iy_j)}\right)\\
+&=\log\left(\sum_j p(y_j)\right)=\log 1=0,
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">因为 $p(x_iy_j)=p(x_i)p(y_j|x_i)$，被求和的量等于 $p(y_j)$。加权求和后仍非正，式 前式 得证。</p>
+
+<p style="text-indent:2em;"><strong>证明三，用最大离散熵定理。</strong> 对固定的 $y_j$，条件分布 $p(x|y_j)$ 是符号数为 $q$ 的概率分布，由极值性</p>
+
+$$
+H(X|y_j)\le\log q.
+$$
+
+<p style="text-indent:2em;">这不直接给出与 $H(X)$ 的比较，但它说明条件熵有上界，是证明过程中的中间结论。</p>
+
+<h3 style="text-indent:0;">熵的独立上界</h3>
+
+<p style="text-indent:2em;">由强可加性与式 前式 立刻得到</p>
+
+$$
+H(XY)=H(X)+H(Y|X)\le H(X)+H(Y),
+$$
+
+<p style="text-indent:2em;">等号当且仅当 $X$ 与 $Y$ 独立。把式 前式 用到 $N$ 个变量</p>
+
+$$
+H(X_1X_2\cdots X_N)\le\sum_{k=1}^{N}H(X_k),
+$$
+
+<p style="text-indent:2em;">这就是次可加性。当各变量相互独立时取等，此时联合熵等于各边缘熵之和。</p>
+
+<h2 style="text-indent:0;">离散无记忆的扩展信源</h2>
+
+<h3 style="text-indent:0;">扩展信源的定义</h3>
+
+<p style="text-indent:2em;">设离散无记忆信源 $X$ 的概率空间如式 前式 所示，各符号相互独立。把 $X$ 连续输出 $N$ 个符号看成一次输出，得到的新信源称为 $X$ 的 $N$ 次扩展信源，记作 $\mathbf{X}^N$。</p>
+
+<p style="text-indent:2em;">扩展信源的消息是长度 $N$ 的符号序列，共有 $q^N$ 种，其概率为</p>
+
+$$
+p(\alpha_i)=p(x_{i_1}x_{i_2}\cdots x_{i_N})=\prod_{k=1}^{N}p(x_{i_k}),
+\qquad i=1,2,\dots,q^N.
+$$
+
+<p style="text-indent:2em;">扩展信源的概率空间为</p>
+
+$$
+\begin{bmatrix}
+\mathbf{X}^N\\ P(\mathbf{X}^N)
+\end{bmatrix}
+=
+\begin{bmatrix}
+\alpha_1 & \alpha_2 & \cdots & \alpha_{q^N}\\
+p(\alpha_1) & p(\alpha_2) & \cdots & p(\alpha_{q^N})
+\end{bmatrix}.
+$$
+
+<h3 style="text-indent:0;">扩展信源的熵</h3>
+
+$$
+H(\mathbf{X}^N)=H(X_1X_2\cdots X_N)=-\sum_{\mathbf{X}^N}p(\alpha_i)\log p(\alpha_i).
+$$
+
+<p style="text-indent:2em;">由于各符号独立，</p>
+
+$$
+H(\mathbf{X}^N)=NH(X).
+$$
+
+<p style="text-indent:2em;"><strong>证明一，用可加性。</strong> 由独立性，$N$ 个符号两两独立，反复使用式 前式</p>
+
+$$
+H(X_1X_2\cdots X_N)=H(X_1)+H(X_2)+\cdots+H(X_N)=NH(X).
+$$
+
+<p style="text-indent:2em;"><strong>证明二，按定义直接展开。</strong> 把独立性代入定义式</p>
+
+$$
+\begin{aligned}
+H(\mathbf{X}^N)&=-\sum_{i_1}\cdots\sum_{i_N}p(x_{i_1})\cdots p(x_{i_N})\log\big[p(x_{i_1})\cdots p(x_{i_N})\big]\\
+&=-\sum_{k=1}^{N}\sum_{i_1}\cdots\sum_{i_N}p(x_{i_1})\cdots p(x_{i_N})\log p(x_{i_k})\\
+&=-\sum_{k=1}^{N}\sum_{i_k}p(x_{i_k})\log p(x_{i_k})\cdot\prod_{l\ne k}\sum_{i_l}p(x_{i_l})=NH(X),
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">其中每个 $\sum_{i_l}p(x_{i_l})=1$，剩下 $N$ 个相同的单符号熵。</p>
+
+<p style="text-indent:2em;"><strong>例 4.</strong> 二元无记忆信源 $p(0)=0.25$，$p(1)=0.75$。单符号熵为</p>
+
+$$
+H(X)=-0.25\log 0.25-0.75\log 0.75=0.8113\ \text{bit/sym}.
+$$
+
+<p style="text-indent:2em;">二次扩展信源有四个消息，概率分别为 $0.0625$、$0.1875$、$0.1875$、$0.5625$，其熵为</p>
+
+$$
+H(\mathbf{X}^2)=2H(X)=1.6226\ \text{bit/两符号}.
+$$
+
+<p style="text-indent:2em;">平均到每个符号仍是 0.8113 bit，这就是扩展信源的关键结论：扩展不改变每个符号平均携带的信息量。</p>
+
+<h2 style="text-indent:0;">离散平稳信源</h2>
+
+<h3 style="text-indent:0;">平稳信源的定义</h3>
+
+<p style="text-indent:2em;">实际信源的前后消息往往存在依赖关系，要用随机矢量 $\mathbf{X}=(X_1,X_2,\dots,X_N)$ 描述。某一时刻信源发出什么符号取决于两件事：该时刻随机变量的概率分布，以及此前已经发出的消息即条件概率。</p>
+
+<p style="text-indent:2em;">若信源所发符号序列的概率分布与时间起点无关，即对任意 $N$ 与任意 $m$</p>
+
+$$
+p(X_1=x_{i_1},\dots,X_N=x_{i_N})=p(X_{m+1}=x_{i_1},\dots,X_{m+N}=x_{i_N}),
+$$
+
+<p style="text-indent:2em;">则称该信源为离散平稳信源。平稳的含义是序列的统计性质不随时间的推移改变。</p>
+
+<h3 style="text-indent:0;">联合熵与平均符号熵</h3>
+
+<p style="text-indent:2em;">两个符号的联合熵为</p>
+
+$$
+H(X_1X_2)=-\sum_{i}\sum_{j}p(a_ia_j)\log p(a_ia_j).
+$$
+
+<p style="text-indent:2em;">$N$ 个符号的联合熵由链式法则给出</p>
+
+$$
+H(X_1X_2\cdots X_N)=\sum_{k=1}^{N}H(X_k|X_1X_2\cdots X_{k-1}).
+$$
+
+<p style="text-indent:2em;">平均符号熵定义为联合熵除以符号个数</p>
+
+$$
+H_N(\mathbf{X})=\frac{1}{N}H(X_1X_2\cdots X_N).
+$$
+
+<p style="text-indent:2em;">它表示信源平均每发出一个符号所提供的信息量。这个定义不要求各 $X_k$ 同分布，也不要求相互独立。</p>
+
+<h3 style="text-indent:0;">二维平稳信源</h3>
+
+<p style="text-indent:2em;">最简单的情形是信源发出的序列中只有相邻两个符号之间有依赖关系，此时可以用一维平稳信源的二维扩展信源来分析。</p>
+
+<p style="text-indent:2em;">设一维信源的概率空间为</p>
+
+$$
+\begin{bmatrix}
+X\\ P(X)
+\end{bmatrix}
+=
+\begin{bmatrix}
+a_1 & a_2 & \cdots & a_q\\
+p(a_1) & p(a_2) & \cdots & p(a_q)
+\end{bmatrix},
+\qquad
+\sum_{i=1}^{q}p(a_i)=1.
+$$
+
+<p style="text-indent:2em;">取 $X=X_1X_2$ 得到一个含 $q^2$ 个消息的新信源</p>
+
+$$
+\begin{bmatrix}
+X\\ P(X)
+\end{bmatrix}
+=
+\begin{bmatrix}
+\alpha_1 & \alpha_2 & \cdots & \alpha_{q^2}\\
+p(\alpha_1) & p(\alpha_2) & \cdots & p(\alpha_{q^2})
+\end{bmatrix},
+\qquad
+p(\alpha_i)=p(a_{i_1}a_{i_2})=p(a_{i_1})p(a_{i_2}|a_{i_1}),
+$$
+
+<p style="text-indent:2em;">且 $\sum_{i=1}^{q^2}p(\alpha_i)=1$。与无记忆扩展信源的区别在于，这里的联合概率用条件概率相乘，而不是两个边缘概率相乘。</p>
+
+<h3 style="text-indent:0;">条件熵</h3>
+
+<p style="text-indent:2em;">二维平稳信源的条件熵为</p>
+
+$$
+\begin{aligned}
+H(X_2|X_1)&=\sum_{i=1}^{q}p(a_i)H(X_2|X_1=a_i)\\
+&=-\sum_{i=1}^{q}\sum_{j=1}^{q}p(a_i)p(a_j|a_i)\log p(a_j|a_i)\\
+&=\sum_{i=1}^{q}\sum_{j=1}^{q}p(a_ia_j)\log\frac{1}{p(a_j|a_i)}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;"><strong>例 5.</strong> 设二维平稳信源的两个符号 $X_1$、$X_2$ 取值于 $\{0,1\}$，联合概率为 $p(00)=0.4$、$p(01)=0.1$、$p(10)=0.3$、$p(11)=0.2$。求 $H(X_1)$、$H(X_2)$、$H(X_1X_2)$ 与 $H(X_2|X_1)$。</p>
+
+<p style="text-indent:2em;">边缘概率为 $p(X_1=0)=0.5$、$p(X_1=1)=0.5$，$p(X_2=0)=0.7$、$p(X_2=1)=0.3$。于是</p>
+
+$$
+H(X_1)=1.0000\ \text{bit},\qquad
+H(X_2)=-0.7\log 0.7-0.3\log 0.3=0.8813\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">联合熵为</p>
+
+$$
+H(X_1X_2)=-0.4\log 0.4-0.1\log 0.1-0.3\log 0.3-0.2\log 0.2=1.8464\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">条件熵由式 前式 得</p>
+
+$$
+H(X_2|X_1)=H(X_1X_2)-H(X_1)=0.8464\ \text{bit}.
+$$
+
+<p style="text-indent:2em;">验证 $H(X_2|X_1)=0.8464<H(X_2)=0.8813$，符合条件作用使熵减小；再验证 $H(X_1X_2)=1.8464<H(X_1)+H(X_2)=1.8813$，符合式 前式。两个差都等于平均互信息量</p>
+
+$$
+I(X_1;X_2)=H(X_2)-H(X_2|X_1)=H(X_1)+H(X_2)-H(X_1X_2)=0.0349\ \text{bit}.
+$$
+
+<h3 style="text-indent:0;">极限熵的性质与证明</h3>
+
+<p style="text-indent:2em;">对一般离散平稳信源，设 $H(X)<\infty$，极限熵定义为</p>
+
+$$
+H_\infty=\lim_{N\to\infty}H_N(\mathbf{X}).
+$$
+
+<p style="text-indent:2em;">计算极限熵要用到四条性质。</p>
+
+<p style="text-indent:2em;"><strong>性质 1，</strong> 条件熵关于 $N$ 单调不增</p>
+
+$$
+H(X_N|X_1X_2\cdots X_{N-1})\le H(X_{N-1}|X_1X_2\cdots X_{N-2}).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由式 前式，条件越多熵越小。把 $X_1X_2\cdots X_{N-1}$ 看成 $X_1$ 与 $X_2\cdots X_{N-1}$ 两部分</p>
+
+$$
+H(X_N|X_1X_2\cdots X_{N-1})\le H(X_N|X_2X_3\cdots X_{N-1}).
+$$
+
+<p style="text-indent:2em;">再由平稳性，序列的统计性质不随时间平移改变，故</p>
+
+$$
+H(X_N|X_2X_3\cdots X_{N-1})=H(X_{N-1}|X_1X_2\cdots X_{N-2}).
+$$
+
+<p style="text-indent:2em;">两式合起来即式 前式。</p>
+
+<p style="text-indent:2em;"><strong>性质 2，</strong> 平均符号熵不小于同阶条件熵</p>
+
+$$
+H_N(\mathbf{X})\ge H(X_N|X_1X_2\cdots X_{N-1}).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由链式法则</p>
+
+$$
+H_N(\mathbf{X})=\frac{1}{N}\sum_{k=1}^{N}H(X_k|X_1X_2\cdots X_{k-1}).
+$$
+
+<p style="text-indent:2em;">由性质 1，序列 $a_k=H(X_k|X_1\cdots X_{k-1})$ 单调不增，故对每个 $k\le N$ 有 $a_k\ge a_N$，于是</p>
+
+$$
+H_N(\mathbf{X})\ge\frac{1}{N}\sum_{k=1}^{N}a_N=a_N=H(X_N|X_1X_2\cdots X_{N-1}).
+$$
+
+<p style="text-indent:2em;"><strong>性质 3，</strong> 平均符号熵关于 $N$ 单调不增</p>
+
+$$
+H_N(\mathbf{X})\le H_{N-1}(\mathbf{X}).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 记 $S_N=\sum_{k=1}^{N}a_k$，则 $H_N=S_N/N$。由性质 2，</p>
+
+$$
+\frac{S_N}{N}\ge\frac{S_N-S_{N-1}}{1}=a_N,
+$$
+
+<p style="text-indent:2em;">整理得 $S_N\ge N a_N$。又因为 $a_N\le H_{N-1}=S_{N-1}/(N-1)$（再一次用性质 2），把 $a_N$ 放大到 $H_{N-1}$</p>
+
+$$
+S_N=S_{N-1}+a_N\le S_{N-1}+H_{N-1}=S_{N-1}+\frac{S_{N-1}}{N-1}=\frac{N}{N-1}S_{N-1}.
+$$
+
+<p style="text-indent:2em;">两边除以 $N$</p>
+
+$$
+H_N(\mathbf{X})=\frac{S_N}{N}\le\frac{S_{N-1}}{N-1}=H_{N-1}(\mathbf{X}).
+$$
+
+<p style="text-indent:2em;"><strong>性质 4，</strong> 极限熵存在，且等于条件熵的极限</p>
+
+$$
+H_\infty=\lim_{N\to\infty}H_N(\mathbf{X})=\lim_{N\to\infty}H(X_N|X_1X_2\cdots X_{N-1}).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 由性质 3，$H_N$ 单调不增且有下界 0，故极限存在。由性质 2，$a_N\le H_N$。另一方面对任意固定的 $N$ 和任意 $k>0$，</p>
+
+$$
+H_{N+k}=\frac{1}{N+k}\sum_{i=1}^{N+k}a_i
+\le\frac{1}{N+k}\sum_{i=1}^{N}a_i+\frac{k}{N+k}a_{N+1},
+$$
+
+<p style="text-indent:2em;">这里对 $i>N+1$ 的项用了单调性 $a_i\le a_{N+1}$，对前 $N$ 项则原样保留，因为 $a_i\ge a_{N+1}$ 无法再收缩。令 $k\to\infty$，第一项趋于 0，第二项趋于 $a_{N+1}$，于是</p>
+
+$$
+\limsup_{k\to\infty}H_{N+k}\le a_{N+1}.
+$$
+
+<p style="text-indent:2em;">再令 $N\to\infty$，不等式右端的 $a_{N+1}$ 趋于 $\lim a_i$。结合 $a_N\le H_N$ 得到</p>
+
+$$
+\lim_{N\to\infty}a_N\le\lim_{N\to\infty}H_N\le\lim_{N\to\infty}a_{N+1},
+$$
+
+<p style="text-indent:2em;">两端相等，故两个极限相同。</p>
+
+<p style="text-indent:2em;">图 前文 把四条性质画在一起。收敛的机制可以借助一类简单函数看清。条件熵序列 $a_N=H(X_N|X_1\cdots X_{N-1})$ 单调不增，而且 $N$ 增大时新加入的条件对它的影响越来越小，于是它像 $C+1/N$ 那样趋向某个常数 $H_\infty$。平均符号熵 $H_N$ 是前 $N$ 项的平均，均值被前面数值较大的项抬高，所以总有 $H_N\ge a_N$；但它同样单调不增，并且像 $C+1/N$ 一样收敛到同一个常数。这与「单调递减函数的积分均值与其右端点极限相同」是同一个道理，课件里建议画一条 $y=1/x+C$ 的曲线正是这个意思。</p>
+
+<figure style="text-align:center;margin:1.4em auto;">
+<svg viewBox="0 0 460 230" width="440" style="max-width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <line x1="48" y1="190" x2="430" y2="190" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr22)"/>
+  <line x1="48" y1="190" x2="48" y2="24" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr22)"/>
+  <text x="438" y="194" font-size="13" fill="currentColor" font-style="italic">N</text>
+  <text x="54" y="20" font-size="12.5" fill="currentColor">熵 / (bit/sym)</text>
+  <line x1="48" y1="148" x2="415" y2="148" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="40" y="152" font-size="13" fill="var(--text-muted)" text-anchor="end" font-style="italic">H∞</text>
+  <line x1="92" y1="190" x2="92" y2="54" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2,3"/>
+  <path d="M 92 54 Q 155 112 240 128 T 410 138" fill="none" stroke="#d9483b" stroke-width="2.4"/>
+  <path d="M 92 54 Q 130 132 210 143 T 410 147" fill="none" stroke="#1d5fd6" stroke-width="2.4"/>
+  <circle cx="92" cy="54" r="3.5" fill="currentColor"/>
+  <text x="100" y="48" font-size="12.5" fill="currentColor" font-style="italic">a₁ = H₁ = H(X₁)</text>
+  <text x="275" y="106" font-size="13" fill="#d9483b" font-weight="600" font-style="italic">H_N</text>
+  <text x="200" y="168" font-size="13" fill="#1d5fd6" font-weight="600" font-style="italic">a_N</text>
+  <line x1="150" y1="103" x2="150" y2="132" stroke="var(--text-muted)" stroke-width="1.3"/>
+  <text x="157" y="122" font-size="12" fill="var(--text-muted)" font-style="italic">H_N ≥ a_N</text>
+</svg>
+<figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图：极限熵的收敛。条件熵 $a_N$ 与平均符号熵 $H_N$ 均单调不增且 $H_N ge a_N$，两者在 $N=1$ 处重合并共同收敛到极限熵 $H_infty$。</figcaption>
+</figure>
+
+<p style="text-indent:2em;"><strong>离散平稳无记忆信源。</strong> 若各符号相互独立，则 $a_N=H(X_N)=H(X)$ 与 $N$ 无关，于是</p>
+
+$$
+H_\infty=H(X).
+$$
+
+<p style="text-indent:2em;">这说明无记忆平稳信源的极限熵就是单符号熵。</p>
+
+<h2 style="text-indent:0;">马尔可夫信源</h2>
+
+<h3 style="text-indent:0;">马尔可夫链与马尔可夫信源</h3>
+
+<p style="text-indent:2em;">如果信源发出的符号序列中，某个符号出现的概率只与前面 $m$ 个符号有关，</p>
+
+$$
+p(x_k|x_{k-1},x_{k-2},\dots)=p(x_k|x_{k-1},x_{k-2},\dots,x_{k-m}),
+$$
+
+<p style="text-indent:2em;">则称该信源为 $m$ 阶马尔可夫信源。</p>
+
+<p style="text-indent:2em;">把长度为 $m$ 的符号组定义为状态</p>
+
+$$
+s_i=(x_{k-1},x_{k-2},\dots,x_{k-m}),
+$$
+
+<p style="text-indent:2em;">状态共有 $q^m$ 个。这时信源符号序列的不确定性完全由状态序列的转移概率决定，信源转化为一个马尔可夫链。</p>
+
+<h3 style="text-indent:0;">状态转移矩阵与平稳分布</h3>
+
+<p style="text-indent:2em;">状态转移概率为</p>
+
+$$
+p(s_j|s_i)=p(x_k=x_j|s_i),
+$$
+
+<p style="text-indent:2em;">全部转移概率排成矩阵</p>
+
+$$
+\mathbf{P}=\begin{bmatrix}
+p(s_1|s_1) & p(s_2|s_1) & \cdots & p(s_{q^m}|s_1)\\
+p(s_1|s_2) & p(s_2|s_2) & \cdots & p(s_{q^m}|s_2)\\
+\vdots & \vdots & \ddots & \vdots\\
+p(s_1|s_{q^m}) & p(s_2|s_{q^m}) & \cdots & p(s_{q^m}|s_{q^m})
+\end{bmatrix},
+$$
+
+<p style="text-indent:2em;">每行元素之和为 1。</p>
+
+<p style="text-indent:2em;">若马尔可夫链是不可约的（任意状态可达）且非周期的，则称为遍历的。遍历链存在唯一的平稳分布</p>
+
+$$
+w_j=\sum_{i=1}^{q^m}w_ip(s_j|s_i),
+\qquad
+\sum_{j=1}^{q^m}w_j=1,
+\qquad w_j\ge 0,
+$$
+
+<p style="text-indent:2em;">也就是转移矩阵的转置关于特征值 1 的左特征矢量，且当步数趋于无穷时，$s_j$ 出现的概率趋于 $w_j$。</p>
+
+<h3 style="text-indent:0;">马尔可夫信源的熵率</h3>
+
+<p style="text-indent:2em;">马尔可夫信源的极限熵等于各状态条件熵按平稳分布的加权和</p>
+
+$$
+H_\infty=\sum_{j=1}^{q^m}w_jH(X|s_j)
+=-\sum_{j=1}^{q^m}\sum_{k=1}^{q}w_jp(x_k|s_j)\log p(x_k|s_j).
+$$
+
+<p style="text-indent:2em;"><strong>证明。</strong> 分三步，正好回答课件上标出的两个疑问。</p>
+
+<p style="text-indent:2em;"><em>第一步，用马尔可夫性把条件集截断。</em> 由极限熵的定义与性质 4</p>
+
+$$
+H_\infty=\lim_{N\to\infty}a_N,
+\qquad
+a_N=H(X_N|X_1X_2\cdots X_{N-1}).
+$$
+
+<p style="text-indent:2em;">当 $N>m$ 时，把条件集拆成最近 $m$ 个符号与更早的符号两部分</p>
+
+$$
+a_N=H(X_N|X_{N-m}\cdots X_{N-1},\,X_1\cdots X_{N-m-1}).
+$$
+
+<p style="text-indent:2em;">$m$ 阶马尔可夫信源的定义规定，$X_N$ 只与前面最近的 $m$ 个符号有关，已知这 $m$ 个符号之后，更早的符号不再提供任何额外信息，因此可以把 $X_1\cdots X_{N-m-1}$ 整体删去</p>
+
+$$
+a_N=H(X_N|X_{N-m}\cdots X_{N-1})=H(X_N|s_N),
+$$
+
+<p style="text-indent:2em;">其中 $s_N=(X_{N-m},\dots,X_{N-1})$ 是当前状态。右端只取决于状态 $s_N$ 的概率分布，与时间指标 $N$ 本身无关。</p>
+
+<p style="text-indent:2em;"><em>第二步，说明极限就是</em>$H(X_{m+1}|X_1\cdots X_m)$。} 由全概率公式把式 前式 按状态展开</p>
+
+$$
+a_N=\sum_{i=1}^{q^m}p(s_N=s_i)\,H(X|s_i).
+$$
+
+<p style="text-indent:2em;">信源是平稳的，状态的统计特性不随时间改变，所以状态分布 $p(s_N=s_i)$ 对一切 $N\ge m+1$ 都相同，$a_N$ 从第 $m+1$ 项起就是常数。常数列的极限等于它本身，取 $N=m+1$ 得</p>
+
+$$
+H_\infty=a_{m+1}=H(X_{m+1}|X_1X_2\cdots X_m),
+$$
+
+<p style="text-indent:2em;">这就回答了第一个疑问：极限熵之所以等于 $H(X_{m+1}|X_1\cdots X_m)$，是因为条件熵序列从第 $m+1$ 项起不再变化，而平稳性保证了这一点。</p>
+
+<p style="text-indent:2em;"><em>第三步，把常数写成加权和。</em> 条件 $X_1\cdots X_m$ 的全部可能取值恰好就是全部状态，于是</p>
+
+$$
+H(X_{m+1}|X_1\cdots X_m)=\sum_{i=1}^{q^m}p(s_i)H(X|s_i),
+\qquad
+H(X|s_i)=-\sum_{k=1}^{q}p(x_k|s_i)\log p(x_k|s_i).
+$$
+
+<p style="text-indent:2em;">这就回答了第二个疑问：按状态展开的依据是全概率公式。由于 $a_N$ 是常数，把状态分布换成平稳分布 $w_i$ 不改变结果，代入即得式 前式。</p>
+
+<p style="text-indent:2em;"><strong>两点补充。</strong> 第一，上面的论证要求信源平稳，这正好是本节的前提。若信源从一个任意的初始状态分布出发，只要链是遍历的，状态分布会收敛到平稳分布 $w$，$a_N$ 也随之收敛到 $\sum_i w_iH(X|s_i)$，极限熵的表达式不变。第二，式 前式 说明 $m$ 阶马尔可夫信源只需知道 $m+1$ 个符号的联合分布就能算出极限熵，这是马尔可夫模型在工程上可用的根本原因。</p>
+
+<p style="text-indent:2em;"><strong>例 6.</strong> 设有一阶马尔可夫信源，状态为上一时刻的符号 $s\in\{0,1\}$，转移概率矩阵为</p>
+
+$$
+\mathbf{P}=
+\begin{bmatrix}
+0.8 & 0.2\\
+0.3 & 0.7
+\end{bmatrix}.
+$$
+
+<p style="text-indent:2em;">求平稳分布与熵率。</p>
+
+<figure style="text-align:center;margin:1.4em auto;">
+<svg viewBox="0 0 420 150" width="400" style="max-width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d5fd6"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d9483b"/>
+    </marker>
+  </defs>
+  <circle cx="135" cy="75" r="24" fill="var(--bg-secondary)" stroke="currentColor" stroke-width="1.8"/>
+  <text x="135" y="80" font-size="15" fill="currentColor" text-anchor="middle" font-style="italic">s₀</text>
+  <circle cx="285" cy="75" r="24" fill="var(--bg-secondary)" stroke="currentColor" stroke-width="1.8"/>
+  <text x="285" y="80" font-size="15" fill="currentColor" text-anchor="middle" font-style="italic">s₁</text>
+  <path d="M 113 64 C 60 32, 60 118, 111 86" fill="none" stroke="#1d5fd6" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+  <text x="64" y="79" font-size="13" fill="#1d5fd6" text-anchor="end">0.8</text>
+  <path d="M 307 64 C 360 32, 360 118, 309 86" fill="none" stroke="#1d5fd6" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+  <text x="356" y="79" font-size="13" fill="#1d5fd6" text-anchor="start">0.7</text>
+  <path d="M 157 63 Q 210 30 263 63" fill="none" stroke="#d9483b" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <text x="210" y="40" font-size="13" fill="#d9483b" text-anchor="middle">0.2</text>
+  <path d="M 263 87 Q 210 120 157 87" fill="none" stroke="#d9483b" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <text x="210" y="120" font-size="13" fill="#d9483b" text-anchor="middle">0.3</text>
+</svg>
+<figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px;">图：二状态马尔可夫信源状态转移图（蓝线为自环保持原状态，红线为状态切换）。</figcaption>
+</figure>
+
+<p style="text-indent:2em;">图 前文 把转移矩阵画成状态图，读图时纵向看一列就知道「从某个状态出发下一步去哪」。两个状态都倾向于保持原状，这类信源的输出会出现成串的相同符号，符号之间正相关，因此极限熵低于等概无记忆信源的熵。</p>
+
+<p style="text-indent:2em;">设平稳分布为 $\mathbf{w}=(w_0,w_1)$，代入式 前式</p>
+
+$$
+w_0=0.8w_0+0.3w_1,\qquad w_0+w_1=1.
+$$
+
+<p style="text-indent:2em;">解得 $w_0=0.6$，$w_1=0.4$。每个状态的条件熵为</p>
+
+$$
+\begin{aligned}
+H(X|s=0)&=-0.8\log 0.8-0.2\log 0.2=0.7219\ \text{bit},\\
+H(X|s=1)&=-0.3\log 0.3-0.7\log 0.7=0.8813\ \text{bit}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">于是熵率为</p>
+
+$$
+H_\infty=0.6\times0.7219+0.4\times0.8813=0.7857\ \text{bit/sym}.
+$$
+
+<p style="text-indent:2em;">与等概二元无记忆信源的熵 $H_0=1$ bit 相比，序列中的相关性使每个符号平均少提供 0.2143 bit 的信息。</p>
+
+<h2 style="text-indent:0;">实际信源的近似与时间熵</h2>
+
+<h3 style="text-indent:0;">从实际信源到可计算的模型</h3>
+
+<p style="text-indent:2em;">实际信源常常不是严格平稳的。文本主题、说话状态和信道环境都会随时间改变，严格意义下的极限熵可能不存在。工程上通常把一段观测分成若干短段，在每段内把信源近似为平稳信源，再分别计算各段的熵。</p>
+
+<p style="text-indent:2em;">即使信源可以看成离散平稳信源，直接测定任意长度序列的联合概率也很困难。符号数为 $q$、记忆长度为 $N$ 时，需要描述的组合数按 $q^N$ 增长。可行的近似是把信源看成 $m$ 阶马尔可夫信源，只保留最近的 $m$ 个符号对当前符号的影响。</p>
+
+<p style="text-indent:2em;">若用</p>
+
+$$
+P(X_N|X_1X_2\cdots X_{N-1})
+$$
+
+<p style="text-indent:2em;">描述长记忆信源，用</p>
+
+$$
+P(X_N|X_{N-m}\cdots X_{N-1})
+$$
+
+<p style="text-indent:2em;">描述 $m$ 阶马尔可夫近似，则近似质量取决于记忆长度 $m$。$m$ 越大，模型越接近实际信源，需要统计的条件概率也越多。</p>
+
+<h3 style="text-indent:0;">离散信源的时间熵</h3>
+
+<p style="text-indent:2em;">熵率 $H_\infty$ 的单位是 bit/符号，它只回答每个符号平均携带多少信息。实际传输更关心单位时间内输出多少信息。设相邻符号的平均时间间隔为 $\bar t_s$，定义时间熵</p>
+
+$$
+\boxed{H_t=\frac{H_\infty}{\bar t_s}}
+    \quad\text{bit/s}.
+$$
+
+<p style="text-indent:2em;">若符号 $x_i$ 的持续时间为 $t_i$，出现概率为 $p_i$，则</p>
+
+$$
+\bar t_s=\sum_i p_i t_i.
+$$
+
+<p style="text-indent:2em;">当信源无记忆时，$H_\infty=H(X)$；当符号之间的相关性强时，$H_\infty$ 下降，时间熵也相应下降。</p>
+
+<p style="text-indent:2em;">时间熵把每符号的信息量换成每秒的信息量，因此可以直接与信道容量和传输速率比较。比较两个符号速率不同的信源时，只看 $H_\infty$ 会遗漏时间尺度，应改用 $H_t$。</p>
+
+<h2 style="text-indent:0;">信源剩余度与自然语言的熵</h2>
+
+<h3 style="text-indent:0;">信源熵的相对率与冗余度</h3>
+
+<p style="text-indent:2em;">符号数为 $q$ 的离散信源，等概无记忆时的熵最大</p>
+
+$$
+H_0=\log q.
+$$
+
+<p style="text-indent:2em;">实际信源的极限熵 $H_\infty$ 通常小于 $H_0$。为了衡量符号之间的依赖程度，定义信源实际熵与同样符号数最大熵的比值为信源熵的相对率</p>
+
+$$
+\eta=\frac{H_\infty}{H_0}=\frac{H_\infty}{\log q}.
+$$
+
+<p style="text-indent:2em;">用 1 减去相对率，得到信源冗余度</p>
+
+$$
+\xi=1-\eta=\frac{H_0-H_\infty}{H_0}.
+$$
+
+<p style="text-indent:2em;">两者之差还有一个名字，称为信息变差</p>
+
+$$
+I_{0\infty}=H_0-H_\infty.
+$$
+
+<p style="text-indent:2em;">三个量的分工是这样：$H_0$ 由符号个数决定，是信源可能达到的熵的上限；$H_\infty$ 由符号之间的依赖关系决定，是每个符号真正携带的平均信息量；信息变差是两者之差，冗余度是差值与上限的比值。三者满足</p>
+
+$$
+\eta+\xi=1,
+\qquad
+I_{0\infty}=\xi H_0.
+$$
+
+<p style="text-indent:2em;">符号约定需要留意。本讲义用 $\eta$ 表示相对率、用 $\xi$ 表示冗余度，与教材一致；部分资料把这两个符号互换，读文献时要先看定义。若用百分数表示，把结果乘以 100%。</p>
+
+<p style="text-indent:2em;">物理意义。冗余度刻画的是信源中「多余」成分的比例，也就是符号之间的依赖关系所省下的信息，它正是信源编码可以压缩掉的份额。冗余度越大，可压缩的空间越大。</p>
+
+<h3 style="text-indent:0;">自然语言的熵</h3>
+
+<p style="text-indent:2em;">以英文为例，设 26 个字母加空格共 27 个符号，等概无记忆时</p>
+
+$$
+H_0=\log_2 27=4.7549\ \text{bit/符号}.
+$$
+
+<p style="text-indent:2em;">但英文字母出现频率差别很大，记为独立信源时熵降为约 4.03 bit。再考虑字母之间的关联，即用一阶、二阶马尔可夫模型描述，熵继续下降到 3.32 bit 和 3.1 bit 左右。香农用猜字实验测出英文的极限熵约为 1.0 至 1.5 bit/符号，常用估计取 1.4 bit，于是相对率与冗余度分别为</p>
+
+$$
+\begin{aligned}
+\eta&=\frac{1.4}{4.7549}\approx0.2944,
+\qquad
+\xi=1-\eta\approx0.7056,\\
+I_{0\infty}&=4.7549-1.4=3.3549\ \text{bit/符号}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">即英文文本的相对率约 0.29，约有 71% 的内容是冗余的，每个符号平均可以压掉 3.35 bit。中文的极限熵估计在 4 至 9 bit/汉字之间，与统计口径和文本类型有关。</p>
+
+<h3 style="text-indent:0;">冗余度的意义</h3>
+
+<p style="text-indent:2em;">冗余度有两面性。</p>
+
+<ul>
+<li>从传输效率看，冗余度是浪费。信源编码的任务就是去掉冗余度，使编码后的平均码长接近 $H_\infty$，这就是第 5 章无失真信源编码定理的内容，冗余度给出了压缩率的上限。</li>
+<li>从可靠性看，冗余度是保护。自然语言即使有拼写错误或个别字词丢失，读者仍能理解大意，靠的就是语言内部的冗余。信道编码反过来要主动增加冗余度，用校验位换取抗干扰能力，这是第 6 章的内容。</li>
+</ul>
+
+<p style="text-indent:2em;">同一个概念在信源编码中被消除，在信道编码中被引入，原因是两者的目标不同：前者追求有效性，后者追求可靠性。</p>
+
+<h2 style="text-indent:0;">意义信息和加权熵</h2>
+
+<p style="text-indent:2em;">香农熵只用到各符号出现的概率，不关心符号代表什么，也不关心收到之后接收者做什么。这种只描述符号统计结构的信息称为<strong>语法信息</strong>；与之相对，<strong>语义信息</strong>关心消息的含义，<strong>语用信息</strong>关心消息对接收者行为的效果。三者的区分常追溯到香农与韦弗为《通信的数学理论》写的解说，但香农理论本身只处理语法层。</p>
+
+<p style="text-indent:2em;">为什么不处理语义层？因为「含义」无法脱离使用者模型定义。同一句话对不同的人、在不同情境下意义不同；而通信系统只需要把发送端的符号序列复制到接收端，含义由接收者自己解释。只要符号序列被正确恢复，语法层的不确定性就足以决定需要多少比特。这是工程上的取舍，不是疏忽。</p>
+
+<p style="text-indent:2em;">代价是熵无法区分内容重要与否。看一个例子。</p>
+
+<p style="text-indent:2em;"><strong>例.</strong> 某地天气预报的信源模型为</p>
+
+$$
+\begin{bmatrix}
+\text{晴} & \text{雨} & \text{暴雨}\\
+1/2 & 1/4 & 1/4
+\end{bmatrix},
+$$
+
+<p style="text-indent:2em;">熵为 $H=1.5$ bit/符号。这个数只说明平均不确定性是 1.5 bit，对「暴雨」和「晴」一视同仁。但从使用者角度看，漏报暴雨的代价远大于漏报晴天，三项不应等权。</p>
+
+<h3 style="text-indent:0;">加权熵的定义</h3>
+
+<p style="text-indent:2em;">度量意义信息的一个工程做法，是给每个符号或事件赋一个非负权重 $w_i$，用权重修正自信息：</p>
+
+$$
+I_w(x_i)=w_i\log_2\frac1{p(x_i)} .
+$$
+
+<p style="text-indent:2em;">取数学期望，得<strong>加权熵</strong></p>
+
+$$
+H_w(X)=\sum_{i=1}^{q}p_iw_i\log_2\frac1{p_i}
+=-\sum_{i=1}^{q}w_ip_i\log_2 p_i .
+$$
+
+<p style="text-indent:2em;">它与 Shannon 熵的差别只有一处：每一项多乘了一个 $w_i$。$w_i$ 可以理解为「这条消息出错或丢失的代价」，也可以理解为「它对使用者的效用」。</p>
+
+<p style="text-indent:2em;">三条直接推论。第一，$w_i\equiv1$ 时式 前式 退化为 Shannon 熵。第二，若 $0\le w_i\le1$，则</p>
+
+$$
+0\le H_w\le H\le\log q,
+$$
+
+<p style="text-indent:2em;">因为每一项都被压低，且 $w_i\le1$ 时 $w_ip_i\log_2(1/p_i)\le p_i\log_2(1/p_i)$。第三，若允许 $w_i>1$，$H_w$ 可以超过 $\log q$，所以通常把权重归一化到 $[0,1]$。</p>
+
+<h3 style="text-indent:0;">算例</h3>
+
+<p style="text-indent:2em;">沿用上面的天气预报，取权重 $w=(0.2,0.6,1.0)$，即晴天最不重要、暴雨最重要。逐项算：</p>
+
+$$
+\begin{aligned}
+H_w&=0.2\cdot\frac12\cdot\log_2 2
++0.6\cdot\frac14\cdot\log_2 4
++1.0\cdot\frac14\cdot\log_2 4\\
+&=0.2\cdot0.5\cdot1+0.6\cdot0.25\cdot2+1.0\cdot0.25\cdot2\\
+&=0.1+0.3+0.5=0.9\ \text{bit}.
+\end{aligned}
+$$
+
+<p style="text-indent:2em;">与 $H=1.5$ bit 相比，加权熵降到原来的 $0.9/1.5=60\%$。更值得注意的是各项贡献的变化：晴从 $0.5$ bit 压到 $0.1$ bit，雨从 $0.5$ bit 压到 $0.3$ bit，暴雨保持 $0.5$ bit。权重没有改变概率，只改变了每一项的计价，这就是「意义」进入度量的方式。</p>
+
+<p style="text-indent:2em;">若把三个权重都取 1，三项贡献回到 $0.5+0.5+0.5=1.5$，加权熵退化为 Shannon 熵。这也说明加权熵不是另一个理论，而是在 Shannon 熵上乘了一层价值判断。</p>
+
+<h3 style="text-indent:0;">边界与评价</h3>
+
+<p style="text-indent:2em;">加权熵不是一个被普遍接受的理论，用的时候要知道它的软肋。</p>
+
+<ul>
+<li>权重没有公理化的确定方法。由谁定、按什么标准定，都依赖具体应用；换一套权重就换一个结果。</li>
+<li>分组可加性一般不再成立。把符号分组后，组内权重与组间权重的标度无法统一，式 前式 不成立。因此唯一性定理不适用于它，它也不可能取代 Shannon 熵。</li>
+<li>它更像工程性修补：在需要区分消息重要性的场合，例如报警系统、分层传输、语义通信的代价加权，提供一个可计算的指标。</li>
+</ul>
+
+<p style="text-indent:2em;">教材把这一节列为选读（2.9），原因就在这里。更系统的语义信息研究走向另外几条路：算法信息论用最短描述长度定义内容，率失真理论用失真度量刻画「意义损失」，近年的语义通信则把接收任务本身写进优化目标。这些都不改变本课程的主线：语法层的不确定性度量，以及由它导出的编码定理。</p>
+
+<h2 style="text-indent:0;">本章小结</h2>
+
+<p style="text-indent:2em;">本章把一个信源拆成三层来描述。</p>
+
+<ol>
+<li>单个事件用自信息量度量，两个事件之间的关联用互信息量度量；</li>
+<li>整个信源用信息熵度量，条件熵、联合熵、平均互信息量刻画多个信源或信源与信道之间的关系，四条分解式把一个复杂系统化归为几个简单量；</li>
+<li>有记忆信源用平稳信源与马尔可夫信源刻画，极限熵是这类信源的最终测度，信源熵的相对率、冗余度与信息变差都由它导出。</li>
+</ol>
+
+<p style="text-indent:2em;">需要记住的核心结论有六条。熵在等概分布时取最大值 $\log q$。条件作用不会使熵增大。联合熵不超过各边缘熵之和。$N$ 次无记忆扩展的熵等于 $N$ 倍单符号熵。平稳信源的平均符号熵与条件熵都随 $N$ 单调不增，两者收敛到同一个极限熵。马尔可夫信源的熵率由平稳分布对各状态条件熵加权得到。</p>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000093.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 信息论基础学习笔记（一）：绪论</a></div>
+      <div><a href="../articles/000095.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">信息论基础学习笔记（三）：离散信道及其信道容量 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
