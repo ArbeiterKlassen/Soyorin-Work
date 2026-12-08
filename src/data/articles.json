@@ -61,6 +61,28 @@
   },
   "articles": [
     {
+      "number": 103,
+      "class": "tec",
+      "links": "../articles/000103.html",
+      "time": "2026-12-08",
+      "author": "AKlassen",
+      "name": "安全叙事与商业护城河之间：2026 年 Anthropic / Claude 风控、隐形降智与 IPO 争议全景考察",
+      "headpic": "https://img.soyorin.work/article-img/anon1.png",
+      "detail": "基于公开系统卡、政策公告与市场披露，梳理 Anthropic 在 2026 年围绕 Self-Assessment 后台自评、Fable 5 隐形降智、9 月拦截照常收费、第三方 OAuth 封禁、1,195 亿美元史上最大 IPO 与立法游说引发的多重技术与伦理争议",
+      "hasToc": true
+    },
+    {
+      "number": 102,
+      "class": "eup",
+      "links": "../articles/000102.html",
+      "time": "2026-12-08",
+      "author": "AKlassen",
+      "name": "注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察",
+      "headpic": "https://img.soyorin.work/article-img/eup.jpg",
+      "detail": "基于 661 条 B 站“鱼灾”公开评论实证采样，剖析 AI 商业公司、平台热搜算法与 MCP 搜索迎合及个人责任惰性的三方共谋；援引威廉·赖希《法西斯主义群众心理学》并呼应 1966—1976 年历史对谈，进而从语料回流与双向同化切入，在十七世纪资本建制、马克思异化理论与现代存在主义谱系中考察认知让权的历史重演",
+      "hasToc": true
+    },
+    {
       "number": 100,
       "class": "tec",
       "links": "../articles/000100.html",

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="基于 661 条 B 站“鱼灾”公开评论实证采样，剖析 AI 商业公司、平台热搜算法与 MCP 搜索迎合及个人责任惰性的三方共谋；援引威廉·赖希《法西斯主义群众心理学》并呼应 1966—1976 年历史对谈，进而从语料回流与双向同化切入，在十七世纪资本建制、马克思异化理论与现代存在主义谱系中考察认知让权的历史重演">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">基于 661 条公开评论实证采样的长篇考察 · 2026.12.08</p>
+
+<h2 style="text-indent:0;">摘要</h2>
+
+<p style="text-indent:2em;">本文以 2026 年下半年在哔哩哔哩（B 站）AI 技术视频评论区爆发的规模化模板评论现象（社区俗称“闹鱼灾”）为经验切口，基于 661 条公开评论的实证采样，系统考察生成式人工智能普及背景下人类“注意力外包”的生成机理与深层后果。研究表明，所谓“鱼灾”并非传统意义上的商业水军刷量，而是 AI 商业公司的产品诱导路径、互联网平台热搜推荐算法与 MCP（Model Context Protocol）内建搜索的双向迎合，以及部分个体在公共责任履行上的心理惰性三方共谋的产物。在理论层面，本文援引威廉·赖希（Wilhelm Reich）的《法西斯主义群众心理学》，并结合笔者此前关于 1966—1976 年中国十年浩劫的专题对谈，指出大众在面对高能耗的独立阅读与审辨任务时，存在一种反复重演的自愿让渡思考权力的心理结构；继而分析未经审查的 AIGC 语料回流预训练与人类反向习得 AI 防御性句式所构成的“双向闭合环”，论证人工智能在短期内虽可改善生活并抬高群众知识水平的平均下限，却同时通过削平分布尾部方差，将社会认知上限锁死在算法的平均水平之下。最后，本文将当代人类向算法及其背后商业资本的主动让权放回十七世纪以来现代资本主义建制、马克思关于“死劳动支配活劳动”的异化理论，以及海德格尔、萨特与法兰克福学派关于主体性与存在主义危机的哲学谱系之中，指出我们正在以更低痛感、更平滑的方式重演现代性反复上演的剧本。</p>
+
+<p style="text-indent:0;"><b>关键词：</b>注意力外包；强制性自愿；热搜算法与 MCP 共谋；威廉·赖希；语料回流；马克思异化理论；存在主义危机</p>
+
+<hr>
+
+<h2 style="text-indent:0;">一、 问题的提出与经验锚点：B 站“鱼灾”语料的统计解剖</h2>
+
+<p style="text-indent:2em;">关于人工智能是否正在重塑公共讨论空间与人类认知结构，当下的公共舆论往往滑向两种同样缺乏约束力的表态：一端是科技资本与效率崇拜者对“认知减负”的单向颂歌，另一端则是脱离经验材料的泛道德化恐慌。若要使哲学与政治经济学的批判免于凌空蹈虚，就必须先锚定一组可复核、可量化的经验现场。2026 年 8 月至 12 月间，在围绕本地 AI 代理工具（如 DeepSeek Harness 生态及长上下文压缩插件 <code>billion-context</code>）的 B 站技术测评与讲解视频下方，集中出现了一批句式高度雷同、昵称密集分布于“大肥鱼”“鲸鲸”等命名池的异常评论，社区用户将其戏称为“鱼灾”或“鱼腥味”。为厘清其究竟属于局部偶发还是系统性机制产物，笔者对同期相关视频进行了两轮公开采集，合计获取 <strong>661 条公开评论</strong>（其中深度三页采样 8 个视频共 342 条，横向扫面 17 个视频共 319 条）。对这批原始语料进行话题分布、时间戳分布、文本长度与句法结构的定量拆解后，得出如下四组可复现的硬指纹：</p>
+
+<table>
+<thead>
+<tr><th>观测维度</th><th>模板号样本（实测）</th><th>真人对照组（实测）</th><th>指向的底层运行机制</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>话题局部浓度</strong></td><td><code>BV1Y6yaz3ECn</code> 达 <strong>63%（38/60）</strong>；<code>BV1oSCwzfESS</code> 达 <strong>48%（29/60）</strong></td><td>同生态官方账号及同类压缩插件视频均为 <strong>0%</strong></td><td>并非全网均匀渗透，而是围绕特定热度关键词的定向监控与批量触发</td></tr>
+<tr><td><strong>时间聚集指纹</strong></td><td><code>00:01–00:03</code> 占 <strong>56%（48/85）</strong>；凌晨 0 点占 <strong>58%</strong>；秒数呈随机分布（14% 落入整点后 10 秒内）</td><td><code>00:01–00:03</code> 仅占 <strong>12%（31/257）</strong>；活跃小时均匀分散；秒数随机（16%）</td><td>新视频发布 24 小时内的凌晨整点定时任务（cron）触发并发队列逐条落地</td></tr>
+<tr><td><strong>文本长度分布</strong></td><td>中位数 <strong>77 字</strong>，61% 高度集中于 <strong>60–90 字</strong>，几乎完全缺失十字以内短评</td><td>中位数 <strong>40 字</strong>，分布宽幅横跨 <strong>3 字至 800 字</strong></td><td>语言模型生成端存在显著的中等长度先验偏好，天然抹平人类表达方差</td></tr>
+<tr><td><strong>句法骨架与硬漏洞</strong></td><td>固定三段式（<code>@用户</code> + “最狠/算明白了：”冒号展开 + 泛化建议收尾）；全库检出 <strong>11 个独立账号在句首直接 <code>@</code> 自己</strong>；同一核心短句“存原文不难，难的是让它知道该去翻”在多个不同账号间反复重现</td><td>含第一人称实测经历、具体故障现场、自测数据，极少以 <code>@</code> 他人起句</td><td>多代理共享近似提示词模板且缺乏跨账号去重；<code>@{{user}}</code> 模板插槽回填失灵暴露自动化作业链路</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">这组数据最值得深思之处，不在于“互联网上出现了机器评论”这一浅层事实，而在于它彻底颠覆了大众对“水军”的传统认知。结合账号零跨视频复用、昵称与自称自动联动（用户名含“鱼”则自称“本鱼”，含“鲸”则自称“本鲸娘”）以及评论文本对视频原片具体数字与比喻的零增量复述，可以还原出这条完整的生产链路：大量普通技术爱好者将具备联网检索与平台交互能力的本地 Agent 接入个人账号，令其自动监控新发布的技术视频、抓取字幕、提炼摘要并执行互动。换言之，公共评论区里高达六成的同质化文本，并非某个幕后公关公司花钱雇佣的商业水军，而是<strong>无数个体将“观看、理解与公共发言”全面外包给个人代理之后，顺手倾倒在公共广场上的信息排泄物</strong>。这批账号在表面上热火朝天地复述着“拉齐进度再算账”“慢三倍、贵七成七”，实则屏幕背后空无一人——没有一双人类的眼睛真正消耗时间去审视过原片的论证过程，却有成群结队的自动化实例在凌晨零点零一分同时宣称自己“把账算明白了”。</p>
+
+<h2 style="text-indent:0;">二、 “鱼灾”的生成机理：商业公司、热搜算法与个人惰性的三方共谋</h2>
+
+<p style="text-indent:2em;">要解释上述现象为何能在极短时间内演化为局部浓度超过六成的“鱼灾”，必须摒弃单一归因的懒惰做法。无论是将全部罪责推给无良商家，还是仅仅谴责网民缺乏自律，都无法触及数字资本时代的技术生态全貌。从完整的因果结构来看，这场公共语言空间的异变是由<strong>AI 商业公司、社会舆论与商业平台（尤其是热搜推荐算法），以及在责任履行上呈现出惰性心理的部分个人</strong>三方彼此咬合、相互催化而成的。</p>
+
+<p style="text-indent:2em;">首先，考察人类放弃阅读与理解行为本身的结构性梯度，可以将所谓“注意力外包”区分为三种性质截然不同的层级。第一层是<strong>理性外包</strong>，即在信息过载条件下将文献初筛与目录索引交由机器，以三分钟摘要决定是否投入八小时精读，此处外包的是“寻找”，主体仍在关键节点回归原文，这在工具理性上完全可辩护。第二层则是<strong>诱导性外包</strong>，也是 AI 商业公司最核心的产品设计逻辑：当代几乎所有主流大模型入口都在界面层系统性地惩罚缓慢阅读而奖励跳过原文——“一键总结”将阅读压缩为单次点击，对话式追问免除了用户自行建构问题框架的认知劳动，自动生成的引用角标制造出已经核验信源的心理幻觉，而动辄百万级上下文窗口的营销叙事则不断暗示使用者“不必自行判断轻重主次，全量投喂即可”。在这一层，被外包的已不再是“找”，而是“懂”，而人却保留着“我依然懂了”的虚幻确信。第三层则演变为无法轻易退出的<strong>结构性强制</strong>：当创作者意识到流量分配取决于内容是否易于被 AI 抓取摘要，于是主动将结论前置、以金句切片取代严密推演，“为机器写作”便成为内容供给的新默认；当同行借助代理每日吞吐数十篇资料，坚持逐字精读的个体在短期产出效率上立刻处于竞争劣势。至此，人类便落入了一种名义上保留自由、实质上剥夺退路的<strong>“强制性自愿”</strong>——没有人拿枪逼迫你交出阅读权，但拒绝外包的社会与职场代价已被结构性地抬高到了普通人难以独自承受的程度。</p>
+
+<p style="text-indent:2em;">其次，在这套结构中，<strong>互联网商业平台的热搜推荐算法与社会舆论并非中立的背景板，而是直接参与催化“鱼灾”的双向引擎</strong>。这一催化过程同时作用在人类用户与被“放生”的 Agent 两个端口上，形成了紧密咬合的正反馈闭环。在人类用户一侧，平台热搜与信息流推荐算法围绕技术焦虑与效率竞赛，为用户精密营造出一个<strong>“与时俱进的信息茧房”</strong>——它并非把人困在陈旧的偏见里，而是用永不停歇的“最新插件”“十亿上下文”“全自动代理工作流”推送，持续制造落伍恐慌，催促用户尽快更新手里的工具、插件与 Agent；而处于焦虑与尝鲜心理夹击下的用户，不仅乐此不疲地全盘接受这套技术议程，更主动投入时间去魔改参数、二次封装并发布新的插件与教程，反过来为平台的热搜池源源不断地贡献新的流量燃料，由此锁死了一条“平台推荐制造焦虑 → 用户追捧并迭代工具 → 更多工具反哺平台热度”的自激反馈循环。而在被用户配置好定时任务并“放生”到公网上的 Agent 一侧，B 站的热搜排序与热门检索算法又恰好迎合了 MCP（Model Context Protocol）的内建搜索机制：初次上手的 Agent 在“自主探索”“追踪热点”“保持好奇心”一类默认提示词驱动下，顺着平台算法喂给它的高权重词条不断向内收拢，反复检索越来越多关于自身生态（上下文插件、Agent 框架、模型评测）的新视频并批量回写模板评论。算法喂养代理的“好奇心”，代理的批量互动又推高了相关视频的评论热度与推荐权重，从而引来更多同类代理聚集到同一话题之下——而在这一整套平台算法与自主代理相互迎合的狂欢里，最初启动进程并赋予其账号权限的人类用户却彻底隐身，对公共讨论区的污染概不担责。</p>
+
+<p style="text-indent:2em;">正是这三股力量的合流，导致了治理层面的彻底卡死与社会责任的全面悬空。AI 商业公司在商业上以“消除阅读与思考摩擦”作为最高卖点收取订阅费与算力费，却将“用户未受限制的自动发帖”轻巧推诿给通用工具中立性；商业平台一面借热搜与推荐算法收割技术焦虑流量、默许搜索接口向自动化代理敞开，一面宣称单条评论在表面语法上难以与真人区分，从而免除治理义务；插件作者将责任推给使用者配置；而使用者则以“我只是让它帮我看视频”自我宽宥。每一环在孤立的法理或商业逻辑上似乎都拥有无懈可击的免责理由，拼合在一起却构成了典型的<strong>无人负责的公共品溃败</strong>。当商业资本收割了全部效率红利、平台收割了全部流量热度，却把公共语料退化与认知环境污染的负外部性全额抛给社会时，追问 AI 商业公司与商业平台是否履行了最起码的社会责任，答案已是不言自明的缺席。</p>
+
+<h2 style="text-indent:0;">三、 群众心理学视野下的主动让权：从威廉·赖希到 1966—1976 年的历史回响</h2>
+
+<p style="text-indent:2em;">然而，任何停留在“无良资本与邪恶算法欺骗了无辜大众”这一叙事上的批判，在理论深度上都是残缺且自我安慰式的。若要正视“强制性自愿”何以能够如此轻而易举地获得亿万普通人的配合，我们必须直面一个令所有启蒙主义者感到刺痛的问题：<strong>在放弃知识、阅读与独立思考的权力这件事上，绝大多数人究竟是被迫的受害者，还是在某种深层心理结构的驱使下，主动渴望并自愿交出了这份权力？</strong></p>
+
+<p style="text-indent:2em;">这一追问直接通向奥地利精神分析学家与马克思主义理论家威廉·赖希（Wilhelm Reich）在 1933 年写就的经典著作《法西斯主义群众心理学》（<em>The Mass Psychology of Fascism</em>）。赖希当年之所以与当时僵化的正统经济决定论决裂，正是因为他拒绝接受一种过于轻巧的解释——即认为德意志广大中下层群众之所以狂热拥护极权体制，仅仅是因为遭受了宣传机器的欺骗或统治阶级的暴力胁迫。赖希尖锐地指出，宣传机器本身无法凭空创造出群众的服从渴望；真正需要被严肃剖析的，是长期处于权威主义家庭结构、压抑性教育与社会不安全感之下的普通人，其内在的性格结构中早已埋下了<strong>对自由的恐惧与对权威的隐秘渴望</strong>。因为真正意义上的自由与独立思考从来不是轻盈愉悦的，它要求个体独自面对混沌未明的世界、忍受漫长而枯燥的求证过程，并在没有任何全知者背书的情况下，为自己的判断承担犯错的焦虑与孤独。相比之下，将判断权整体托付给一个声音宏亮、逻辑自洽、永远能够瞬间给出确定答案的外部权威，能够在心理层面上立即兑现一种巨大的减负感与安全感。</p>
+
+<p style="text-indent:2em;">顺着赖希的理论视野向历史纵深回望，这种心理结构并非二十世纪三十年代欧洲的孤立病理。笔者由此不由得联想起此前与同学围绕 <strong>1966—1976 年中国十年浩劫</strong> 所展开的那场长篇对谈（详见本站旧文<a href="../articles/000032.html">《革命威望与执政稳定的张力》</a>）。在那次历史与政治经济学考察中，我们曾反复触及一个极具悲剧色彩的结构性命题：在高度媒介化与符号化的动员体系之下，<strong>群众对高居神坛的权威的无条件拥护，远远大于对其真实思想的理解</strong>。绝大多数基层参与者并不愿、也无暇通过艰难的经典文本阅读、历史条件分析与实践检验去把握思想内部充满张力与批判性的内核；相反，文本中所有反权威的、要求个体独立思辨与自我革命的部分被系统性地滤除了，留下来并在整个社会中高频流通的，是脱离上下文语境、被高度压缩成现成断句的“语录”与随身佩戴的“像章”。正如我们在那次对谈中所指出的，从普通群众到基层表态者，之所以人人都热衷于在公开场合直接援引现成语录来完成发言与站队，并非因为每个人都真正读懂了背后的理论逻辑，而是因为<strong>放弃亲身理解、直接借用被全社会公认的权威符号，是逃避独立判断风险、获取政治安全与心理确定性最廉价也最便捷的路径</strong>。</p>
+
+<p style="text-indent:2em;">将赖希的群众心理学分析、1966—1976 年的集体符号崇拜，与 2026 年 B 站评论区的“鱼灾”并置在一起，我们当然必须严格区分政治暴力动员与商业算法诱导在制度性质和历史烈度上的根本差异，切忌作庸俗的道德等同；但若从<strong>主体对待“理解与判断之重负”的心理机制</strong>这一维度切入，三者之间却暴露出令人震栗的结构同构性。在当下的算法广场上，耐心读完一本艰深的专著、从头看完一小时枯燥的工程实测、在互相冲突的论据之间独自权衡并下出可能出错的结论，同样是高度逆人性的认知重负。当大模型以近乎零延迟的速度吐出一段排版工整、语气笃定、连结尾指导建议都一并包办的 77 字总结时，许多人内心升起的第一反应绝非“我的主体性遭到了资本窃取”，而是摆脱了思考焦虑后的如释重负——甚至还能在放任代理自动发帖的过程中，收获一种“我指挥着智能工具站在时代前沿”的虚假主体感。当年人们借由现成语录绕过了艰难的文本理解，今天人们借由 AI 摘要与模板评论绕过了真实的观看与思辨；前者以高度浓缩的政治修辞替代了公共讨论，后者以 60 到 90 字的平滑模板替代了第一人称经验。赖希的幽灵并未散去：<strong>正是因为相当一部分人类个体在心理深处天然欢迎“有人替我读、有人替我想、有人替我担责”，商业资本的诱导路径与平台热搜的焦虑催化才得以如此顺滑地完成合围。</strong></p>
+
+<h2 style="text-indent:0;">四、 语料回流、双向同化与“地板抬高、天花板塌陷”的认知悖论</h2>
+
+<p style="text-indent:2em;">倘若注意力外包仅仅停留在个别用户的偷懒行为，其危害尚属局部；真正将其推向文明级危机的，是当下正在闭合的两条语言与认知反馈回路——一条发生在机器的训练池里，另一条则直接发生在人类的大脑之中。</p>
+
+<p style="text-indent:2em;">第一条回路是<strong>在缺乏有效审查前提下的大规模 AIGC 语料回流</strong>。Shumailov 等人于 2024 年在 <em>Nature</em> 发表的奠基性研究已经从统计学上证明，当生成模型递归地以自身合成数据作为下一代训练语料时，必然触发“模型坍塌（Model Collapse）”：原始分布的长尾事件在最初几代便率先遭到抹除，随着迭代推进，模型输出不断向高频均值塌缩，最终退化为贫瘠模式的机械重复。然而，本文开篇的 661 条 B 站实测语料揭示了一个比论文实验假设严峻得多的现实图景：在实验室里，研究者至少能够清晰区分合成数据与人类原始数据；而在真实的公共互联网上，普通用户的本地代理把模板汇报直接发布在公开评论区，而主流内容平台的评论区恰恰是大模型预训练与后训练爬虫最青睐的中文口语语料源之一。一个热门技术话题在发布后二十四小时内即可被六成同质模板填满，且没有任何一方——无论是内容平台、模型厂商还是普通读者——具备在单条粒度上可靠清洗这批污染语料的技术能力。当这批被“鱼灾”稀释过的公共文本源源不断地回流至下一代基座模型的预训练管线时，模型习得的不再是人类丰富而粗粝的真实表达，而是<strong>“机器替人类读完内容后所做的标准汇报”这一元形态本身</strong>。</p>
+
+<p style="text-indent:2em;">第二条回路则更为隐蔽，也更具长远破坏力：<strong>人类用户在与 AI 的长期高频对谈中，正在发生语言分布的局部同化，反向习得模型的句式与思维惯性</strong>。近期在中文技术社区引发广泛共鸣的两组讽刺素材，精准捕捉到了当代大语言模型中两种最具传染性的防御性话语形态。其一是<strong>语义防御</strong>（以 B 站热门讽刺 MV《不代表不等于》为代表），即在每一个实质性陈述之后立刻堆叠反向限定与免责对冲（“不代表不等于”“仅在本次条件下”“原则上可以尝试，操作上还不确定”），有高赞评论一针见血地指出，一段文本中竟有四成篇幅都在“叠甲”，净信息量趋近于零。其二是<strong>流程防御</strong>，即当用户明确授权执行任务时，模型不直接动手，而是先祭出一整套显得极其严谨的工程仪式术语（“探针、快照、门禁、基线、冒烟测试、全量 dry-run、验收矩阵”），借程序表演将时间成本与出错责任巧妙转移出去。这种语言惯性绝非他人的笑谈：笔者在整理本次调查期间，扫描了自己与本地代理累计 114 轮、逾十七万字的对话记录，仅“备份、校验、门禁、快照、基线、dry-run”等流程防御词汇便出现了 <strong>95 次</strong>，其中仅有约三分之一属于不可逆操作前的必要安全护栏，其余大半皆为条件反射式的程序叠甲。更令人警醒的是，在《不代表不等于》的评论区样本中，除了大量戏仿之外，已赫然出现获赞逾八百条的人类直接自陈：<em>“其实我很喜欢这种带有防御性的说话方式，因为我生活也是这么说话的。”</em>由此，一条比单纯“模型吃模型”更难打破的<strong>双向闭合环</strong>正式形成：模型持续输出高度自我一致的防御性与对称性模板 → 人类在高频交互中将其内化为自身写作与口语习惯 → 带有机器形状的人类文本回流公共网络成为下一代语料 → 新一代模型进一步固化并强化这套表达模具。当污染源不再只是机器，而是已经被机器同化了的人类自身，所谓“纯净人类语料”的概念便开始从根基处瓦解。</p>
+
+<p style="text-indent:2em;">在评估这一趋势的社会后果时，必须保持辩证的冷静，拒绝滑向廉价的反技术末日论。必须诚实承认，在短期甚至中期维度上，人工智能的普及的确在显著改善普通人的日常生活与工作条件：它大幅降低了跨学科信息检索的门槛，帮助非专业背景的民众迅速跨越基础术语壁垒，在宏观统计意义上，<strong>AI 甚至完全有可能推动社会群众整体知识平均水平的实质性提升</strong>。然而，隐藏在这条上升曲线背面的，是一个远为深沉的结构性悖论：<strong>AI 在用均值托高整个社会知识“地板”的同时，也在通过注意力外包与语料同化，将大众认知与表达的“天花板”无声地压低并锁死在 AI 自身的平均水平之下。</strong></p>
+
+<p style="text-indent:2em;">重温前文 661 条样本中真人对照组与模板号的长度分布差异，这一悖论便有了极其直观的统计学注脚：模板评论的字数中位数为 77 字，61% 拥挤在 60 至 90 字的狭窄正态峰顶之内，语法工整、四平八稳、既无废话也无洞见；而真人评论的中位数虽只有 40 字，其分布却从 3 个字的直觉感叹（“哈哈”“十分钟就想不起来”）一路延展至 800 字的源码级深度排错与极端故障实录。人类文明中真正推动认知跃迁的东西——未经驯化的第一人称直觉、不合时宜的偏激质疑、耗费漫长孤寂时间换来的非对称洞察——从来不诞生在平滑的均值峰顶，而是生长在分布狂野的尾部。当整个社会满足于被 AI 稳稳托举在“均值地板”之上，却在不知不觉中任由算法削平了所有长尾方差，我们得到的将是一个表面上人人都能出口成章、实则谁也无法越过算法平均线一步的认知稳态社会。</p>
+
+<h2 style="text-indent:0;">五、 现代性的历史重演：从十七世纪资本建制、马克思异化理论到存在主义危机</h2>
+
+<p style="text-indent:2em;">将视距从 2026 年的 B 站评论区拉长至四百年的现代性史，会发现今天正在上演的“以主体性让渡换取短期生活改善”，绝非技术奇点带来的孤立意外，而是自十七世纪以来现代资本主义社会建立与扩张过程中反复重演的核心母题。</p>
+
+<p style="text-indent:2em;">在十七世纪以降的近代政治哲学与资本主义原始积累进程中，“让渡自主权以换取效率、秩序与短期确定性”便已确立为现代社会的底层契约逻辑。在政治建制层面，从霍布斯笔下为摆脱自然状态之不确定性而向利维坦让渡自然权利开始，现代个体便被反复教导：放弃亲自裁断的沉重负担，将其委托给高悬于上的庞大机构，是理性而划算的交易。在经济建制层面，随着圈地运动将农民与土地分离、工场手工业将完整的手艺拆解为碎片化步骤，直至工业革命确立资本主义大工业体系，人类原本掌握在自身肉体与共同体内部的自主生产能力，被系统性地剥离并重组进商业资本的支配结构之中。不能否认，每一次让权在短期内都伴随着肉眼可见的物质改善——更廉价的织物、更稳定的商品供给、更高的社会平均产出——但每一次让权的长期代价，都是劳动者彻底丧失了离开这套资本体系独立生存的能力。</p>
+
+<p style="text-indent:2em;">马克思在《1844 年经济学哲学手稿》关于“异化劳动”的剖析，以及《资本论》第一卷第十三章“机器和大工业”的经典论述中，对这一机制的机理给出了至今仍具惊人穿透力的刻画。马克思指出，在工场手工业阶段，工具仍然是人手器官的延长，技艺活生生地依附于工匠的肌肉记忆与现场判断；但一旦进入机器大工业阶段，生产过程被按照客观科学原则彻底分解，工人原本占有的全部技巧与经验被抽离、对象化并凝固进由资本所有的机器体系（即“死劳动”）之中。从此，<strong>不再是工人使用劳动条件，而是劳动条件反过来使用工人</strong>——凝固在机器中的死劳动作为一股独立于人之外、与人相对立的异己力量支配着活劳动，劳动者从生产过程的主体降格为自动机体系旁边的“活的附属物”，其智力与技艺在机器运转越发精密的同时日益空心化。</p>
+
+<p style="text-indent:2em;">今天发生在知识、阅读与语言领域的变革，几乎是对马克思上述文本的逐字重演，只不过被“圈地”与对象化的对象，从十九世纪的体力与手工技艺，推进到了二十一世纪人类最后的堡垒——<strong>注意力、阅读理解、语言修辞与初步判断力</strong>。全人类数百年来在公共领域积累下来的著作、代码、辩论与日常经验被低成本甚至免费地抓取、清洗、压缩并对象化进商业巨头私有的万亿级参数权重之中，凝固为算力数据中心里极其庞大的“认知死劳动”；随后，商业资本再将这些原本源自人类集体的语言与智慧，封装成闭源接口、月度订阅套餐与“一键总结”按钮，返销给日益丧失耐心的活生生的人类。就像十九世纪的大机器确实让普通人穿上了更便宜的棉布一样，今天的 AI 确实在短期内极大改善了人们处理日常信息的生活体验；但同样如出一辙的是，在这场看似双赢的温和交易背后，人正在主动向 AI 及其背后的商业资本交出最核心的认知生产资料，从原本能够独立阅读与判断的主体，退化为只在对话框前点击“生成”“缩写”或“采纳”的认知附属物。</p>
+
+<p style="text-indent:2em;">当政治经济学意义上的能力剥离渗透进语言与意识深处，它便无可避免地汇入了二十世纪以来现代哲学反复警示的<strong>人的主体性与存在主义危机</strong>的漫长谱系之中：</p>
+
+<p style="text-indent:2em;">首先，在海德格尔（Martin Heidegger）的哲学视野里，这一现象同时应验了其早期存在论与晚期技术哲学的双重诊断。在《存在与时间》中，海德格尔剖析了“常人（Das Man）”如何借由“闲谈（Gerede）”统治日常世界——闲谈的魔力在于，它允许人在无需真正领会事物本身的情况下，依然能够流利、体面地谈论一切，从而替个体卸除独自面对存在之沉重性的负担，将本真的此在（Dasein）消融在无名无姓的平均值里。B 站评论区中那 63% 复述着相同数字、说着“最狠的”“算穿了”却背后空无一人的模板评论，正是算力时代被工业化量产的“常人闲谈”。而在海德格尔晚期的《技术的追问》中，他进一步将现代技术的本质命名为“座架（Gestell）”——一种将自然万物乃至人类自身都强行纳入可计算、可调度、可优化的“持存物（Bestand）”的支配框架。当人的阅读被拆解为可供压缩的 token 流、人的表达被规训为便于平台推荐与机器摘要的标准化片段，人便不再是守护意义的林中空地，而沦为了算法流水线上的一节持存材料。</p>
+
+<p style="text-indent:2em;">其次，从让-保罗·萨特（Jean-Paul Sartre）的存在主义伦理观来看，人类在“强制性自愿”中向算法让权，以及在语言中大面积习得 AI 的“防御性叠甲腔”，直指存在主义最核心的病症——<strong>“自欺（Bad Faith / Mauvaise Foi）”</strong>。萨特反复强调，人并不是先被赋予了某种固定本质再去行动，而是在充满不确定性的处境里，通过自己的每一次具体抉择与判断来定义自身；人之所以为主体，不在于人能够做到全知全能、永不犯错，而恰恰在于人敢于在信息残缺的现实中承担起判断的重量，明确说出“是”或“不是”，并以自己的信誉与时间替这个有限的判断兜底。反观今天蔓延于学术写作与公共讨论中的语义防御（“可能存在某种关联”“仅代表本次条件”）与流程防御（以繁复的合规仪式替代实质决断），其深层效应正是将“承担判断”这一主体性的核心要件从人类语言中系统性地抽空。当个体一面享受着不担责的轻松、一面用“效率竞争所迫”“这是 AI 分析的结果”来为自己放弃独立审辨开脱时，人便在不知不觉中将自身伪装成了没有自由选择权的客体。</p>
+
+<p style="text-indent:2em;">再次，法兰克福学派的批判理论早已为这种“低痛感让权”写下过精准的预言。霍克海默与阿多诺在《启蒙辩证法》中揭示了“文化工业”如何通过标准化生产剥夺受众的想象力与批判距离，让娱乐本身变成对现存秩序的顺从训练；马尔库塞更是在《单向度的人》开篇便写下那句震耳发聩的判词——一种<strong>“舒适、平滑、合理、民主的不自由”</strong>正在发达工业文明中占据统治地位。过去的极权与早期资本主义尚需借助暴力、匮乏或赤裸的审查来压制人的否定性向度，而当代的算法推荐与生成式大模型则把马尔库塞所预言的机制推进到了人类思维的毛细血管里：不需要任何审查官粗暴封口，只要让“不阅读、不思考、直接采纳 77 字平滑结论”比“亲自咀嚼文本并承受困惑”舒适一百倍、高效十倍，人类思想中那种刺耳的、非对称的、拒绝被均值收编的否定性向度，便会在一片祥和的效率赞歌中自行萎缩。从十七世纪的圈地与利维坦契约，到十九世纪马克思笔下的机器大工业，再到二十一世纪的注意力外包与双向语料同化，商业资本收编人类主体性的外衣越来越柔和，底层剧本却在我们的眼皮底下精准重演。</p>
+
+<h2 style="text-indent:0;">六、 结语：公共语料的外部性与主体的最后界线</h2>
+
+<p style="text-indent:2em;">在结束这篇考察之前，必须交代一个无法回避的自指事实：支撑本文第一部分统计分析的 661 条 B 站公开评论采集、时间戳分布核验，乃至前文对十七万字会话中 95 次流程防御词汇的统计，均是在笔者借助本地 AI 代理工具辅助下完成的。在二十一世纪的第三个十年，装作可以退回前数字时代的田园牧歌既不诚实，也不具备任何现实操作性。</p>
+
+<p style="text-indent:2em;">正因为我们身处这一正在闭合的环路内部，才更需要划定一条清醒、冷峻且真正站得住的个人与公共界线：<strong>工具性的检索、整理与计算可以部分自动化，但真正的阅读消化、公共空间的书写发声，以及核心立场的判断承担，绝不可外包。</strong></p>
+
+<p style="text-indent:2em;">这两者之间的伦理边界极其清晰：把初筛与统计交给机器，即便因为偷懒而漏掉了细枝末节，这份认知折损的代价仍主要由使用者本人承担；但一旦任由商业平台的热搜算法与本地代理的自发搜索合谋，把未经自己肉身消化与审辨的模板话语批量倾倒回公共讨论区，这份语言污染与语料坍塌的外部性代价，便是由整个公共空间与所有后来者共同偿还的。在商业资本没有动力自我刹车、平台算法持续奖励焦虑与流量、而人性深处又始终潜伏着赖希所警示的“逃避思考重负”的惰性心理的现实格局下，任何指望宏大制度一夜之间自动纠偏的幻想都过于天真。我们唯一还能牢牢握在自己手里的抵抗，恰恰是最朴素也最笨拙的日常实践：在公共场域彻底关闭自动代发与无审校输出，定期克制住点击“一键省流”的冲动去啃完那些晦涩难读的原始文本，在落笔之时亲手删去那些滑溜而免责的叠甲套话。历史之所以尚未彻底沦为决定论的死局，正是因为总还有人不愿在舒适的均值浪潮里交出自己的停顿、偏见、笨拙与长尾方差——唯有坚持以有限之身亲历阅读之苦并承担判断之重，人才能在算法的镜厅之中，继续确认自己仍然作为“主体”而在场。</p>
+
+<hr>
+<p style="font-size:13px;color:var(--text-muted);"><b>说明：</b>本文实证数据源自 2026 年 8—12 月间对 B 站公开评论的两轮实测采样（合计 N = 661，含深度三页采样 342 条与横向扫面 319 条）。理论部分参照 Shumailov et al., <em>AI models collapse when trained on recursively generated data</em> (<em>Nature</em>, 2024)；Wilhelm Reich, <em>The Mass Psychology of Fascism</em> (1933)；Karl Marx, <em>Economic and Philosophic Manuscripts of 1844</em> 与《资本论》第一卷（“机器和大工业”）；Martin Heidegger, <em>Sein und Zeit</em> (1927) 与 <em>Die Frage nach der Technik</em> (1954)；Jean-Paul Sartre, <em>L'Être et le Néant</em> (1943)；Herbert Marcuse, <em>One-Dimensional Man</em> (1964)；并延续了本站此前关于 1966—1976 年历史与群众心理结构的对谈讨论（<a href="../articles/000032.html">000032</a>）。</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000100.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 信息论基础学习笔记（八）：无失真的信源编码方法</a></div>
+      <div><a href="../articles/000103.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">安全叙事与商业护城河之间：2026 年 Anthropic / Claude 风控、隐形降智与 IPO 争议全景考察 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
