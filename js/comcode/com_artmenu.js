@@ -8,6 +8,8 @@ function insertHtml(html) {
   }
 }
 var artmenu = [
+    {number:103,type:"art",class:"tec",subtype:"normal",links:"../articles/000103.html",time:"2026-12-08",author:"AKlassen",name:"安全叙事与商业护城河之间：2026 年 Anthropic / Claude 风控、隐形降智与 IPO 争议全景考察",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"基于公开系统卡、政策公告与市场披露，梳理 Anthropic 在 2026 年围绕 Self-Assessment 后台自评、Fable 5 隐形降智、9 月拦截照常收费、第三方 OAuth 封禁、1,195 亿美元史上最大 IPO 与立法游说引发的多重技术与伦理争议"},
+    {number:102,type:"art",class:"eup",subtype:"normal",links:"../articles/000102.html",time:"2026-12-08",author:"AKlassen",name:"注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察",headpic:"https://img.soyorin.work/article-img/eup.jpg",detail:"基于 661 条 B 站“鱼灾”公开评论实证采样，剖析 AI 商业公司、平台热搜算法与 MCP 搜索迎合及个人责任惰性的三方共谋；援引威廉·赖希《法西斯主义群众心理学》并呼应 1966—1976 年历史对谈，进而从语料回流与双向同化切入，在十七世纪资本建制、马克思异化理论与现代存在主义谱系中考察认知让权的历史重演"},
     {number:100,type:"art",class:"tec",subtype:"normal",links:"../articles/000100.html",time:"2026-12-06",author:"AKlassen",name:"信息论基础学习笔记（八）：无失真的信源编码方法",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"霍夫曼码、费诺码、香农-费诺-埃利斯（SFE）码、游程编码与MH传真码、算术编码及LZ77/LZ78/LZW字典码"},
     {number:99,type:"art",class:"tec",subtype:"normal",links:"../articles/000099.html",time:"2026-12-06",author:"AKlassen",name:"信息论基础学习笔记（七）：保真度准则下的信源编码",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"失真度与平均失真、信息率失真函数R(D)性质与参量计算、二元与高斯信源R(D)解析式及香农第三定理"},
     {number:98,type:"art",class:"tec",subtype:"normal",links:"../articles/000098.html",time:"2026-12-06",author:"AKlassen",name:"信息论基础学习笔记（六）：有噪信道编码定理",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"最大似然译码与Fano不等式、联合典型序列与香农第二定理、纠错码基础（汉明码、循环码、卷积码与Viterbi译码）及分离定理"},

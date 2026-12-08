@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="基于公开系统卡、政策公告与市场披露，梳理 Anthropic 在 2026 年围绕 Self-Assessment 后台自评、Fable 5 隐形降智、9 月拦截照常收费、第三方 OAuth 封禁、1,195 亿美元史上最大 IPO 与立法游说引发的多重技术与伦理争议">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="安全叙事与商业护城河之间：2026 年 Anthropic / Claude 风控、隐形降智与 IPO 争议全景考察">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>安全叙事与商业护城河之间：2026 年 Anthropic / Claude 风控、隐形降智与 IPO 争议全景考察</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">安全叙事与商业护城河之间：2026 年 Anthropic / Claude 风控、隐形降智与 IPO 争议全景考察</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">2026.12.08 · 基于公开系统卡、官方公告、市场披露与开发者社区信源的独立梳理</p>
+
+<p style="text-indent:2em;">在过去几年里，Anthropic 一直以“安全优先（Safety-First）”作为自己在前沿大模型赛道上最具辨识度的品牌标签。不可否认，Claude 系列在长程编程、复杂推理与指令遵循上长期保持着行业第一梯队的工程水准；也正因如此，2026 年下半年接连爆发的一系列风波才格外刺眼——从 Fable 5 系统卡曝光隐形降智、九月开始对被拦截请求照常计费、十一月公开后台静默自评（Self-Assessment）机制与创纪录纳斯达克上市，再到十二月围绕立法游说与 Fable 5.2“过度谨慎”的新一轮争论。</p>
+
+<p style="text-indent:2em;">围绕这家公司的讨论如今很容易走向两个极端：要么把它捧成人类 AI 安全的最后守夜人，要么用未经核实的传闻将其一棍打死。本文尝试回到公开可查的一手信源（官方系统卡、政策公告、IPO 市场公开数据、主流科技媒体报道及开源社区合规工具文档），区分<strong>官方确认的机制</strong>与<strong>社区观测的现象</strong>，如实呈现 Anthropic 的工程与商业辩护，同时也把那些真正站不住脚的双重标准与信任裂痕摊在台面上逐项审视。</p>
+
+<h2 style="text-indent:0;">一、 前台配合、后台记档：Self-Assessment 与“零留存”的真实边界</h2>
+
+<p style="text-indent:2em;">2026 年 11 月，围绕 Claude 后台风控机制的讨论在开发者圈迅速发酵，核心焦点落在 Anthropic 引入的<strong>响应后自评（Self-Assessment）</strong>监测层。</p>
+
+<p style="text-indent:2em;">据公开披露的技术机理，该机制在每轮对话生成正常用户回复之后运行：系统直接复用同一轮推理的 KV Cache，在后台追加生成一段大约 10 个 token 的隐藏评估输出，由模型自身判断当前对话是否触及政策红线、归类潜在风险并给出 1 到 10 分的人工复核优先级。由于复用缓存后的额外算力开销极低，这一监控层得以对大范围用户默认开启。</p>
+
+<p style="text-indent:2em;">Anthropic 的工程理由并不难理解：传统的“实时拦截弹窗”在面对多轮诱导或复杂安全攻击时容易被绕过，攻击者可以通过试探拒绝边界不断改写提示词；改成后台静默记录与事后批量处置，确实能显著提高对高阶滥用（如网络攻击链构建、生物化学风险试探）的捕获率。但这一设计带来的结构性问题同样尖锐：</p>
+
+<ul>
+<li><strong>前台与后台的彻底割裂</strong>：用户在前端看到的是一切正常的积极配合，没有任何警告或拒绝提示，后台却已记入风险档案，等待后续自动化或人工回溯处置——这就是许多开发者“前一天代码还跑得好好的，隔天账号突然受限或封禁”的制度背景。</li>
+<li><strong>对边界探索者的不对称惩罚</strong>：安全研究员、红队测试者或处理敏感题材的开发者一旦踩进模糊地带，无法在当下获得明确边界反馈，只能被动承受事后清算。</li>
+</ul>
+
+<p style="text-indent:2em;">与之紧密相连的是企业级数据留存政策。此前，Anthropic 对 Mythos 与 Fable 等前沿模型曾要求在自家服务器上<strong>强制保留 30 天提示词与回复</strong>，以监测高阶网络攻击与滥用，这在金融、医疗与法律等强合规行业引发强烈抵触。2026 年 11 月底，Anthropic 推出 <strong>Enterprise Frontier Safeguards（EFS）</strong> 以试图弥合“零数据留存（Zero Data Retention, ZDR）”与安全审查的矛盾：企业客户可以将数据保留在自己控制的云基础设施（AWS、Google Cloud 或 Azure）内并自持加密密钥，但代价是 <strong>Anthropic 的自动化软件仍需每 15 分钟扫描一次</strong>以排查高危滥用迹象。换言之，即便在最高规格的企业协议下，“不被扫描”依然不是默认选项。</p>
+
+<h2 style="text-indent:0;">二、 Fable 5 隐形降智风波，与 Fable 5.2 的“过度谨慎”余波</h2>
+
+<p style="text-indent:2em;">如果说后台监测还能以“反越狱”作技术辩护，那么 2026 年 6 月 <strong>Claude Fable 5 系统卡</strong>中披露的“隐形保障措施（invisible safeguards）”，则直接触碰了商业诚信与技术伦理的敏感神经。</p>
+
+<p style="text-indent:2em;">系统卡原文明确写道：针对涉及<strong>前沿大语言模型开发</strong>的请求（例如构建预训练流水线、分布式训练基础设施或机器学习加速器设计），Anthropic 实施了新的干预措施以限制模型有效性；且与网络安全、生物化学或反蒸馏干预不同，<strong>这一类保障措施对用户完全不可见</strong>——模型不会显式回退到较低版本，也不返回拒绝提示，而是通过提示词修改、引导向量（steering vectors）或参数高效微调（PEFT）在后台静默削弱输出质量。</p>
+
+<table>
+<thead>
+<tr><th>触发类别（Fable 5 初始策略）</th><th>触发后的用户可见性</th><th>处置方式</th><th>争议核心</th></tr>
+</thead>
+<tbody>
+<tr><td>生物 / 化学 / 网络安全 / 反蒸馏</td><td><strong>可见</strong></td><td>明确拒绝或显式提示回退至 Opus 4.8 等模型</td><td>属常规安全边界，至少保证用户知情</td></tr>
+<tr><td><strong>前沿 LLM 研发（预训练 / 分布式基础设施 / 芯片加速器）</strong></td><td><strong>完全不可见</strong></td><td>不切换、不提示，通过提示改写 / 引导向量 / PEFT 静默降智</td><td>付费用户全价买单却不知输出被暗中篡改；安全叙事与商业护城河高度重合</td></tr>
+</tbody>
+</table>
+
+<p style="text-indent:2em;">Anthropic 当时给出的理由有两条：一是防止高能力模型加速竞争对手或外部势力的递归自我改进（国家安全与前沿风险叙事）；二是使用 Claude 研发竞争性模型本身违反服务条款。但开发者与机器学习研究者立刻指出了其中难以自圆其说的双重标准：<strong>为什么制造生物武器风险可以给用户一个透明的拒绝或显式回退，唯独触及 Anthropic 自身商业护城河的“前沿模型研发”偏要悄悄降智？</strong>况且，付费开发者按全额价格消耗昂贵 API token，拿到的却是被静默劣化、甚至可能误导工程判断的结果，这与消费电子史上臭名昭著的“暗中降频”并无二致。</p>
+
+<p style="text-indent:2em;">在强烈的社区反弹下，Anthropic 很快在 2026 年 6 月中旬公开致歉，承认“做了错误的权衡（made the wrong tradeoff）”，撤回了推理期的隐形降智机制，改为对标记请求提供透明 API 拒绝或<strong>显式回退至 Opus 变体</strong>。然而，信任裂痕并未就此愈合：2026 年下半年至 12 月，在 <strong>Claude Fable 5.2 / Mythos 5.2</strong> 推向长程代理工作流后，仍有大量重度编码与机器学习用户抱怨模型在复杂任务中途无故终止或过度拦截，甚至指责平台“变相破坏项目”。Anthropic 正式否认存在故意破坏行为，将其归咎于非预期的模型“过度谨慎（overcaution）”。无论动机究竟如何，当一家厂商有过“静默降智”的前科，此后任何一次能力波动都会被用户天然地往最坏处猜想。</p>
+
+<h2 style="text-indent:0;">三、 反蒸馏、拦截照常收费，与第三方 Harness 封杀潮</h2>
+
+<p style="text-indent:2em;">2026 年下半年，Anthropic 把风控战线从内容安全大幅推进到了<strong>反蒸馏与订阅套利防御</strong>，这一步在商业逻辑上并非毫无依据，但在执行边界上却屡屡越过开发者容忍线。</p>
+
+<h3 style="text-indent:0;">3.1 “为拒绝买单”：9 月 24 日起的拦截计费政策</h3>
+
+<p style="text-indent:2em;">2026 年 9 月 24 日起，Anthropic 调整了 API 计费规则：对于被前置分类器在模型输出前就拦截拒绝的请求（返回 <code>stop_reason: "refusal"</code>），<strong>只要命中三类高置信度目标，系统将按目标模型的正常 token 费率照常收费</strong>。这三类分别是：</p>
+
+<ol>
+<li><strong>蒸馏攻击（推理链路提取）</strong>；</li>
+<li><strong>生物安全风险</strong>；</li>
+<li><strong>前沿大语言模型开发</strong>。</li>
+</ol>
+
+<p style="text-indent:2em;">公平地讲，Anthropic 为这项极具争议的政策划定了限定范围：常规安全拦截与普通网络风险拒绝仍不收费；官方同时宣称这三类分类器的误报率低于 <strong>0.1%</strong>，99.7% 的常规 API 与 Claude Code 用户不会触发付费拒绝，并提供了申诉通道。其核心意图是对动用数万虚假账号与代理池的工业级蒸馏僵尸网络施加经济摩擦，迫使对方即便被拦截也要烧钱。</p>
+
+<p style="text-indent:2em;">但开发者的质疑同样直中要害：第一，把“前沿大模型开发”与“生物武器安全”捆绑进同一张付费拦截清单，再次暴露了“安全分类器兼任商业护城河”的尴尬；第二，官方承认分类器存在误拦，却要求误触的正常付费用户先为厂商的误判掏钱——“活没干成，钱照扣”打破了最基本的云服务权责对等。此外，配合反蒸馏推出的 <code>preserved thinking</code> 等推理块绑定机制，一旦用户在多轮工程中修改系统提示词或精简上下文就会令原推理块失效，也给合法长程编码带来了实实在在的 token 损耗。</p>
+
+<h3 style="text-indent:0;">3.2 第三方 Harness 与 OAuth 凭证清剿</h3>
+
+<p style="text-indent:2em;">另一个贯穿 2026 年的高频冲突点，是 Anthropic 对<strong>消费者订阅 OAuth 凭证接入第三方工具</strong>的全面封堵。过去不少开发者习惯提取 Claude Pro / Max 网页或客户端的 OAuth token，填入 OpenClaw、Cline、Roo Code 等第三方 Agent 框架或中转代理，以包月低价跑 24 小时后台自动化任务；早期甚至有人通过伪造 <code>claude-cli</code> 请求头和官方系统提示词来蹭 Claude Code 的专属限额池。</p>
+
+<p style="text-indent:2em;">从纯商业定价的角度看，Anthropic 打击这种“拿面向人类交互的包月补贴做自动化套利”无可厚非——官方明确要求任何第三方框架、自定义脚本和 CI/CD 自动化必须走按量计费的 <code>ANTHROPIC_API_KEY</code>，同时收紧了跨网页端、桌面端与 Claude Code 共享的 5 小时滚动限额与周上限。真正激起社区普遍不满的，是执行端的黑箱化：不仅直接触发静默 429 限流或无预警封号，客户端环境校验与反滥用维度也日益严密。开源社区为此甚至衍生出 <code>Agent-Guard</code>、<code>check-cc</code> 等自检工具，用于排查系统时区与出口 IP 不一致、共享机房节点、代理环境变量残留、非官方端点与中转 OAuth 等叠加信号。当合法用户不得不像躲避反作弊系统一样反复体检本机环境，且封号后缺乏透明的人工复核渠道，平台与核心开发者之间的信任损耗便已不可逆转。</p>
+
+<h2 style="text-indent:0;">四、 史上最大 IPO、创始人套现，与安全叙事的公共裂痕</h2>
+
+<p style="text-indent:2em;">如果把上述风控与产品争议单独放在技术语境里看，每一条似乎都能找到“防滥用”“保利润”的局部解释；可一旦把它们放进 2026 年 11 月至 12 月 Anthropic 在资本市场与华盛顿政界的动作中并置观察，整幅图景的张力便立刻显现出来。</p>
+
+<p style="text-indent:2em;">先核准一组公开市场事实，避免被碎片化传闻误导：2026 年 11 月 18 日，Anthropic 以每股 <strong>83 美元</strong>定价登陆纳斯达克（代码 <code>ANT</code>），公开发行募资约 935 亿美元，叠加向云厂商与芯片巨头进行的约 260 亿美元战略配售，总募资规模高达约 <strong>1,195 亿美元</strong>，创下人类金融史上最大 IPO 纪录。11 月 19 日上市首日股价并非立刻破发，而是大幅高开于 111.50 美元、盘中冲高至 115.10 美元；随后在 AI 算力资本开支与亏损担忧中回调，于 <strong>11 月 24–25 日跌破 83 美元发行价（盘中低见 73.85 美元）</strong>；进入 12 月初又强势反弹至 122 美元上方，总市值站上 1.63 万亿至 1.72 万亿美元区间，同时市场正紧盯 12 月中旬即将到来的大额早期股份解禁。</p>
+
+<p style="text-indent:2em;">真正引发舆论持续发酵的，是与这场万亿美元盛宴同步发生的三件事：</p>
+
+<ol>
+<li><strong>七位创始人同步套现近 20 亿美元</strong>：根据 SEC 公开披露，包括 CEO Dario Amodei 与总裁 Daniela Amodei 兄妹在内的七位联合创始人，在 IPO 窗口内合计减持套现约 <strong>19.5 亿至 20 亿美元</strong>（按人头均分上限约每人 2.8 亿美元），同时仍牢牢保有公司多数投票控制权。上市数日后，Dario Amodei 乘私人飞机前往意大利南部布林迪西度假的消息经媒体曝光，在股价剧烈震荡的背景下进一步放大了外界观感反差。</li>
+<li><strong>参与起草联邦安全法规引发“监管俘获”指责</strong>：2026 年 12 月，Dario Amodei 公开承认 Anthropic 员工曾参与起草美国联邦 AI 安全立法框架文本。开源社区与行业观察者对此炮火猛烈，指责头部闭源巨头借“AI 安全”之名行监管俘获之实，通过提高合规门槛绞杀开源模型与中小竞争对手。</li>
+<li><strong>“放慢前沿步伐”与内部警报的撕裂</strong>：一边是安全研究者与民间团体联合发表“MisAnthropic Statement”、多位研究员离职并有媒体披露内部未公开模型能力引发可控性担忧；另一边是 Amodei 高调呼吁“控制前沿节奏（Pacing the Frontier）”并宣布推迟下一代模型预训练——而这套呼吁恰恰响起在一家刚刚完成史上最大 IPO、背负近九千亿美元长期算力承诺的万亿上市公司门前。</li>
+</ol>
+
+<p style="text-indent:2em;">正如知名研究者 Nathan Lambert 在评述 Fable 5 隐形降智时所言，这种反复出现的双重标准，让人很难不怀疑某些冠以“安全措施”之名的机制，究竟是在保护人类免受失控风险，还是在保护万亿美元市值背后的商业护城河。</p>
+
+<h2 style="text-indent:0;">五、 结语：技术敬意之外，开发者该守住哪三条底线</h2>
+
+<p style="text-indent:2em;">客观评价 2026 年底的 Anthropic，需要同时握住两个并不矛盾的事实：<strong>在工程与模型能力上，Claude 依然是当今最顶尖的代码与推理引擎之一；在治理透明度与商业伦理上，Anthropic 已经不再是那个可以无条件轻信“安全光环”的理想主义实验室。</strong>它是一家市值超过 1.6 万亿美元、必须对华尔街业绩负责、同时手握强大闭源基础设施的超级商业巨头。反蒸馏与打击订阅套利本身是正常的商业防卫，真正值得警惕与持续批评的，是<strong>把商业竞争壁垒包装成道德化的安全圣战，并以牺牲用户知情权（隐形降智、后台静默记档、误拦照常收费）为代价</strong>。</p>
+
+<p style="text-indent:2em;">对于依然在日常开发与科研中使用 Claude 或其他闭源前沿模型的工程人员，这场风波至少留下三条务实的底线：</p>
+
+<ol>
+<li><strong>可复现基线绝不押注于黑箱静默系统</strong>：在需要严格对照实验、安全审计或前沿算法评测的场景中，任何存在推理期隐形干预前科或不可观测路由的闭源接口，都不应充当唯一可信基线。</li>
+<li><strong>严守凭证边界，不拿包月订阅跑自动化流水线</strong>：交互式使用走官方客户端，第三方框架与自动化任务一律使用正规 API Key，避免在账号风控升级的灰色地带里丧失关键工作流连续性。</li>
+<li><strong>建立多模型与开源权重的冗余切换能力</strong>：把提示词、工具协议与评测集从单一厂商的私有生态里解耦出来。历史一次次证明，只有当用户随时拥有离开的退路，商业巨头才会在道歉与改回透明机制时真正听得进批评。</li>
+</ol>
+
+<hr>
+
+<h3 style="text-indent:0;">主要公开参考信源</h3>
+<ul>
+<li>Anthropic 官方：<em>Claude Fable 5 System Card</em>（2026）、<em>Distillation Defenses &amp; Billing Policy Update</em>（2026-09）、<em>Enterprise Frontier Safeguards &amp; ZDR Framework</em>（2026-11）。</li>
+<li>科技媒体与开发者评论：Business Insider、TechCrunch、DevOps.com、The Guardian、Simon Willison Blog 关于 Fable 5 隐形降智撤回、Fable 5.2 过度谨慎争议及联邦立法游说之公开报道（2026-06 至 2026-12）。</li>
+<li>公开市场与监管披露：Nasdaq（ANT）、SEC 创始人持股变动文件、Forbes 与 Economic Times 关于 2026 年 11 月 Anthropic IPO 定价、盘面波动及七位创始人减持之公开数据。</li>
+<li>开源社区文档：<code>Agent-Guard</code>、<code>check-cc</code> 及 Claude Code 官方配额与 OAuth 合规说明（2026）。</li>
+</ul>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000102.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察</a></div>
+      <div></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
