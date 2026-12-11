@@ -61,6 +61,17 @@
   },
   "articles": [
     {
+      "number": 104,
+      "class": "cpl",
+      "links": "../articles/000104.html",
+      "time": "2026-12-11",
+      "author": "Arcaea",
+      "name": "[Arcaea] 推分历程续集：616 终于删了 r10，12.47 离双星只差临门一脚",
+      "headpic": "https://img.soyorin.work/article-img/book.jpg",
+      "detail": "时隔一年回坑 Arcaea 复健记：616 删掉 r10 后 ptt 飞升至 12.334、吐槽近一年新谱面质量下滑疑似压榨谱师，以及复健推至 12.47 即将圆梦双星",
+      "hasToc": true
+    },
+    {
       "number": 103,
       "class": "tec",
       "links": "../articles/000103.html",
@@ -80,6 +91,17 @@
       "name": "注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察",
       "headpic": "https://img.soyorin.work/article-img/eup.jpg",
       "detail": "基于 661 条 B 站“鱼灾”公开评论实证采样，剖析 AI 商业公司、平台热搜算法与 MCP 搜索迎合及个人责任惰性的三方共谋；援引威廉·赖希《法西斯主义群众心理学》并呼应 1966—1976 年历史对谈，进而从语料回流与双向同化切入，在十七世纪资本建制、马克思异化理论与现代存在主义谱系中考察认知让权的历史重演",
+      "hasToc": true
+    },
+    {
+      "number": 101,
+      "class": "rec",
+      "links": "../articles/000101.html",
+      "time": "2026-12-11",
+      "author": "AKlassen",
+      "name": "百篇记：写作如何变化——一座小站的六年变迁（2021–2026）",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "直面六年写作史的百篇纪念：从2021年抄模板搭建高中社团人文社科刊登站、2023年淡出社团与哲学搬运、2024年更名Soyorin.Work转为个人博客，到大学里的工科笔记、科研实践、政经长文与终于落笔的日常过往",
       "hasToc": true
     },
     {

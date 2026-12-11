@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="直面六年写作史的百篇纪念：从2021年抄模板搭建高中社团人文社科刊登站、2023年淡出社团与哲学搬运、2024年更名Soyorin.Work转为个人博客，到大学里的工科笔记、科研实践、政经长文与终于落笔的日常过往">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="百篇记：写作如何变化——一座小站的六年变迁（2021–2026）">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>百篇记：写作如何变化——一座小站的六年变迁（2021–2026）</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">百篇记：写作如何变化——一座小站的六年变迁（2021–2026）</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">补录于第 101 号空位 · 2026.12.11</p>
+
+<p style="text-indent:2em;">文章编号跳到三位数的时候，我特意把第 101 号空了出来，连着几天都在琢磨这篇“百篇纪念”究竟该怎么写。想过列一份精选导览，也想过空泛地谈谈为什么还要守着一个静态博客，可翻开站里的旧目录、旧公告和最早那几页 HTML，心里反倒慢慢清楚了：与其端着架子总结什么宏大意义，不如老老实实直面自己的过去，写一写这六年里——<strong>这个网站怎么变的，我写的字又是怎么变的。</strong></p>
+
+<p style="text-indent:2em;">从 2021 年 3 月 13 日挂上去的第一篇文章算起，到今年年底跨过一百篇，满打满算快六年了。翻回头看，这哪里只是一套反复删改的代码仓库，分明是把一个人从高一走到大三的六年切片，一帧不落地压进了静态网页里。人在变，关心的事在变，落笔时的心气与腔调也在变。</p>
+
+<h2 style="text-indent:0;">一、 2020–2022：抄来的模板、旧域名，与高中社团刊登站</h2>
+
+<p style="text-indent:2em;">说来有点不好意思，这个网站刚冒头的时候，压根不是什么“个人博客”。2020 年底到 2021 年初，我和朋友 Faschiung 只是想找个地方，把平时写的人文社科小文章摆出来展示交流。那会儿连服务器都租不起，便在 GitHub 上找了一套现成的静态网页模板照葫芦画瓢，塞进 GitHub Pages 凑合着跑了起来。至今躺在编号最底部的 <a href="../articles/000001.html">《中产阶级扩大论》</a>（2021-03-13）与 <a href="../articles/000002.html">《论信息化资本主义》</a>（2021-05-06），留下的正是那个时期的笔迹。翻看 2021 年 8 月写下的第一条站点公告，字里行间全是十几岁少年特有的生猛与坦诚——自嘲“虽然很烂，但是内容也是我们亲自写出来的”“文笔也渣”“没钱租服务器只能搭在 GitHub 上”。</p>
+
+<p style="text-indent:2em;">不久之后我买了第一个域名 <code>wgsoc.top</code>，站点定名“望关”，取自“雄关漫道真如铁”，主要用来给高中社团作人文社科文章的刊登与展示页，同时自己照猫画虎拆了个 <code>self.wgsoc.top</code> 当个人自留地。现在回头看那些留在旧公告里的“开发日志”，简直像一部手搓前端的笨拙编年史：从一页页复制粘贴 HTML，到学会把页头页尾抽成公共 JS；从对着别人的 CSS 样式表硬改配色、加头图、加暗夜模式、接评论区，到自己摸索着折腾图床、归档页和多关键词搜索。代码写得谈不上漂亮，嵌套乱、冗余样式堆了几十个，可每修好一个小图标、调通一个新页面，都会在公告栏里乐呵呵地敲下一个“乐”字。</p>
+
+<p style="text-indent:2em;">那个阶段的写作，带着很强的<strong>“向外寻找回声”</strong>的冲动。高中生总觉得手里的笔应该去碰最宏大的概念、最沉重的社会议题，仿佛文章只有套上社科术语和时代命题才算立得住。如今回看，幼稚固然幼稚，可那种憋着一股劲、非要把脑子里的困惑敲成字挂到公网上的认真劲头，却是后来很难再凭空复制的。</p>
+
+<h2 style="text-indent:0;">二、 2023：淡出社团与密集搬运——当野心跑在表达前面</h2>
+
+<p style="text-indent:2em;">时间滑进 2023 年，站点留下了一段极有意思的过渡期。翻看那一年的 14 篇文章，会发现一个再明显不过的特征：除了四月自己写的一篇 <a href="../articles/000007.html">《如何哲学地学习哲学》</a>，其余 13 篇清一色是<strong>搬运与摘录</strong>——从马尔库塞、胡塞尔、阿多诺，到卡尔·洛维特、朱利安·杨和阿尔方索·林吉斯，密密麻麻排了一整排。</p>
+
+<p style="text-indent:2em;">高三前后的处境，其实就藏在这张目录表里。一方面，学业越来越重，高中社团因种种现实原因渐渐淡出并解散，网站停摆过一阵子；另一方面，我也在 2023 年春夏天对站点动了第一次大刀，主动清掉了社团旧迹与不再合时宜的过激内容，在公告里提醒自己“口嗨、键盘政治侃大山对现实没有一点好处”，试图把它收束成一块踏实读书与思考的地方。</p>
+
+<p style="text-indent:2em;">但真要坦诚剖析为什么 2023 年几乎全是“搬运”，原因其实很简单：<strong>那会儿读书的胃口和理论野心，远远跑在了自己的阅历与写作能力前面。</strong>自己还没法从头搭起严密的论证，又不甘心只写流水账，便拼命把读到的哲学译文、批判理论摘抄搬进自己的小站，好像把这些大部头名字妥妥存进自己的域名底下，自己也就离思想更近了一步。今天回看，我不觉得那段搬运史有什么可耻——几乎每个认真读过书的年轻人，都经历过一段靠“抄录别人”来寻找自己语言的学徒期。</p>
+
+<h2 style="text-indent:0;">三、 2024 年秋：告别“望关”，换上 Soyorin.Work</h2>
+
+<p style="text-indent:2em;">真正把这里变成“我自己的博客”的分水岭，落在 <strong>2024 年 10 月 28 日</strong>。</p>
+
+<p style="text-indent:2em;">高中毕业、走进武汉大学之后，我痛定思痛停用了老域名 <code>wgsoc.top</code>，换上了如今的 <code>soyorin.work</code>（名字干脆借了《It's MyGO!!!!!》里长崎素世的别称），清掉了旧日残留，把个人博客的内容合并进来，彻底告别了社团刊登站的身份。“望关”走进了历史，这个网站终于不再需要替任何集体或姿态代言，只对我自己负责。</p>
+
+<p style="text-indent:2em;">身份一松绑，写作的风向立刻肉眼可见地变了。翻看 2024 年底紧挨着发布的那五篇文章，画风拼接得极具喜感：前一天还在转朱迪斯·巴特勒（<a href="../articles/000022.html">000022</a>）和韩炳哲（<a href="../articles/000024.html">000024</a>），夹在中间的却是两篇 C++ 数据结构笔记（<a href="../articles/000021.html">二叉搜索树</a>、<a href="../articles/000025.html">素数筛</a>），以及一篇彻底放飞自我的音游吐槽 <a href="../articles/000023.html">《Arcaea 12.00+推分历程及喷616😅》</a>。换作两年前那个端着社科刊登站架子的我，断然是不好意思把音游破防记录跟哲学家并排摆在首页的；可恰恰从那一刻起，这个网站第一次长出了活人的呼吸感。</p>
+
+<h2 style="text-indent:0;">四、 2025–2026：工科笔记、科研实践，与思想的重新长出</h2>
+
+<p style="text-indent:2em;">进入大学二、三年级，小站的内容版图彻底铺开了。统计一下目录便能看清重心转移：全部一百多篇文章里，有七十多篇写于 2026 年，并且自然分化出了三条并行的脉络。</p>
+
+<p style="text-indent:2em;">第一条脉络，是<strong>工科专业课、代码踩坑与科研笔记</strong>。从大一摸索 PyTorch 内存连续性（<a href="../articles/000026.html">000026</a>）、和朋友互相收录 PCA/SVD 数学证明与 SLAM/规划系统文档（<a href="../articles/000030.html">000030</a>–<a href="../articles/000034.html">000034</a>），到今年把电磁场理论、传感器、微处理器、通信原理、数字信号处理、信息论基础这几门电子信息核心课一章章拆成公式与物理直觉并重的长篇讲义，再到随手记下排查 Steam 假红信木马（<a href="../articles/000053.html">000053</a>）、修复 Codex 上下文请求体爆炸（<a href="../articles/000054.html">000054</a>），以及结合公开信源独立剖析 Anthropic 风控与商业护城河（<a href="../articles/000103.html">000103</a>）。写作在这一阶段首先成了一套<strong>对抗遗忘、把知识真正嚼碎变成自己东西的脚手架</strong>——推导过一遍并公开写清的定理，比考前突击背下来的结论牢靠得多。</p>
+
+<p style="text-indent:2em;">第二条脉络，是<strong>中断了两年之后重新长出来的哲学与政经写作</strong>。和 2023 年只能靠搬运大师译文撑场面不同，这两年我终于开始试着用自己的问题意识去写长文：无论是和同学围绕建国前三十年历史与群众心理展开的万字对谈 <a href="../articles/000032.html">《革命威望与执政稳定的张力》</a>，还是前几天从 661 条 B 站“鱼灾”语料出发、一路追问到威廉·赖希、马克思与存在主义危机的 <a href="../articles/000102.html">《注意力外包、算法共谋与主体让渡》</a>，高中时埋下的那颗社科种子并没有枯死，只是在经历过工科训练的实证眼光后，换了一种更贴近地面、更讲究证据的方式重新发了芽。</p>
+
+<p style="text-indent:2em;">也是在今年，连站点本身的底层代码也跟着翻新了两轮：五月删掉三十多个历史遗留的冗余 CSS、用 EJS 重构模板并补齐深浅色主题；年底进一步清掉早已停摆的旧后端与花哨插件，全站换上书卷衬线字体，把评论迁去自定义主题的 Giscus，补上了离线缓存与阅读细节。从五年前照抄模板、连居中都要试半天，到如今能干干净净地给小站做一次完整手术，连仓库本身都记着这几年的成长。</p>
+
+<h2 style="text-indent:0;">五、 现在：终于愿意写下自己的日常与过往</h2>
+
+<p style="text-indent:2em;">不过，若要问这六年里最出乎我自己意料的变化，其实还不是学会了多少数学推导或前端工程，而是<strong>最近这一年，我终于开始认真写自己的日常与过往了。</strong></p>
+
+<p style="text-indent:2em;">在很长一段时间里，我心里藏着一种隐蔽的傲慢——总觉得日常太琐碎、私人记忆太渺小，只有宏大叙事、哲学思辨或者硬核技术才配得上“写进文章里”。直到去年夏天拎着箱子坐绿皮火车去上海、在关西和东京晃了十四天（<a href="../articles/000028.html">《2025 年夏 · 日本之行》</a>），再到今年年底把童年和少年零散的记忆一片片捡起来，连着写下五篇<a href="../articles/000087.html">《往事拾遗》</a>和一份毫不客气的<a href="../articles/000091.html">《武汉三年吃喝图鉴》</a>，我才突然发觉：写完姥姥缝补多年没开线的三个橙色靠垫、写完雾霾天里驶向山东的灰黄色面包车、写完在东大寺南大门前举着武大图书馆摄影册单膝跪地合影、写完在中野新桥手机断电后揣着老巡查手绘地图转悠两个小时五十分钟，心里那种踏实和酸胀，是一百篇摘抄都换不来的。</p>
+
+<p style="text-indent:2em;">人到了某个节点才会明白，所谓的“宏大思考”如果不落地在具体的肉身、具体的家人、具体的街道和一顿热腾腾的烧麦上，终究是飘在半空的。愿意把这些最寻常、甚至带着几分狼狈和笨拙的私人记忆诚实地摊开在博客里，和电磁场公式、政治经济学长文并排放在一起，大概才是我真正学会与过去和解、也开始拥有自己声音的时刻。</p>
+
+<h2 style="text-indent:0;">六、 结语：留给下一个一百篇</h2>
+
+<p style="text-indent:2em;">回望 2021 到 2026 这六年，小站的编号从 <code>000001</code> 走到 <code>000101</code>，中间换过名字、换过域名、大改过三次界面、清过旧文，也几度停更。仔细盘点一下，我的写作走过的恰恰是一条“由远及近”的弧线：十六七岁时借宏大命题与搬运大师来寻找世界，十九二十岁时靠技术笔记与数学推导来锚定自己，而走到今天，终于既能抬头看理论与时代的褶皱，也肯低头打量走过的路、吃过的饭和身边的人。</p>
+
+<p style="text-indent:2em;">在算法替人摘要、模板替人发言的今天，守着这样一个纯静态的小站，一字一句记下自己当下的愚钝、欢喜、困惑与执念，显得多少有些不合时宜。可也正因如此，它才格外珍贵——不需要讨好推荐流，不必担心哪天被吞稿封号，只需要诚实地记录“此刻的我”在想什么、学什么、记得什么。</p>
+
+<p style="text-indent:2em;">人还会继续变，下一个一百篇里，大概又会出现我现在完全想象不到的主题、新的城市、新的研究与新的烦恼。没关系，只要还在亲手写，<code>Soyorin.Work</code> 就会一直开着，替每一个阶段的我，留一张不加滤镜的底片。</p>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">记于 2026 年 12 月 11 日 · 武汉</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000100.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 信息论基础学习笔记（八）：无失真的信源编码方法</a></div>
+      <div><a href="../articles/000102.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">注意力外包、算法共谋与主体让渡：以 B 站“鱼灾”语料为切口的政治经济学与存在主义考察 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
