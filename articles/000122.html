@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="先决定让哪一个方向振荡、从指标根到第一类函数、为什么还需要第二类函数、径向展开为什么除以相邻阶的平方、把上盖的电势传到圆柱里面、换一面通电，为什么要换一族函数">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 16 章）：圆柱的高度与贝塞尔函数">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 16 章）：圆柱的高度与贝塞尔函数</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 16 章）：圆柱的高度与贝塞尔函数</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第五部分 · 拉普拉斯方程、特殊函数与三类物理演化 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">16.1 先决定让哪一个方向振荡</h2>
+
+<p style="text-indent:2em;">给一个半径 $a$、高度 $H$ 的空心金属腔，内部无电荷。侧壁与底盖接地，上盖与侧壁绝缘，给定电势 $g(\rho,\phi)$。求的是腔内包含轴线的整个区域。由第 <a href="../articles/000117.html">11.4</a> 节把空间方程中的 $\lambda$ 取零，令 $V=R\Phi Z$，</p>
+
+<div class="mmp-math">\[
+\Phi''+m^2\Phi=0,\quad
+ \frac{R''}R+\frac{R'}{\rho R}-\frac{m^2}{\rho^2}=-\frac{Z''}Z .
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch16-01.webp" alt="左图给上盖电势，零侧壁选择径向波数。右图给侧壁电势，两个零端盖选择轴向波数。"><figcaption>左图给上盖电势，零侧壁选择径向波数。右图给侧壁电势，两个零端盖选择轴向波数。</figcaption></figure>
+
+<div class="mmp-key">上盖给值</div>
+
+<p style="text-indent:2em;">侧壁要求 $R(a)=0$，径向是第 <a href="../articles/000119.html">13.4</a> 节的本征问题，故可设左边为 $-k^2$，$k\gt 0$。底部为零给 $Z\propto\sinh(kz)$。径向令 $\xi=k\rho$，得到</p>
+
+<div class="mmp-math">\[
+\xi^2R_{\xi\xi}+\xi R_\xi+(\xi^2-m^2)R=0 .
+\]</div>
+
+<div class="mmp-key">侧壁给值</div>
+
+<p style="text-indent:2em;">如果两个端盖接地，轴向反而先定出 $Z=\sin(n\pi z/H)$，$-Z''/Z=k^2$。径向就变为</p>
+
+<div class="mmp-math">\[
+\xi^2R_{\xi\xi}+\xi R_\xi-(\xi^2+m^2)R=0 .
+\]</div>
+
+<p style="text-indent:2em;">一个符号之差，产生了普通和修正两族贝塞尔函数。先构造第一族，再回头把这两道题都算完。</p>
+
+<h2 style="text-indent:0;">16.2 从指标根到第一类函数</h2>
+
+<p style="text-indent:2em;">暂把整数 $m$ 换成实数 $\nu\ge0$。在式 (<a href="../articles/000117.html">11.3</a>) 中令 $B(\xi)=\sum_{n\ge0}a_n\xi^{s+n}$。前三项 $\xi^2B''+\xi B'-\nu^2 B$ 不改变幂次，$\xi^2B$ 却把每一项向后挪两格。令 $a_{-1}=a_{-2}=0$，得到</p>
+
+<div class="mmp-math">\[
+[(n+s)^2-\nu^2]a_n=-a_{n-2}.
+\]</div>
+
+<p style="text-indent:2em;">由 $n=0$ 得 $s=\pm\nu$。取较大根 $s=\nu$，则 $a_1=0$，所有奇数项一起消失。取 $n=2j$，</p>
+
+<div class="mmp-math">\[
+a_{2j}=-\frac{a_{2j-2}}{4j(j+\nu)}
+ =\frac{(-1)^j\Gamma(\nu+1)}{4^j j!\Gamma(j+\nu+1)}a_0 .
+\]</div>
+
+<p style="text-indent:2em;">第七章的 $\Gamma$ 又回来了。用 $\Gamma(z+1)=z\Gamma(z)$ 把连续因子收进一个比值。选 $a_0=2^{-\nu}/\Gamma(\nu+1)$，便是第一类贝塞尔函数的标准归一化，</p>
+
+<div class="mmp-math">\[
+\tag{16.1} J_\nu(\xi)=\sum_{j=0}^\infty
+ \frac{(-1)^j}{j!\Gamma(j+\nu+1)}
+ \left(\frac{\xi}{2}\right)^{2j+\nu}.
+\]</div>
+
+<p style="text-indent:2em;">这里取 $\xi\gt 0$。相邻项绝对值之比为 $\xi^2/[4(j+1)(j+\nu+1)]$，对任意固定 $\xi$ 趋于零。整数阶时它是整函数。非整数阶若走到复平面，须先给 $\xi^\nu$ 选分支。</p>
+
+<div class="mmp-key">先算两支，看看轴上发生了什么</div>
+
+<div class="mmp-math">\[
+J_0=1-\frac{\xi^2}{4}+\frac{\xi^4}{64}+\cdots,\qquad
+ J_1=\frac{\xi}{2}-\frac{\xi^3}{16}+\frac{\xi^5}{384}+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">$J_0(0)=1,J_0'(0)=0$。$m\gt 0$ 时 $J_m$ 从 $\xi^m$ 开始，这意味着把 $\rho^m\cos m\phi$ 写回直角坐标，最低项正是 $(x+\mathrm{i} y)^m$ 的实部。轴线上方位角无法定义，乘积却可以光滑地穿过轴线。</p>
+
+<h2 style="text-indent:0;">16.3 为什么还需要第二类函数</h2>
+
+<p style="text-indent:2em;">非整数阶时，换 $\nu\mapsto-\nu$ 不改变方程，式 (16.1) 也能给出 $J_{-\nu}$。它从 $\xi^{-\nu}$ 开始，与 $J_\nu$ 独立。但若 $\nu\to m$ 为非负整数，$1/\Gamma$ 在非正整数为零，$J_{-m}$ 的前 $m$ 项消失。移一下求和指标就得 $J_{-m}=(-1)^m J_m$。原来的两个方向重合了。</p>
+
+<div class="mmp-key">先减掉重合的部分，再取极限</div>
+
+<p style="text-indent:2em;">标准的第二类解取为</p>
+
+<div class="mmp-math">\[
+Y_\nu=\frac{\cos(\pi\nu)J_\nu-J_{-\nu}}{\sin(\pi\nu)},\qquad
+ Y_m=\lim_{\nu\to m}Y_\nu .
+\]</div>
+
+<p style="text-indent:2em;">后一式是可去的 $0/0$ 极限。按阶数求导时，$(\xi/2)^\nu$ 会带出 $\log(\xi/2)$。这正是正则奇点中会碰见的对数。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/modes-bessel.webp" alt="相同颜色代表相同阶数。右图截掉了靠近零时过大的负值。"><figcaption>相同颜色代表相同阶数。右图截掉了靠近零时过大的负值。</figcaption></figure>
+
+<div class="mmp-key">用降阶法检查形状</div>
+
+<p style="text-indent:2em;">一阶导系数为 $1/\xi$。在 $J_m\ne0$ 的区间取第二解</p>
+
+<div class="mmp-math">\[
+J_m(\xi)\int^\xi \frac{\mathrm{d} t}{t J_m(t)^2}.
+\]</div>
+
+<p style="text-indent:2em;">$m=0$ 时被积函数像 $1/\xi$，$m\gt 0$ 时像常数乘 $\xi^{-2m-1}$。积分再乘回 $J_m$，分别得到对数发散和 $\xi^{-m}$ 发散。</p>
+
+<div class="mmp-math">\[
+W(J_m,Y_m)=\frac{2}{\pi\xi},\qquad R=A J_m(k\rho)+B Y_m(k\rho).
+\]</div>
+
+<p style="text-indent:2em;">这里的常数 $2/\pi$ 来自上述标准归一化，见 DLMF 10.5。含轴且有界时 $B=0$。若域为 $b\lt \rho\lt a$ 的环柱，两支都能保留。例如在内壁为零的组合可取 $Y_m(kb)J_m(k\rho)-J_m(kb)Y_m(k\rho)$。</p>
+
+<h2 style="text-indent:0;">16.4 径向展开为什么除以相邻阶的平方</h2>
+
+<p style="text-indent:2em;">固定非负整数 $m$。记 $\alpha_{mn}$ 是 $J_m$ 的第 $n$ 个严格正零点，$k_n=\alpha_{mn}/a$，$R_n=J_m(k_n\rho)$。第 <a href="../articles/000119.html">13.4</a> 节已证明不同 $n$ 在权 $\rho$ 下正交。现在要算自己的长度。</p>
+
+<div class="mmp-key">先从级数取出一个工具</div>
+
+<p style="text-indent:2em;">将式 (16.1) 除以 $\xi^m$ 求导，常数项消失，剩下的 $2j$ 消掉 $j!$ 中的 $j$，从 $j-1$ 重新编号，得</p>
+
+<div class="mmp-math">\[
+(\xi^{-m}J_m)'=-\xi^{-m}J_{m+1},\qquad
+ J_m'=\frac{m}{\xi}J_m-J_{m+1}.
+\]</div>
+
+<p style="text-indent:2em;">同理，$m\ge1$ 时 $(\xi^m J_m)'=\xi^m J_{m-1}$。两式相加、相减给出</p>
+
+<div class="mmp-math">\[
+J_{m-1}+J_{m+1}=\frac{2m}{\xi}J_m,\qquad
+ J_{m-1}-J_{m+1}=2J_m' .
+\]</div>
+
+<div class="mmp-key">把格林恒等式的一支稍微挪开</div>
+
+<p style="text-indent:2em;">取连续参数 $k$，令 $R=J_m(k\rho)$，只固定 $R_n(a)=0$。两方程交叉相乘相减，轴上边界项消失，外端留下</p>
+
+<div class="mmp-math">\[
+(k^2-k_n^2)\int_0^a\rho R_n R\,\mathrm{d}\rho
+ =a\,k_n J_m'(\alpha_{mn})J_m(ka).
+\]</div>
+
+<p style="text-indent:2em;">当 $k\to k_n$，右边也趋于零。把两边除以 $k-k_n$，用导数定义取极限，</p>
+
+<div class="mmp-math">\[
+\tag{16.2} \int_0^a\rho R_n^2\,\mathrm{d}\rho
+ =\frac{a^2}{2}[J_m'(\alpha_{mn})]^2
+ =\frac{a^2}{2}J_{m+1}(\alpha_{mn})^2 .
+\]</div>
+
+<p style="text-indent:2em;">最后一步只用到零点处的递推。若导数也为零，正则点处的初值唯一性会迫使 $J_m$ 恒零。这也证明分母不会为零。</p>
+
+<div class="mmp-key">现在可以投影了</div>
+
+<p style="text-indent:2em;">在这一固定角阶上写 $f=\sum_n b_nR_n$。则</p>
+
+<div class="mmp-math">\[
+b_n=\frac{2\int_0^a\rho f(\rho)J_m(\alpha_{mn}\rho/a)\,\mathrm{d}\rho}
+ {a^2 J_{m+1}(\alpha_{mn})^2}.
+\]</div>
+
+<p style="text-indent:2em;">这就是傅里叶–贝塞尔展开的系数。光滑且端点相容的函数可用经典展开定理。这里引用该定理，正交性本身只保证系数的计算。</p>
+
+<h2 style="text-indent:0;">16.5 把上盖的电势传到圆柱里面</h2>
+
+<p style="text-indent:2em;">先沿角度做傅里叶展开。取 $m\in\mathbb Z$，令 $l=|m|$，记</p>
+
+<div class="mmp-math">\[
+g_m(\rho)=\frac1{2\pi}\int_0^{2\pi}g(\rho,\phi)\mathrm{e}^{-\mathrm{i} m\phi}\,\mathrm{d}\phi.
+\]</div>
+
+<p style="text-indent:2em;">将上一页的投影作用在 $g_m$ 上，得到 $b_{mn}$，其中贝塞尔阶数取 $l$，$k_{mn}=\alpha_{ln}/a$。高度因子按上盖值归一化，解为</p>
+
+<div class="mmp-math">\[
+\tag{16.3} V=\sum_{m\in\mathbb Z}\sum_{n\ge1} b_{mn}\mathrm{e}^{\mathrm{i} m\phi}
+ J_l(k_{mn}\rho)\frac{\sinh(k_{mn}z)}{\sinh(k_{mn}H)} .
+\]</div>
+
+<p style="text-indent:2em;">放到侧壁，$J_l$ 为零。放到底部，$\sinh$ 为零。放到顶部，剩下的恰是 $g$ 的两次展开。对光滑相容数据，内部可逐项求导，唯一性由式 (<a href="../articles/000120.html">14.1</a>) 保证。对照第 <a href="../articles/000120.html">14.2</a> 节的式 (<a href="../articles/000120.html">14.2</a>)，高度因子一点没变。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/modes-disc.webp" alt="画出 $\cos(m\phi)J_m(\alpha_{mn}\rho/a)$，各图按自身最大绝对值缩放。$m$ 数节点直"><figcaption>画出 $\cos(m\phi)J_m(\alpha_{mn}\rho/a)$，各图按自身最大绝对值缩放。$m$ 数节点直径，$n-1$ 数内部节点圆，中心点单独看。</figcaption></figure>
+
+<div class="mmp-key">整块上盖保持 $V_0$</div>
+
+<p style="text-indent:2em;">旋转对称使 $m=0$。用 $(\xi J_1)'=\xi J_0$ 积分得</p>
+
+<div class="mmp-math">\[
+\int_0^a\rho J_0(\alpha_{0n}\rho/a)\,\mathrm{d}\rho
+ =\frac{a^2}{\alpha_{0n}}J_1(\alpha_{0n}),\qquad
+ b_{0n}=\frac{2V_0}{\alpha_{0n}J_1(\alpha_{0n})}.
+\]</div>
+
+<p style="text-indent:2em;">在式 (16.3) 中取轴上值时 $J_0(0)=1$。远离上盖，较大的 $k_{0n}$ 衰减得更快。第一支的变化尺度为 $a/\alpha_{01}\simeq0.416a$。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>理想化的恒电势上盖和接地侧壁在圆周上跳变。级数在盖的内部还原 $V_0$，侧壁仍为零。不能要求交线同时满足两个值，也不能直接套用闭域光滑的能量证明。</p></div>
+
+<h2 style="text-indent:0;">16.6 换一面通电，为什么要换一族函数</h2>
+
+<p style="text-indent:2em;">换成两端接地，侧壁给 $V(a,\phi,z)=V_0\cos(m\phi)\sin(\pi z/H)$。边界已经挑好了方向，取 $k=\pi/H$，剩下</p>
+
+<div class="mmp-math">\[
+\xi^2B''+\xi B'-(\xi^2+m^2)B=0,\qquad \xi=k\rho .
+\]</div>
+
+<p style="text-indent:2em;">与第 16.2 节相比，向后挪两格的那项改了符号。指标根仍为 $\pm m$，但正则支的相邻系数现在同号。于是</p>
+
+<div class="mmp-math">\[
+I_m(\xi)=\sum_{j=0}^\infty
+ \frac{(\xi/2)^{2j+m}}{j!(j+m)!}=\mathrm{i}^{-m}J_m(\mathrm{i}\xi).
+\]</div>
+
+<p style="text-indent:2em;">另一支 $K_m$ 在正实轴上向无穷远衰减，在原点却发散。腔内只取 $I_m$，并在侧壁归一化，</p>
+
+<div class="mmp-math">\[
+V=V_0\cos(m\phi)\sin(\pi z/H)
+ \frac{I_m(\pi\rho/H)}{I_m(\pi a/H)} .
+\]</div>
+
+<p style="text-indent:2em;">例如 $m=0$，在中心高度 $z=H/2$，轴上电势是 $V_0/I_0(\pi a/H)$。因为 $I_0$ 的首项为一，后面各项都正，读数在 $0$ 和 $V_0$ 之间（设 $V_0\gt 0$）。</p>
+
+<div class="mmp-key">把三种径向方程放在一起</div>
+
+<p style="text-indent:2em;">若记 $D_mR=R''+R'/\rho-m^2R/\rho^2$，则</p>
+
+<table class="mmp-table">
+<thead>
+<tr><th>高度因子</th><th>径向方程</th><th>两个独立方向</th></tr>
+</thead>
+<tbody>
+<tr><td>恒定</td><td>$D_mR=0$</td><td>$\rho^m,\rho^{-m}$，零阶取 $1,\log\rho$</td></tr>
+<tr><td>$\sinh kz$</td><td>$D_mR=-k^2R$</td><td>$J_m(k\rho),Y_m(k\rho)$</td></tr>
+<tr><td>$\sin kz$</td><td>$D_mR=k^2R$</td><td>$I_m(k\rho),K_m(k\rho)$</td></tr>
+</tbody></table>
+
+<p style="text-indent:2em;">一般侧壁数据可沿 $\phi$ 与 $z$ 先做傅里叶和正弦投影，再把上式中的 $\pi/H$ 换成 $n\pi/H$ 逐项相加。决定选哪一族的，是高度方向二阶导数的符号。</p>
+
+<div class="mmp-key">把时间放回来</div>
+
+<p style="text-indent:2em;">上盖上的图样怎样随高度改变，我们已经会算了。现在给定整个物体的初始状态，问它怎样随时间改变。只需换掉负责演化的那一条方程。</p>
+
+
+<div class="mmp-lab-card">
+  <div class="mmp-lab-head">
+    <span><strong>交互实验：</strong>圆膜正交实验：少一个半径，两个模态还正交吗？</span>
+    <a href="../labs/mmp/circular-membrane.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+  </div>
+  <p class="mmp-lab-desc">切换角阶 m、径向编号 n/p，勾选或取消“计入半径 s”，实时计算并可视化圆膜径向正交积分。</p>
+  <iframe class="mmp-lab-frame" src="../labs/mmp/circular-membrane.html" loading="lazy" style="height:780px;" title="圆膜正交实验：少一个半径，两个模态还正交吗？"></iframe>
+</div>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000121.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 15 章）：球面怎样挑出勒让德多项式</a></div>
+      <div><a href="../articles/000123.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 17 章）：同一组空间模态，三种时间演化 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

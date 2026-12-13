@@ -1,0 +1,208 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 9 章）：拉普拉斯变换与电路方程</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第三部分 · 积分变换与电路方程 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">9.1 旋转前，先给信号加一层包络</h2>
+
+<p style="text-indent:2em;">对从 $t=0$ 开始的信号 $f$，把负时间补零，再把正时间的信号乘以 $\mathrm{e}^{-\sigma t}$。对这个新信号做傅里叶变换，就得到单边拉普拉斯变换</p>
+
+<div class="mmp-math">\[
+\tag{9.1} F(s)=\int_0^\infty f(t)\mathrm{e}^{-st}\,\mathrm{d} t
+ =\int_0^\infty \underbrace{f(t)\mathrm{e}^{-\sigma t}}_{\text{调整权重}}
+ \underbrace{\mathrm{e}^{-\mathrm{i}\omega t}}_{\text{匹配角频率}}\mathrm{d} t,\qquad s=\sigma+\mathrm{i}\omega .
+\]</div>
+
+<p style="text-indent:2em;">若 $f(t)=\mathrm{e}^{(a+\mathrm{i} b)t}$，相乘后剩下 $\mathrm{e}^{-(\sigma-a)t}\mathrm{e}^{\mathrm{i}(b-\omega)t}$。当 $\omega=b$，相位转停。要让面积有限，还需 $\sigma\gt a$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch09-01.webp" alt="三图取相同的非零频差，只改变实部。右图的包络衰减，绝对积分才有限。"><figcaption>三图取相同的非零频差，只改变实部。右图的包络衰减，绝对积分才有限。</figcaption></figure>
+
+<div class="mmp-key">收敛的充分条件</div>
+
+<p style="text-indent:2em;">若 $f$ 分段连续，且充分大的 $t$ 上 $|f(t)|\le M\mathrm{e}^{at}$，则对 $\sigma\gt a$，尾部受 $M\mathrm{e}^{-(\sigma-a)t}$ 控制。更靠右的闭半平面内，多乘任意固定次幂 $t^n$ 仍然可积，因此 $F$ 在这个开半平面全纯，并且</p>
+
+<div class="mmp-math">\[
+F^{(n)}(s)=\int_0^\infty(-t)^nf(t)\mathrm{e}^{-st}\,\mathrm{d} t .
+\]</div>
+
+<div class="mmp-key">什么时候能把 $s$ 直接换成 $\mathrm{i}\omega$</div>
+
+<p style="text-indent:2em;">若因果信号绝对可积，虚轴上积分就是它的 FT。若只有 $\sigma\gt 0$ 才能保证收敛，如单位阶跃，就必须另外讨论边界极限。把有理式代入虚轴，不能代替收敛性判断。</p>
+
+<h2 style="text-indent:0;">9.2 沿哪一条线反演</h2>
+
+<p style="text-indent:2em;">取 $f(t)=\mathrm{e}^{at}$（$t\ge0,\ a\in\mathbb{R}$）。截断积分得到</p>
+
+<div class="mmp-math">\[
+\int_0^T \mathrm{e}^{-(s-a)t}\,\mathrm{d} t
+ =\frac{1-\mathrm{e}^{-(s-a)T}}{s-a}\quad(s\ne a).
+\]</div>
+
+<p style="text-indent:2em;">当且仅当 $\Re s\gt a$，指数尾项趋于零，$F(s)=1/(s-a)$。把代数式延拓到左半平面，不会使原积分在那里收敛。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch09-02.webp" alt="示意取 $a\gt 0$。在收敛域内选一条竖线，沿线变化的是傅里叶频率。"><figcaption>示意取 $a\gt 0$。在收敛域内选一条竖线，沿线变化的是傅里叶频率。</figcaption></figure>
+
+<div class="mmp-key">反演线为什么竖直</div>
+
+<p style="text-indent:2em;">回看式 (9.1)。固定 $c\gt a$，令 $g(t)=\mathrm{e}^{-ct}f(t)$ 并向负半轴补零。由 $\widehat g(\omega)=F(c+\mathrm{i}\omega)$，在傅里叶反演成立的连续点 $t\gt 0$，乘回 $\mathrm{e}^{ct}$，再令 $s=c+\mathrm{i}\omega$，</p>
+
+<div class="mmp-math">\[
+f(t)=\frac1{2\pi}\lim_{R\to\infty}\int_{-R}^R F(c+\mathrm{i}\omega)\mathrm{e}^{(c+\mathrm{i}\omega)t}\,\mathrm{d}\omega
+ =\frac1{2\pi\mathrm{i}}\lim_{R\to\infty}\int_{c-\mathrm{i} R}^{c+\mathrm{i} R}F(s)\mathrm{e}^{st}\,\mathrm{d} s .
+\]</div>
+
+<div class="mmp-key">卷积为什么变成乘积</div>
+
+<p style="text-indent:2em;">下面重新用 $f,g$ 表示两个因果函数。设它们在所选实部下带指数权绝对可积。交换积分次序，令 $v=t-u$，三角区 $0\le u\le t$ 变成第一象限，</p>
+
+<div class="mmp-math">\[
+\mathcal L\left[\int_0^t f(u)g(t-u)\,\mathrm{d} u\right]
+ =\int_0^\infty\!\!\int_0^\infty f(u)g(v)\mathrm{e}^{-s(u+v)}\,\mathrm{d} v\,\mathrm{d} u=F(s)G(s).
+\]</div>
+
+<p style="text-indent:2em;">例如 $1/[(s-a)(s-b)]$ 在 $a\ne b$ 时的逆变换是 $(\mathrm{e}^{at}-\mathrm{e}^{bt})/(a-b)$，既能由部分分式展开求得，也能直接积分 $\int_0^t\mathrm{e}^{au+b(t-u)}\,\mathrm{d} u$ 验证。</p>
+
+<h2 style="text-indent:0;">9.3 微分方程的初值去哪了</h2>
+
+<p style="text-indent:2em;">同一个微分，在第 <a href="../articles/000114.html">8.6</a> 节的 FT 中变成 $\mathrm{i}\omega$，在单边 LT 中却会多出一项。差别出在积分区间的左端。这里先取 $t\ge0$ 的普通函数，在 $0$ 取右极限，不把开关瞬间的冲激混进经典导数。</p>
+
+<p style="text-indent:2em;">若 $f$ 连续、分段光滑，$f$ 和 $f'$ 为指数阶，在充分靠右的半平面中分部积分，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\mathcal L\{f'\}(s)
+ &=\left[\mathrm{e}^{-st}f(t)\right]_{0^+}^{\infty}
+ +s\int_0^\infty f(t)\mathrm{e}^{-st}\,\mathrm{d} t\\
+ &=sF(s)-f(0^+).
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">若 $f'$ 也满足上述条件，将同一公式再用到 $f'$，便得</p>
+
+<div class="mmp-math">\[
+\mathcal L\{f''\}=s^2F(s)-sf(0^+)-f'(0^+).
+\]</div>
+
+<p style="text-indent:2em;">二阶方程需要的两个初值恰好都在这里。若把 $f$ 向左补零，按分布求导，跳变会产生 $f(0^+)\delta(t)$。这一项与上面的端点项是同一份信息，不能算两次。</p>
+
+<div class="mmp-key">常用运算也能从一个核看出来</div>
+
+<p style="text-indent:2em;">记 $H(t)$ 为单位阶跃。下表的式子均取在相应积分共同收敛的区域。</p>
+
+<table class="mmp-table">
+<thead>
+<tr><th>原函数</th><th>像函数</th><th>理由</th></tr>
+</thead>
+<tbody>
+<tr><td>$\mathrm{e}^{bt}f(t)$</td><td>$F(s-b)$</td><td>合并指数</td></tr>
+<tr><td>$H(t-d)f(t-d),\ d\gt 0$</td><td>$\mathrm{e}^{-ds}F(s)$</td><td>从 $d$ 起积分</td></tr>
+<tr><td>$f(ct),\ c\gt 0$</td><td>$F(s/c)/c$</td><td>令 $u=ct$</td></tr>
+<tr><td>$\int_0^t f(u)\,\mathrm{d} u$</td><td>$F(s)/s$</td><td>与阶跃卷积</td></tr>
+<tr><td>$t f(t)$</td><td>$-F'(s)$</td><td>在积分号内求导</td></tr>
+</tbody></table>
+
+<div class="mmp-key">为什么重极点旁边总有时间因子</div>
+
+<p style="text-indent:2em;">从 $\mathcal L\{\mathrm{e}^{pt}\}=1/(s-p)$ 出发，反复对 $s$ 求导，</p>
+
+<div class="mmp-math">\[
+\mathcal L\{t^{m-1}\mathrm{e}^{pt}\}=\frac{(m-1)!}{(s-p)^m}.
+\]</div>
+
+<p style="text-indent:2em;">也可以代入第 <a href="../articles/000111.html">5.5</a> 节的公式，$\mathrm{e}^{st}/(s-p)^m$ 在 $p$ 的留数恰是 $t^{m-1}\mathrm{e}^{pt}/(m-1)!$。两条路得出了相同的时间因子。</p>
+
+<h2 style="text-indent:0;">9.4 同一个 RC 电路，先看它怎样选频</h2>
+
+<p style="text-indent:2em;">取理想串联电阻与电容，输入电压记作 $x(t)$，输出 $y(t)$ 取电容两端电压。设 $R,C\gt 0$，电流由电阻流向电容。由 $i=C\,y'$ 与 $x=Ri+y$，</p>
+
+<div class="mmp-math">\[
+\tag{9.2} \tau y'(t)+y(t)=x(t),\qquad \tau=RC .
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch09-03.webp" alt="同一输出既能看成储存电荷形成的电压，也能看成对过去输入的加权平均。"><figcaption>同一输出既能看成储存电荷形成的电压，也能看成对过去输入的加权平均。</figcaption></figure>
+
+<p style="text-indent:2em;">先看从无限远过去静止的系统。对衰减良好的输入输出取全轴 FT，分部积分使端点项消失，</p>
+
+<div class="mmp-math">\[
+(1+\mathrm{i}\omega\tau)Y(\omega)=X(\omega),\qquad
+ H_F(\omega)=\frac{1}{1+\mathrm{i}\omega\tau}.
+\]</div>
+
+<p style="text-indent:2em;">因此增益为 $1/\sqrt{1+\omega^2\tau^2}$，相位为 $-\arctan(\omega\tau)$。低频来得及充放电，高频只留下很小的电压变化。$\omega=1/\tau$ 时增益为 $1/\sqrt2$。</p>
+
+<div class="mmp-key">把频率响应变回时间</div>
+
+<p style="text-indent:2em;">试着对一条从零时刻开始衰减的指数作 FT，</p>
+
+<div class="mmp-math">\[
+\int_0^\infty\frac1\tau\mathrm{e}^{-t/\tau}\mathrm{e}^{-\mathrm{i}\omega t}\,\mathrm{d} t
+ =\frac{1}{1+\mathrm{i}\omega\tau}.
+\]</div>
+
+<p style="text-indent:2em;">于是冲激响应为 $h(t)=H(t)\mathrm{e}^{-t/\tau}/\tau$，面积为 $1$。把输入取成第 <a href="../articles/000114.html">8.1</a> 节的单位冲激，输出正是 $h$。对一般输入，由卷积定理，$y(t)=\int_0^\infty h(u)x(t-u)\,\mathrm{d} u$。距离现在越远的输入，权重越小。</p>
+
+<h2 style="text-indent:0;">9.5 再接上开关，跟踪最初的电压</h2>
+
+<p style="text-indent:2em;">这一次从 $t=0$ 开始观察。令 $y(0^+)=V_0$，此后输入保持 $V$。对式 (9.2) 取单边 LT。为区别于上一页，用 $Y_L$ 表示输出的拉普拉斯变换，</p>
+
+<div class="mmp-math">\[
+\tau(sY_L-V_0)+Y_L=\frac Vs,\qquad
+ Y_L(s)=\frac V s+\frac{V_0-V}{s+1/\tau}.
+\]</div>
+
+<p style="text-indent:2em;">一般情形下两个简单极点各给出一项。若某项系数为零，相应的极点也就消失。逆变换为</p>
+
+<div class="mmp-math">\[
+\tag{9.3} \boxed{y(t)=V+(V_0-V)\mathrm{e}^{-t/\tau},\quad t\ge0.}
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch09-04.webp" alt="同一时间常数，两种初值。经过一个 $\tau$，与终值的距离缩小到原来的 $1/\mathrm{e}$。"><figcaption>同一时间常数，两种初值。经过一个 $\tau$，与终值的距离缩小到原来的 $1/\mathrm{e}$。</figcaption></figure>
+
+<div class="mmp-key">用上一页的结果检查</div>
+
+<p style="text-indent:2em;">零初值时，阶跃输入与冲激响应卷积给出 $V\int_0^t h(u)\,\mathrm{d} u=V(1-\mathrm{e}^{-t/\tau})$。若有初始电压，再加零输入解 $V_0\mathrm{e}^{-t/\tau}$，恰好得到式 (9.3)。代入 $t=0$ 得 $V_0$，让 $t\to\infty$ 得 $V$，初始斜率也等于 $(V-V_0)/\tau$。</p>
+
+<div class="mmp-key">一个能算出量纲的例子</div>
+
+<p style="text-indent:2em;">取 $R=1\,\mathrm{k}\Omega,\ C=1\,\mu\mathrm F$，则 $\tau=1\,\mathrm{ms}$。若 $V_0=0,V=5\,\mathrm V$，一个时间常数后电压约为 $3.16\,\mathrm V$。同一电路的截止角频率为 $1000\,\mathrm{rad/s}$，换成普通频率约 $159\,\mathrm{Hz}$。</p>
+
+<h2 style="text-indent:0;">9.6 最后一次回到留数，电路为什么会振荡</h2>
+
+<p style="text-indent:2em;">给上一页的串联电路再串入电感 $L\gt 0$，仍取电容电压 $y$ 为输出。由 $x=Li'+Ri+y$ 与 $i=Cy'$ 得</p>
+
+<div class="mmp-math">\[
+LC\,y''+RC\,y'+y=x .
+\]</div>
+
+<p style="text-indent:2em;">零初始电压、零初始电流时，令 $\omega_0=1/\sqrt{LC}$，$\alpha=R/(2L)$。从 $x$ 到 $y$ 的传递函数为</p>
+
+<div class="mmp-math">\[
+H_L(s)=\frac{\omega_0^2}{s^2+2\alpha s+\omega_0^2}.
+\]</div>
+
+<div class="mmp-key">欠阻尼</div>
+
+<p style="text-indent:2em;">当 $0\lt \alpha\lt \omega_0$，设 $\beta=\sqrt{\omega_0^2-\alpha^2}$，则极点是 $p_\pm=-\alpha\pm\mathrm{i}\beta$。反演竖线取在两极点右方。对 $t\gt 0$ 向左用半圆闭合，弧上 $|\mathrm{e}^{st}|\le\mathrm{e}^{ct}$，而 $H_L=O(|s|^{-2})$，故弧积分消失。由留数定理，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+h(t)&=\sum_{\pm}\operatorname{Res}_{s=p_\pm}\big(\mathrm{e}^{st}H_L(s)\big)\\
+ &=\frac{\omega_0^2}{2\mathrm{i}\beta}\big(\mathrm{e}^{p_+t}-\mathrm{e}^{p_-t}\big)
+ =\frac{\omega_0^2}{\beta}\mathrm{e}^{-\alpha t}\sin(\beta t).
+\end{aligned}
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch09-05.webp" alt="左图看极点，右图看响应。实部控制包络，虚部控制振荡，留数给出每个指数项的系数。"><figcaption>左图看极点，右图看响应。实部控制包络，虚部控制振荡，留数给出每个指数项的系数。</figcaption></figure>
+
+<div class="mmp-key">两极点靠到一起</div>
+
+<p style="text-indent:2em;">当 $\alpha=\omega_0$，出现二阶极点。由式 (<a href="../articles/000111.html">5.3</a>) 得 $h(t)=\omega_0^2t\mathrm{e}^{-\omega_0t}$，这也正是 $\sin(\beta t)/\beta\to t$ 的极限。若 $\alpha\gt \omega_0$，两极点分裂为负实数，响应变为两个衰减指数的组合。</p>
+
+<p style="text-indent:2em;">第一章里的一支旋转箭头，在这里成了一对带衰减的相量。接下来换成一根细杆，空间上的边界也会挑出一组允许的频率。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

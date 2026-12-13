@@ -1,0 +1,146 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 14 章）：从边界往里看，拉普拉斯方程</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第五部分 · 拉普拉斯方程、特殊函数与三类物理演化 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">14.1 边界给了数据，里面还剩多少自由</h2>
+
+<p style="text-indent:2em;">上一章那根杆冷却了很久，温度终于不再变化。若边界也不随时间改变，令 $u_t=0$，热方程就留下 $\Delta u=0$。静电学中无电荷区的电势也满足这条式子。下面把这样的解称作调和函数。</p>
+
+<p style="text-indent:2em;">假如已经猜到一个解，还要不要继续找？先在有界连通区域 $\Omega$ 上比较两个解，设边界分片光滑，解足够光滑以便分部积分。记差为 $v=u_1-u_2$，则 $\Delta v=0$。对实值 $v$，用乘积法则，</p>
+
+<div class="mmp-math">\[
+\nabla\cdot(v\nabla v)=|\nabla v|^2+v\Delta v .
+\]</div>
+
+<p style="text-indent:2em;">在区域上积分，散度定理把左边移到边界，得到格林第一恒等式在这里的形式</p>
+
+<div class="mmp-math">\[
+\tag{14.1} \int_\Omega |\nabla v|^2\,\mathrm{d} V=
+ \int_{\partial\Omega}v\,\partial_n v\,\mathrm{d} S,\qquad
+ \partial_n v=\mathbf n\cdot\nabla v .
+\]</div>
+
+<p style="text-indent:2em;">它和第 <a href="../articles/000119.html">13.2</a> 节的端点项是一回事，只是两端变成了整个外表面。</p>
+
+<div class="mmp-key">给定边界值</div>
+
+<p style="text-indent:2em;">Dirichlet 条件 $u|_{\partial\Omega}=g$ 使 $v=0$。于是非负连续函数 $|\nabla v|^2$ 的积分为零，只能处处为零。连通性给出 $v$ 是常数，边界再将它定为零。两个解相同。复值问题可分实部、虚部做两次。</p>
+
+<div class="mmp-key">给定法向导数</div>
+
+<p style="text-indent:2em;">Neumann 条件 $\partial_n u=h$ 使 $\partial_n v=0$。同样推出 $v$ 是常数，却无法确定常数值。要使解存在，至少还要满足</p>
+
+<div class="mmp-math">\[
+\int_{\partial\Omega} h\,\mathrm{d} S=\int_\Omega\Delta u\,\mathrm{d} V=0 .
+\]</div>
+
+<p style="text-indent:2em;">比如绝热容器所有位置都升高一度，热流读数完全不变。再给一个平均温度就能消除这个自由度。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>若边界一部分给值、一部分给通量，式 (14.1) 的乘积在两部分分别为零。给值的一部分只要有一段非空开片，就足以固定常数。以上证明了至多一个解，存在性还要另证。</p></div>
+
+<h2 style="text-indent:0;">14.2 矩形内，边界的细节能传多远</h2>
+
+<p style="text-indent:2em;">取 $0\lt x\lt a,\ 0\lt y\lt b$ 的薄板，三边保持零温，上边给定 $u(x,b)=g(x)$。先设 $g$ 光滑且两端为零。试 $u=XY$，从 $X''Y+XY''=0$ 得</p>
+
+<div class="mmp-math">\[
+-X''/X=Y''/Y=k^2 .
+\]</div>
+
+<p style="text-indent:2em;">左右两边已定 $X(0)=X(a)=0$。第 <a href="../articles/000118.html">12.6</a> 节给 $X_n=\sin k_nx$，$k_n=n\pi/a$。于是 $Y_n''-k_n^2Y_n=0$。底边为零，$\cosh$ 项消失。还希望顶部恰好还原一个单位振幅，故用 $\sinh(k_nb)$ 除一下，</p>
+
+<div class="mmp-math">\[
+\tag{14.2} u(x,y)=\sum_{n\ge1}g_n\sin(k_nx)\frac{\sinh(k_ny)}{\sinh(k_nb)},
+ \quad g_n=\frac2a\int_0^a g(x)\sin(k_nx)\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">这是把未知的顶部系数用第 <a href="../articles/000119.html">13.5</a> 节的正交投影逐个读出。对于 $C^2$ 且端点为零的 $g$，两次分部积分给 $g_n=O(n^{-2})$，级数在闭板一致收敛。在内部紧集上还有指数衰减，允许逐项求两次导。这样才完成了存在性和边界的检查。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/modes-rectangle.webp" alt="方板上的三次实验。顶部依次给第一、三、九支正弦。青色为正，橙色为负，近白处接近零。"><figcaption>方板上的三次实验。顶部依次给第一、三、九支正弦。青色为正，橙色为负，近白处接近零。</figcaption></figure>
+
+<div class="mmp-key">为什么下面看不到上边的细纹</div>
+
+<p style="text-indent:2em;">令 $d=b-y$，把双曲函数还原成指数，</p>
+
+<div class="mmp-math">\[
+\frac{\sinh(k_n y)}{\sinh(k_n b)}
+ =\mathrm{e}^{-k_n d}\frac{1-\mathrm{e}^{-2k_n y}}{1-\mathrm{e}^{-2k_n b}} .
+\]</div>
+
+<p style="text-indent:2em;">固定内部一点，$n$ 大时右边近似 $\mathrm{e}^{-k_nd}$。越细的起伏，向里走越短的距离就会被抹平。若顶部只有 $g(x)=V\sin(\pi x/a)$，只留第一项，板中心的读数就是 $V/[2\cosh(\pi b/(2a))]$。</p>
+
+<h2 style="text-indent:0;">14.3 圆盘、球与圆柱，先看哪一面给了值</h2>
+
+<p style="text-indent:2em;">若一根长圆柱沿轴没有变化，只需在截面圆盘 $\rho\lt a$ 内求解。令 $u=R(\rho)\Phi(\phi)$。用第 <a href="../articles/000117.html">11.3</a> 节的拉普拉斯算子乘 $\rho^2$ 后分离，</p>
+
+<div class="mmp-math">\[
+\Phi''+m^2\Phi=0,\qquad
+ \rho^2R''+\rho R'-m^2R=0 .
+\]</div>
+
+<p style="text-indent:2em;">角度要绕一圈接上，所以 $m$ 取非负整数。试 $R=\rho^s$，三个项有相同次幂，留下 $s^2-m^2=0$。若 $m\gt 0$，有 $\rho^m,\rho^{-m}$。若 $m=0$，由 $(\rho R')'=0$ 得 $1,\log\rho$。圆心没有源，负幂和对数都舍去。</p>
+
+<div class="mmp-key">给圆周画一条花纹</div>
+
+<p style="text-indent:2em;">把光滑边值写成 $g(\phi)=A_0+\sum_{m\ge1}(A_m\cos m\phi+B_m\sin m\phi)$，其中 $A_0$ 是整圈平均值。每支径向解在边界除以自己的值，</p>
+
+<div class="mmp-math">\[
+u(\rho,\phi)=A_0+\sum_{m\ge1}(\rho/a)^m
+ (A_m\cos m\phi+B_m\sin m\phi).
+\]</div>
+
+<p style="text-indent:2em;">比如边值 $3+2\cos3\phi$，到半径一半处只剩 $3+\tfrac14\cos3\phi$，圆心恰等于平均值。它是第二章调和函数与第八章傅里叶投影的一次相遇。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch14-01.webp" alt="圆周、球面、圆柱上盖。青色部分给非零数据，其余边界取零。"><figcaption>圆周、球面、圆柱上盖。青色部分给非零数据，其余边界取零。</figcaption></figure>
+
+<div class="mmp-key">为什么圆盘上没出现贝塞尔函数</div>
+
+<p style="text-indent:2em;">这里没有轴向变化，径向方程没有常数波数项。换成有限圆柱，上盖的数据还要沿高度变化，分离高度后这个项就回来了。换成球，角向多了一个极角，出现第 <a href="../articles/000117.html">11.6</a> 节的勒让德方程。下一步先学会在轴和两极附近辨认解。</p>
+
+<h2 style="text-indent:0;">14.4 把最低次幂也当作未知数</h2>
+
+<p style="text-indent:2em;">在普通点附近可以用泰勒级数。可是上一页圆心附近的两支解可能从 $x^m$ 或 $x^{-m}$ 起步，还可能有对数。固定从常数项开始会漏掉什么？考虑</p>
+
+<div class="mmp-math">\[
+y''+P(x)y'+Q(x)y=0,\quad x\gt 0.
+\]</div>
+
+<p style="text-indent:2em;">若 $xP(x)=p(x)$ 和 $x^2Q(x)=q(x)$ 在 $0$ 解析，而原标准形式在这里奇异，称 $0$ 为正则奇点。乘以 $x^2$ 后试弗罗贝尼乌斯级数</p>
+
+<div class="mmp-math">\[
+x^2y''+xp(x)y'+q(x)y=0,\qquad
+ y=x^s\sum_{n=0}^\infty a_nx^n,\qquad a_0\ne0 .
+\]</div>
+
+<p style="text-indent:2em;">因为 $x\,\mathrm{d}/\mathrm{d} x$ 不改变单项式的幂次，最小幂 $x^s$ 只收到 $a_0,p_0,q_0$ 的贡献。令其系数为零得到指标方程</p>
+
+<div class="mmp-math">\[
+\tag{14.3} F(s)=s(s-1)+p_0s+q_0=0 .
+\]</div>
+
+<p style="text-indent:2em;">再收集 $x^{s+n}$。若 $p_j,q_j$ 为泰勒系数，把 $j=0$ 单独拎出，</p>
+
+<div class="mmp-math">\[
+F(s+n)a_n=-\sum_{j=1}^n\big[(s+n-j)p_j+q_j\big]a_{n-j}.
+\]</div>
+
+<div class="mmp-key">第二个解在哪一步可能丢掉</div>
+
+<p style="text-indent:2em;">两根之差不是整数时，两套递推各自可以走下去。若根差为正整数，从较小根出发，有一步 $F(s+n)=0$。右边也为零时可能保留两支纯级数，否则第二解需要对数。重根时只有一个起点，第二解有对数项。这里引用正则奇点的局部收敛定理。</p>
+
+<div class="mmp-key">先在圆心试一次</div>
+
+<p style="text-indent:2em;">取 $p=1,q=-m^2$，指标方程就是 $s^2-m^2=0$。$m=0$ 时两支幂碰在一起，但</p>
+
+<div class="mmp-math">\[
+\lim_{s\to0}\frac{x^s-x^{-s}}{2s}=\log x .
+\]</div>
+
+<p style="text-indent:2em;">这与第 <a href="../articles/000118.html">12.4</a> 节的降阶法完全一致。接下来勒让德方程在区间中心有普通点、在两端有正则奇点。从中心递推，再到两端挑选答案，就能同时看清这两种展开的分工。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

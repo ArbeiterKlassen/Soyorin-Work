@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="复变函数与积分变换专栏导读对照、热杆双模态衰减局部升温解析与交互实验、全书各章参考讲义与 DLMF 延伸资料索引">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">全套附录 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">附录 A：专栏导读与补充推导</h2>
+
+<h3 style="text-indent:0;">复变函数各篇与正文对照</h3>
+
+<p style="text-indent:2em;">下列篇名链接到 afterRain 的<a href="https://www.zhihu.com/column/c_1960837377850339599" target="_blank" rel="noopener">《复变函数与积分变换》</a>。这里按阅读时可能遇到的问题编排，推导和图例见正文。访问日期为 2026 年 12 月 13 日。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/2099254181274056697" target="_blank" rel="noopener"><strong>总篇 · 课程笔记[复变函数]</strong></a></div>
+
+<p style="text-indent:2em;">总篇将求导、初等函数、级数、复积分和留数连在一起。本文把积分放在幂级数之前，读到式 (<a href="../articles/000109.html">3.6</a>) 时，可以保留那个 $n!$，它很快会出现在泰勒系数的分母里。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1960109618735870131" target="_blank" rel="noopener"><strong>解析函数</strong></a></div>
+
+<p style="text-indent:2em;">从坐标轴差商、共轭调和函数到初等函数的单值分支。配合第一章的开方公式和第二章的对数绕行图阅读。平方根绕原点一圈换号，绕两圈才回来。把两张沿同一射线切开的平面交叉粘合，每绕一次就切换一层。这个双层曲面与给复平面添加无穷远点的黎曼球作用不同。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1962601420902605599" target="_blank" rel="noopener"><strong>复变积分</strong></a></div>
+
+<p style="text-indent:2em;">路径代入和圆周换元是计算的两个入口。若想知道为什么能换路，可从第 <a href="../articles/000109.html">3.4</a> 节的三种等价说法读起，经第 <a href="../articles/000109.html">3.5</a> 节的三角形细分，再看第 <a href="../articles/000109.html">3.6</a> 节的网格证明。计算时先检查两条路径之间是否有奇点。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1961218868602209612" target="_blank" rel="noopener"><strong>无穷级数（1）</strong></a></div>
+
+<p style="text-indent:2em;">从部分和、收敛性进入幂级数。正文用同一串几何级数比较开圆盘和较小闭盘，说明逐项积分所需的一致控制。逐项求导另用导数级数的估计。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1961241212271976786" target="_blank" rel="noopener"><strong>无穷级数（2）</strong></a></div>
+
+<p style="text-indent:2em;">对应第 <a href="../articles/000110.html">4.4</a> 节至第 <a href="../articles/000110.html">4.8</a> 节。若拿到一道洛朗展开题，先把中心和各奇点标在同一张图上，再选公比。判断中心处的孤立奇点时，只能取贴近中心的那一环。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1966534706725126320" target="_blank" rel="noopener"><strong>留数</strong></a></div>
+
+<p style="text-indent:2em;">分篇从洛朗系数谈到有限奇点、极点的计算和无穷远点的留数。第 <a href="../articles/000111.html">5.2</a> 节从圈间积分推出留数定理，第 <a href="../articles/000111.html">5.5</a> 节比较求导法和直接取系数。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1964830695236018239" target="_blank" rel="noopener"><strong>Fourier 变换（1）</strong></a></div>
+
+<p style="text-indent:2em;">原文从三角基正交进入复指数级数。第 <a href="../articles/000114.html">8.3</a> 节从同频相量转停来解释投影，第 <a href="../articles/000114.html">8.4</a> 节再把周期拉长，推出连续变换。</p>
+
+<div class="mmp-key"><a href="https://zhuanlan.zhihu.com/p/1967502164902523801" target="_blank" rel="noopener"><strong>Laplace 变换</strong></a></div>
+
+<p style="text-indent:2em;">原文从补零与指数加权切入，讨论性质、反演与卷积。第 <a href="../articles/000115.html">9</a> 章接续这条思路，并用同一个 RC 电路对照两种变换。</p>
+
+<hr>
+
+<h2 style="text-indent:0;">附录 B：一根细杆的两张图</h2>
+
+<h3 style="text-indent:0;">每支都在衰减，为什么中点先升温</h3>
+
+<p style="text-indent:2em;">第 <a href="../articles/000119.html">13.5</a> 节的例子里，改用 $s=x/L$ 和 $\tau=\kappa\pi^2t/L^2$。两端恒为零温，初始曲线中间有个凹陷。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-appB-01.webp" alt="在杆上同时拍三张照片。峰值一直在下降，凹陷附近却从两边吸收热量。"><figcaption>在杆上同时拍三张照片。峰值一直在下降，凹陷附近却从两边吸收热量。</figcaption></figure>
+
+<p style="text-indent:2em;">现在只盯住中点的温度计。令 $M(\tau)=\mathrm{e}^{-\tau}-\tfrac12\mathrm{e}^{-9\tau}$，则 $M'(\tau)=\mathrm{e}^{-\tau}(\tfrac92\mathrm{e}^{-8\tau}-1)$，由正变负的时刻为</p>
+
+<div class="mmp-math">\[
+\tau_*=\tfrac18\log(9/2)\simeq 0.188,\qquad
+ M(\tau_*)=\tfrac89\mathrm{e}^{-\tau_*}\simeq0.7365 .
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-appB-02.webp" alt="同一支温度计随时间的读数。第一张图横轴是位置，第二张图横轴是时间。"><figcaption>同一支温度计随时间的读数。第一张图横轴是位置，第二张图横轴是时间。</figcaption></figure>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>把式 (<a href="../articles/000116.html">10.3</a>) 乘以 $u$ 积分，分部积分并用零边界，得到</p><div class="mmp-math">\[
+\frac{\mathrm{d}}{\mathrm{d} t}\int_0^L u^2\,\mathrm{d} x=-2\kappa\int_0^L u_x^2\,\mathrm{d} x\le0 .
+\]</div><p>整体平方积分下降与局部升温完全可以同时成立。把 $u$ 换成两个同初值经典解之差，还能由此证明唯一性。</p></div>
+
+<div class="mmp-lab-card">
+  <div class="mmp-lab-head">
+    <span><strong>交互实验：</strong>热杆模态交互实验：两支都在衰减，中点为何先升温？</span>
+    <a href="../labs/mmp/heat-rod-modes.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+  </div>
+  <p class="mmp-lab-desc">与附录 B 两幅图直接对照：拖动时间 τ 或跳至峰值时刻 τ* ≈ 0.188，实时观察两支模态叠加。</p>
+  <iframe class="mmp-lab-frame" src="../labs/mmp/heat-rod-modes.html" loading="lazy" style="height:760px;" title="热杆模态交互实验：两支都在衰减，中点为何先升温？"></iframe>
+</div>
+
+<h2 style="text-indent:0;">附录 C：参考资料与延伸阅读</h2>
+
+<div class="mmp-key">原始材料</div>
+
+<p style="text-indent:2em;">2026 年 12 月 13 日的七段回忆保存在 <code>notes/</code>。第一章依口述保留矩阵构造、酉性和 DFT。莫瓦尔公式放在复指数之后。第二章末尾从幅角引出做功与闭路，第三章推导积分公式，第四章把几何级数用到积分核上，第五至九章从留数定理讲到电路方程。第十至十九章接续数学物理方程、格林函数与变分法。具体例题、图形与证明按这些线索重新构造。</p>
+
+<div class="mmp-key">专栏</div>
+
+<p style="text-indent:2em;">afterRain，<a href="https://www.zhihu.com/column/c_1960837377850339599" target="_blank" rel="noopener">《复变函数与积分变换》</a>。各篇链接与内容对应见附录 A。下列资料供核对，所有网络资料访问日期均为 2026 年 12 月 13 日。</p>
+
+<ol>
+<li><a href="https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/pages/lecture-notes/" target="_blank" rel="noopener">Jeremy Orloff, MIT 18.04, Complex Variables with Applications</a>。<br> 专题 1 至 5、7 至 9 用于复代数、解析函数、柯西定理、积分公式、调和函数、级数及留数。</li>
+<li><a href="https://matthbeck.github.io/complexanalysis/sec_stereoproj.html" target="_blank" rel="noopener">Stereographic Projection</a>。<br> 核对单位球、赤道平面和北极的约定。第一章用直线与球面交点推导坐标。</li>
+<li><a href="https://www.dsprelated.com/freebooks/mdft/Matrix_Formulation_DFT.html" target="_blank" rel="noopener">Matrix Formulation of the DFT</a>。<br> 核对复内积和单位化傅里叶矩阵。本文正变换指数取负号。</li>
+<li><a href="https://www.jirka.org/diffyqs/html/heateq_section.html" target="_blank" rel="noopener">Jiří Lebl, Notes on Diffy Qs, Section 4.6</a>。<br> 参考热方程分离变量的过程。正文及附录 B 以零温端点演算。</li>
+<li><a href="https://www.math.purdue.edu/~chenjk/MA303S26/SL%20%282%29%20JC1-acc.html" target="_blank" rel="noopener">Purdue MA 303, Sturm–Liouville Problem, Part 2</a>。<br> 核对不同本征值对应的带权正交性。奇异端点在本文单独取极限。</li>
+<li><a href="https://math.berkeley.edu/~avizeff/complex_analysis_S26/lecture_11.html" target="_blank" rel="noopener">UC Berkeley, Lecture 11, Applications of Cauchy's formula to analyticity</a>。<br> 比较古萨证明中的四等分估计。正文选三角形细分，再由局部原函数处理路径变形。</li>
+<li><a href="https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/resources/lecture-22-the-z-transform/" target="_blank" rel="noopener">MIT Signals and Systems, Lecture 22, The $z$-Transform</a>、<a href="https://www.ee.columbia.edu/~dpwe/classes/e4810-2000-09/notes/DSP-10-zt.pdf" target="_blank" rel="noopener">Columbia E4810, Z Transform (2)</a>。<br> 离散变换的背景读物。本文仅用短例说明单位根正交和归一化。</li>
+</ol>
+
+<h3 style="text-indent:0;">从留数到电路的延伸阅读</h3>
+
+<div class="mmp-key">第 <a href="../articles/000111.html">5</a>、<a href="../articles/000112.html">6</a> 章　 沿着闭路走</div>
+
+<p style="text-indent:2em;">把<a href="https://complexanalysis.org/web/sec_residue-thm.html" target="_blank" rel="noopener">留数定理的证明</a>和 <a href="https://services.math.duke.edu/~jtwong/math551-2019/lectures/ComplexVariables2_techniques.pdf" target="_blank" rel="noopener">Duke 的围道积分讲义</a>放在一起读。前者解释为什么可以把大圈换成几个小圈，后者帮助判断无穷远的大弧、绕极点的小弧各留下多少。第 <a href="../articles/000111.html">5.4</a> 节的正负号取决于复速度的约定，可对照<a href="https://web1.eng.famu.fsu.edu/~dommelen/courses/flm/18/topics/pot/node25.html" target="_blank" rel="noopener">平面势流讲义</a>。本文用 $u-\mathrm{i} v$，闭路逆时针，通量取外法向。</p>
+
+<div class="mmp-key">第 <a href="../articles/000113.html">7</a> 章　 一个积分的两次用途</div>
+
+<p style="text-indent:2em;">先从 <a href="https://dlmf.nist.gov/5.2" target="_blank" rel="noopener">DLMF 5.2</a> 核对 $\Gamma$ 的积分和极点，再对照 <a href="https://dlmf.nist.gov/25.5" target="_blank" rel="noopener">25.5</a> 看它怎样把一串指数积分变成 $\zeta$ 级数。<a href="https://dlmf.nist.gov/25.2" target="_blank" rel="noopener">25.2</a>、<a href="https://dlmf.nist.gov/25.4" target="_blank" rel="noopener">25.4</a>、<a href="https://dlmf.nist.gov/25.6" target="_blank" rel="noopener">25.6</a> 分别给出定义、函数方程和特殊值。欧拉乘积可参阅 <a href="https://math.mit.edu/classes/18.785/2015fa/LectureNotes15.pdf" target="_blank" rel="noopener">MIT 18.785 讲义</a>。口述中的“平方质数”按素数的平方 $p^2$ 理解，另列无平方因子整数的级数以便辨认。</p>
+
+<div class="mmp-key">第 <a href="../articles/000114.html">8</a> 章　 先看箭头，再算投影</div>
+
+<p style="text-indent:2em;"><a href="https://www.3blue1brown.com/lessons/fourier-transforms/" target="_blank" rel="noopener">3Blue1Brown 的傅里叶变换动画</a>可与第 <a href="../articles/000114.html">8.3</a> 节对照。把绕圈频率调到和信号一样，观察平均位置的变化。</p>
+
+<p style="text-indent:2em;"><a href="https://people.math.osu.edu/costin.9/5102-15/HilbertSpaces.pdf" target="_blank" rel="noopener">希尔伯特空间讲义</a>和 <a href="https://see.stanford.edu/Course/EE261" target="_blank" rel="noopener">Stanford EE261</a> 分别补充正交投影与分布的背景。查<a href="https://mathworld.wolfram.com/HilbertTransform.html" target="_blank" rel="noopener">希尔伯特变换的定义</a>时先核对分母的次序，交换次序会改变符号。</p>
+
+<div class="mmp-key">第 <a href="../articles/000115.html">9</a> 章　 从频率走到复平面</div>
+
+<p style="text-indent:2em;">对照 <a href="https://www.3blue1brown.com/lessons/laplace-transform/" target="_blank" rel="noopener">3Blue1Brown 的拉普拉斯变换动画</a>，固定虚部，只改变实部，比较包络的增长和衰减。接着读 <a href="https://www.jirka.org/diffyqs/html/laplace_section.html" target="_blank" rel="noopener">Lebl 的常微分方程讲义</a>和 <a href="https://www.eecs.umich.edu/courses/eecs461/lecture/Lecture6.pdf" target="_blank" rel="noopener">Michigan EECS 461 的电路例题</a>。第 <a href="../articles/000115.html">9.4</a> 节特意保留初始电压，方便检查响应在 $t=0$ 的取值。</p>
+
+<div class="mmp-key">研究旁注的出处</div>
+
+<p style="text-indent:2em;"><a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland 的核验记录</a>与<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">克雷数学研究所的项目页</a>分别说明形式化检查和项目状态。奇数 $\zeta$ 值的陈述据 <a href="https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/paper.pdf" target="_blank" rel="noopener">OpenAI 预印本</a>和<a href="https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/overview.tex" target="_blank" rel="noopener">作者概要</a>，截至 2026 年 12 月 13 日。</p>
+
+<h3 style="text-indent:0;">数学物理方程的延伸阅读</h3>
+
+<div class="mmp-key">第 <a href="../articles/000116.html">10</a> 章　 先写守恒</div>
+
+<p style="text-indent:2em;"><a href="https://www.jirka.org/diffyqs/html/intfactor_section.html" target="_blank" rel="noopener">一阶线性方程与积分因子</a>与<a href="https://ocw.mit.edu/courses/18-303-linear-partial-differential-equations-fall-2006/d11b374a85c3fde55ec971fe587f8a50_heateqni.pdf" target="_blank" rel="noopener">MIT 18.303 热传导讲义</a>分别对应一个数和一整条曲线。读第 <a href="../articles/000116.html">10.3</a> 节时，可把流入、流出的符号自己再写一次。对照<a href="https://www.jirka.org/diffyqs/html/we_section.html" target="_blank" rel="noopener">弦的波动方程</a>与<a href="https://hyperphysics.phy-astr.gsu.edu/hbase/electric/laplace.html" target="_blank" rel="noopener">静电势与泊松方程</a>，比较同样的空间二阶导数在三个模型中的不同作用。</p>
+
+<div class="mmp-key">第 <a href="../articles/000117.html">11</a> 章　 先量距离，再求导</div>
+
+<p style="text-indent:2em;">参阅<a href="https://galileo.phys.virginia.edu/classes/751.mf1i.fall02/OrthogonalCurvilinearCoordinates.pdf" target="_blank" rel="noopener">正交曲线坐标</a>。若记不住第 <a href="../articles/000117.html">11.2</a> 节式 (<a href="../articles/000117.html">11.2</a>)，先写下一张面的面积和一条边的长度。对照<a href="https://www.math.toronto.edu/courses/apm346h1/20169/PDE-textbook/Chapter8/S8.2.html" target="_blank" rel="noopener">极坐标与柱坐标分离</a>、<a href="https://scalettar.physics.ucdavis.edu/p204b/sphericalbessel.pdf" target="_blank" rel="noopener">球坐标下的亥姆霍兹方程</a>与<a href="https://archive.lib.msu.edu/crcmath/math/math/h/h171.htm" target="_blank" rel="noopener">球坐标下的角向方程</a>时注意角度记号。本书一律用 $\theta$ 表示从正轴量起的极角。</p>
+
+<div class="mmp-key">第 <a href="../articles/000118.html">12</a> 章　 从初值构造通解</div>
+
+<p style="text-indent:2em;"><a href="https://www.jirka.org/diffyqs/html/solinear_section.html" target="_blank" rel="noopener">二阶线性方程与降阶</a>和<a href="https://www.rose-hulman.edu/~green/research/Abel.pdf" target="_blank" rel="noopener">阿贝尔公式与降阶法</a>给出两条路线。第 <a href="../articles/000118.html">12.4</a> 节选择先规定行列式，再把所得的第二支代回原方程。第 <a href="../articles/000118.html">12.5</a> 节式 (<a href="../articles/000118.html">12.3</a>) 可与<a href="https://jirka.org/diffyqs/html/sec_nonhom.html" target="_blank" rel="noopener">非齐次方程与常数变易</a>对照。</p>
+
+<div class="mmp-key">第 <a href="../articles/000119.html">13</a> 章　 分清正交与完备</div>
+
+<p style="text-indent:2em;">先读<a href="https://www.jirka.org/diffyqs/html/slproblems_section.html" target="_blank" rel="noopener">Sturm–Liouville 边值问题</a>，再看<a href="https://services.math.duke.edu/~jtwong/math356-2019/lectures/PDE_more_inhom_SLtheory.pdf" target="_blank" rel="noopener">Duke MATH 356 谱展开讲义</a>中关于完备基的定理。第 <a href="../articles/000119.html">13.2</a> 节给出的边界项可以直接算出第 <a href="../articles/000119.html">13.3</a> 节的正交关系 (<a href="../articles/000119.html">13.3</a>) 与瑞利商 (<a href="../articles/000119.html">13.4</a>)。完备性另行引用。式 (<a href="../articles/000119.html">13.5</a>) 的初值按均方极限理解。</p>
+
+<div class="mmp-key">口述与补写的界线</div>
+
+<p style="text-indent:2em;">物理题的参数、两模态初温、图像和演算按口述的线索重新构造。第 <a href="../articles/000116.html">10.5</a> 节只问一条曲线如何保持形状，附录 B 则观察两条曲线相加后出现的新现象。初次口述提及的 Green 在第十八章按格林函数展开。格林恒等式用来比较解，本征函数的正交性用来展开核。</p>
+
+<h3 style="text-indent:0;">从静态边界到演化问题的延伸阅读</h3>
+
+<div class="mmp-key">第 <a href="../articles/000120.html">14</a> 章　 从现象到边界</div>
+
+<p style="text-indent:2em;"><a href="https://www.math.ucdavis.edu/~hunter/pdes/ch2.pdf" target="_blank" rel="noopener">能量法与唯一性</a>说明两类边界条件对解的差有什么约束。<a href="https://www.jirka.org/diffyqs/html/frobenius_section.html" target="_blank" rel="noopener">正则奇点与弗罗贝尼乌斯法</a>补充指标根、整数根差与对数解。第 <a href="../articles/000120.html">14.3</a> 节的圆盘和第 <a href="../articles/000120.html">14.4</a> 节的指标方程可以放在一起读。</p>
+
+<div class="mmp-key">第 <a href="../articles/000121.html">15</a> 章　 勒让德函数</div>
+
+<p style="text-indent:2em;">美国国家标准与技术研究院的数字数学函数库（DLMF）可按公式查阅。<a href="https://dlmf.nist.gov/14.2" target="_blank" rel="noopener">DLMF 14.2</a> 给出微分方程，<a href="https://dlmf.nist.gov/14.7" target="_blank" rel="noopener">14.7</a> 给出整数次数的公式与第 <a href="../articles/000121.html">15.4</a> 节使用的第二类解，<a href="https://dlmf.nist.gov/14.10" target="_blank" rel="noopener">14.10</a>、<a href="https://dlmf.nist.gov/14.17" target="_blank" rel="noopener">14.17</a> 分别可查递推与积分。<a href="https://dlmf.nist.gov/18.3" target="_blank" rel="noopener">18.3</a>、<a href="https://dlmf.nist.gov/18.12" target="_blank" rel="noopener">18.12</a> 便于核对正交多项式的归一化和生成函数。</p>
+
+<p style="text-indent:2em;">对照<a href="https://galileoandeinstein.phys.virginia.edu/Elec_Mag/2022_Lectures/EM_18_Spherical_Harmonics.html" target="_blank" rel="noopener">球谐函数</a>和<a href="https://galileoandeinstein.phys.virginia.edu/Elec_Mag/2022_Lectures/EM_26_Multipoles.html" target="_blank" rel="noopener">电多极展开</a>阅读第 <a href="../articles/000121.html">15.5</a>、<a href="../articles/000121.html">15.6</a> 节。口述的 Multiple Expansion 按语境理解为多极展开（multipole expansion）。式 (<a href="../articles/000121.html">15.4</a>) 在 $|t|\lt 1$ 使用。文中 $l$ 表示次数，$|m|$ 表示方位角阶数。</p>
+
+<div class="mmp-key">第 <a href="../articles/000122.html">16</a> 章　 贝塞尔函数</div>
+
+<p style="text-indent:2em;">从<a href="https://farside.ph.utexas.edu/teaching/jk1/lectures/node36.html" target="_blank" rel="noopener">圆柱内的电势</a>和<a href="https://galileoandeinstein.phys.virginia.edu/Elec_Mag/2022_Lectures/EM_21_Cylindrical_Symmetry.html" target="_blank" rel="noopener">圆柱对称性</a>看分离常数如何选择。<a href="https://dlmf.nist.gov/10.2" target="_blank" rel="noopener">DLMF 10.2</a>、<a href="https://dlmf.nist.gov/10.5" target="_blank" rel="noopener">10.5</a>、<a href="https://dlmf.nist.gov/10.6" target="_blank" rel="noopener">10.6</a> 可查第一、第二类函数、朗斯基行列式与递推。<a href="https://dlmf.nist.gov/10.21" target="_blank" rel="noopener">10.21</a>、<a href="https://dlmf.nist.gov/10.23" target="_blank" rel="noopener">10.23</a> 对应零点与展开。第 <a href="../articles/000122.html">16.3</a> 节的 $Y_m$ 和第 <a href="../articles/000122.html">16.6</a> 节的 $K_m$ 属于不同方程，修正函数见 <a href="https://dlmf.nist.gov/10.25" target="_blank" rel="noopener">DLMF 10.25</a>。</p>
+
+<div class="mmp-key">第 <a href="../articles/000123.html">17</a> 章　 三种演化</div>
+
+<p style="text-indent:2em;"><a href="https://dlmf.nist.gov/10.47" target="_blank" rel="noopener">DLMF 10.47</a> 与 <a href="https://dlmf.nist.gov/10.58" target="_blank" rel="noopener">10.58</a> 用于核对球贝塞尔函数和零点。第 <a href="../articles/000123.html">17.3</a>、<a href="../articles/000123.html">17.4</a> 节以<a href="https://courses.washington.edu/bioen327/Labs/327_LabSupp_HeatCondCylCoord.pdf" target="_blank" rel="noopener">圆柱导热</a>和<a href="https://web.cecs.pdx.edu/~gerry/epub/pdf/transientConductionSphere.pdf" target="_blank" rel="noopener">球内导热</a>为背景，正文为统一比较选定恒温表面。第 <a href="../articles/000123.html">17.5</a>、<a href="../articles/000123.html">17.6</a> 节可对照<a href="https://scalettar.physics.ucdavis.edu/p200b/besselfunctionsandquantummechanics.pdf" target="_blank" rel="noopener">量子限域与贝塞尔函数</a>与<a href="https://web.stanford.edu/~lindrew/8.051.pdf" target="_blank" rel="noopener">球形势阱</a>。第 <a href="../articles/000123.html">17.7</a> 节的式 (<a href="../articles/000123.html">17.2</a>) 可配合<a href="https://www2.math.upenn.edu/~chai/240s05/240hws05/cir_mem.pdf" target="_blank" rel="noopener">圆膜的振动</a>阅读。 <a href="https://galileoandeinstein.phys.virginia.edu/Elec_Mag/16_7420/waveguides.pdf" target="_blank" rel="noopener">金属波导</a>用于核对横向边界、截止频率与第 <a href="../articles/000123.html">17.9</a> 节的色散关系。第 <a href="../articles/000123.html">17.10</a> 节把第十四章的分部积分用于时间演化。</p>
+
+<div class="mmp-key">重建范围</div>
+
+<p style="text-indent:2em;">第十四至十七章依口述补写物理数据、图形与算例。量子例题限于阱内势能恒定的无限深势阱。电磁部分用理想导体波导，未将这个模型直接用于光纤。</p>
+
+<h3 style="text-indent:0;">格林函数、变分法与全书说明</h3>
+
+<div class="mmp-key">第 <a href="../articles/000124.html">18</a> 章　 从一列向量到一个核</div>
+
+<p style="text-indent:2em;">第 <a href="../articles/000124.html">18.2</a> 节以 $1/h$ 连接离散和连续的单位源。第 <a href="../articles/000124.html">18.4</a> 节的式 (<a href="../articles/000124.html">18.3</a>) 可对照<a href="https://courses.physics.illinois.edu/phys508/fa2016/amaster.pdf" target="_blank" rel="noopener">格林函数与逆算符</a>。本书定义朗斯基行列式时把左端解放在第一列，所求算符的最高阶项带负号。两者共同决定核的符号。</p>
+
+<p style="text-indent:2em;">第 <a href="../articles/000124.html">18.5</a>、<a href="../articles/000124.html">18.6</a> 节与<a href="https://web.stanford.edu/class/math220b/handouts/greensfcns.pdf" target="_blank" rel="noopener">拉普拉斯算符的格林函数</a>对读。式 (<a href="../articles/000124.html">18.4</a>) 对源坐标取外法向导数。第 <a href="../articles/000124.html">18.7</a> 节的式 (<a href="../articles/000124.html">18.5</a>) 适用于无限直线。第 <a href="../articles/000124.html">18.8</a> 节的矩形核是一维波动方程对单位速度冲激的响应。对照<a href="https://web.math.utk.edu/~afreire/teaching/m435s14/Heat%20Equation2014.pdf" target="_blank" rel="noopener">热方程与边界条件</a>及<a href="https://math.mit.edu/icg/resources/notes325.pdf" target="_blank" rel="noopener">波动方程与源项</a>时，先核对源项、维数与边界。第 <a href="../articles/000124.html">18.9</a> 节再用固定端点的正弦基处理有限区间。</p>
+
+<div class="mmp-key">第 <a href="../articles/000125.html">19</a> 章　 沿着一个方向求导</div>
+
+<p style="text-indent:2em;">第 <a href="../articles/000125.html">19.2</a> 节式 (<a href="../articles/000125.html">19.1</a>) 的端点项与第 <a href="../articles/000125.html">19.4</a> 节的边界项可以并排看。参考 Olver 的<a href="https://www-users.cse.umn.edu/~olver/ln_/cvc.pdf" target="_blank" rel="noopener">变分法与多变量问题</a>及<a href="https://archive.lib.msu.edu/crcmath/math/math/b/b096.htm" target="_blank" rel="noopener">Beltrami 恒等式</a>。第 <a href="../articles/000125.html">19.3</a> 节的悬链面只讨论光滑旋转曲面的驻值。第 <a href="../articles/000125.html">19.5</a> 节从点值泛函接到里斯表示定理，背景见<a href="https://math.jhu.edu/~sire/brezis.pdf" target="_blank" rel="noopener">泛函分析与 Sobolev 空间</a>。</p>
+
+<p style="text-indent:2em;">第 <a href="../articles/000125.html">19.6</a>、<a href="../articles/000125.html">19.7</a> 节讨论二次变分和正则等式约束，可对照<a href="https://www.math.ucdavis.edu/~hunter/book/ch13.pdf" target="_blank" rel="noopener">微分与变分方法</a>。第 <a href="../articles/000125.html">19.8</a> 节用单位能量模板收尾。对照<a href="https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/a6bddaee5966f6e73450e6fe79ab0566_MIT6_011S10_notes.pdf" target="_blank" rel="noopener">MIT 6.011 的匹配滤波讲义</a>，这里以固定时刻输出的模最大为目标，没有另加噪声模型。</p>
+
+<div class="mmp-key">写在口述整理之后</div>
+
+<p style="text-indent:2em;">序言依作者七段回忆用第一人称整理。口述中的“向量机”结合上下文暂按标准基向量、算符和逆映射理解。旧稿的“三大特殊函数”没有足够材料确定原有分类，本书沿用已经明确的方程与函数名称。</p>
+
+<p style="text-indent:2em;">原始口述在本地手记中单独保存。正文的图、例题和推导按口述线索重建。本页网络资料均于 2026 年 12 月 13 日核对。</p>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000125.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 19 章）：当未知量是一条曲线</a></div>
+      <div></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

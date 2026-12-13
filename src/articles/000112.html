@@ -1,0 +1,137 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 6 章）：用闭路计算实积分</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第二部分 · 复积分、级数、留数与解析延拓 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">6.1 先找一条现成的闭路</h2>
+
+<p style="text-indent:2em;">留数定理要求一条闭路。遇到三角函数的整周期积分，闭路已经在题目里。以 $a\gt |b|,\ b\ne0$ 的实参数为例，</p>
+
+<div class="mmp-math">\[
+I=\int_0^{2\pi}\frac{\mathrm{d}\theta}{a+b\cos\theta}.
+\]</div>
+
+<p style="text-indent:2em;">令 $z=\mathrm{e}^{\mathrm{i}\theta}$。角度从 $0$ 增到 $2\pi$ 时，$z$ 逆时针走完单位圆。用 $\cos\theta=(z+z^{-1})/2$ 和 $\mathrm{d}\theta=\mathrm{d} z/(\mathrm{i} z)$，有</p>
+
+<div class="mmp-math">\[
+I=\frac2\mathrm{i}\oint_{|z|=1}\frac{\mathrm{d} z}{bz^2+2az+b}.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch06-01.webp" alt="取 $a=3,b=2$。两个实根互为倒数，只有靠近原点的根在圆内。"><figcaption>取 $a=3,b=2$。两个实根互为倒数，只有靠近原点的根在圆内。</figcaption></figure>
+
+<p style="text-indent:2em;">记 $\Delta=\sqrt{a^2-b^2}$。二次式的根是 $z_\pm=(-a\pm\Delta)/b$。为了判断哪一个在里面，先有理化，</p>
+
+<div class="mmp-math">\[
+z_+=\frac{-b}{a+\Delta},\qquad |z_+|\lt 1,\qquad z_+z_-=1 .
+\]</div>
+
+<p style="text-indent:2em;">分母的导数在 $z_+$ 处等于 $2bz_++2a=2\Delta$。于是</p>
+
+<div class="mmp-math">\[
+I=\frac2\mathrm{i}\,2\pi\mathrm{i}\,\frac1{2\Delta}=\frac{2\pi}{\sqrt{a^2-b^2}} .
+\]</div>
+
+<p style="text-indent:2em;">让 $b\to0$，答案回到常数 $1/a$ 的整周期积分。若 $a=|b|$，分母会在路径上消失，刚才的做法便失去了前提。</p>
+
+<div class="mmp-key">如果只给了一条实轴</div>
+
+<p style="text-indent:2em;">实轴本身走不成一圈。接下来要补一段路，理想的补法是让这段路上的积分最后消失。</p>
+
+<h2 style="text-indent:0;">6.2 无穷长的弧，积分为什么能趋于零</h2>
+
+<p style="text-indent:2em;">取 $a\gt 0$，先算一族以后会用到的积分，</p>
+
+<div class="mmp-math">\[
+I(b)=\int_{-\infty}^{\infty}\frac{\mathrm{e}^{\mathrm{i} bx}}{x^2+a^2}\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">虚部是奇函数。实部含有 $\cos bx$，故只需算 $b\ge0$。在上半平面 $|\mathrm{e}^{\mathrm{i} bz}|=\mathrm{e}^{-b\Im z}\le1$。这决定了怎样闭合曲线。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch06-02.webp" alt="选择半平面先看指数的符号，再看圆弧上剩余因子的衰减速度。"><figcaption>选择半平面先看指数的符号，再看圆弧上剩余因子的衰减速度。</figcaption></figure>
+
+<p style="text-indent:2em;">半径 $R\gt a$ 时，$|z^2+a^2|\ge R^2-a^2$。因此弧积分的模至多为 $\pi R/(R^2-a^2)\to0$。上半平面内只有极点 $\mathrm{i} a$。当 $b\lt 0$ 时令 $x\mapsto-x$，就能把 $b$ 换成 $|b|$。因此</p>
+
+<div class="mmp-math">\[
+\tag{6.1} I(b)=2\pi\mathrm{i}\,\frac{\mathrm{e}^{-a|b|}}{2\mathrm{i} a}
+ =\frac{\pi}{a}\mathrm{e}^{-a|b|}\qquad (b\in\mathbb{R}).
+\]</div>
+
+<div class="mmp-key">若只有 $1/R$ 的衰减呢</div>
+
+<p style="text-indent:2em;">用长度估计只能得到常数。对 $b\gt 0$，令 $M_R=\max_{C_R}|g|$，在上半圆用 $z=R\mathrm{e}^{\mathrm{i}\theta}$，并在 $[0,\pi/2]$ 上用 $\sin\theta\ge2\theta/\pi$，</p>
+
+<div class="mmp-math">\[
+\left|\int_{C_R}\mathrm{e}^{\mathrm{i} bz}g(z)\,\mathrm{d} z\right|
+ \le 2RM_R\int_0^{\pi/2}\mathrm{e}^{-2bR\theta/\pi}\,\mathrm{d}\theta
+ \le\frac{\pi M_R}{b}.
+\]</div>
+
+<p style="text-indent:2em;">这就是这里需要的约当引理。只要 $M_R\to0$ 就够了。下一题取 $g(z)=1/z$，大弧消失了，实轴上却多了一个绕不开的点。</p>
+
+<h2 style="text-indent:0;">6.3 柯西主值与小半圆</h2>
+
+<p style="text-indent:2em;">普通反常积分要求奇点两侧分别收敛。例如 $\int_{-1}^1\mathrm{d} x/x$ 不存在。若约定左右挖掉同样长的一段，则</p>
+
+<div class="mmp-math">\[
+\operatorname{pv}\int_{-1}^1\frac{\mathrm{d} x}{x}
+ =\lim_{\varepsilon\downarrow0}
+ \left(\int_{-1}^{-\varepsilon}+\int_{\varepsilon}^1\right)\frac{\mathrm{d} x}{x}=0.
+\]</div>
+
+<p style="text-indent:2em;">若右边改从 $2\varepsilon$ 开始，结果是 $-\log2$。对称取极限就是定义的一部分。</p>
+
+<div class="mmp-key">算一次小弧</div>
+
+<p style="text-indent:2em;">设 $b\gt 0$，从左向右沿实轴积分 $\mathrm{e}^{\mathrm{i} bz}/z$，在零点上方绕行。用上一页的大半圆闭合，原点在挖去的地方，曲线内部没有奇点。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch06-03.webp" alt="小弧顺时针走。负号来自方向，半圈给出 $\pi$。"><figcaption>小弧顺时针走。负号来自方向，半圈给出 $\pi$。</figcaption></figure>
+
+<p style="text-indent:2em;">令 $z=\varepsilon\mathrm{e}^{\mathrm{i}\theta}$。沿小弧有</p>
+
+<div class="mmp-math">\[
+\int_{\rm small}\frac{\mathrm{e}^{\mathrm{i} bz}}{z}\,\mathrm{d} z
+ =\mathrm{i}\int_\pi^0 \exp(\mathrm{i} b\varepsilon\mathrm{e}^{\mathrm{i}\theta})\,\mathrm{d}\theta
+ \longrightarrow-\mathrm{i}\pi .
+\]</div>
+
+<p style="text-indent:2em;">其余两段实轴的和因而趋于 $\mathrm{i}\pi$。取虚部，$\sin(bx)/x$ 在零点可连续补值，且在无穷远由分部积分收敛。利用偶性得到</p>
+
+<div class="mmp-math">\[
+\tag{6.2} \operatorname{pv}\int_{\mathbb{R}}\frac{\mathrm{e}^{\mathrm{i} bx}}x\,\mathrm{d} x=\mathrm{i}\pi,\qquad
+ \int_0^\infty\frac{\sin(bx)}x\,\mathrm{d} x=\frac\pi2\quad (b\gt 0).
+\]</div>
+
+<p style="text-indent:2em;">一般地，沿上方顺时针小半圆绕过简单极点，贡献为 $-\mathrm{i}\pi$ 乘留数。正则部分乘弧长后趋零。若是二阶极点，$1/z^2$ 的弧积分可随 $1/\varepsilon$ 发散，不能照搬这个结论。</p>
+
+<h2 style="text-indent:0;">6.4 沿割线的两岸走一遍</h2>
+
+<p style="text-indent:2em;">若函数含 $z^{s-1}$，绕零一圈，函数值往往变了。先切去正实轴，选 $0\lt \arg z\lt 2\pi$，令 $z^{s-1}=\exp((s-1)(\log|z|+\mathrm{i}\arg z))$。要算</p>
+
+<div class="mmp-math">\[
+J(s)=\int_0^\infty\frac{x^{s-1}}{1+x}\,\mathrm{d} x,\qquad 0\lt \Re s\lt 1 .
+\]</div>
+
+<p style="text-indent:2em;">这条带状区域由两端决定。原点附近要 $\Re s-1\gt -1$，无穷远处要 $\Re s-2\lt -1$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch06-04.webp" alt="钥匙孔围道。两岸在图中略微分开，计算时取各自的单侧极限。"><figcaption>钥匙孔围道。两岸在图中略微分开，计算时取各自的单侧极限。</figcaption></figure>
+
+<p style="text-indent:2em;">对 $z^{s-1}/(1+z)$，两岸贡献分别趋于 $J(s)$ 和 $-\mathrm{e}^{2\pi\mathrm{i}(s-1)}J(s)$。固定 $s$ 后，幅角因子有界，内外弧的积分分别为 $O(\varepsilon^{\Re s})$ 和 $O(R^{\Re s-1})$，都消失。唯一极点为 $-1$，所选幅角是 $\pi$，故</p>
+
+<div class="mmp-math">\[
+(1-\mathrm{e}^{2\pi\mathrm{i} s})J(s)=2\pi\mathrm{i}\,\mathrm{e}^{\mathrm{i}\pi(s-1)}.
+\]</div>
+
+<p style="text-indent:2em;">用 $1-\mathrm{e}^{2\pi\mathrm{i} s}=-2\mathrm{i}\mathrm{e}^{\mathrm{i}\pi s}\sin\pi s$ 约分，</p>
+
+<div class="mmp-math">\[
+\tag{6.3} \boxed{J(s)=\frac{\pi}{\sin\pi s}} .
+\]</div>
+
+<p style="text-indent:2em;">取 $s=1/2$，用 $x=t^2$ 可直接算出 $2\int_0^\infty\mathrm{d} t/(1+t^2)=\pi$。现在把视线从 $x$ 移到参数 $s$。左边只在一条带内收敛，右边却能走得远得多。它们在哪些意义下还是同一个函数？</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="绕一圈，最后剩下什么、挖去几个小圆，就得到留数定理、峰的高度能告诉我们留数吗、留数的物理读法，环量与通量、高阶极点，只取需要的那一项、无穷远点为什么多一个负号">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 5 章）：留数与闭路积分">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 5 章）：留数与闭路积分</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 5 章）：留数与闭路积分</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第二部分 · 复积分、级数、留数与解析延拓 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">5.1 绕一圈，最后剩下什么</h2>
+
+<p style="text-indent:2em;">刚才取平均时，用的是 $\mathrm{d} t$。现在积分用的是 $\mathrm{d} z$。只差这一个微分，留下的系数就不同了。</p>
+
+<p style="text-indent:2em;">在孤立奇点 $a$ 附近，取正向小圆 $z=a+\rho\mathrm{e}^{\mathrm{i} t}$。第 $n$ 个幂次的函数值要转 $n$ 圈，小段位移的方向还要再转一圈，</p>
+
+<div class="mmp-math">\[
+\underbrace{c_n(z-a)^n}_{c_n\rho^n\mathrm{e}^{\mathrm{i} nt}}\,
+ \underbrace{\mathrm{d} z}_{\mathrm{i}\rho\mathrm{e}^{\mathrm{i} t}\mathrm{d} t}
+ =\mathrm{i} c_n\rho^{n+1}\mathrm{e}^{\mathrm{i}(n+1)t}\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">只有 $n=-1$ 时，两次旋转恰好抵消。半径的幂也同时消失。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch05-01.webp" alt="在单位圆上采样，画出每处的 $f(z)\,\mathrm{d} z$ 方向。中间八支箭头全部向上。"><figcaption>在单位圆上采样，画出每处的 $f(z)\,\mathrm{d} z$ 方向。中间八支箭头全部向上。</figcaption></figure>
+
+<p style="text-indent:2em;">把各项沿圆周积分，利用第 <a href="../articles/000110.html">4.10</a> 节的整圈平均，就得到</p>
+
+<div class="mmp-math">\[
+\tag{5.1} \boxed{\operatorname{Res}_{z=a} f=c_{-1}
+ =\frac{1}{2\pi\mathrm{i}}\oint_{|z-a|=\rho} f(z)\,\mathrm{d} z .}
+\]</div>
+
+<p style="text-indent:2em;">这个系数就叫作留数。它可以为零。比如 $1/z^2$ 在零点有二阶极点，留数却是零。又如</p>
+
+<div class="mmp-math">\[
+\frac{\mathrm{e}^z}{z^2}=\frac1{z^2}+\frac1z+\frac1{2!}+\frac z{3!}+\cdots
+\]</div>
+
+<p style="text-indent:2em;">仍是二阶极点，留数却变成了 $1$。极点阶数告诉我们最远的负幂在哪里，留数只问 $-1$ 这一格里有什么。</p>
+
+<div class="mmp-key">再看第 <a href="../articles/000110.html">4.8</a> 节的三个圆环</div>
+
+<p style="text-indent:2em;">同一个函数的 $1/z$ 系数依次是 $0,-1,0$。为什么圆周越过第一个极点时积分改变，越过第二个又回到了零？要回答它，只需把第三章的挖洞图和这一页的小圆并排放在一起。</p>
+
+<h2 style="text-indent:0;">5.2 挖去几个小圆，就得到留数定理</h2>
+
+<p style="text-indent:2em;">沿用上一页的问题。$f(z)=1/[(z-1)(z-2)]$ 在 $1,2$ 以外全纯。只要积分路径不经过这两个点，就可以在每个被包围的点周围挖去一个小圆盘。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch05-02.webp" alt="外圈依次包住零个、一个、两个极点。下方是积分值，橙色小圈均按逆时针单独计算。"><figcaption>外圈依次包住零个、一个、两个极点。下方是积分值，橙色小圈均按逆时针单独计算。</figcaption></figure>
+
+<div class="mmp-key">把整条边界拆开</div>
+
+<p style="text-indent:2em;">设 $\Gamma$ 是正向分段光滑简单闭曲线，$f$ 在其上及内部除有限个孤立奇点 $a_1,\dots,a_m$ 外全纯，且在边界附近全纯。小圆 $C_j$ 两两分离。圈间的函数全纯，由式 (<a href="../articles/000109.html">3.4</a>) 和式 (5.1)，</p>
+
+<div class="mmp-math">\[
+\tag{5.2} \boxed{\oint_\Gamma f(z)\,\mathrm{d} z=\sum_{j=1}^m\oint_{C_j} f(z)\,\mathrm{d} z
+ =2\pi\mathrm{i}\sum_{j=1}^m\operatorname{Res}_{a_j}f .}
+\]</div>
+
+<p style="text-indent:2em;">这就是留数定理。它把一条大曲线上的计算交给每个奇点附近的一个系数。小圆不必缩到零，只要圈内没有别的奇点，半径根本不影响答案。</p>
+
+<div class="mmp-key">再解那道题</div>
+
+<p style="text-indent:2em;">拆成 $-1/(z-1)+1/(z-2)$，在 $1$ 附近第二项全纯，在 $2$ 附近第一项全纯。贡献分别为 $-1,+1$。所以中间一圈的积分是 $-2\pi\mathrm{i}$，最外圈是零。积分为零并不能反推出圈内没有奇点。</p>
+
+<div class="mmp-key">全纯与亚纯</div>
+
+<p style="text-indent:2em;">若在一个区域内除孤立的极点外处处全纯，就称函数在该区域上亚纯。可去点先补齐。上面的有理函数在 $\mathbb{C}$ 上亚纯。$\exp(1/z)$ 在原点有本性奇点，不能称为在 $\mathbb{C}$ 上亚纯，围住它的小圈仍然适用留数定理。</p>
+
+<h2 style="text-indent:0;">5.3 峰的高度能告诉我们留数吗</h2>
+
+<p style="text-indent:2em;">将复平面作为水平面，以 $\log(1+|f|)$ 作高度，用颜色表示幅角。这样既能看到极点附近急剧增大的模，又能观察绕极点一周时相位如何变化。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/poles.webp" alt="两幅图共用高度与色标。挖去 $|z|\lt 0.075$ 的小盘，图上的峰顶只是截断处。"><figcaption>两幅图共用高度与色标。挖去 $|z|\lt 0.075$ 的小盘，图上的峰顶只是截断处。</figcaption></figure>
+
+<p style="text-indent:2em;">两个函数在原点都有二阶极点。沿 $|z|=r$，左图的模是 $r^{-2}$，右图的模介于 $(1-r)r^{-2}$ 与 $(1+r)r^{-2}$ 之间（$0\lt r\lt 1$）。越靠近中心，相对差别越小。然而</p>
+
+<div class="mmp-math">\[
+\oint\frac{\mathrm{d} z}{z^2}=0,\qquad
+ \oint\left(\frac1{z^2}+\frac1z\right)\mathrm{d} z=2\pi\mathrm{i} .
+\]</div>
+
+<p style="text-indent:2em;">从高度看几乎消失的小项，竟决定了整个积分。要看懂它，得把方向也带回来。</p>
+
+<div class="mmp-key">零点和极点到底能从相位读出什么</div>
+
+<p style="text-indent:2em;">在一点附近写 $f(z)=(z-a)^m g(z)$，$g$ 全纯且 $g(a)\ne0$，$m$ 是整数。小圆上 $g$ 的值留在一个不含零的小圆盘里，绕完后它的幅角净变化为零。于是 $f$ 的幅角净变化是 $2\pi m$。正数对应零点，负数对应极点。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>取对数导数，$f'/f=m/(z-a)+g'/g$。对边界上无零点和极点的亚纯函数应用式 (5.2)，得到</p><div class="mmp-math">\[
+\frac1{2\pi\mathrm{i}}\oint_\Gamma\frac{f'}f\,\mathrm{d} z=N_{\text{零}}-N_{\text{极}} .
+\]</div><p>两边都按重数计。相位的绕数读出的是 $f'/f$ 的留数之和，要与 $f$ 本身的留数分清。</p></div>
+
+<h2 style="text-indent:0;">5.4 留数的物理读法，环量与通量</h2>
+
+<p style="text-indent:2em;">想象在水面上画一条逆时针的闭曲线。沿线走一圈，可以记录水流顺着脚步走得有多快，也可以记录多少水穿过曲线流出去。两次测量恰好能合并为一个复积分。</p>
+
+<p style="text-indent:2em;">设平面速度为 $(u,v)$，选用复速度 $W=u-\mathrm{i} v$。位移为 $(\mathrm{d} x,\mathrm{d} y)$，把它顺时针转过直角得到外法向线元 $(\mathrm{d} y,-\mathrm{d} x)$。直接展开，</p>
+
+<div class="mmp-math">\[
+W\,\mathrm{d} z=\underbrace{u\,\mathrm{d} x+v\,\mathrm{d} y}_{\text{切向贡献}}
+ +\mathrm{i}\underbrace{(u\,\mathrm{d} y-v\,\mathrm{d} x)}_{\text{外法向贡献}} .
+\]</div>
+
+<p style="text-indent:2em;">若 $W$ 除中心 $a$ 外全纯，且 $\operatorname{Res}_a W=A+\mathrm{i} B$，则</p>
+
+<div class="mmp-math">\[
+\underbrace{\oint(u\,\mathrm{d} x+v\,\mathrm{d} y)}_{\text{环量 }\mathcal C}
+ +\mathrm{i}\underbrace{\oint(u\,\mathrm{d} y-v\,\mathrm{d} x)}_{\text{净流出通量 }Q}
+ =2\pi\mathrm{i}(A+\mathrm{i} B)=-2\pi B+\mathrm{i}\,2\pi A .
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch05-03.webp" alt="左图的流速沿半径向外，右图沿切线逆时针。两者的速率都等于 $1/r$。"><figcaption>左图的流速沿半径向外，右图沿切线逆时针。两者的速率都等于 $1/r$。</figcaption></figure>
+
+<div class="mmp-key">在半径 $r$ 上验算</div>
+
+<p style="text-indent:2em;">点源的通量是 $(1/r)\cdot2\pi r=2\pi$，环量为零。点涡的环量为 $2\pi$，通量为零。两者叠加，复速度的奇异项就是</p>
+
+<div class="mmp-math">\[
+W(z)=\frac{Q-\mathrm{i}\mathcal C}{2\pi(z-a)}+\text{不含一次负幂的项}.
+\]</div>
+
+<p style="text-indent:2em;">这个物理解释依赖于复速度的选取。在无源无旋的光滑区域，$u_x+v_y=0$ 与 $v_x-u_y=0$ 恰好是 $W$ 的 C–R 方程。若把 $W$ 换成别的物理量，留数的单位和意义也要重新解释。</p>
+
+<h2 style="text-indent:0;">5.5 高阶极点，只取需要的那一项</h2>
+
+<p style="text-indent:2em;">若 $a$ 是 $m$ 阶极点，先把造成发散的因子去掉，令 $g(z)=(z-a)^m f(z)$ 并在中心补值。将 $g$ 的泰勒级数除回去，</p>
+
+<div class="mmp-math">\[
+f(z)=\sum_{k\ge0}\frac{g^{(k)}(a)}{k!}(z-a)^{k-m}.
+\]</div>
+
+<p style="text-indent:2em;">要使 $k-m=-1$，只需 $k=m-1$。这就是高阶极点留数公式中少求一次导数的原因。</p>
+
+<div class="mmp-math">\[
+\tag{5.3} \operatorname{Res}_a f
+ =\frac{1}{(m-1)!}\left[\frac{\mathrm{d}^{m-1}}{\mathrm{d} z^{m-1}}\big((z-a)^m f(z)\big)\right]_{z=a}.
+\]</div>
+
+<div class="mmp-key">一阶极点</div>
+
+<p style="text-indent:2em;">当 $m=1$ 时只需求极限。若 $f=P/Q$，$P,Q$ 在 $a$ 附近全纯，$Q(a)=0,\ Q'(a)\ne0$，则 $Q(z)/(z-a)\to Q'(a)$，故留数是 $P(a)/Q'(a)$。若 $P(a)=0$，补掉可去点后留数为零。</p>
+
+<div class="mmp-key">三阶极点，两种算法</div>
+
+<p style="text-indent:2em;">求 $f(z)=\mathrm{e}^z/[z^3(1+z)]$ 在 $0$ 的留数。先只保留到二次项，</p>
+
+<div class="mmp-math">\[
+z^3f(z)=(1+z+\tfrac12 z^2+O(z^3))(1-z+z^2+O(z^3))
+ =1+\tfrac12 z^2+O(z^3).
+\]</div>
+
+<p style="text-indent:2em;">故留数为 $1/2$。用导数核对，$g'(z)=z\mathrm{e}^z/(1+z)^2$，所以 $g''(0)=1$，仍得到 $g''(0)/2!=1/2$。</p>
+
+<div class="mmp-key">先看分子能抵掉几阶</div>
+
+<p style="text-indent:2em;">例如 $1/(1-\cos z)$ 在 $0$ 的主项是 $2/z^2$。它是偶函数，洛朗展开中所有奇次项都为零，留数也为零。若改为 $\sin z/(1-\cos z)$，分子先抵掉一阶，剩余主项为 $2/z$，留数为 $2$。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>本性奇点没有有限的 $m$ 可用，但仍可以找系数。例如 $z^2\mathrm{e}^{1/z}=\sum_{k\ge0}z^{2-k}/k!$，要 $2-k=-1$，故留数是 $1/3!$。</p></div>
+
+<h2 style="text-indent:0;">5.6 无穷远点为什么多一个负号</h2>
+
+<p style="text-indent:2em;">回到第一章的黎曼球。有限平面上一条很大的逆时针圆，把有限部分留在左边，而无穷远点在右边。要正向围住无穷远点，就得反过来走。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch05-04.webp" alt="左边顺时针围住圆外，右边逆时针围住原点。两张图的比例尺不同。"><figcaption>左边顺时针围住圆外，右边逆时针围住原点。两张图的比例尺不同。</figcaption></figure>
+
+<p style="text-indent:2em;">设 $f$ 在 $|z|\gt R_0$ 全纯。对 $R\gt R_0$，用 $w=1/z$ 与 $\mathrm{d} z=-w^{-2}\mathrm{d} w$ 得</p>
+
+<div class="mmp-math">\[
+\operatorname{Res}_{\infty}f
+ =-\frac1{2\pi\mathrm{i}}\oint_{|z|=R}^{\rm CCW} f(z)\,\mathrm{d} z
+ =-\operatorname{Res}_{w=0}\frac{f(1/w)}{w^2}.
+\]</div>
+
+<p style="text-indent:2em;">第一处负号来自改用逆时针大圆。换元时走的是原先的顺时针大圆，第二个表达式里的负号来自微分。两种写法计算的是同一个量。</p>
+
+<div class="mmp-key">最快的读法</div>
+
+<p style="text-indent:2em;">若在外环上 $f(z)=\sum c_n z^n$，则 $f(1/w)w^{-2}$ 的 $w^{-1}$ 项来自 $n=-1$，故 $\operatorname{Res}_{\infty}f=-c_{-1}$。例如 $f(z)=1/z$ 在无穷远点的函数值可补为零，微分 $f(z)\mathrm{d} z$ 在那里却有留数 $-1$。</p>
+
+<div class="mmp-key">整张球面上的平衡</div>
+
+<p style="text-indent:2em;">若有限平面上仅有有限个孤立奇点，取大圆全部围住，留数定理给出</p>
+
+<div class="mmp-math">\[
+\sum_{a\in\mathbb{C}}\operatorname{Res}_a f+\operatorname{Res}_{\infty} f=0 .
+\]</div>
+
+<p style="text-indent:2em;">例如 $f(z)=z/[(z-1)(z-2)]$ 的两个有限留数是 $-1,2$。在大圆外 $f(z)=1/z+O(z^{-2})$，无穷远留数为 $-1$，正好抵消。接下来要用一条闭路计算实积分，关键便是看清补上的圆弧有没有贡献。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000110.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 4 章）：级数、奇点与零极点</a></div>
+      <div><a href="../articles/000112.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 6 章）：用闭路计算实积分 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

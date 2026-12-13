@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圆膜的正交性 · 数学物理方法</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#192f43;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:980px;margin:32px auto;padding:0 20px}header{border-top:3px solid #006c70;padding-top:14px}small,figcaption{color:#506678}h1{font:700 clamp(25px,4vw,36px)/1.4 SimSun,serif;margin:12px 0}p{margin:10px 0}section,figure{border-radius:12px;background:white;border:1px solid #d5dedb;margin:14px 0;padding:16px}nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}select,button{font:inherit;color:#006c70;border:1px solid #8dacac;padding:4px 10px;background:white;border-radius:6px;cursor:pointer}input{accent-color:#006c70}button:hover{background:#006c70;color:white}article{display:grid;grid-template-columns:1fr 1fr 1.53fr;gap:12px;align-items:stretch}figure{padding:10px;text-align:center;margin:0}canvas{width:100%;max-width:220px;height:auto}output{color:#006c70;font-weight:bold;font-variant-numeric:tabular-nums}svg{width:100%;max-height:191px}svg text{font:14px Georgia,serif;fill:#506678}a{color:#006c70}#readout{border-left:3px solid #b5451d;padding-left:14px}#expr{font:20px/1.55 Georgia,serif}.sub{color:#506678;font-size:14px}@media(max-width:730px){article{grid-template-columns:1fr 1fr}figure:last-child{grid-column:span 2}main{padding:0 12px}nav{gap:9px}}
+</style>
+<main><header><small>数学物理方法　/　16.4 · 傅里叶–贝塞尔展开</small>
+<h1>少一个半径，两个模态还正交吗？</h1>
+<p>固定角阶 m，挑两支圆膜振型。看第三张图中轴线上下两块面积相减，再切换积分权重。</p>
+</header>
+<section><nav>
+<label>角阶 m <select id="m"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>左 n <select id="n"><option>1</option><option>2</option><option>3</option></select></label>
+<label>右 p <select id="p"><option>1</option><option selected>2</option><option>3</option></select></label>
+<label><input id="weight" type="checkbox" checked> 计入半径 s</label>
+<button id="reset">恢复示例</button>
+</nav></section>
+<article>
+<figure><canvas id="left" width="360" height="360" aria-label="左侧圆膜振型"></canvas><figcaption id="lc"></figcaption></figure>
+<figure><canvas id="right" width="360" height="360" aria-label="右侧圆膜振型"></canvas><figcaption id="rc"></figcaption></figure>
+<figure><svg id="chart" viewBox="0 0 340 194" role="img" aria-label="径向积分的被积函数"></svg><figcaption>从圆心到外壁的被积函数</figcaption></figure>
+</article>
+<p class="sub">左、右图分别按自己的最大绝对值着色。青为正，橙为负，白色为零。积分采用未缩放的径向函数，第三张图纵轴自动缩放。</p>
+<section><div id="expr"></div><p>正面积 <output id="pos"></output>　负面积的绝对值 <output id="neg"></output></p>
+<p id="readout" aria-live="polite"></p></section>
+<p>这里 s = ρ/a。半径为 s 的小环面积正比于 s ds。两支共用 cos(mφ)，角积分只贡献一个正常数。把左右编号设为相同，就能检验第 16.4 节的模长公式。</p>
+<a href="../../articles/000122.html">← 返回第 16 章：圆柱的高度与贝塞尔函数</a>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const roots=[[2.4048255576957724,5.520078110286311,8.653727912911013],[3.8317059702075125,7.015586669815619,10.173468135062722],[5.135622301840683,8.417244140399866,11.61984117214906],[6.380161895923984,9.76102312998167,13.015200721698434]]
+function J(m,x){
+ let t=1
+ for(let k=1;k<=m;k++)t*=x/(2*k)
+ let sum=t
+ for(let k=1;k<80;k++){t*=-x*x/(4*k*(k+m));sum+=t;if(Math.abs(t)<1e-17)break}
+ return sum
+}
+const N=4096
+function radial(m,a){return Array.from({length:N+1},(_,i)=>J(m,a*i/N))}
+function draw(canvas,m,arr){
+ const ctx=canvas.getContext('2d'),w=canvas.width,img=ctx.createImageData(w,w)
+ const max=Math.max(...arr.map(Math.abs))
+ for(let i=0;i<w*w;i++){
+  const x=(i%w+.5)*2/w-1,y=1-(Math.floor(i/w)+.5)*2/w,s=Math.hypot(x,y)
+  if(s>1)continue
+  const val=arr[Math.round(s*N)]*Math.cos(m*Math.atan2(y,x))/max
+  const color=val>=0?[0,108,112]:[181,69,29]
+  for(let k=0;k<3;k++)img.data[4*i+k]=255-(255-color[k])*Math.abs(val)
+  img.data[4*i+3]=255
+ }
+ ctx.putImageData(img,0,0);ctx.lineWidth=1.5;ctx.strokeStyle='#789397'
+ ctx.beginPath();ctx.arc(w/2,w/2,w/2-1,0,2*Math.PI);ctx.stroke()
+}
+function compute(m,n,p,weighted){
+ const a=roots[m][n-1],b=roots[m][p-1],f=radial(m,a),g=radial(m,b)
+ const y=f.map((v,i)=>v*g[i]*(weighted?i/N:1))
+ let pos=0,neg=0
+ for(let i=0;i<=N;i++){
+  const z=y[i]*(i===0||i===N?1:i%2?4:2)/(3*N)
+  if(z>0)pos+=z;else neg-=z
+ }
+ return {a,b,f,g,y,pos,neg,val:pos-neg,norm:J(m+1,a)**2/2}
+}
+function plot(y){
+ const h=Math.max(...y.map(Math.abs))
+ let path='M14 92'
+ for(let i=0;i<=N;i+=8)path+='L'+(14+305*i/N).toFixed(2)+' '+(92-77*y[i]/h).toFixed(2)
+ path+='L319 92Z'
+ $('chart').innerHTML='<defs><linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="184"><stop offset="50%" stop-color="#006c70"/><stop offset="50%" stop-color="#b5451d"/></linearGradient></defs><path d="'+path+'" fill="url(#tint)" stroke="#192f43" stroke-width="1"/><path d="M14 8V173M14 92H327" stroke="#799193" fill="none"/><text x="12" y="188">0</text><text x="157" y="188">0.5</text><text x="312" y="188">1</text><text x="327" y="108">s</text>'
+}
+function update(){
+ const m=+$('m').value,n=+$('n').value,p=+$('p').value,w=$('weight').checked
+ const {a,b,f,g,y,pos,neg,val,norm}=compute(m,n,p,w)
+ draw($('left'),m,f);draw($('right'),m,g);plot(y)
+ $('lc').textContent='n = '+n+'　α ≈ '+a.toFixed(4)
+ $('rc').textContent='p = '+p+'　α ≈ '+b.toFixed(4)
+ $('expr').innerHTML='∫₀¹ '+(w?'s ':'')+'J<sub>'+m+'</sub>('+a.toFixed(4)+'s) J<sub>'+m+'</sub>('+b.toFixed(4)+'s) ds ≈ <output>'+(Math.abs(val)<1e-10?'0.000000':val.toFixed(6))+'</output>'
+ $('pos').textContent=pos.toFixed(6);$('neg').textContent=neg.toFixed(6)
+ $('readout').textContent=!w?'现在把每段等宽的半径都算作同样大小。切回面积权，看看积分怎样变化。':n===p?'这是同一支的模长平方。按相邻阶公式，理论值为 '+norm.toFixed(6)+'。':'径向编号不同，正负两部分在面积权下抵消。数值积分与零的差小于十亿分之一。'
+}
+for(let id of ['m','n','p','weight'])$(id).onchange=update
+$('reset').onclick=()=>{$('m').value=0;$('n').value=1;$('p').value=2;$('weight').checked=true;update()}
+update()
+</script></html>

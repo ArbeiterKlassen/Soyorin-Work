@@ -1,0 +1,207 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 7 章）：从参数积分到黎曼 $\zeta$ 函数</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第二部分 · 复积分、级数、留数与解析延拓 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">7.1 积分写不下去，函数还能走多远</h2>
+
+<p style="text-indent:2em;">在式 (<a href="../articles/000112.html">6.3</a>) 中，取 $s=3/2$。左边的被积函数在无穷远像 $x^{-1/2}$，积分发散。右边却明明给出 $-\pi$。把 $-\pi$ 叫作原反常积分的值会造成矛盾，因为每个有限截断积分都为正。我们要延续的是由积分在原区域内确定的解析函数。</p>
+
+<div class="mmp-key">第一步，确认起点确实是全纯函数</div>
+
+<p style="text-indent:2em;">在任一闭子带 $0\lt a\le\Re s\le b\lt 1$ 上，积分核对 $s$ 求导会多出因子 $\log x$。其模分别受</p>
+
+<div class="mmp-math">\[
+x^{a-1}|\log x|\quad(0\lt x\le1),\qquad
+ x^{b-2}\log x\quad(x\ge1)
+\]</div>
+
+<p style="text-indent:2em;">控制。两端都可积。因此可以在积分号下对 $s$ 求导。用略宽一点的子带来控制差商即可，因为差商是沿小线段的导数平均。于是 $J$ 在开带内全纯。</p>
+
+<div class="mmp-key">第二步，为什么接出去的函数唯一</div>
+
+<p style="text-indent:2em;">设同一个连通开集上有两个全纯函数 $F,G$，在一小块开集上一致。令 $h=F-G$。第四章已说明，若某点的泰勒级数有第一项非零系数，这个点附近的零点便不可能向它聚集。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch07-01.webp" alt="在相交的开圆盘间接续。前一块上的一致性唯一决定后一块上的全纯延拓。"><figcaption>在相交的开圆盘间接续。前一块上的一致性唯一决定后一块上的全纯延拓。</figcaption></figure>
+
+<p style="text-indent:2em;">令 $E$ 为 $h$ 在其附近恒为零的点集。它非空且开。若 $E$ 中的点趋向区域内某个新点，该点就是零点的聚点，所有泰勒系数只能全为零，故该点也属于 $E$。于是 $E$ 在区域内又闭。连通性迫使 $E$ 等于整个区域。这就是恒等定理。</p>
+
+<div class="mmp-key">唯一性的边界</div>
+
+<p style="text-indent:2em;">这里比较的是同一连通区域上的单值函数。沿不同路径继续对数可能差 $2\pi\mathrm{i}$，那是因为在整个去心平面上根本不存在这样的单值分支。</p>
+
+<h2 style="text-indent:0;">7.2 先把阶乘装进一个积分</h2>
+
+<p style="text-indent:2em;">想让 $n!$ 也接受复数输入，先找出生成递推 $n!=n(n-1)!$ 的运算。求导能把 $t^n$ 变成 $nt^{n-1}$。如果分部积分后剩下的权函数还能保持原样，递推便自然出现。衰减的 $\mathrm{e}^{-t}$ 恰好满足这个要求。</p>
+
+<p style="text-indent:2em;">定义 $I_n=\int_0^\infty t^n\mathrm{e}^{-t}\,\mathrm{d} t$。$I_0=1$，而 $n\ge1$ 时</p>
+
+<div class="mmp-math">\[
+I_n=[-t^n\mathrm{e}^{-t}]_0^\infty+n\int_0^\infty t^{n-1}\mathrm{e}^{-t}\,\mathrm{d} t=nI_{n-1}.
+\]</div>
+
+<p style="text-indent:2em;">所以 $I_n=n!$。保留积分，把整数幂 $n$ 换成复数 $s-1$，得到</p>
+
+<div class="mmp-math">\[
+\tag{7.1} \Gamma(s)=\int_0^\infty t^{s-1}\mathrm{e}^{-t}\,\mathrm{d} t,\qquad \Re s\gt 0.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch07-02.webp" alt="把幂次从 $0$ 加到 $2$，曲线下的面积依次为 $1,1,2$。"><figcaption>把幂次从 $0$ 加到 $2$，曲线下的面积依次为 $1,1,2$。</figcaption></figure>
+
+<p style="text-indent:2em;">在零附近需要 $\Re s\gt 0$，在无穷远指数压过任意固定次幂。对 $s$ 求导多出的 $\log t$ 仍在紧子集上一致可积。因此 $\Gamma$ 在右半平面全纯。分部积分继续给出 $\Gamma(s+1)=s\Gamma(s)$，特别是 $\Gamma(n+1)=n!$。</p>
+
+<div class="mmp-key">整数值够不够</div>
+
+<p style="text-indent:2em;">整数点在有限平面没有聚点。$\Gamma(s)\mathrm{e}^{c\sin(2\pi s)}$ 对任意常数 $c$ 都满足相同递推，并在正整数上取相同值。我们先用积分选出一个右半平面上的函数，随后才谈得上唯一的解析延拓。</p>
+
+<h2 style="text-indent:0;">7.3 递推向左走，割线积分又回来了</h2>
+
+<p style="text-indent:2em;">如果 $-1\lt \Re s\le0$ 且 $s\ne0$，虽然积分失效，$s+1$ 却在积分定义域中。把递推倒写为 $\Gamma(s)=\Gamma(s+1)/s$，就走出了一步。继续 $N$ 次，</p>
+
+<div class="mmp-math">\[
+\Gamma(s)=\frac{\Gamma(s+N)}{s(s+1)\cdots(s+N-1)},\qquad \Re s\gt -N .
+\]</div>
+
+<p style="text-indent:2em;">不同 $N$ 在重叠区由递推一致。每遇到一个非正整数，分母产生一个零因子。在 $s=-m$ 取 $N=m+1$，分子为 $\Gamma(1)=1$，所以这些点都是简单极点，且</p>
+
+<div class="mmp-math">\[
+\operatorname{Res}_{s=-m}\Gamma(s)=\frac{(-1)^m}{m!}\qquad(m=0,1,\ldots).
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch07-03.webp" alt="递推每次向左扩一条宽为 $1$ 的带。红叉标出不能补齐的点。"><figcaption>递推每次向左扩一条宽为 $1$ 的带。红叉标出不能补齐的点。</figcaption></figure>
+
+<div class="mmp-key">两份积分相乘</div>
+
+<p style="text-indent:2em;">当 $0\lt \Re s\lt 1$ 时，写出 $\Gamma(s)\Gamma(1-s)$ 的二重积分。令 $x=uv,\ y=u(1-v)$，则 $u=x+y\gt 0$，$0\lt v\lt 1$，雅可比绝对值为 $u$。积分绝对收敛，故</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\Gamma(s)\Gamma(1-s)
+ &=\int_0^\infty\!\mathrm{e}^{-u}\,\mathrm{d} u\int_0^1 v^{s-1}(1-v)^{-s}\,\mathrm{d} v\\
+ &=\int_0^\infty\frac{t^{s-1}}{1+t}\,\mathrm{d} t
+ =\frac{\pi}{\sin\pi s}.
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">第二行用了 $t=v/(1-v)$ 和第 <a href="../articles/000112.html">6.4</a> 节的钥匙孔围道。由恒等定理，反射公式在非整数处继续成立。代入 $s=1/2$，正性给出 $\Gamma(1/2)=\sqrt\pi$。公式也说明 $\Gamma$ 没有零点，故 $1/\Gamma$ 可补成整函数。</p>
+
+<h2 style="text-indent:0;">7.4 把每个自然数写成一串素数</h2>
+
+<p style="text-indent:2em;">现在把参数放进一个级数。令 $s=\sigma+\mathrm{i} t$，定义</p>
+
+<div class="mmp-math">\[
+\zeta(s)=\sum_{n=1}^{\infty} n^{-s},\qquad n^{-s}=\mathrm{e}^{-s\log n},\qquad \sigma\gt 1.
+\]</div>
+
+<p style="text-indent:2em;">在 $\sigma\ge1+\varepsilon$ 上，通项模由 $n^{-1-\varepsilon}$ 控制。导数多出 $\log n$ 仍然可和。由局部一致收敛得到全纯性。</p>
+
+<div class="mmp-key">从加法到乘法</div>
+
+<p style="text-indent:2em;">先只取有限个素数。对每个 $p$ 展开一串几何级数，</p>
+
+<div class="mmp-math">\[
+\prod_{p\le P}\frac1{1-p^{-s}}
+ =\prod_{p\le P}\left(1+p^{-s}+p^{-2s}+\cdots\right).
+\]</div>
+
+<p style="text-indent:2em;">从 $2$ 那一栏选 $2^{-2s}$，从 $3$ 那一栏选 $3^{-s}$，其余选 $1$，得到 $12^{-s}$。算术基本定理保证这种选法唯一。漏掉的整数都大于 $P$，误差的模不超过 $\sum_{n\gt P}n^{-\sigma}\to0$。故</p>
+
+<div class="mmp-math">\[
+\tag{7.2} \zeta(s)=\prod_p(1-p^{-s})^{-1}\qquad(\sigma\gt 1).
+\]</div>
+
+<div class="mmp-key">素数的平方藏在哪</div>
+
+<p style="text-indent:2em;">对式 (7.2) 取对数，选用由幂级数确定的分支。记 $P_1(s)=\sum_p p^{-s}$，则</p>
+
+<div class="mmp-math">\[
+\log\zeta(s)=\sum_p\sum_{k\ge1}\frac{p^{-ks}}k
+ =P_1(s)+\tfrac12P_1(2s)+\tfrac13P_1(3s)+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">绝对收敛由 $\sum_p p^{-\sigma}/(1-p^{-\sigma})\lt \infty$ 保证，取指数可知 $\zeta$ 在此半平面没有零点。平方项正是 $\frac12\sum_p(p^2)^{-s}$。再逐项求导，</p>
+
+<div class="mmp-math">\[
+-\frac{\zeta'(s)}{\zeta(s)}=\sum_p\sum_{k\ge1}(\log p)\,p^{-ks}.
+\]</div>
+
+<p style="text-indent:2em;">这里出现了第五章用来数零点的对数导数，一端记录素数幂，另一端在延拓后能感知零点。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>另一个与平方有关的问题是剔除所有含平方因子的整数。每个素数只选零次或一次，生成的级数为 $\prod_p(1+p^{-s})=\zeta(s)/\zeta(2s)$。它统计无平方因子数，和只对素数平方求和是两个问题。</p></div>
+
+<h2 style="text-indent:0;">7.5 让两个函数相遇</h2>
+
+<p style="text-indent:2em;">在第 7.2 节的式 (7.1) 里换元 $u=nx$，就能把上一页每一项写成积分，</p>
+
+<div class="mmp-math">\[
+\Gamma(s)n^{-s}=\int_0^\infty x^{s-1}\mathrm{e}^{-nx}\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">当 $\sigma=\Re s\gt 1$，各项绝对值的积分之和为 $\Gamma(\sigma)\zeta(\sigma)\lt \infty$。交换求和与积分，再对 $\mathrm{e}^{-x}$ 求几何级数，</p>
+
+<div class="mmp-math">\[
+\tag{7.3} \Gamma(s)\zeta(s)=\int_0^\infty\frac{x^{s-1}}{\mathrm{e}^x-1}\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">右端在无穷远衰减很快，真正的障碍在 $0$。既然 $\mathrm{e}^x-1=x+x^2/2+\cdots$，被积函数最难积的那一项就是 $x^{s-2}$。</p>
+
+<div class="mmp-key">减去一项，再把它精确加回来</div>
+
+<p style="text-indent:2em;">从 $1$ 处分段，只处理靠近零的部分，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\Gamma(s)\zeta(s)
+ &=\frac1{s-1}+
+ \int_0^1 x^{s-1}\left(\frac1{\mathrm{e}^x-1}-\frac1x\right)\mathrm{d} x
+ +\int_1^\infty\frac{x^{s-1}}{\mathrm{e}^x-1}\,\mathrm{d} x .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">括号趋于 $-1/2$，故新积分在 $\sigma\gt 0$ 即有意义。第一项原来是 $\int_0^1 x^{s-2}\,\mathrm{d} x$，现在写成了亚纯函数。因为 $\Gamma(1)=1$，$\zeta$ 在 $1$ 处有简单极点，留数为 $1$。</p>
+
+<div class="mmp-key">把同一办法做到底</div>
+
+<p style="text-indent:2em;">令 $h(x)=x/(\mathrm{e}^x-1)$，补上 $h(0)=1$。在 $0$ 附近取 $h(x)=\sum_{k=0}^N b_kx^k+O(x^{N+1})$。将上式的零端积分重新写成</p>
+
+<div class="mmp-math">\[
+\int_0^1x^{s-2}\left(h(x)-\sum_{k=0}^N b_k x^k\right)\mathrm{d} x
+ +\sum_{k=0}^N\frac{b_k}{s+k-1}.
+\]</div>
+
+<p style="text-indent:2em;">积分在 $\sigma\gt -N$ 全纯。让 $N$ 任意大，再乘 $1/\Gamma(s)$，非正整数处可能出现的简单极点全部被零点抵消。这样就得到了整个复平面上除 $1$ 外全纯的 $\zeta$。</p>
+
+<div class="mmp-key">验算</div>
+
+<p style="text-indent:2em;">$b_1=-1/2$，而 $\Gamma$ 在 $0$ 的留数为 $1$，故 $\zeta(0)=-1/2$。又因 $h(x)+x/2$ 是偶函数，$b_3,b_5,\ldots$ 都为零。在 $s=-2,-4,\ldots$ 没有极点可抵消 $1/\Gamma$ 的零点，便得到平凡零点。</p>
+
+<h2 style="text-indent:0;">7.6 一条临界线，两类不同的问题</h2>
+
+<p style="text-indent:2em;">把第 7.4、7.5 节的结果画在 $s=\sigma+\mathrm{i} t$ 平面上。右边有欧拉乘积，左边有一串负偶数零点。为了看出中间为何特殊，这里引用黎曼函数方程，证明可沿高斯函数的傅里叶变换与泊松求和继续。取</p>
+
+<div class="mmp-math">\[
+\Lambda(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s),\qquad \Lambda(s)=\Lambda(1-s).
+\]</div>
+
+<p style="text-indent:2em;">这是亚纯函数恒等式。结合 $\zeta(\bar s)=\overline{\zeta(s)}$，临界带内的零点关于实轴和直线 $\sigma=1/2$ 成对称分布。对称本身不能推出每个零点都在对称轴上。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch07-04.webp" alt="横向分区示意，负半轴压缩。浅色是临界带，橙叉是极点。"><figcaption>横向分区示意，负半轴压缩。浅色是临界带，橙叉是极点。</figcaption></figure>
+
+<div class="mmp-key">一个问零点，一个问函数值</div>
+
+<p style="text-indent:2em;">黎曼假设断言所有非平凡零点的实部都是 $1/2$。奇数特殊值的问题则在 $\sigma\gt 1$。若 $\pi,\zeta(3),\zeta(5),\ldots$ 在代数数域上代数独立，意思是任取有限多个不同成员，代入任何同样多变量的非零代数系数多项式，结果都不会是零。相比之下，$6\zeta(2)-\pi^2=0$ 就是一条代数关系。</p>
+
+<div class="mmp-key">研究旁注　 2026 年 12 月 13 日</div>
+
+<p style="text-indent:2em;"><a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland 的核验记录</a>报告，11 月公布的 RH 形式化证明已通过 Lean 内核重放、多种独立检查及命题比对。<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Clay 数学研究所</a>将 RH 列在 Active problems 栏。 <a href="https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/paper.pdf" target="_blank" rel="noopener">OpenAI 12 月的奇数 $\zeta$ 值预印本</a>报告了上面的代数独立性结论。这里记录的是公开材料的状态，未独立复核整套证明。前面各页的推导不依赖这两项新结果。</p>
+
+<div class="mmp-key">回到积分</div>
+
+<p style="text-indent:2em;">在式 (7.3) 里写 $x=\mathrm{e}^u$，核中的 $x^{s-1}\mathrm{d} x$ 变成 $\mathrm{e}^{\sigma u}\mathrm{e}^{\mathrm{i} tu}\mathrm{d} u$。一个因子调权，另一个因子旋转。接下来会反复遇到这两种作用。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

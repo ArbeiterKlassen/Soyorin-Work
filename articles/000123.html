@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="先算一次空间，再给时间换三条规律、长方体、圆柱和球，各自允许哪些波数、三件同样热的物体，哪一件凉得快、把冷却公式变成能检查的数字、把温度换成波函数、同一个能级为什么能画出不同图样等">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 17 章）：同一组空间模态，三种时间演化">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 17 章）：同一组空间模态，三种时间演化</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 17 章）：同一组空间模态，三种时间演化</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第五部分 · 拉普拉斯方程、特殊函数与三类物理演化 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">17.1 先算一次空间，再给时间换三条规律</h2>
+
+<p style="text-indent:2em;">取一个边界固定为零的区域，先解</p>
+
+<div class="mmp-math">\[
+-\Delta \psi_j=k_j^2\psi_j,\qquad \psi_j|_{\partial\Omega}=0 .
+\]</div>
+
+<p style="text-indent:2em;">用体积内积 $\langle u,v\rangle=\int_\Omega\bar u v\,\mathrm{d} V$。先选定一组正交完备的空间模态，不要求每支都归一。把 $u=\sum_j A_j(t)\psi_j$ 代入方程，左乘 $\overline{\psi_i}$ 积分。每一项都遇到 $\langle\psi_i,\psi_j\rangle$，除了 $j=i$ 全为零。以下在足够光滑时逐项计算，更一般的初值按均方展开理解。</p>
+
+<div class="mmp-key">热传导</div>
+
+<p style="text-indent:2em;">$u_t=\kappa\Delta u$ 给 $A_j'=-\kappa k_j^2 A_j$。模态越细，衰减越快。</p>
+
+<div class="mmp-key">量子力学</div>
+
+<p style="text-indent:2em;">对质量 $M$ 的粒子，先限于内部势能为常数 $V_0$、外部无限高的势阱。由 $\mathrm{i}\hbar u_t=-(\hbar^2/2M)\Delta u+V_0u$ 得 $\mathrm{i}\hbar A_j'=E_j A_j$，其中 $E_j=V_0+\hbar^2 k_j^2/(2M)$。系数的模不变，相位在转。</p>
+
+<div class="mmp-key">波动</div>
+
+<p style="text-indent:2em;">$u_{tt}=c^2\Delta u$ 给 $A_j''+(ck_j)^2A_j=0$。初始位移与初速度都需要投影。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/modes-time.webp" alt="取振幅一，波动初速度为零。横轴各用自己的无量纲时间 $\kappa k^2t,\ Et/\hbar,\ ckt$。中图画"><figcaption>取振幅一，波动初速度为零。横轴各用自己的无量纲时间 $\kappa k^2t,\ Et/\hbar,\ ckt$。中图画相量的实部与虚部。</figcaption></figure>
+
+<p style="text-indent:2em;">如果初值为 $f$，下文统一记 $f_j=\langle\psi_j,f\rangle/\|\psi_j\|^2$。三个方程中第一步都算这个数。接下来换三种几何，看看 $\psi_j$ 与 $k_j$ 怎样具体算出。</p>
+
+<h2 style="text-indent:0;">17.2 长方体、圆柱和球，各自允许哪些波数</h2>
+
+<div class="mmp-key">长方体</div>
+
+<p style="text-indent:2em;">取三边长 $a,b,H$，记 $k_x=n\pi/a,\ k_y=p\pi/b,\ k_z=q\pi/H$，指标从 $1$ 开始。第 <a href="../articles/000117.html">11</a> 章已得</p>
+
+<div class="mmp-math">\[
+\psi=\sin k_x x\sin k_y y\sin k_z z,\qquad k^2=k_x^2+k_y^2+k_z^2 .
+\]</div>
+
+<p style="text-indent:2em;">每个方向各给一个长度的一半，故 $\|\psi\|^2=abH/8$。</p>
+
+<div class="mmp-key">有限圆柱</div>
+
+<p style="text-indent:2em;">半径 $a$、高 $H$。轴向两端为零给 $k_z=q\pi/H$，侧壁为零给 $k_\perp=\alpha_{|m|n}/a$。第 <a href="../articles/000122.html">16.4</a> 节给出了径向长度，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\psi&=J_{|m|}(k_\perp\rho)\mathrm{e}^{\mathrm{i} m\phi}\sin(k_z z),\qquad
+ k^2=k_\perp^2+k_z^2,\\
+ \|\psi\|^2&=\frac{a^2}2J_{|m|+1}^2(\alpha_{|m|n})\cdot 2\pi\cdot\frac H2 .
+\end{aligned}
+\]</div>
+
+<div class="mmp-key">实心球</div>
+
+<p style="text-indent:2em;">球半径为 $a$，角向仍取第 <a href="../articles/000121.html">15.7</a> 节的 $Y_{lm}$。现在径向方程多了一项 $k^2r^2$，</p>
+
+<div class="mmp-math">\[
+r^2R''+2rR'+[k^2r^2-l(l+1)]R=0 .
+\]</div>
+
+<p style="text-indent:2em;">令 $\xi=kr,\ R=\xi^{-1/2}B(\xi)$。把 $\xi^2R''+2\xi R'$ 展开，提去 $\xi^{-1/2}$ 得 $\xi^2 B''+\xi B'-B/4$。于是阶数的平方变成 $l(l+1)+1/4=(l+1/2)^2$。定义球贝塞尔函数</p>
+
+<div class="mmp-math">\[
+\tag{17.1} j_l(\xi)=\sqrt{\frac{\pi}{2\xi}}J_{l+1/2}(\xi),\quad
+ \psi=j_l(\beta_{ln}r/a)Y_{lm},\quad k=\beta_{ln}/a ,
+\]</div>
+
+<p style="text-indent:2em;">其中 $\beta_{ln}$ 是 $j_l$ 的第 $n$ 个正零点。换回普通贝塞尔函数，径向内积中的 $r^2$ 约去一个 $r$，由式 (<a href="../articles/000122.html">16.2</a>)（同一推导适用于半整数阶）得 $\|\psi\|^2=a^3j_{l+1}^2(\beta_{ln})/2$。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/modes-lowest.webp" alt="三种最低模态的中心截面。分别取长方体中面、圆柱轴截面和球的大圆截面，坐标均按各自半宽缩放。"><figcaption>三种最低模态的中心截面。分别取长方体中面、圆柱轴截面和球的大圆截面，坐标均按各自半宽缩放。</figcaption></figure>
+
+<h2 style="text-indent:0;">17.3 三件同样热的物体，哪一件凉得快</h2>
+
+<p style="text-indent:2em;">一块厚度 $2a$ 的无限平板、一根半径 $a$ 的无限长圆柱、一个半径 $a$ 的球，材料相同，初温均为 $U_0\gt 0$，从 $t=0$ 起表面维持零温。忽略平板面内和圆柱轴向变化。以 $s$ 记到中面、轴或中心的距离除以 $a$，令 $\tau=\kappa t/a^2$，$v=u/U_0$。三者同写为</p>
+
+<div class="mmp-math">\[
+v_\tau=\frac1{s^{d-1}}(s^{d-1}v_s)_s,\quad
+ v(1,\tau)=0,\quad v_s(0,\tau)=0,\quad v(s,0)=1\ (s\lt 1),
+\]</div>
+
+<p style="text-indent:2em;">其中 $d=1,2,3$。$s=0$ 处按对称性取极限。</p>
+
+<div class="mmp-key">平板</div>
+
+<p style="text-indent:2em;">中面对称给余弦，外表面为零给 $\mu_n=(n-\tfrac12)\pi$。投影常数 $1$，分子为 $\sin\mu_n/\mu_n$，分母为 $1/2$，所以</p>
+
+<div class="mmp-math">\[
+v_1=\sum_{n\ge1}\frac{2(-1)^{n-1}}{\mu_n}\cos(\mu_ns)\mathrm{e}^{-\mu_n^2\tau}.
+\]</div>
+
+<div class="mmp-key">长圆柱</div>
+
+<p style="text-indent:2em;">权是 $s$。常数的投影已经在第 <a href="../articles/000122.html">16.5</a> 节算过。将高度因子换成时间因子，记 $\alpha_n=\alpha_{0n}$，</p>
+
+<div class="mmp-math">\[
+v_2=\sum_{n\ge1}\frac{2J_0(\alpha_ns)}{\alpha_n J_1(\alpha_n)}
+ \mathrm{e}^{-\alpha_n^2\tau}.
+\]</div>
+
+<div class="mmp-key">球</div>
+
+<p style="text-indent:2em;">令 $w=sv_3$。因为 $w_{ss}=2v_{3,s}+sv_{3,ss}$，恰好有 $w_\tau=w_{ss}$。中心有界给 $w(0,\tau)=0$，另一端也为零。初值变成 $s$，其正弦系数是 $2\int_0^1s\sin(n\pi s)\mathrm{d} s=2(-1)^{n+1}/(n\pi)$。除回 $s$，</p>
+
+<div class="mmp-math">\[
+v_3=2\sum_{n\ge1}(-1)^{n+1}
+ \frac{\sin(n\pi s)}{n\pi s}\mathrm{e}^{-n^2\pi^2\tau}.
+\]</div>
+
+<p style="text-indent:2em;">在中心先对正时间取 $s\to0$，正弦比值趋于 $1$。初始瞬间表面温度发生突变，不能要求级数在 $s=1,\tau=0$ 同时还原两个不同的值。</p>
+
+<h2 style="text-indent:0;">17.4 把冷却公式变成能检查的数字</h2>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/modes-cooling.webp" alt="从左到右为平板、长圆柱、球。横轴 $s$ 从中心走到表面。灰、青、橙依次对应 $\tau=0.015,0.08,0.2$"><figcaption>从左到右为平板、长圆柱、球。横轴 $s$ 从中心走到表面。灰、青、橙依次对应 $\tau=0.015,0.08,0.2$。各图用相同的温标。</figcaption></figure>
+
+<div class="mmp-key">先看最晚还留下哪一项</div>
+
+<p style="text-indent:2em;">三式的最小衰减指数依次为 $\pi^2/4\simeq2.467$、$\alpha_{01}^2\simeq5.783$、$\pi^2\simeq9.870$。同样的材料和中心到表面的距离下，晚期球心降温最快。这里比较的是这三种给定几何与边界。</p>
+
+<div class="mmp-math">\[
+\begin{array}{c|ccc}
+ &\text{平板}&\text{长圆柱}&\text{球}\\ \hline
+ v(0,\tau)\text{ 的首项}
+ &\dfrac4\pi\mathrm{e}^{-\pi^2\tau/4}
+ &\dfrac{2\mathrm{e}^{-\alpha_1^2\tau}}{\alpha_1J_1(\alpha_1)}
+ &2\mathrm{e}^{-\pi^2\tau}
+ \end{array}
+\]</div>
+
+<div class="mmp-key">为什么不能一开始就扔掉高阶项</div>
+
+<p style="text-indent:2em;">把 $\tau=0$ 代入右边，单看球心就得到 $2$，比实际初温高一倍。高阶项此时正在互相抵消。以 $\tau=0.2$ 为例，球心是交错级数，</p>
+
+<div class="mmp-math">\[
+v_3(0,0.2)=2\mathrm{e}^{-0.2\pi^2}-2\mathrm{e}^{-0.8\pi^2}+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">只取第一项为 $0.27782$，误差小于第二项的绝对值 $0.00075$。这里的保证来自交错余项估计，不能原样照搬到任意位置的展开。</p>
+
+<div class="mmp-key">把物理量放回去</div>
+
+<p style="text-indent:2em;">若要球心降到初温的十分之一，取第一项令 $2\mathrm{e}^{-\pi^2\tau}=0.1$，得 $t\simeq a^2\log(20)/(\pi^2\kappa)$。此时第二项绝对值仅 $2/20^4$。半径加倍，在相同边界与材料下，达到相同相对温度所需时间变成四倍。</p>
+
+<h2 style="text-indent:0;">17.5 把温度换成波函数</h2>
+
+<p style="text-indent:2em;">粒子被限制在第 17.2 节的三种区域中。令内部势能为零，边界取无限深势阱的零值条件。把 $\Psi(\mathbf x,t)=\psi(\mathbf x)T(t)$ 代入薛定谔方程，</p>
+
+<div class="mmp-math">\[
+\mathrm{i}\hbar\frac{T'}T=-\frac{\hbar^2}{2M}\frac{\Delta\psi}{\psi}=E,
+ \qquad T(t)=\mathrm{e}^{-\mathrm{i} Et/\hbar}.
+\]</div>
+
+<p style="text-indent:2em;">空间方程就是式 (<a href="../articles/000117.html">11.1</a>)，$k^2=2ME/\hbar^2$。如果把每个空间函数除以自己的范数得到 $\varphi_j$，给定归一化初态 $\Psi_0$，则</p>
+
+<div class="mmp-math">\[
+\Psi(\mathbf x,t)=\sum_j c_j\varphi_j(\mathbf x)\mathrm{e}^{-\mathrm{i} E_jt/\hbar},
+ \qquad c_j=\int_\Omega\overline{\varphi_j}\Psi_0\,\mathrm{d} V .
+\]</div>
+
+<p style="text-indent:2em;">正交性使 $\int|\Psi|^2\mathrm{d} V=\sum_j|c_j|^2=1$。同一组波数，换成相位后不再损失总概率。</p>
+
+<div class="mmp-key">把三种最低能量写出来</div>
+
+<p style="text-indent:2em;">长方体取三个最低正弦。圆柱取 $m=0,n=q=1$。球的 $l=0$ 支令 $w=rR$ 得 $w''+k^2w=0$，原点有限给 $w(0)=0$，故 $j_0(kr)=\sin(kr)/(kr)$。第一零点为 $\pi$。于是</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+E_{\rm box}&=\frac{\hbar^2\pi^2}{2M}(a^{-2}+b^{-2}+H^{-2}),\\
+ E_{\rm cyl}&=\frac{\hbar^2}{2M}\left[\frac{\alpha_{01}^2}{a^2}+\frac{\pi^2}{H^2}\right],\qquad
+ E_{\rm ball}=\frac{\hbar^2\pi^2}{2Ma^2}.
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">为什么最低支不带角节点？径向瑞利商中，非零角阶额外贡献非负项，圆柱为 $m^2/\rho^2$，球为 $l(l+1)/r^2$。对同一径向试函数，去掉角变化就能降低这一项。最低本征值的变分原理由模态展开后取能量加权平均得到。</p>
+
+<div class="mmp-key">球心处的一个检查</div>
+
+<p style="text-indent:2em;">球的归一化基态可写成 $\varphi=\sin(\pi r/a)/(r\sqrt{2\pi a})$。对它的模平方用 $4\pi r^2\mathrm{d} r$ 积分，恰好等于单位总概率。原点的分母按极限消去。若势能随位置变化，一般须重新解含势能的本征方程。</p>
+
+<h2 style="text-indent:0;">17.6 同一个能级为什么能画出不同图样</h2>
+
+<p style="text-indent:2em;">对边长相等的立方体，$(1,1,2),(1,2,1),(2,1,1)$ 给出同一个 $k^2$。圆柱中非零的 $m$ 与 $-m$ 能量相同。球中固定 $(l,n)$，式 (17.1) 的零点与 $m$ 无关，所以单是角向就有 $2l+1$ 个方向。这种不同独立状态对应同一能量的现象称为简并。</p>
+
+<div class="mmp-key">只有一个能量时</div>
+
+<p style="text-indent:2em;">任意同一能级内的组合都带着共同相位。相位整体转动，模平方不变。换成两个不同能量，取实归一正交模态 $\varphi_1,\varphi_2$，初态为两者之和除以 $\sqrt2$。展开乘积，</p>
+
+<div class="mmp-math">\[
+|\Psi|^2=\frac{\varphi_1^2+\varphi_2^2}{2}
+ +\varphi_1\varphi_2\cos\frac{(E_2-E_1)t}{\hbar}.
+\]</div>
+
+<p style="text-indent:2em;">交叉项在整个区域积分为零，但在某个位置未必为零。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch17-01.webp" alt="长方体里只改变 $x$ 方向量子数。横轴为 $x/a$，纵轴为沿另两方向积分后的概率密度乘 $a$。下方标相对相位。"><figcaption>长方体里只改变 $x$ 方向量子数。横轴为 $x/a$，纵轴为沿另两方向积分后的概率密度乘 $a$。下方标相对相位。</figcaption></figure>
+
+<div class="mmp-key">拿长方体算一遍</div>
+
+<p style="text-indent:2em;">取 $(1,1,1)$ 与 $(2,1,1)$，共同的 $y,z$ 因子在积分后变成 $1$。设 $s=x/a$，当相对相位为零，曲线就是 $[\sin(\pi s)+\sin(2\pi s)]^2$。半个周期后加号变成减号，曲线左右翻转。能量差与周期为</p>
+
+<div class="mmp-math">\[
+\Delta E=\frac{3\pi^2\hbar^2}{2Ma^2},\qquad
+ T=\frac{2\pi\hbar}{\Delta E}=\frac{4Ma^2}{3\pi\hbar}.
+\]</div>
+
+<p style="text-indent:2em;">第八章用频差判断两支箭头是否停在一起。这里也只有相对相位在改变可测的分布。</p>
+
+<h2 style="text-indent:0;">17.7 把初始位移和速度分给每一支波</h2>
+
+<p style="text-indent:2em;">考虑均匀介质中的标量波 $u_{tt}=c^2\Delta u$，边界恒为零。若初始位移为 $f$、初速度为 $g$，将它们分别投影，得到 $f_j,g_j$。对每个时间方程 $A_j''+\omega_j^2A_j=0$ 解初值问题，</p>
+
+<div class="mmp-math">\[
+\tag{17.2} u=\sum_j\psi_j\left(f_j\cos\omega_jt+
+ \frac{g_j}{\omega_j}\sin\omega_jt\right),\qquad \omega_j=ck_j .
+\]</div>
+
+<p style="text-indent:2em;">分母是由求导带来的。把 $t=0$ 代回并求一次时间导数，就能同时检查两个初值。若改成允许零模态的边界，$\sin(\omega t)/\omega$ 的极限给 $t$。</p>
+
+<div class="mmp-key">一张矩形膜</div>
+
+<p style="text-indent:2em;">边长 $a,b$，四边固定，初始静止，拉成 $A\sin(\pi x/a)\sin(2\pi y/b)$。只有 $(1,2)$ 一项。形状乘 $\cos(c\pi\sqrt{a^{-2}+4b^{-2}}\,t)$，中线 $y=b/2$ 永远不动。</p>
+
+<div class="mmp-key">一张圆鼓膜</div>
+
+<p style="text-indent:2em;">半径 $a$，初始位移为零，沿法向均匀给速度 $v_0$（内部按均方给定）。只有 $m=0$。复用第 <a href="../articles/000122.html">16.5</a> 节的常数投影，</p>
+
+<div class="mmp-math">\[
+u(\rho,t)=\frac{2av_0}{c}
+ \sum_{n\ge1}\frac{J_0(\alpha_n\rho/a)\sin(c\alpha_nt/a)}
+ {\alpha_n^2 J_1(\alpha_n)} .
+\]</div>
+
+<p style="text-indent:2em;">轴对称的前两个角频率之比为 $5.5201/2.4048\simeq2.30$，与一维弦的整数倍序列不同。非轴对称敲击还会激发其他角阶。</p>
+
+<div class="mmp-key">球面边界内的波</div>
+
+<p style="text-indent:2em;">取 $u(a,t)=0$，初始形状为 $A j_0(\pi r/a)$，初速度为零。于是</p>
+
+<div class="mmp-math">\[
+u(r,t)=A j_0(\pi r/a)\cos(c\pi t/a).
+\]</div>
+
+<p style="text-indent:2em;">对一般球内初值，使用第 17.2 节的 $j_lY_{lm}$ 投影即可。若研究声压，零压边界和刚性壁须区分，理想刚性壁给法向导数为零，允许波数随之改变。</p>
+
+<h2 style="text-indent:0;">17.8 从驻波走到波导，为什么有截止频率</h2>
+
+<p style="text-indent:2em;">让长方体沿 $z$ 方向无限延长。横向仍受边界约束，轴向却可以传播。先把一个标量场写成</p>
+
+<div class="mmp-math">\[
+u=\Re\{F(x,y)\mathrm{e}^{\mathrm{i}(\beta z-\omega t)}\}.
+\]</div>
+
+<p style="text-indent:2em;">代回波动方程，时间求两次给 $-\omega^2$，轴向求两次给 $-\beta^2$，故</p>
+
+<div class="mmp-math">\[
+-\Delta_\perp F=k_c^2F,\qquad
+ \boxed{\beta^2=\omega^2/c^2-k_c^2}.
+\]</div>
+
+<p style="text-indent:2em;">横向边界先定 $k_c$。若 $\omega\gt ck_c$，$\beta$ 为实数。若 $\omega\lt ck_c$，向正方向衰减的分支为 $\beta=\mathrm{i}\sqrt{k_c^2-\omega^2/c^2}$，此时场沿轴指数衰减。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch17-02.webp" alt="两条曲线分别画衰减常数与传播常数。截止点在 $\omega_c=ck_c$。"><figcaption>两条曲线分别画衰减常数与传播常数。截止点在 $\omega_c=ck_c$。</figcaption></figure>
+
+<div class="mmp-key">理想导体空心波导</div>
+
+<p style="text-indent:2em;">以下取均匀无损填充介质，$c=1/\sqrt{\mu\epsilon}$。由麦克斯韦方程和金属壁切向电场为零，TM 模式用纵向 $E_z$，壁上取零。TE 模式用纵向 $H_z$，壁上取法向导数零。这里引用纵向分量的边界条件，标量波动方程本身不能推出它们。</p>
+
+<div class="mmp-key">矩形和圆形各算一个</div>
+
+<p style="text-indent:2em;">矩形宽 $a\gt b$，TE 模式横向为 $\cos(m\pi x/a)\cos(n\pi y/b)$，不能同时取零阶。最低支 $\mathrm{TE}_{10}$ 有 $f_c=c/(2a)$。圆波导半径 $a$，$\mathrm{TM}_{01}$ 取 $J_0(k_ca)=0$，$k_ca\simeq2.4048$。而 $\mathrm{TE}_{11}$ 取 $J_1'(k_ca)=0$，第一正根约 $1.8412$，所以它先能传播。</p>
+
+<h2 style="text-indent:0;">17.9 一束波包传得有多快</h2>
+
+<p style="text-indent:2em;">第 17.8 节只看一个角频率。要传递一段随时间改变的信号，就需要相邻频率。取波导中同一横向模式，设两支波角频率相差 $\Delta\omega$，传播常数相差 $\Delta\beta$。用和差化积，</p>
+
+<div class="mmp-math">\[
+\cos(\beta_1z-\omega_1t)+\cos(\beta_2z-\omega_2t)
+ =2\cos\frac{\Delta\beta\,z-\Delta\omega\,t}{2}
+ \cos(\bar\beta z-\bar\omega t).
+\]</div>
+
+<p style="text-indent:2em;">固定快振荡的相位得到相速度 $v_p=\omega/\beta$。固定慢包络的相位，再让频差趋零，得到窄带群速度 $v_g=\mathrm{d}\omega/\mathrm{d}\beta$。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch17-03.webp" alt="两频拍的示意图。上下为先后两个时刻，橙线表示慢包络，竖虚线标出同一处包络峰。"><figcaption>两频拍的示意图。上下为先后两个时刻，橙线表示慢包络，竖虚线标出同一处包络峰。</figcaption></figure>
+
+<p style="text-indent:2em;">在传播区，由 $\omega^2=c^2(\beta^2+k_c^2)$ 对 $\beta$ 求导，</p>
+
+<div class="mmp-math">\[
+v_g=\frac{c^2\beta}{\omega}
+ =c\sqrt{1-(\omega_c/\omega)^2},\qquad v_pv_g=c^2.
+\]</div>
+
+<p style="text-indent:2em;">若 $\omega=1.25\omega_c$，则 $v_g=0.6c$，$v_p=5c/3$。相位峰的速度并不等于信息传递速度。这里的 $c$ 是无材料色散时的介质波速。</p>
+
+<div class="mmp-key">再往光学走一步</div>
+
+<p style="text-indent:2em;">频率分量走过距离 $L$ 后各乘 $\mathrm{e}^{\mathrm{i}\beta(\omega)L}$。在载频附近展开 $\beta$，常数项改变整体相位，一次项使包络延迟 $L/v_g$，二次项使不同频率的延迟不同。若改用第八章的 $\mathrm{e}^{\mathrm{i}\omega t}$ 作为合成因子，向正方向传播就乘 $\mathrm{e}^{-\mathrm{i}\beta L}$，一次项仍给相同的时间延迟。实际介质光纤还要匹配介质界面，不能直接使用金属壁的零点。</p>
+
+<h2 style="text-indent:0;">17.10 猜出一个解以后，怎样知道已经做完</h2>
+
+<p style="text-indent:2em;">回到第 <a href="../articles/000120.html">14</a> 章开头的问题。分离变量时只试了很少数几种形状。即使已经验过方程、边界和初值，会不会还存在一个完全不同的解？取两个足够光滑的解作差，记为 $v$，边界条件都取同一给定值，因而差在边界为零。相同的初始数据使初始差为零。三次计算都用</p>
+
+<div class="mmp-math">\[
+\int_\Omega \bar v\,\Delta v\,\mathrm{d} V=-\int_\Omega|\nabla v|^2\,\mathrm{d} V .
+\]</div>
+
+<div class="mmp-key">温度差只能减少</div>
+
+<p style="text-indent:2em;">按附录 B 的思路，直接对模平方积分求导，</p>
+
+<div class="mmp-math">\[
+\frac{\mathrm{d}}{\mathrm{d} t}\|v\|_2^2=2\Re\int_\Omega\bar v\,v_t\,\mathrm{d} V
+ =-2\kappa\|\nabla v\|_2^2\le0 .
+\]</div>
+
+<p style="text-indent:2em;">非负量从零出发又不能增长，就只能一直等于零。</p>
+
+<div class="mmp-key">量子态之差的范数不变</div>
+
+<p style="text-indent:2em;">若势能 $V$ 是实函数，仍取齐次边界，则</p>
+
+<div class="mmp-math">\[
+\mathrm{i}\hbar\int_\Omega\bar v\, v_t\,\mathrm{d} V
+ =\frac{\hbar^2}{2M}\|\nabla v\|_2^2+\int_\Omega V|v|^2\,\mathrm{d} V .
+\]</div>
+
+<p style="text-indent:2em;">右端为实数。除以 $\mathrm{i}\hbar$ 后，积分的实部为零，所以 $\|v\|_2^2$ 恒为初始值零。这里相同初态指同一波函数，只给初始概率密度一般不够。</p>
+
+<div class="mmp-key">机械波要同时看位移和速度</div>
+
+<p style="text-indent:2em;">取实值波。在 $v_{tt}=c^2\Delta v$ 两边乘 $v_t$ 积分。边界上 $v$ 始终为零，所以 $v_t$ 也为零。把一个空间导数移过去，</p>
+
+<div class="mmp-math">\[
+\frac{\mathrm{d}}{\mathrm{d} t}\frac12\int_\Omega (v_t^2+c^2|\nabla v|^2)\,\mathrm{d} V=0 .
+\]</div>
+
+<p style="text-indent:2em;">初始速度和位移之差都为零，故能量恒为零。由 $v_t=0$ 和初始值知 $v=0$。</p>
+
+<p style="text-indent:2em;">至此，找出一组能展开始态的空间函数、让每支按各自的时间方程演化、再检查解的唯一性，三件事各有了着落。第一章旋转的箭头也一直在场。它既能描述一束波的相位，也能记住一个量子态随时间积累的相位。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000122.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 16 章）：圆柱的高度与贝塞尔函数</a></div>
+      <div><a href="../articles/000124.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 18 章）：逆矩阵的一列与格林函数 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

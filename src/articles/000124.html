@@ -1,0 +1,316 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 18 章）：逆矩阵的一列与格林函数</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第六部分 · 格林函数与变分法 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">18.1 先把右边换成一个单位向量</h2>
+
+<p style="text-indent:2em;">给一根弦加载，今天在中间拉一下，明天在靠左的地方拉一下。每换一次载荷，难道都要把微分方程重解一遍？暂时只许在 $n$ 个位置上施力，记位移向量为 $\mathbf u$，载荷为 $\mathbf f$。从一个可逆线性方程组开始，</p>
+
+<div class="mmp-math">\[
+A\mathbf u=\mathbf f,\qquad
+ \mathbf f=\sum_{j=1}^n f_j\mathbf e_j,\qquad
+ (\mathbf e_j)_i=\delta_{ij}=
+ \begin{cases}1,&i=j,\\0,&i\ne j.\end{cases}
+\]</div>
+
+<p style="text-indent:2em;">$\mathbf e_j$ 是标准基向量。先解 $A\mathbf g_j=\mathbf e_j$，再把所有解并排摆好。由于 $A[\mathbf g_1,\ldots,\mathbf g_n]=I$，这排向量就是 $A^{-1}$。于是</p>
+
+<div class="mmp-math">\[
+\tag{18.1} u_i=\sum_{j=1}^n G_{ij} f_j,\qquad G_{ij}=(\mathbf g_j)_i=(A^{-1})_{ij}.
+\]</div>
+
+<p style="text-indent:2em;">沿第 $j$ 列读，在第 $j$ 处施一单位力，所有位置怎样响应？沿第 $i$ 行读，只在第 $i$ 处观察，各个输入对它贡献多少？</p>
+
+<div class="mmp-key">拿三个活动点算一遍</div>
+
+<p style="text-indent:2em;">两端固定，取张力和间距的比值为一。每个点抵抗位移的力由左右两段的斜率差决定。取中间一列，</p>
+
+<div class="mmp-math">\[
+A=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix},\qquad
+ A\begin{pmatrix}1/2\\1\\1/2\end{pmatrix}=\begin{pmatrix}0\\1\\0\end{pmatrix},\qquad
+ A^{-1}=\frac14\begin{pmatrix}3&2&1\\2&4&2\\1&2&3\end{pmatrix}.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-01.webp" alt="横向是位置编号，纵向是位移。两个端点钉住不动，中间的三点恰好画出了逆矩阵的第二列。"><figcaption>横向是位置编号，纵向是位移。两个端点钉住不动，中间的三点恰好画出了逆矩阵的第二列。</figcaption></figure>
+
+<div class="mmp-key">把矩阵看成算符</div>
+
+<p style="text-indent:2em;">线性算符把输入向量送到输出向量。逆算符沿反方向走。若去掉固定端，整根弦一起平移并不改变内部的斜率差。此时零空间有了非零向量，普通的逆就不存在了。</p>
+
+<h2 style="text-indent:0;">18.2 网格变密以后，那个一要放多高</h2>
+
+<p style="text-indent:2em;">对一根长度为 $L$ 的弦，张力取一。在等距节点 $x_i=ih$ 上，用两侧斜率的差除以 $h$ 近似 $-u''$，</p>
+
+<div class="mmp-math">\[
+(A_hu)_i=\frac{2u_i-u_{i-1}-u_{i+1}}{h^2}=f_i .
+\]</div>
+
+<p style="text-indent:2em;">上一页 $f_i$ 是某一点承担的力。这里 $f_i$ 是单位长度上的力，长度 $h$ 上的总力约为 $hf_i$。若在一个网格里投入总量一，必须取 $f_i=\delta_{ij}/h$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-02.webp" alt="把载荷集中到越来越窄的一格。图中只比较相对宽度和高度。每减半一次，高度就翻倍。"><figcaption>把载荷集中到越来越窄的一格。图中只比较相对宽度和高度。每减半一次，高度就翻倍。</figcaption></figure>
+
+<div class="mmp-key">克罗内克与狄拉克</div>
+
+<p style="text-indent:2em;">比较两个抽样公式。$\delta_{ij}$ 是两个离散指标的普通函数。$\delta_\xi$ 是作用在测试函数上的分布，$\delta(x-\xi)$ 是常用写法，</p>
+
+<div class="mmp-math">\[
+\sum_i\delta_{ij}\varphi_i=\varphi_j,\qquad
+ \int\delta(x-\xi)\varphi(x)\,\mathrm{d} x=\varphi(\xi).
+\]</div>
+
+<p style="text-indent:2em;">在网格上第二式的对应物正是 $\sum_i h(\delta_{ij}/h)\varphi_i$。第 <a href="../articles/000114.html">8.1</a> 节从局部平均引入的冲激，现在有了力学单位。它与 $1/h$ 一样，量纲是长度的倒数。</p>
+
+<div class="mmp-key">逆矩阵也要跟着缩放</div>
+
+<p style="text-indent:2em;">令 $G^h_{ij}=(A_h^{-1})_{ij}/h$。式 (18.1) 于是写成</p>
+
+<div class="mmp-math">\[
+u_i=\sum_j G^h_{ij} f_j h
+ \quad\longrightarrow\quad u(x)=\int_0^L G(x,\xi)f(\xi)\,\mathrm{d}\xi .
+\]</div>
+
+<p style="text-indent:2em;">在齐次边界条件下，若 $\mathcal L$ 可逆，且逆可用积分核表示，就称这个核为格林函数。固定 $\xi$，它满足 $\mathcal L_xG(x,\xi)=\delta(x-\xi)$，并在 $x$ 上服从同一组齐次边界条件。将 $\mathcal L_x$ 作用到积分上，抽样恰好还原 $f(x)$。</p>
+
+<h2 style="text-indent:0;">18.3 两段直线拼成一个逆算符</h2>
+
+<p style="text-indent:2em;">取 $\mathcal L=-\mathrm{d}^2/\mathrm{d} x^2$，给定 $u(0)=u(L)=0$。固定 $0\lt \xi\lt L$，要求</p>
+
+<div class="mmp-math">\[
+-G_{xx}(x,\xi)=\delta(x-\xi),\qquad G(0,\xi)=G(L,\xi)=0 .
+\]</div>
+
+<p style="text-indent:2em;">在 $\xi$ 两侧二阶导数为零，所以左段写作 $Ax$，右段写作 $B(L-x)$。函数本身必须连续，否则二阶导数还会带出 $\delta'$。跨过源点积分，</p>
+
+<div class="mmp-math">\[
+A\xi=B(L-\xi),\qquad
+ -[G_x]_{\xi^-}^{\xi^+}=1,\quad\text{即}\quad A+B=1.
+\]</div>
+
+<p style="text-indent:2em;">两式解出 $A=(L-\xi)/L,\ B=\xi/L$。因此</p>
+
+<div class="mmp-math">\[
+\tag{18.2} G(x,\xi)=\frac{\min(x,\xi)[L-\max(x,\xi)]}{L}.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-03.webp" alt="力相同，落点不同。折角处右斜率减左斜率始终为 $-1$。在同一点施力并读数时，中点最容易被拉动。"><figcaption>力相同，落点不同。折角处右斜率减左斜率始终为 $-1$。在同一点施力并读数时，中点最容易被拉动。</figcaption></figure>
+
+<p style="text-indent:2em;">取 $L=4,\xi=2$，在 $x=1,2,3$ 读到 $1/2,1,1/2$。恰好回到第一张图。交换源点和观察点，$G(x,\xi)=G(\xi,x)$，这是此处的互易性。</p>
+
+<div class="mmp-key">把每一列叠加</div>
+
+<p style="text-indent:2em;">若载荷密度恒为 $f_0$，固定 $x$，按源点在它左边还是右边分段，</p>
+
+<div class="mmp-math">\[
+u(x)=f_0\left[\int_0^x\frac{\xi(L-x)}L\,\mathrm{d}\xi
+ +\int_x^L\frac{x(L-\xi)}L\,\mathrm{d}\xi\right]=\frac{f_0}2x(L-x).
+\]</div>
+
+<p style="text-indent:2em;">求两次导数，再查两个端点，答案完全吻合。若端点给值为 $a,b$，还要补上齐次解 $a+(b-a)x/L$。</p>
+
+<h2 style="text-indent:0;">18.4 用两支齐次解，或用全部本征函数</h2>
+
+<p style="text-indent:2em;">现在取第 <a href="../articles/000119.html">13</a> 章的 $\mathcal L u=-(pu')'+qu$，两端为实的齐次分离条件。设 $p\gt 0$ 且问题正则。取非零齐次解 $y_L,y_R$ 分别满足左、右条件。写 $W=y_Ly_R'-y_L'y_R$，第 <a href="../articles/000118.html">12.3</a> 节的阿贝尔公式给 $pW$ 为常数。</p>
+
+<div class="mmp-key">先管端点，再管接缝</div>
+
+<p style="text-indent:2em;">记 $x_\lt  =\min(x,\xi)$、$x_\gt  =\max(x,\xi)$。乘积 $C y_L(x_\lt )y_R(x_\gt )$ 自动满足两端条件且连续。跨源点积分给 $-[pG_x]=1$，所以 $-CpW=1$。若零不是本征值，则</p>
+
+<div class="mmp-math">\[
+\tag{18.3} G(x,\xi)=-\frac{y_L(x_\lt )y_R(x_\gt )}{p(\xi)W(\xi)} .
+\]</div>
+
+<p style="text-indent:2em;">这也说明了为什么不能丢掉边界条件。若 $W=0$，两支解成比例，出现满足两端条件的非零齐次解，普通逆算符不再存在。若原算符自伴且可逆，逆也自伴，因而一般有 $G(x,\xi)=\overline{G(\xi,x)}$。</p>
+
+<div class="mmp-key">也可以沿每一个本征方向做除法</div>
+
+<p style="text-indent:2em;">设 $\mathcal L X_n=\lambda_n wX_n$，取完备的带权标准正交基。将 $\mathcal Lu=f$ 除以 $w$，再取与 $X_n$ 的带权内积，</p>
+
+<div class="mmp-math">\[
+\lambda_n\langle X_n,u\rangle_w=\int_a^b\overline{X_n(\xi)}f(\xi)\,\mathrm{d}\xi .
+\]</div>
+
+<p style="text-indent:2em;">代回展开式，在算符或相应收敛意义下得到</p>
+
+<div class="mmp-math">\[
+G(x,\xi)=\sum_n\frac{X_n(x)\overline{X_n(\xi)}}{\lambda_n}.
+\]</div>
+
+<p style="text-indent:2em;">若右边写成 $wf$，积分测度也会相应变为 $w(\xi)\mathrm{d}\xi$。对称的是这里的核，正交的是展开它的本征函数。</p>
+
+<div class="mmp-key">同一顶帐篷的另一种画法</div>
+
+<p style="text-indent:2em;">对式 (18.2) 用归一化正弦基，得到</p>
+
+<div class="mmp-math">\[
+G(x,\xi)=\frac{2L}{\pi^2}\sum_{n\ge1}
+ \frac{\sin(n\pi x/L)\sin(n\pi\xi/L)}{n^2}.
+\]</div>
+
+<p style="text-indent:2em;">把两个位置都取为 $L/2$，偶数项消失，左边是 $L/4$。于是 $\sum_{n\ {\rm odd}}1/n^2=\pi^2/8$。又回到了第七章。</p>
+
+<h2 style="text-indent:0;">18.5 拉普拉斯算符的点源有多尖</h2>
+
+<p style="text-indent:2em;">先把边界移到无穷远。约定解 $-\Delta u=f$，因此基本解 $\Phi$ 满足 $-\Delta\Phi=\delta_0$。若教材把算符写作 $+\Delta$ 且右端仍取正冲激，以下基本解要整体变号。</p>
+
+<div class="mmp-key">把源包在一个小球里</div>
+
+<p style="text-indent:2em;">全空间均匀，寻找只依赖 $r=|\mathbf x|$ 的解。对半径 $r$ 的球积分，由散度定理，</p>
+
+<div class="mmp-math">\[
+1=-\int_{\partial B_r}\partial_n\Phi\,\mathrm{d} S
+ =-|\partial B_r|\,\Phi'(r) .
+\]</div>
+
+<p style="text-indent:2em;">这是单位源的通量条件。离开原点后 $\Delta\Phi=0$。反过来，用挖去原点小球的区域分部积分，再令半径趋于零，通量项取出测试函数在零点的值，便得到分布等式。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-04.webp" alt="二维情形。半径增大，每单位弧长分到的通量变小，整圈总量仍为一。"><figcaption>二维情形。半径增大，每单位弧长分到的通量变小，整圈总量仍为一。</figcaption></figure>
+
+<p style="text-indent:2em;">三维中球面积为 $4\pi r^2$，取无穷远趋零。二维中圆周长为 $2\pi r$，取参考长度 $r_0$ 使对数无量纲。分别积分得到</p>
+
+<div class="mmp-math">\[
+\Phi_3(r)=\frac1{4\pi r},\qquad
+ \Phi_2(r)=\frac1{2\pi}\log\frac{r_0}r.
+\]</div>
+
+<p style="text-indent:2em;">二维的单个单位源不能再要求势在无穷远趋零。三维静电中若 $f=\rho_e/\epsilon$，点电荷 $q$ 就给出 $q/(4\pi\epsilon r)$。第 <a href="../articles/000121.html">15.6</a> 节拿来做多极展开的函数，正是一个基本解乘上源强。</p>
+
+<h2 style="text-indent:0;">18.6 把边界放回来，镜像法与边界积分</h2>
+
+<p style="text-indent:2em;">令观察点 $\mathbf x$ 固定，积分变量为 $\boldsymbol\xi$。求 Dirichlet 格林函数时，从 $\Phi(|\mathbf x-\boldsymbol\xi|)$ 减去一个域内调和、边值恰等于 $\Phi$ 的函数，奇性保留，边界变成零。</p>
+
+<div class="mmp-key">接地平面上方的一点电荷</div>
+
+<p style="text-indent:2em;">在 $z\gt 0$，把源点 $\boldsymbol\xi=(a,b,h)$ 关于地面反射到 $\boldsymbol\xi^*=(a,b,-h)$。反射点在域外，所以第二项在域内调和，</p>
+
+<div class="mmp-math">\[
+G(\mathbf x,\boldsymbol\xi)=\frac1{4\pi}
+ \left(\frac1{|\mathbf x-\boldsymbol\xi|}-\frac1{|\mathbf x-\boldsymbol\xi^*|}\right).
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-05.webp" alt="在金属面上两项相消。上半空间的电势为 $qG/\epsilon$，远处趋于零。"><figcaption>在金属面上两项相消。上半空间的电势为 $qG/\epsilon$，远处趋于零。</figcaption></figure>
+
+<div class="mmp-key">如果边界自己也给了电势</div>
+
+<p style="text-indent:2em;">在有界光滑域中，让 $-\Delta u=f$，$u|_{\partial\Omega}=g$。对变量 $\boldsymbol\xi$ 展开 $\nabla\cdot(u\nabla G-G\nabla u)$，交叉项抵消。代入 $-\Delta_\xi G=\delta_{\mathbf x}$，并用边界上 $G=0$，得到</p>
+
+<div class="mmp-math">\[
+\tag{18.4} u(\mathbf x)=\int_\Omega G f\,\mathrm{d} V_\xi
+ -\int_{\partial\Omega}g\,\partial_{n_\xi}G\,\mathrm{d} S_\xi .
+\]</div>
+
+<p style="text-indent:2em;">第一项是体源，第二项从边界传入。令 $u=g=1$ 检查负号，必须有 $-\int_{\partial\Omega}\partial_{n_\xi}G\,\mathrm{d} S_\xi=1$。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>纯 Neumann 问题允许加常数。若强求零法向导数，单位点源的净通量就会矛盾。可把右端改成 $\delta_{\mathbf x}-1/|\Omega|$，再要求核的空间平均为零，得到零均值子空间上的逆。</p></div>
+
+<h2 style="text-indent:0;">18.7 热量只在一个时刻、一个位置注入</h2>
+
+<p style="text-indent:2em;">在无限细杆上取 $u_t-\kappa u_{xx}=f$，$\kappa\gt 0$。令 $r=x-\xi,\ \tau=t-s$。在时刻 $s$、位置 $\xi$ 注入单位冲激，之前没有响应。因果格林函数满足</p>
+
+<div class="mmp-math">\[
+(\partial_\tau-\kappa\partial_r^2)G_H=\delta(r)\delta(\tau),
+ \qquad G_H=0\quad(\tau\lt 0).
+\]</div>
+
+<p style="text-indent:2em;">跨过 $\tau=0$ 积分，得到 $G_H(r,0^+)=\delta(r)$。对空间作第八章的傅里叶变换，频率记作 $k$，于是每个空间频率各自冷却，</p>
+
+<div class="mmp-math">\[
+\partial_\tau\widehat G_H+\kappa k^2\widehat G_H=0,\qquad
+ \widehat G_H(k,0^+)=1,\qquad \widehat G_H=\mathrm{e}^{-\kappa k^2\tau}.
+\]</div>
+
+<div class="mmp-key">做回逆变换</div>
+
+<p style="text-indent:2em;">记 $I(r)=\int_\mathbb{R}\mathrm{e}^{-\kappa\tau k^2}\mathrm{e}^{\mathrm{i} kr}\mathrm{d} k$。用 $k\mathrm{e}^{-\kappa\tau k^2}=-(2\kappa\tau)^{-1}\partial_k\mathrm{e}^{-\kappa\tau k^2}$ 分部积分，得 $I'=-rI/(2\kappa\tau)$。高斯积分给 $I(0)=\sqrt{\pi/(\kappa\tau)}$，再除以 $2\pi$，</p>
+
+<div class="mmp-math">\[
+\tag{18.5} G_H(r,\tau)=\frac1{\sqrt{4\pi\kappa\tau}}
+ \exp\left(-\frac{r^2}{4\kappa\tau}\right),\qquad \tau\gt 0 .
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-06.webp" alt="灰、青、橙依次取 $\kappa\tau=1/16,1/4,1$。每次宽度加倍，峰高减半，整条实轴上的面积始终为一。"><figcaption>灰、青、橙依次取 $\kappa\tau=1/16,1/4,1$。每次宽度加倍，峰高减半，整条实轴上的面积始终为一。</figcaption></figure>
+
+<p style="text-indent:2em;">例如杆的单位长度热容为 $C$，在原点瞬间释放热量 $Q$。温升为 $QG_H(x,t)/C$。沿全杆积分再乘回 $C$ 恰得 $Q$。对每个 $t\gt 0$，再远的地方也有极小的非零温升，这是理想扩散模型的性质。</p>
+
+<h2 style="text-indent:0;">18.8 在弦上敲一下，谁能先听到</h2>
+
+<p style="text-indent:2em;">在无限弦上改用 $\partial_t^2-c^2\partial_x^2$。单位时空冲激产生的因果核记 $G_W$。由于右边没有 $\delta'(\tau)$，位移跨零时刻连续。再在零点附近积分，速度跳变一个空间冲激。因此</p>
+
+<div class="mmp-math">\[
+G_W(r,0^+)=0,\quad \partial_\tau G_W(r,0^+)=\delta(r).
+\]</div>
+
+<p style="text-indent:2em;">对空间作傅里叶变换，</p>
+
+<div class="mmp-math">\[
+\widehat G_W''+c^2k^2\widehat G_W=0,\quad
+ \widehat G_W(0^+)=0,\quad\widehat G_W'(0^+)=1.
+\]</div>
+
+<p style="text-indent:2em;">这里撇号对时间求导。解为 $\sin(ck\tau)/(ck)$，$k=0$ 时取极限 $\tau$。这个频谱在哪里见过？直接对宽度 $2c\tau$ 的矩形积分，</p>
+
+<div class="mmp-math">\[
+\frac1{2c}\int_{-c\tau}^{c\tau}\mathrm{e}^{-\mathrm{i} kr}\mathrm{d} r
+ =\frac{\sin(ck\tau)}{ck}
+ \quad\Longrightarrow\quad
+ G_W(r,\tau)=\frac1{2c}\mathbf1_{\{|r|\lt c\tau\}}\quad(\tau\gt 0).
+\]</div>
+
+<p style="text-indent:2em;">波前上单点取值不影响分布。取 $c=2$，在 $r=3$ 放一支探头。单位速度冲激引起的位移在 $\tau\lt 1.5$ 时为零，之后为 $1/4$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch18-07.webp" alt="横轴是位置差，纵轴是经过的时间。只有落入青色区域的观察点受到影响。"><figcaption>横轴是位置差，纵轴是经过的时间。只有落入青色区域的观察点受到影响。</figcaption></figure>
+
+<div class="mmp-key">敲一下和拨一下</div>
+
+<p style="text-indent:2em;">以下星号表示空间卷积。初速度 $v(x)$ 产生的位移为 $G_W*v$。初位移 $g(x)$ 对应 $\partial_tG_W*g$，因为这支核的初位移是 $\delta$，初速度为零。两者合起来给</p>
+
+<div class="mmp-math">\[
+u(x,t)=\tfrac12[g(x-ct)+g(x+ct)]
+ +\frac1{2c}\int_{x-ct}^{x+ct}v(\xi)\,\mathrm{d}\xi .
+\]</div>
+
+<h2 style="text-indent:0;">18.9 从一次冲激到一段任意输入</h2>
+
+<p style="text-indent:2em;">回到长 $L$、两端为零的杆或弦。记 $\varphi_n(x)=\sqrt{2/L}\sin(k_nx)$，$k_n=n\pi/L$。对初始冲激 $\delta(x-\xi)$ 做正弦投影，第 $n$ 个系数恰是 $\varphi_n(\xi)$。沿用第 <a href="../articles/000123.html">17</a> 章的时间解，对 $\tau\gt 0$ 得</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+G_H(x,\xi,\tau)&=\sum_{n\ge1}\varphi_n(x)\varphi_n(\xi)\mathrm{e}^{-\kappa k_n^2\tau},\\
+ G_W(x,\xi,\tau)&=\sum_{n\ge1}\varphi_n(x)\varphi_n(\xi)
+ \frac{\sin(ck_n\tau)}{ck_n}.
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">这里的冲激展开按分布理解。两个核都在端点为零，通常无法只写成 $x-\xi$ 的函数。无限域里可以任意平移源和观察点，有限区间里端点始终留在原处。</p>
+
+<div class="mmp-key">把每一时刻的贡献积起来</div>
+
+<p style="text-indent:2em;">写 $[G(\tau)h](x)=\int_0^LG(x,\xi,\tau)h(\xi)\,\mathrm{d}\xi$。每一小段时间 $\mathrm{d} s$ 的输入是 $f(\cdot,s)\mathrm{d} s$，到观察时刻只演化了 $t-s$。因此热方程和波动方程分别有</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+u_H(t)&=G_H(t)g+\int_0^t G_H(t-s)f(\cdot,s)\,\mathrm{d} s,\\
+ u_W(t)&=\partial_t G_W(t)g+G_W(t)v+
+ \int_0^t G_W(t-s)f(\cdot,s)\,\mathrm{d} s .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">$g$ 为初始温度或位移，$v$ 为弦的初速度。对第一行求一次导，积分上限贡献 $G_H(0^+)f(t)=f(t)$。第二行第一次求导没有这一项，第二次才由 $\partial_tG_W(0^+)=I$ 得到 $f(t)$。这就是杜哈梅尔原理在这里的样子。</p>
+
+<div class="mmp-key">同一支持续输入，算两次</div>
+
+<p style="text-indent:2em;">取零初值，归一化后的源都取 $F\sin(k_1x)$，从 $t=0$ 起保持不变。正交性只留下第一项。对时间积分，得到</p>
+
+<div class="mmp-math">\[
+u_H=\frac{F(1-\mathrm{e}^{-\kappa k_1^2t})}{\kappa k_1^2}\sin k_1x,\qquad
+ u_W=\frac{F(1-\cos ck_1t)}{c^2k_1^2}\sin k_1x .
+\]</div>
+
+<p style="text-indent:2em;">前者趋向稳态，后者绕静态位移持续振荡。它们的 $F$ 分别具有温升率和加速度的单位。走回第九章，电路的冲激响应也是这样把过去的输入一份份加到现在。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

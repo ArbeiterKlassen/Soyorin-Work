@@ -1,0 +1,205 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 11 章）：从边界的形状选坐标</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第四部分 · 数学物理方程初步与 Sturm–Liouville 理论 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">11.1 先把共同的空间问题取出来</h2>
+
+<p style="text-indent:2em;">热传导方程 $u_t=\kappa\Delta u$ 和波动方程 $u_{tt}=c^2\Delta u$ 的时间导数阶数不同。若都试 $u(\mathbf x,t)=U(\mathbf x)T(t)$，把 $-\Delta U/U$ 记为 $\lambda$，空间问题却完全相同，</p>
+
+<div class="mmp-math">\[
+\tag{11.1} -\Delta U=\lambda U.
+\]</div>
+
+<p style="text-indent:2em;">热传导给 $T'+\kappa\lambda T=0$，波动给 $T''+c^2\lambda T=0$。静电学的无源区域对应 $\lambda=0$。当 $\lambda=k^2\gt 0$，式 (11.1) 常写成亥姆霍兹方程 $\Delta U+k^2U=0$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch11-01.webp" alt="让一张边界面变成一个坐标取定值，边界条件就有机会只落在一个因子上。"><figcaption>让一张边界面变成一个坐标取定值，边界条件就有机会只落在一个因子上。</figcaption></figure>
+
+<div class="mmp-key">笛卡尔坐标</div>
+
+<p style="text-indent:2em;">取边长 $a,b,d$ 的长方体，六面上 $U=0$。令 $U=XYZ$，式 (11.1) 除以乘积得</p>
+
+<div class="mmp-math">\[
+-X''/X-Y''/Y-Z''/Z=\lambda.
+\]</div>
+
+<p style="text-indent:2em;">只动 $x$，其余两项不动，故第一项为常数 $\lambda_x$。其余同理。于是 $-X''=\lambda_x X$ 等，且 $\lambda_x+\lambda_y+\lambda_z=\lambda$。三组端点分别为零，沿用细杆的正弦解，得到</p>
+
+<div class="mmp-math">\[
+U=\sin\frac{n\pi x}{a}\sin\frac{j\pi y}{b}\sin\frac{l\pi z}{d},\quad
+ \lambda=\pi^2\left(\frac{n^2}{a^2}+\frac{j^2}{b^2}+\frac{l^2}{d^2}\right),
+\]</div>
+
+<p style="text-indent:2em;">其中 $n,j,l$ 为正整数。若换成圆柱，侧壁 $x^2+y^2=a^2$ 会把 $X,Y$ 重新绑在一起。该换坐标了。</p>
+
+<h2 style="text-indent:0;">11.2 先量小盒子的三条边</h2>
+
+<p style="text-indent:2em;">在直角坐标中，$x$ 增加一米，实际就走了一米。方位角增加一弧度，实际走多远还要看离轴有多远。把任一组正交曲线坐标记作 $q_1,q_2,q_3$，位置向量为 $\mathbf r(q_1,q_2,q_3)$。只动 $q_i$，实际弧长微元是</p>
+
+<div class="mmp-math">\[
+\mathrm{d} s_i=h_i\,\mathrm{d} q_i,\qquad h_i=\left|\frac{\partial\mathbf r}{\partial q_i}\right|.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch11-02.webp" alt="放大到局部，三条边互相垂直。穿过青色面的流量等于法向分量乘另外两条边的长度。"><figcaption>放大到局部，三条边互相垂直。穿过青色面的流量等于法向分量乘另外两条边的长度。</figcaption></figure>
+
+<p style="text-indent:2em;">记 $H=h_1h_2h_3$。小盒体积的一阶乘积为 $H\mathrm{d} q_1\mathrm{d} q_2\mathrm{d} q_3$。垂直第一方向的面，面积为 $(H/h_1)\mathrm{d} q_2\mathrm{d} q_3$。取 $\mathbf F$ 沿当地单位向量的分量 $F_i$。沿第一方向的净流出量是</p>
+
+<div class="mmp-math">\[
+\left[\frac H{h_1}F_1\right]_{q_1}^{q_1+\mathrm{d} q_1}\mathrm{d} q_2\mathrm{d} q_3 .
+\]</div>
+
+<p style="text-indent:2em;">把三个方向加起来，除以体积，取极限就是散度。再取 $\mathbf F=\nabla U$，这时 $F_i=\partial U/\partial s_i=h_i^{-1}\partial_{q_i}U$。于是</p>
+
+<div class="mmp-math">\[
+\tag{11.2} \boxed{\Delta U=\frac1H\sum_{i=1}^3
+ \partial_{q_i}\!\left(\frac H{h_i^2}\partial_{q_i}U\right)} .
+\]</div>
+
+<p style="text-indent:2em;">分母里两个 $h_i$，一个来自面面积，一个来自实际距离。外面的 $H$ 是体积。若三个 $h_i$ 都取 $1$，立刻回到直角坐标。</p>
+
+<h2 style="text-indent:0;">11.3 柱坐标里，外侧的弧更长</h2>
+
+<p style="text-indent:2em;">记轴距为 $\rho$，方位角为 $\phi$，高度为 $z$。由 $(x,y,z)=(\rho\cos\phi,\rho\sin\phi,z)$ 分别求导，得到</p>
+
+<div class="mmp-math">\[
+\mathbf r_\rho=(\cos\phi,\sin\phi,0),\quad
+ \mathbf r_\phi=(-\rho\sin\phi,\rho\cos\phi,0),\quad
+ \mathbf r_z=(0,0,1).
+\]</div>
+
+<p style="text-indent:2em;">三者点积两两为零，长度依次为 $1,\rho,1$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch11-03.webp" alt="从上向下看同一个小柱扇。沿轴向拉高 $\mathrm{d} z$，两段弧长分别决定内外两张面的面积。"><figcaption>从上向下看同一个小柱扇。沿轴向拉高 $\mathrm{d} z$，两段弧长分别决定内外两张面的面积。</figcaption></figure>
+
+<p style="text-indent:2em;">把 $H=\rho$ 代入式 (11.2)，在 $\rho\gt 0$ 有</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\Delta U
+ &=\frac1\rho\left[\partial_\rho(\rho U_\rho)
+ +\partial_\phi(\rho^{-1}U_\phi)+\partial_z(\rho U_z)\right]\\
+ &=U_{\rho\rho}+\frac1\rho U_\rho+\frac1{\rho^2}U_{\phi\phi}+U_{zz}.
+\end{aligned}
+\]</div>
+
+<div class="mmp-key">只看径向就能抓住多出来的项</div>
+
+<p style="text-indent:2em;">假定 $U=\rho$，径向斜率处处是 $1$。外侧面积更大，单位体积净流出为 $1/\rho$。这就是即使 $U_{\rho\rho}=0$，仍有 $\Delta U=1/\rho$ 的几何原因。</p>
+
+<div class="mmp-key">换回熟悉的函数验算</div>
+
+<p style="text-indent:2em;">取 $U=x^2+y^2=\rho^2$。直角坐标给 $2+2=4$，柱坐标给 $2+2\rho/\rho=4$。少掉中间那一项，立刻就会算错一半。轴上坐标退化，须从原函数的光滑性另取极限。</p>
+
+<h2 style="text-indent:0;">11.4 为什么圆柱里会出现贝塞尔方程</h2>
+
+<p style="text-indent:2em;">取半径 $a$、高 $d$ 的实心圆柱，端盖与侧壁上 $U=0$。令 $U=R(\rho)\Phi(\phi)Z(z)$。把上一页的四项逐项代入式 (11.1)，除以乘积，</p>
+
+<div class="mmp-math">\[
+\frac{R''}R+\frac{R'}{\rho R}+\frac1{\rho^2}\frac{\Phi''}\Phi
+ +\frac{Z''}Z+\lambda=0.
+\]</div>
+
+<div class="mmp-key">先拿走高度</div>
+
+<p style="text-indent:2em;">只有 $Z''/Z$ 含 $z$。两端为零给 $Z=\sin(j\pi z/d)$，$j=1,2,\ldots$。记 $\gamma^2=\lambda-(j\pi/d)^2$。这时角度项前还挂着 $\rho^{-2}$，所以先乘 $\rho^2$，</p>
+
+<div class="mmp-math">\[
+\rho^2\frac{R''}R+\rho\frac{R'}R+\gamma^2\rho^2=-\frac{\Phi''}\Phi=m^2 .
+\]</div>
+
+<div class="mmp-key">为什么角度用整数</div>
+
+<p style="text-indent:2em;">$\phi$ 和 $\phi+2\pi$ 表示同一方向，函数值与导数都须接上。将角方程乘以共轭函数并在一圈上分部积分，周期性消去端点项，故常数实且非负。负值只给非周期的指数，零值只留下常数，正值的正弦、余弦要转过整数圈。于是 $m=0,1,2,\ldots$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch11-04.webp" alt="只画 $\cos(m\phi)$ 的正负。青色为正，橙色为负。相邻扇区之间是角向节点。"><figcaption>只画 $\cos(m\phi)$ 的正负。青色为正，橙色为负。相邻扇区之间是角向节点。</figcaption></figure>
+
+<div class="mmp-key">剩下的全是半径</div>
+
+<p style="text-indent:2em;">得到 $\rho^2R''+\rho R'+(\gamma^2\rho^2-m^2)R=0$。当 $\gamma^2\gt 0$，取 $\xi=\gamma\rho$，写 $R(\rho)=B(\xi)$，链式法则给 $R'=\gamma B'$、$R''=\gamma^2B''$。于是</p>
+
+<div class="mmp-math">\[
+\tag{11.3} \xi^2B''+\xi B'+(\xi^2-m^2)B=0.
+\]</div>
+
+<p style="text-indent:2em;">这就是 $m$ 阶贝塞尔方程。阶数记着绕轴的周期条件，$\gamma$ 由轴上正则性与 $R(a)=0$ 共同筛选。第 <a href="../articles/000119.html">13.4</a> 节再说明 $\gamma^2$ 为什么为正。</p>
+
+<h2 style="text-indent:0;">11.5 球面上一圈纬线有多长</h2>
+
+<p style="text-indent:2em;">球坐标采用极角 $\theta$ 从正 $z$ 轴量起，方位角 $\phi$ 与柱坐标相同。令</p>
+
+<div class="mmp-math">\[
+(x,y,z)=r(\sin\theta\cos\phi,\sin\theta\sin\phi,\cos\theta).
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch11-05.webp" alt="靠近极点时，纬线半径缩小。同样转过一度，在赤道上要走更远。"><figcaption>靠近极点时，纬线半径缩小。同样转过一度，在赤道上要走更远。</figcaption></figure>
+
+<p style="text-indent:2em;">沿经线走的是大圆，沿纬线走的是半径 $r\sin\theta$ 的小圆。也可以对位置向量求偏导验证，三个方向互相垂直，长度分别是 $1,r,r\sin\theta$。因此</p>
+
+<div class="mmp-math">\[
+H=r^2\sin\theta,\qquad
+ \left(\frac H{h_r^2},\frac H{h_\theta^2},\frac H{h_\phi^2}\right)
+ =\left(r^2\sin\theta,\sin\theta,\frac1{\sin\theta}\right).
+\]</div>
+
+<p style="text-indent:2em;">代回式 (11.2)，只把与所求偏导无关的因子提到外面，</p>
+
+<div class="mmp-math">\[
+\tag{11.4} \Delta U=\frac1{r^2}\partial_r(r^2U_r)
+ +\frac1{r^2\sin\theta}\partial_\theta(\sin\theta\,U_\theta)
+ +\frac{U_{\phi\phi}}{r^2\sin^2\theta}.
+\]</div>
+
+<div class="mmp-key">漏掉一个平方会怎样</div>
+
+<p style="text-indent:2em;">在球壳内若 $U=U(r)$ 且 $\Delta U=0$，就有 $r^2U'=$ 常数，积分得 $U=A+B/r$。径向场强按 $1/r^2$ 衰减，刚好抵消球面积的增长。同样的操作在柱面上给 $(\rho U')'=0$，解为 $A+B\log\rho$。两种势的差别已经写在面积里。</p>
+
+<h2 style="text-indent:0;">11.6 把球上的两个角分开</h2>
+
+<p style="text-indent:2em;">令 $U=R(r)\Theta(\theta)\Phi(\phi)$。把第 11.5 节的式 (11.4) 代入 $\Delta U+\lambda U=0$，除以 $U$，再乘 $r^2$。有意保留导数外面的括号，</p>
+
+<div class="mmp-math">\[
+\underbrace{\frac{(r^2R')'}R+\lambda r^2}_{\text{只含 }r}
+ =-\underbrace{\left[\frac{(\sin\theta\,\Theta')'}{\sin\theta\,\Theta}
+ +\frac1{\sin^2\theta}\frac{\Phi''}\Phi\right]}_{\text{只含两个角}}
+ =\nu .
+\]</div>
+
+<p style="text-indent:2em;">先不要猜 $\nu$ 是多少。方位角仍给 $\Phi''+m^2\Phi=0$，$m$ 是非负整数。这样就得到</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+(r^2R')'+(\lambda r^2-\nu)R&=0,\\
+ (\sin\theta\,\Theta')'+\left(\nu\sin\theta-\frac{m^2}{\sin\theta}\right)\Theta&=0 .
+\end{aligned}
+\]</div>
+
+<div class="mmp-key">让正弦自己消去</div>
+
+<p style="text-indent:2em;">令 $s=\cos\theta$，$\Theta(\theta)=P(s)$。最容易丢的是第二次求导时的负号。分两步写，</p>
+
+<div class="mmp-math">\[
+\sin\theta\,\Theta'=-(1-s^2)P'(s),\qquad
+ \frac{\mathrm{d}}{\mathrm{d}\theta}=-\sin\theta\frac{\mathrm{d}}{\mathrm{d} s}.
+\]</div>
+
+<p style="text-indent:2em;">两个负号正好抵消。把极角方程除以 $\sin\theta$，在 $-1\lt s\lt 1$ 上得到连带勒让德方程</p>
+
+<div class="mmp-math">\[
+\tag{11.5} \frac{\mathrm{d}}{\mathrm{d} s}\big[(1-s^2)P'\big]
+ +\left(\nu-\frac{m^2}{1-s^2}\right)P=0 .
+\]</div>
+
+<p style="text-indent:2em;">当 $m=0$，绕轴看过去各方向相同，便是普通勒让德方程。试 $P=1,s,(3s^2-1)/2$，逐个代入可得 $\nu=0,2,6$。这些恰是第 <a href="../articles/000114.html">8.2</a> 节从 $1,s,s^2$ 正交化得到的三个方向。</p>
+
+<div class="mmp-key">一个不用查表的检验</div>
+
+<p style="text-indent:2em;">取 $U=z=r\cos\theta$。直角坐标显然给 $\Delta z=0$。球坐标下 $m=0$，$P=s$ 给 $\nu=2$，径向方程变成 $(r^2R')'-2R=0$，恰有 $R=r$。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>完整球面上的光滑性会选出 $\nu=l(l+1)$，$l=m,m+1,\ldots$。第 <a href="../articles/000121.html">15.3</a>、<a href="../articles/000121.html">15.7</a> 节从正交性与完备性说明为什么只留下这些值。</p></div>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

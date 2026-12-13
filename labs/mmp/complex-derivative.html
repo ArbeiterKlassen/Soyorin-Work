@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复导数实验 · 同一个极限？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182d40;background:#f6f7f3;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1010px;margin:3vh auto;padding:18px}h1{font: bold clamp(24px,4vw,36px) serif;margin:.35em 0}header{color:#006c70;font-weight:bold;letter-spacing:2px}p{margin:8px 0 16px}nav,.plots,.controls{display:flex;gap:12px;flex-wrap:wrap}button{background:white;border:1px solid #aac3c2;padding:8px 15px;border-radius:6px;color:#234;font:inherit;cursor:pointer}button[aria-pressed=true]{color:white;background:#006c70}button:hover{border-color:#006c70}.controls,section{margin-top:16px}label,section{flex:1;min-width:255px}label{padding:0 10px}input{width:100%;accent-color:#006c70}output{float:right;color:#9e3717;font-variant-numeric:tabular-nums}section{padding:12px 16px;background:white;border:1px solid #d5e0dc;border-radius:10px}section b{color:#006c70}svg{display:block;width:100%;max-height:340px;touch-action:pan-y}svg text{font:13px sans-serif;fill:#506678}#input{cursor:crosshair;touch-action:none}small{color:#506678}#formula{font-size:20px;margin-top:12px}#value{font-size:18px;color:#9e3717}footer{border-left:3px solid #006c70;padding:0 16px;margin-top:16px}sup{line-height:0}
+</style><main><header>数学物理方法　/　复变函数 2.3–2.4</header>
+<h1>从不同方向靠近，差商会走到同一点吗？</h1>
+<p>拖动左图中的方向，或调节下面的滑块。右图的绿色轨迹给出固定步长下所有方向的差商，橙点标出你选择的方向。</p>
+<nav><button aria-pressed="true">平方　z²</button><button aria-pressed="false">共轭　z̄</button><button aria-pressed="false">满足 C–R 的反例</button></nav>
+<div class="controls"><label>幅角 θ <output id="angle"></output><input type="range" min="0" max="360" value="45" id="theta"></label><label>步长 r（对数刻度）<output id="radius"></output><input type="range" min="-4" max="0" step=".01" value="-.2" id="rad"></label></div>
+<div class="plots"><section><b>输入平面　h = r e<sup>iθ</sup></b><svg id="input" viewBox="0 0 340 320" aria-label="增量向量"></svg><small>虚线仅指示方向。橙色向量的长度等于 r。</small></section>
+<section><b>差商平面　Q = [f(z₀ + h) − f(z₀)] / h</b><svg id="out" viewBox="0 0 340 320" aria-label="差商轨迹"></svg><small>各例使用固定坐标范围。叉号标出轨迹中心。</small></section></div>
+<footer><div id="formula"></div><div id="value" aria-live="polite"></div><p id="desc"></p></footer>
+<p style="margin-top:12px"><a href="../../articles/000108.html" style="color:#006c70">← 返回第 2 章：极限、复可微与解析性</a></p>
+<script>
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('button')],pi=Math.PI,cos=Math.cos,sin=Math.sin
+let mode=0
+function quotient(m,t,r){
+ if(m===0)return [2+r*cos(t),2+r*sin(t)]
+ if(m===1)return [cos(2*t),-sin(2*t)]
+ let b=cos(t)*sin(t)
+ return [b*cos(t),-b*sin(t)]
+}
+const notes=[
+ ['z₀ = 1 + i　·　Q = 2 + 2i + h','展开 (z₀ + h)²，再减去 z₀²，除以 h。整个差商圆的半径就是 r，因此所有方向一起收缩到 2 + 2i。'],
+ ['z₀ = 0　·　Q = h̄ / h = e⁻²ⁱᶿ','沿实轴差商是 1，沿虚轴是 −1。步长约掉了，缩小 r 无法让圆收缩。转动一次 h，差商反向转两圈。'],
+ ['z₀ = 0　·　f(0) = 0，f(x + iy) = xy / |z|（z ≠ 0）','Q = cos θ sin θ e⁻ⁱᶿ。试试 0°、90° 和 45°。两条坐标轴的差商都为零，却漏掉了对角线上的非零值。即使 r 降到万分之一，轨迹仍然不变。']
+]
+function plot(id,m,t,r){
+ const left=id==='input',c=left||m!==0?0:2,k=!left&&m===2?234:118
+ const point=([x,y])=>[170+k*(x-c),156-k*(y-c)]
+ const path=(a,color,w=1,attr='')=>'<polyline points="'+a.map(p=>point(p).join(',')).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" '+attr+'/>'
+ const dot=(p,s)=>'<circle cx="'+point(p)[0]+'" cy="'+point(p)[1]+'" r="'+s+'" fill="#b5451d"/>'
+ let v='',d=k===234?.25:.5,span=d*2.35
+ for(let j=-2;j<=2;j++){
+ let n=c+j*d,b=j?'#e1e9e9':'#a5bcbc'
+ v+=path([[n,c-span],[n,c+span]],b)+path([[c-span,n],[c+span,n]],b)
+ v+='<text x="'+(170+k*j*d)+'" y="313" text-anchor="middle">'+n+'</text><text x="28" y="'+(160-k*j*d)+'" text-anchor="end">'+n+'</text>'
+ }
+ const val=a=>left?[r*cos(a),r*sin(a)]:quotient(m,a,r)
+ if(left)v+=path([[0,0],[1.13*cos(t),1.13*sin(t)]],'#b5451d',1,'stroke-dasharray="4 4"')
+ v+=path(Array.from({length:361},(_,i)=>val(i*pi/180)),'#006c70',2.4)
+ v+=path([[c,c],val(t)],'#b5451d',2.2)+'<path d="M165 151l10 10M165 161l10 -10" stroke="#182d40" stroke-width="2"/>'+dot(val(t),5)
+ el(id).innerHTML=v
+}
+function draw(){
+ const deg=Number(el('theta').value),t=deg*pi/180,r=10**Number(el('rad').value)
+ el('angle').textContent=deg+'°'
+ el('radius').textContent=r.toFixed(5)
+ plot('input',mode,t,r);plot('out',mode,t,r)
+ el('formula').textContent=notes[mode][0]
+ el('desc').textContent=notes[mode][1]
+ const [x,y]=quotient(mode,t,r).map(z=>Math.abs(z)<1e-8?0:z)
+ el('value').textContent='Q = '+x.toFixed(5)+(y<0?' − ':' + ')+Math.abs(y).toFixed(5)+' i'
+}
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;buttons.forEach((a,j)=>a.setAttribute('aria-pressed',String(i===j)));draw()})
+el('theta').oninput=el('rad').oninput=draw
+const board=el('input')
+function aim(e){const a=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse());el('theta').value=Math.round((360+Math.atan2(156-a.y,a.x-170)*180/pi)%360);draw()}
+board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);aim(e)}
+board.onpointermove=e=>{if(board.hasPointerCapture(e.pointerId))aim(e)}
+draw()
+</script></main></html>

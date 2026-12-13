@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="同一支箭头，三种读法、从两根基向量构造复数乘法、欧拉公式与相量的投影、把一张方格纸送到另一张平面、从单位根到酉矩阵、从一张无限平面到黎曼球">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 1 章）：复数、旋转与矩阵">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 1 章）：复数、旋转与矩阵</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 1 章）：复数、旋转与矩阵</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第一部分 · 复变函数论初步 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">1.1 同一支箭头，三种读法</h2>
+
+<p style="text-indent:2em;">在纸上从原点向右走 $3$ 格，向上走 $2$ 格。终点是点 $(3,2)$，位移是向量 $(3,2)^{\mathsf T}$。物理里也把向量称为矢量。若把向右的单位向量记作 $1$，向上的记作 $\mathrm{i}$，终点就写成 $z=3+2\mathrm{i}$。</p>
+
+<p style="text-indent:2em;">把两段位移首尾相接，正好对应复数相加。可是，把两支箭头相乘是什么意思？向量的内积只给出一个实数。复数乘法还要给出一个方向。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch01-01.webp" alt="左图用长度和方向定位。右图两点很近，主幅角的数值却相差近 $2\pi$。"><figcaption>左图用长度和方向定位。右图两点很近，主幅角的数值却相差近 $2\pi$。</figcaption></figure>
+
+<div class="mmp-key">从坐标读出极形式</div>
+
+<p style="text-indent:2em;">对 $z=x+\mathrm{i} y\ne0$，令 $r=|z|=\sqrt{x^2+y^2}$。把箭头除以长度，所得单位向量的两个投影是 $\cos\theta$ 与 $\sin\theta$，故</p>
+
+<div class="mmp-math">\[
+z=r(\cos\theta+\mathrm{i}\sin\theta),\qquad
+ \arg z=\{\operatorname{Arg}z+2k\pi:k\in\mathbb Z\}.
+\]</div>
+
+<p style="text-indent:2em;">这里取主值 $\operatorname{Arg}z\in(-\pi,\pi]$。零向量没有方向，$\arg 0$ 无定义。单算 $\arctan(y/x)$ 会丢掉象限，例如 $1+\mathrm{i}$ 和 $-1-\mathrm{i}$ 的斜率完全相同。</p>
+
+<div class="mmp-key">绕一圈发生什么</div>
+
+<p style="text-indent:2em;">沿单位圆逆时针从 $1$ 出发，连续追踪的角度从 $0$ 增到 $2\pi$。若存在全局连续的单值幅角，它与这一路角度之差只能取 $2\pi$ 的整数倍。连续性迫使这个差恒定，于是同一点 $1$ 的两个角度相差 $2\pi$，矛盾。切去一条射线便可以避开这条闭路。</p>
+
+<h2 style="text-indent:0;">1.2 从两根基向量构造复数乘法</h2>
+
+<p style="text-indent:2em;">只知道 $\mathrm{i}^2=-1$，怎样在纸上画出乘以 $\mathrm{i}$ 的结果？先对最容易的两支箭头做实验。$1$ 变成 $\mathrm{i}$，$\mathrm{i}$ 变成 $-1$。它们都是逆时针转过直角。分配律给出</p>
+
+<div class="mmp-math">\[
+\mathrm{i}(x+\mathrm{i} y)=-y+\mathrm{i} x,\qquad
+ J=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\quad J^2=-I.
+\]</div>
+
+<p style="text-indent:2em;">矩阵的两列正是基向量的像。现在固定 $w=a+\mathrm{i} b$，把 $z$ 看作输入。由 $wz=az+b(\mathrm{i} z)$，得到</p>
+
+<div class="mmp-math">\[
+\tag{1.1} M(w)=aI+bJ=\begin{pmatrix}a&-b\\ b&a\end{pmatrix},\qquad
+ M(w)\binom{x}{y}=\binom{ax-by}{bx+ay}.
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch01-02.webp" alt="第二列一定是第一列再逆时针转过 $90^\circ$。方形的面积由 $1$ 变为 $5$。"><figcaption>第二列一定是第一列再逆时针转过 $90^\circ$。方形的面积由 $1$ 变为 $5$。</figcaption></figure>
+
+<div class="mmp-key">为什么各个方向放大得一样</div>
+
+<p style="text-indent:2em;">两列的内积 $-ab+ba=0$，长度平方都是 $a^2+b^2$。于是</p>
+
+<div class="mmp-math">\[
+M(w)^{\mathsf T}M(w)=|w|^2 I,\qquad
+ \det M(w)=|w|^2.
+\]</div>
+
+<p style="text-indent:2em;">若 $w\ne0$，每个长度都乘 $|w|$，面积乘 $|w|^2$，方向次序不变。代入 $a=r\cos\theta,b=r\sin\theta$ 就得到 $M(w)=rR_\theta$，其中 $R_\theta$ 为平面旋转矩阵。$w=0$ 则把整张纸压成一点。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>连续乘两次有 $M(w)M(z)=M(wz)$。又因 $M(\bar w)=M(w)^{\mathsf T}$，当 $w\ne0$ 时，逆变换正是先反向旋转、再除以原来的伸缩倍数，即 $w^{-1}=\bar w/|w|^2$。</p></div>
+
+<div class="mmp-key">反向检验</div>
+
+<p style="text-indent:2em;">平面线性变换 $A$ 能写成复数乘法，当且仅当 $AJ=JA$。必要性来自 $M(w)=aI+bJ$。反过来，若第一列为 $v=Ae_1$，第二列只能是 $Ae_2=AJe_1=Jv$，矩阵的形状就完全确定了。共轭映射 $(x,y)\mapsto(x,-y)$ 尽管也保长度，却把直角旋转的方向颠倒了。</p>
+
+<h2 style="text-indent:0;">1.3 欧拉公式与相量的投影</h2>
+
+<p style="text-indent:2em;">指数函数怎样描述匀速旋转？先借用高等数学里的指数展开式，把实自变量换成复数。取绝对收敛的幂级数 $\exp z=\sum_{n\ge0}z^n/n!$ 为定义。固定 $z\ne0$ 后，相邻两项的模之比为 $|z|/(n+1)$，最终小于 $1/2$，所以尾部可用几何级数控制。第四章会细讲为什么能逐项求导。将 $z=\mathrm{i} t$ 代入，按奇偶次幂分组，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\mathrm{e}^{\mathrm{i} t}
+ &=\left(1-\frac{t^2}{2!}+\frac{t^4}{4!}-\cdots\right)
+ +\mathrm{i}\left(t-\frac{t^3}{3!}+\frac{t^5}{5!}-\cdots\right)\\
+ &=\cos t+\mathrm{i}\sin t .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">从运动再验一次。令 $q(t)=\mathrm{e}^{\mathrm{i} t}$，逐项求导得 $q'=\mathrm{i} q$。由上一页，速度始终垂直于位置向量。事实上</p>
+
+<div class="mmp-math">\[
+\frac{\mathrm{d}}{\mathrm{d} t}|q|^2=q'\bar q+q\overline{q'}=0.
+\]</div>
+
+<p style="text-indent:2em;">初值 $q(0)=1$ 固定了半径，$|q'|=1$ 固定了速率，$\mathrm{i}$ 指定逆时针方向。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch01-03.webp" alt="左图的水平投影等于右图的纵坐标。橙色点对应 $t=2\pi/9$。"><figcaption>左图的水平投影等于右图的纵坐标。橙色点对应 $t=2\pi/9$。</figcaption></figure>
+
+<div class="mmp-key">把公共的时间因子拿走</div>
+
+<p style="text-indent:2em;">用峰值约定，$s(t)=A\cos(\omega t+\phi)=\Re\{S\mathrm{e}^{\mathrm{i}\omega t}\}$，其中固定复数 $S=A\mathrm{e}^{\mathrm{i}\phi}$ 称为相量。同频信号可以先把相量相加，再作一次投影。例如</p>
+
+<div class="mmp-math">\[
+\cos\omega t-\sin\omega t
+ =\Re\{(1+\mathrm{i})\mathrm{e}^{\mathrm{i}\omega t}\}
+ =\sqrt2\cos(\omega t+\pi/4).
+\]</div>
+
+<p style="text-indent:2em;">求导相当于 $S\mapsto\mathrm{i}\omega S$。当 $\omega\gt 0$ 时，幅度乘 $\omega$，相位超前 $\pi/2$。若两项频率不同，就提不出同一个时间因子来得到固定的合成相量。</p>
+
+<h2 style="text-indent:0;">1.4 把一张方格纸送到另一张平面</h2>
+
+<p style="text-indent:2em;">一个复函数 $w=f(z)=u(x,y)+\mathrm{i} v(x,y)$ 用两个实数确定输入，再用两个实数给出输出。要把四个量画在纸上，可以先选两族坐标线，再画它们的像。</p>
+
+<p style="text-indent:2em;">指数级数绝对收敛，按总次数 $n$ 合并两级数的乘积，系数为 $\sum_{k=0}^n z^k w^{n-k}/[k!(n-k)!]=(z+w)^n/n!$。故 $\exp(z+w)=\exp z\exp w$，特别地</p>
+
+<div class="mmp-math">\[
+w=\exp(x+\mathrm{i} y)=\mathrm{e}^x(\cos y+\mathrm{i}\sin y).
+\]</div>
+
+<p style="text-indent:2em;">固定 $x$，输出的半径不变。固定 $y$，输出的方向不变。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch01-04.webp" alt="竖线变圆，横线变射线段。两条橙色边 $y=\pm\pi$ 落到同一条负实轴上。"><figcaption>竖线变圆，横线变射线段。两条橙色边 $y=\pm\pi$ 落到同一条负实轴上。</figcaption></figure>
+
+<div class="mmp-key">莫瓦尔公式</div>
+
+<p style="text-indent:2em;">乘法把幅角相加。对整数 $n$，反复相乘或取逆就有</p>
+
+<div class="mmp-math">\[
+(\cos\theta+\mathrm{i}\sin\theta)^n=\cos(n\theta)+\mathrm{i}\sin(n\theta).
+\]</div>
+
+<p style="text-indent:2em;">反过来解 $w^n=r\mathrm{e}^{\mathrm{i}\theta}$（$n\ge1,r\gt 0$），半径只能是 $r^{1/n}$，但 $n\arg w$ 只需与 $\theta$ 相差整圈。因此</p>
+
+<div class="mmp-math">\[
+w_k=r^{1/n}\mathrm{e}^{\mathrm{i}(\theta+2k\pi)/n},\qquad k=0,\ldots,n-1.
+\]</div>
+
+<p style="text-indent:2em;">这些点把圆等分。让输入绕原点一圈，连续跟踪的根便移到下一个点。这正是多值性出现的地方。</p>
+
+<div class="mmp-key">映射能倒过来吗</div>
+
+<p style="text-indent:2em;">限制 $-\pi\lt y\lt \pi$ 后，每个不在非正实轴上的 $w$ 都有唯一原像 $\log|w|+\mathrm{i}\operatorname{Arg}w$。放开限制，纵坐标还可以加 $2k\pi$。因此指数函数在全平面没有单值的反函数。</p>
+
+<h2 style="text-indent:0;">1.5 从单位根到酉矩阵</h2>
+
+<p style="text-indent:2em;">上一页的 $n$ 个根把圆等分。若把它们看作一组采样相量，如何判断两个频率能不能分开？先弄清复向量的长度和正交性。</p>
+
+<p style="text-indent:2em;">在实平面里，旋转矩阵满足 $R^{\mathsf T}R=I$。把坐标换成复数，照搬转置就出了问题。取 $x=(1,\mathrm{i})^{\mathsf T}$，则 $x^{\mathsf T}x=1+\mathrm{i}^2=0$。为使每一项贡献模长平方，定义</p>
+
+<div class="mmp-math">\[
+A^*=\overline A^{\mathsf T},\qquad
+ \langle x,y\rangle=x^*y=\sum_n\overline{x_n}y_n .
+\]</div>
+
+<p style="text-indent:2em;">若复方阵 $U$ 满足 $U^*U=I$，就称它为酉矩阵。这恰好等价于它的列向量构成标准正交基，因为 $(U^*U)_{jk}$ 就是第 $j,k$ 列的内积。因而 $\langle Ux,Uy\rangle=x^*U^*Uy=x^*y$。</p>
+
+<div class="mmp-key">四点离散傅里叶变换</div>
+
+<p style="text-indent:2em;">取 $\omega_N=\mathrm{e}^{-2\pi\mathrm{i}/N}$，令 $F_{kn}=\omega_N^{kn}$，$0\le k,n\lt N$。当 $N=4$ 时，$\omega_4=-\mathrm{i}$。下面每行的相邻两项之比依次为 $1,-\mathrm{i},-1,\mathrm{i}$。</p>
+
+<div class="mmp-math">\[
+F_4=\begin{pmatrix}1&1&1&1\\1&-\mathrm{i}&-1&\mathrm{i}\\1&-1&1&-1\\1&\mathrm{i}&-1&-\mathrm{i}\end{pmatrix}.
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch01-05.webp" alt="内积中的四项。左图全重合，中图四向抵消，右图两两抵消。"><figcaption>内积中的四项。左图全重合，中图四向抵消，右图两两抵消。</figcaption></figure>
+
+<p style="text-indent:2em;">设 $q=\omega_N^{k-j}$。当 $j=k$ 时各项为 $1$。否则 $q\ne1$，且 $q^N=1$，所以</p>
+
+<div class="mmp-math">\[
+(F^*F)_{jk}=\sum_{n=0}^{N-1}q^n=
+ \begin{cases}N,&j=k,\\ (1-q^N)/(1-q)=0,&j\ne k.\end{cases}
+\]</div>
+
+<p style="text-indent:2em;">于是 $U=F/\sqrt N$ 才是酉矩阵。试取 $x=(1,\mathrm{i},-1,-\mathrm{i})^{\mathsf T}$，得 $Ux=(0,2,0,0)^{\mathsf T}$。第二行与输入逐项相乘后得到四个 $1$，合起来再除以 $2$。其余三行的和均为零。变换前后能量均为 $4$。</p>
+
+<div class="mmp-key">两种常用约定</div>
+
+<p style="text-indent:2em;">若把结果写成 $X=Fx$，就必须用 $x=F^*X/N$ 还原。若写作 $Y=Ux$，则 $x=U^*Y$。同一因子 $1/N$ 分摊给正反两次变换，就得到两个 $1/\sqrt N$。</p>
+
+<h2 style="text-indent:0;">1.6 从一张无限平面到黎曼球</h2>
+
+<p style="text-indent:2em;">怎样把平面卷到球上，又让有限点各有各的位置？取单位球 $X^2+Y^2+Z^2=1$，把复平面放在赤道面 $Z=0$。从北极 $N=(0,0,1)$ 看向 $P=(x,y,0)$，视线与球面另一个交点 $Q$ 就代表 $z=x+\mathrm{i} y$。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch01-06.webp" alt="沿经过 $z$ 的子午面剖开。$|z|=2$ 的点投到上半球，$|z|=1/3$ 的点投到下半球。"><figcaption>沿经过 $z$ 的子午面剖开。$|z|=2$ 的点投到上半球，$|z|=1/3$ 的点投到下半球。</figcaption></figure>
+
+<div class="mmp-key">求出交点</div>
+
+<p style="text-indent:2em;">视线上的点可写为 $(tx,ty,1-t)$。记 $r=|z|$，代入球面方程有</p>
+
+<div class="mmp-math">\[
+t^2r^2+(1-t)^2=1\quad\Longrightarrow\quad t[(1+r^2)t-2]=0.
+\]</div>
+
+<p style="text-indent:2em;">根 $t=0$ 对应北极。另一根给出</p>
+
+<div class="mmp-math">\[
+\tag{1.2} Q(z)=\left(\frac{2x}{1+r^2},\frac{2y}{1+r^2},\frac{r^2-1}{1+r^2}\right),
+ \qquad z=\frac{X+\mathrm{i} Y}{1-Z}.
+\]</div>
+
+<p style="text-indent:2em;">代入 $0$ 得南极，代入 $|z|=1$ 得赤道。逆式只有在 $Z=1$ 时失效，恰好漏掉北极。把北极记为 $\infty$，就得到扩充复平面 $\widehat{\mathbb{C}}=\mathbb{C}\cup\{\infty\}$。</p>
+
+<div class="mmp-key">球上距离回答了什么</div>
+
+<p style="text-indent:2em;">由式 (1.2) 得弦长 $|Q(z)-N|=2/\sqrt{1+|z|^2}$。它只取决于模长。沿任意方向甚至螺旋向外走，只要模长趋于无穷，球上的点就趋向同一北极。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>固定半径 $r$ 时，式 (1.2) 中的 $Z$ 保持不变，所以同心圆在球上变成纬线。固定幅角时，$X,Y$ 的方向不变，所以射线变成连接两极的半条经线。若将 $r$ 换成 $1/r$，高度 $Z$ 恰好反号。</p></div>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000106.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（内容简介）：一门让我至今无法理解为什么只有四个学分的课程</a></div>
+      <div><a href="../articles/000108.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 2 章）：极限、复可微与解析性 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

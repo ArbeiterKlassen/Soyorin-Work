@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="从开区间到开圆盘、无穷远点的邻域在哪里、复导数为什么只有两个自由度、满足柯西–黎曼方程就够了吗、从两族正交曲线到调和函数、从局部导数走向闭路积分">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 2 章）：极限、复可微与解析性">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 2 章）：极限、复可微与解析性</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 2 章）：极限、复可微与解析性</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第一部分 · 复变函数论初步 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">2.1 从开区间到开圆盘</h2>
+
+<p style="text-indent:2em;">实轴上，$|x-a|\lt \delta$ 描述区间 $(a-\delta,a+\delta)$。照原样写到复平面，若 $z_0=x_0+\mathrm{i} y_0$，则</p>
+
+<div class="mmp-math">\[
+|z-z_0|\lt \delta\iff (x-x_0)^2+(y-y_0)^2\lt \delta^2.
+\]</div>
+
+<p style="text-indent:2em;">这个开圆盘记为 $D_\delta(z_0)$。去掉中心得到去心圆盘 $D_\delta^*(z_0)$。集合若在每一点都能容下一个以该点为心的开圆盘，就叫开集。连通的开集称为区域。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch02-01.webp" alt="右边的容许误差先给定，再到左边找到一个半径，管住所有方向和路径。"><figcaption>右边的容许误差先给定，再到左边找到一个半径，管住所有方向和路径。</figcaption></figure>
+
+<div class="mmp-key">极限中的量词</div>
+
+<p style="text-indent:2em;">设 $z_0$ 是定义域 $E$ 的聚点。$\lim_{z\to z_0}f(z)=L$ 的意思是</p>
+
+<div class="mmp-math">\[
+\forall\varepsilon\gt 0,\ \exists\delta\gt 0,\ \forall z\in E,\quad
+ 0\lt |z-z_0|\lt \delta\ \Longrightarrow\ |f(z)-L|\lt \varepsilon .
+\]</div>
+
+<p style="text-indent:2em;">若 $z_0\in E$ 且 $L=f(z_0)$，就得到该点的连续性。写 $f=u+\mathrm{i} v,L=A+\mathrm{i} B$，由</p>
+
+<div class="mmp-math">\[
+\max(|u-A|,|v-B|)\le |f-L|\le |u-A|+|v-B|
+\]</div>
+
+<p style="text-indent:2em;">可知，复极限等价于两个实分量同时具有二元极限。</p>
+
+<div class="mmp-key">怎样实际找半径</div>
+
+<p style="text-indent:2em;">以 $f(z)=z^2$ 为例。先限制 $|z-z_0|\lt 1$，则 $|z+z_0|\le |z-z_0|+2|z_0|\lt 1+2|z_0|$。因此取 $\delta=\min\{1,\varepsilon/(1+2|z_0|)\}$ 即可让 $|z^2-z_0^2|\lt \varepsilon$。这一步没有挑选路径。</p>
+
+<div class="mmp-key">连每条直线都试过，够不够</div>
+
+<p style="text-indent:2em;">设 $g(x,y)=x^2y/(x^4+y^2)$。沿 $y=mx$ 且 $m\ne0$，有 $g=mx/(x^2+m^2)\to0$。在两条坐标轴上它也恒为零。但沿抛物线 $y=x^2$，两个分母项同阶，$g=1/2$。这条曲线破坏了二元极限。</p>
+
+<h2 style="text-indent:0;">2.2 无穷远点的邻域在哪里</h2>
+
+<p style="text-indent:2em;">高等数学里，说 $x\to+\infty$ 要求 $x$ 最终超过任意给定的正数。说 $x\to-\infty$ 要求 $x$ 最终小于任意给定的负数。扩充实轴用两个端点保留这种次序。复平面上说 $z\to\infty$，要求的是 $|z|\to+\infty$，实轴上的正负两端因此都走向同一点。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch02-02.webp" alt="圆外的点落到去心圆盘里。模长取倒数，幅角变号。两幅图各用自己的比例尺。"><figcaption>圆外的点落到去心圆盘里。模长取倒数，幅角变号。两幅图各用自己的比例尺。</figcaption></figure>
+
+<p style="text-indent:2em;">由式 (<a href="../articles/000107.html">1.2</a>) 后的弦长公式，北极附近的一小块球冠，对应于圆外区域再加上北极本身。因此无穷远点的一组基本邻域是</p>
+
+<div class="mmp-math">\[
+U_R(\infty)=\{\infty\}\cup\{z:|z|\gt R\},\qquad R\gt 0 .
+\]</div>
+
+<p style="text-indent:2em;">所谓 $\lim_{z\to\infty}f(z)=L$，即对任意 $\varepsilon\gt 0$，存在 $R\gt 0$，只要定义域中的 $z$ 满足 $|z|\gt R$，就有 $|f(z)-L|\lt \varepsilon$。令 $w=1/z$，由于 $|w|=1/|z|$，便有</p>
+
+<div class="mmp-math">\[
+\lim_{z\to\infty} f(z)=L\quad\Longleftrightarrow\quad
+ \lim_{w\to0} f(1/w)=L.
+\]</div>
+
+<div class="mmp-key">把输入和输出分开</div>
+
+<p style="text-indent:2em;">若写 $f(z)\to\infty$，受约束的是输出的模。比如 $1/z$ 在 $z\to0$ 时趋于复无穷，因为给定 $M\gt 0$，取 $0\lt |z|\lt 1/M$ 就有 $|1/z|\gt M$。实函数 $1/x$ 在零点左右的极限异号，在扩充实轴上没有双侧极限。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>对 $f(z)=(2z^2+1)/(z^2-z)$，换元得到 $(2+w^2)/(1-w)$，故无穷远处的极限为 $2$。只沿正实轴算出 $2$ 不能代替这一论证。</p></div>
+
+<h2 style="text-indent:0;">2.3 复导数为什么只有两个自由度</h2>
+
+<p style="text-indent:2em;">设 $f$ 在 $z_0$ 的邻域有定义。复导数是一个极限</p>
+
+<div class="mmp-math">\[
+f'(z_0)=\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}h .
+\]</div>
+
+<p style="text-indent:2em;">假如极限为 $c$，移项便得到 $f(z_0+h)-f(z_0)=ch+o(|h|)$。反过来将此式除以 $h$，余项的模趋于零，差商趋于 $c$。因此求导就是在一点附近寻找一个能同时描述所有小位移的复乘子。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch02-03.webp" alt="左图为原网格。中图的两列等长且按正向成直角。右图发生剪切，无法用一个复数相乘得到。"><figcaption>左图为原网格。中图的两列等长且按正向成直角。右图发生剪切，无法用一个复数相乘得到。</figcaption></figure>
+
+<div class="mmp-key">从差商推出必要条件</div>
+
+<p style="text-indent:2em;">写 $f=u+\mathrm{i} v$。令实数 $t\to0$，沿实轴取 $h=t$，沿虚轴取 $h=\mathrm{i} t$，分别得到</p>
+
+<div class="mmp-math">\[
+c=u_x+\mathrm{i} v_x,\qquad
+ c=\frac{u_y+\mathrm{i} v_y}{\mathrm{i}}=v_y-\mathrm{i} u_y.
+\]</div>
+
+<p style="text-indent:2em;">两式的实部与虚部各自相等，便得到柯西–黎曼方程（C–R）</p>
+
+<div class="mmp-math">\[
+\tag{2.1} \boxed{u_x=v_y,\qquad u_y=-v_x.}
+\]</div>
+
+<div class="mmp-key">从矩阵看充分条件</div>
+
+<p style="text-indent:2em;">若 $f$ 在此点作为 $\mathbb{R}^2\to\mathbb{R}^2$ 的映射实可微，则有一个线性主部和一个 $o(|h|)$ 余项。由式 (2.1)，</p>
+
+<div class="mmp-math">\[
+Df=\begin{pmatrix}u_x&u_y\\v_x&v_y\end{pmatrix}
+ =\begin{pmatrix}u_x&-v_x\\v_x&u_x\end{pmatrix}=M(u_x+\mathrm{i} v_x).
+\]</div>
+
+<p style="text-indent:2em;">这就是式 (<a href="../articles/000107.html">1.1</a>)。实可微保证余项对所有方向都够小，C–R 保证主部是复乘法。两者合起来恰好等价于复可微。当 $c=0$ 时，线性主部为零，此时不能从它推出保角性。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>对 $f(z)=z^2$，$f(z_0+h)-f(z_0)=2z_0h+h^2$。在 $z_0=1+\mathrm{i}$ 附近，小网格近似放大 $2\sqrt2$ 倍并旋转 $\pi/4$。忽略的误差除以 $|h|$ 恰为 $|h|$，与方向无关。</p></div>
+
+<h2 style="text-indent:0;">2.4 满足柯西–黎曼方程就够了吗</h2>
+
+<p style="text-indent:2em;">若四个一阶偏导在邻域内存在且在考察点连续，实可微性由多元微积分保证。此时只需在该点再检查 C–R。去掉实可微这个前提，事情就变了。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>设 $f(0)=0$，在 $z=x+\mathrm{i} y\ne0$ 时令</p><div class="mmp-math">\[
+f(z)=\frac{xy}{\sqrt{x^2+y^2}} .
+\]</div><p>它取实值。因为 $2|xy|\le x^2+y^2$，故 $|f(z)|\le |z|/2$，在零点连续。沿两条坐标轴函数恒为零，四个偏导都为零，C–R 在零点成立。</p></div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch02-04.webp" alt="右图固定 $|h|$，只转动方向。无论半径多小，差商的模始终有两个峰。"><figcaption>右图固定 $|h|$，只转动方向。无论半径多小，差商的模始终有两个峰。</figcaption></figure>
+
+<p style="text-indent:2em;">取 $h=r\mathrm{e}^{\mathrm{i}\theta}$，直接约掉 $r$，</p>
+
+<div class="mmp-math">\[
+\frac{f(h)-f(0)}h=\cos\theta\sin\theta\,\mathrm{e}^{-\mathrm{i}\theta}.
+\]</div>
+
+<p style="text-indent:2em;">沿 $\theta=0$ 得零，沿 $\theta=\pi/4$ 得 $\mathrm{e}^{-\mathrm{i}\pi/4}/2$，故零点不可复微。图中两座峰的高度不随 $r$ 减小，正说明遗漏的误差在对角线上仍与 $r$ 同阶。</p>
+
+<div class="mmp-key">动手检验</div>
+
+<p style="text-indent:2em;">打开配套的“复导数实验”网页，选反例，把步长从 $1$ 调到 $10^{-4}$，再把角度从 $0$ 拖到 $45^\circ$。换成平方映射，比较两条差商轨迹的大小如何随步长变化。</p>
+
+<div class="mmp-key">一点可导与解析</div>
+
+<p style="text-indent:2em;">在开集上处处复可微称为全纯，也称解析。说函数在一点解析，要求它在该点某个邻域内全纯。比如 $g(z)=|z|^2$ 的零点差商为 $\bar h\to0$，可它的 C–R 方程要求 $2x=2y=0$。它仅在原点可导，处处不解析。相比之下，$z^2$ 的差商为 $2z+h$，在整个复平面解析。</p>
+
+<h2 style="text-indent:0;">2.5 从两族正交曲线到调和函数</h2>
+
+<p style="text-indent:2em;">取 $f(z)=z^2$，即 $u=x^2-y^2$，$v=2xy$。在纸上画出 $u$ 或 $v$ 固定时的点。两族双曲线为何在非零交点处垂直？</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch02-05.webp" alt="箭头是等值线的法向量。两根法向量正交，各转过直角得到的切线仍然正交。"><figcaption>箭头是等值线的法向量。两根法向量正交，各转过直角得到的切线仍然正交。</figcaption></figure>
+
+<p style="text-indent:2em;">由式 (2.1) 有 $\nabla v=(-u_y,u_x)=J\nabla u$，于是 $\nabla u\cdot\nabla v=0$ 且 $|\nabla u|=|\nabla v|$。若 $f'\ne0$，两族等值线在局部正交。原点处两个梯度同时消失，$z^2$ 把过原点的射线幅角加倍，不能套用这个结论。</p>
+
+<div class="mmp-key">再求一次导数</div>
+
+<p style="text-indent:2em;">先假设 $u,v$ 有连续二阶偏导，这样可以交换混合偏导。第 <a href="../articles/000109.html">3.9</a> 节将说明全纯函数自动满足这一条件。把 C–R 两边分别求导并相加，</p>
+
+<div class="mmp-math">\[
+\Delta u=v_{yx}-v_{xy}=0,\qquad
+ \Delta v=-u_{yx}+u_{xy}=0.
+\]</div>
+
+<p style="text-indent:2em;">实部与虚部都满足拉普拉斯方程，称为调和函数。两者还通过 C–R 配对，才构成共轭调和函数。</p>
+
+<div class="mmp-key">已知实部，怎样找回虚部</div>
+
+<p style="text-indent:2em;">从 $u=x^2-y^2$ 得 $v_y=2x$，对 $y$ 积分得 $v=2xy+C(x)$。再用 $v_x=-u_y=2y$ 得 $C'(x)=0$。所以 $f=z^2+\mathrm{i} C$，其中 $C$ 为实常数。这个过程解释了为何第一次积分时不能直接写常数。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>极坐标下，沿半径前进一小步对应 $\partial_r z=\mathrm{e}^{\mathrm{i}\theta}$，沿角度前进对应 $\partial_\theta z=\mathrm{i} r\mathrm{e}^{\mathrm{i}\theta}$。由链式法则 $f_\theta=\mathrm{i} r f_r$，比较实虚部就有</p><div class="mmp-math">\[
+u_r=\frac1r v_\theta,\qquad v_r=-\frac1r u_\theta \quad (r\gt 0).
+\]</div><p>角度增量要乘半径才是弧长，这正是系数 $1/r$ 的几何来源。</p></div>
+
+<h2 style="text-indent:0;">2.6 从局部导数走向闭路积分</h2>
+
+<p style="text-indent:2em;">把上一页的做法用到 $u=\log|z|$ 上。对 $z\ne0$，C–R 要求</p>
+
+<div class="mmp-math">\[
+\mathrm{d} v=-u_y\,\mathrm{d} x+u_x\,\mathrm{d} y
+ =\frac{-y\,\mathrm{d} x+x\,\mathrm{d} y}{x^2+y^2}.
+\]</div>
+
+<p style="text-indent:2em;">局部可以取 $v=\arg z$ 的连续分支。沿单位圆代入 $x=\cos t,y=\sin t$，却有 $\mathrm{d} v=\mathrm{d} t$，一整圈的增量为 $2\pi$。假如在去心平面上存在单值 $v$，回到出发点时增量应为零。这就是从局部可导走向路径积分的理由。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch02-06.webp" alt="圆上的起点和终点重合，连续跟踪的对数值却相差 $2\pi\mathrm{i}$。"><figcaption>圆上的起点和终点重合，连续跟踪的对数值却相差 $2\pi\mathrm{i}$。</figcaption></figure>
+
+<div class="mmp-key">把问题带回平面</div>
+
+<p style="text-indent:2em;">对一小段位移 $(\mathrm{d} x,\mathrm{d} y)$，沿着圆的切向单位向量是 $(-y,x)/r$。取位移在切向上的投影，再除以半径，就得到</p>
+
+<div class="mmp-math">\[
+\mathrm{d}\theta=\frac1r\left(-\frac yr,\frac xr\right)\cdot(\mathrm{d} x,\mathrm{d} y)
+ =\frac{-y\,\mathrm{d} x+x\,\mathrm{d} y}{x^2+y^2}.
+\]</div>
+
+<p style="text-indent:2em;">这正是刚才算出的 $\mathrm{d} v$。如果沿途把这些小角度加起来，会只由起点和终点决定吗？上面的整圈给出了反例。下一章要找出什么时候可以放心地只看端点。</p>
+
+
+<div class="mmp-lab-card">
+  <div class="mmp-lab-head">
+    <span><strong>交互实验：</strong>复导数实验：从不同方向靠近，差商会走到同一点吗？</span>
+    <a href="../labs/mmp/complex-derivative.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+  </div>
+  <p class="mmp-lab-desc">拖动输入平面方向或调节步长滑块，实时对比 z²、共轭 z̄ 与满足 C–R 方程但在原点不可微的反例。</p>
+  <iframe class="mmp-lab-frame" src="../labs/mmp/complex-derivative.html" loading="lazy" style="height:720px;" title="复导数实验：从不同方向靠近，差商会走到同一点吗？"></iframe>
+</div>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000107.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 1 章）：复数、旋转与矩阵</a></div>
+      <div><a href="../articles/000109.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 3 章）：复积分与柯西公式 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

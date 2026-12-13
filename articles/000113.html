@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="积分写不下去，函数还能走多远、先把阶乘装进一个积分、递推向左走，割线积分又回来了、把每个自然数写成一串素数、让两个函数相遇、一条临界线，两类不同的问题">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 7 章）：从参数积分到黎曼 ζ 函数">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 7 章）：从参数积分到黎曼 ζ 函数</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 7 章）：从参数积分到黎曼 $\zeta$ 函数</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第二部分 · 复积分、级数、留数与解析延拓 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">7.1 积分写不下去，函数还能走多远</h2>
+
+<p style="text-indent:2em;">在式 (<a href="../articles/000112.html">6.3</a>) 中，取 $s=3/2$。左边的被积函数在无穷远像 $x^{-1/2}$，积分发散。右边却明明给出 $-\pi$。把 $-\pi$ 叫作原反常积分的值会造成矛盾，因为每个有限截断积分都为正。我们要延续的是由积分在原区域内确定的解析函数。</p>
+
+<div class="mmp-key">第一步，确认起点确实是全纯函数</div>
+
+<p style="text-indent:2em;">在任一闭子带 $0\lt a\le\Re s\le b\lt 1$ 上，积分核对 $s$ 求导会多出因子 $\log x$。其模分别受</p>
+
+<div class="mmp-math">\[
+x^{a-1}|\log x|\quad(0\lt x\le1),\qquad
+ x^{b-2}\log x\quad(x\ge1)
+\]</div>
+
+<p style="text-indent:2em;">控制。两端都可积。因此可以在积分号下对 $s$ 求导。用略宽一点的子带来控制差商即可，因为差商是沿小线段的导数平均。于是 $J$ 在开带内全纯。</p>
+
+<div class="mmp-key">第二步，为什么接出去的函数唯一</div>
+
+<p style="text-indent:2em;">设同一个连通开集上有两个全纯函数 $F,G$，在一小块开集上一致。令 $h=F-G$。第四章已说明，若某点的泰勒级数有第一项非零系数，这个点附近的零点便不可能向它聚集。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch07-01.webp" alt="在相交的开圆盘间接续。前一块上的一致性唯一决定后一块上的全纯延拓。"><figcaption>在相交的开圆盘间接续。前一块上的一致性唯一决定后一块上的全纯延拓。</figcaption></figure>
+
+<p style="text-indent:2em;">令 $E$ 为 $h$ 在其附近恒为零的点集。它非空且开。若 $E$ 中的点趋向区域内某个新点，该点就是零点的聚点，所有泰勒系数只能全为零，故该点也属于 $E$。于是 $E$ 在区域内又闭。连通性迫使 $E$ 等于整个区域。这就是恒等定理。</p>
+
+<div class="mmp-key">唯一性的边界</div>
+
+<p style="text-indent:2em;">这里比较的是同一连通区域上的单值函数。沿不同路径继续对数可能差 $2\pi\mathrm{i}$，那是因为在整个去心平面上根本不存在这样的单值分支。</p>
+
+<h2 style="text-indent:0;">7.2 先把阶乘装进一个积分</h2>
+
+<p style="text-indent:2em;">想让 $n!$ 也接受复数输入，先找出生成递推 $n!=n(n-1)!$ 的运算。求导能把 $t^n$ 变成 $nt^{n-1}$。如果分部积分后剩下的权函数还能保持原样，递推便自然出现。衰减的 $\mathrm{e}^{-t}$ 恰好满足这个要求。</p>
+
+<p style="text-indent:2em;">定义 $I_n=\int_0^\infty t^n\mathrm{e}^{-t}\,\mathrm{d} t$。$I_0=1$，而 $n\ge1$ 时</p>
+
+<div class="mmp-math">\[
+I_n=[-t^n\mathrm{e}^{-t}]_0^\infty+n\int_0^\infty t^{n-1}\mathrm{e}^{-t}\,\mathrm{d} t=nI_{n-1}.
+\]</div>
+
+<p style="text-indent:2em;">所以 $I_n=n!$。保留积分，把整数幂 $n$ 换成复数 $s-1$，得到</p>
+
+<div class="mmp-math">\[
+\tag{7.1} \Gamma(s)=\int_0^\infty t^{s-1}\mathrm{e}^{-t}\,\mathrm{d} t,\qquad \Re s\gt 0.
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch07-02.webp" alt="把幂次从 $0$ 加到 $2$，曲线下的面积依次为 $1,1,2$。"><figcaption>把幂次从 $0$ 加到 $2$，曲线下的面积依次为 $1,1,2$。</figcaption></figure>
+
+<p style="text-indent:2em;">在零附近需要 $\Re s\gt 0$，在无穷远指数压过任意固定次幂。对 $s$ 求导多出的 $\log t$ 仍在紧子集上一致可积。因此 $\Gamma$ 在右半平面全纯。分部积分继续给出 $\Gamma(s+1)=s\Gamma(s)$，特别是 $\Gamma(n+1)=n!$。</p>
+
+<div class="mmp-key">整数值够不够</div>
+
+<p style="text-indent:2em;">整数点在有限平面没有聚点。$\Gamma(s)\mathrm{e}^{c\sin(2\pi s)}$ 对任意常数 $c$ 都满足相同递推，并在正整数上取相同值。我们先用积分选出一个右半平面上的函数，随后才谈得上唯一的解析延拓。</p>
+
+<h2 style="text-indent:0;">7.3 递推向左走，割线积分又回来了</h2>
+
+<p style="text-indent:2em;">如果 $-1\lt \Re s\le0$ 且 $s\ne0$，虽然积分失效，$s+1$ 却在积分定义域中。把递推倒写为 $\Gamma(s)=\Gamma(s+1)/s$，就走出了一步。继续 $N$ 次，</p>
+
+<div class="mmp-math">\[
+\Gamma(s)=\frac{\Gamma(s+N)}{s(s+1)\cdots(s+N-1)},\qquad \Re s\gt -N .
+\]</div>
+
+<p style="text-indent:2em;">不同 $N$ 在重叠区由递推一致。每遇到一个非正整数，分母产生一个零因子。在 $s=-m$ 取 $N=m+1$，分子为 $\Gamma(1)=1$，所以这些点都是简单极点，且</p>
+
+<div class="mmp-math">\[
+\operatorname{Res}_{s=-m}\Gamma(s)=\frac{(-1)^m}{m!}\qquad(m=0,1,\ldots).
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch07-03.webp" alt="递推每次向左扩一条宽为 $1$ 的带。红叉标出不能补齐的点。"><figcaption>递推每次向左扩一条宽为 $1$ 的带。红叉标出不能补齐的点。</figcaption></figure>
+
+<div class="mmp-key">两份积分相乘</div>
+
+<p style="text-indent:2em;">当 $0\lt \Re s\lt 1$ 时，写出 $\Gamma(s)\Gamma(1-s)$ 的二重积分。令 $x=uv,\ y=u(1-v)$，则 $u=x+y\gt 0$，$0\lt v\lt 1$，雅可比绝对值为 $u$。积分绝对收敛，故</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\Gamma(s)\Gamma(1-s)
+ &=\int_0^\infty\!\mathrm{e}^{-u}\,\mathrm{d} u\int_0^1 v^{s-1}(1-v)^{-s}\,\mathrm{d} v\\
+ &=\int_0^\infty\frac{t^{s-1}}{1+t}\,\mathrm{d} t
+ =\frac{\pi}{\sin\pi s}.
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">第二行用了 $t=v/(1-v)$ 和第 <a href="../articles/000112.html">6.4</a> 节的钥匙孔围道。由恒等定理，反射公式在非整数处继续成立。代入 $s=1/2$，正性给出 $\Gamma(1/2)=\sqrt\pi$。公式也说明 $\Gamma$ 没有零点，故 $1/\Gamma$ 可补成整函数。</p>
+
+<h2 style="text-indent:0;">7.4 把每个自然数写成一串素数</h2>
+
+<p style="text-indent:2em;">现在把参数放进一个级数。令 $s=\sigma+\mathrm{i} t$，定义</p>
+
+<div class="mmp-math">\[
+\zeta(s)=\sum_{n=1}^{\infty} n^{-s},\qquad n^{-s}=\mathrm{e}^{-s\log n},\qquad \sigma\gt 1.
+\]</div>
+
+<p style="text-indent:2em;">在 $\sigma\ge1+\varepsilon$ 上，通项模由 $n^{-1-\varepsilon}$ 控制。导数多出 $\log n$ 仍然可和。由局部一致收敛得到全纯性。</p>
+
+<div class="mmp-key">从加法到乘法</div>
+
+<p style="text-indent:2em;">先只取有限个素数。对每个 $p$ 展开一串几何级数，</p>
+
+<div class="mmp-math">\[
+\prod_{p\le P}\frac1{1-p^{-s}}
+ =\prod_{p\le P}\left(1+p^{-s}+p^{-2s}+\cdots\right).
+\]</div>
+
+<p style="text-indent:2em;">从 $2$ 那一栏选 $2^{-2s}$，从 $3$ 那一栏选 $3^{-s}$，其余选 $1$，得到 $12^{-s}$。算术基本定理保证这种选法唯一。漏掉的整数都大于 $P$，误差的模不超过 $\sum_{n\gt P}n^{-\sigma}\to0$。故</p>
+
+<div class="mmp-math">\[
+\tag{7.2} \zeta(s)=\prod_p(1-p^{-s})^{-1}\qquad(\sigma\gt 1).
+\]</div>
+
+<div class="mmp-key">素数的平方藏在哪</div>
+
+<p style="text-indent:2em;">对式 (7.2) 取对数，选用由幂级数确定的分支。记 $P_1(s)=\sum_p p^{-s}$，则</p>
+
+<div class="mmp-math">\[
+\log\zeta(s)=\sum_p\sum_{k\ge1}\frac{p^{-ks}}k
+ =P_1(s)+\tfrac12P_1(2s)+\tfrac13P_1(3s)+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">绝对收敛由 $\sum_p p^{-\sigma}/(1-p^{-\sigma})\lt \infty$ 保证，取指数可知 $\zeta$ 在此半平面没有零点。平方项正是 $\frac12\sum_p(p^2)^{-s}$。再逐项求导，</p>
+
+<div class="mmp-math">\[
+-\frac{\zeta'(s)}{\zeta(s)}=\sum_p\sum_{k\ge1}(\log p)\,p^{-ks}.
+\]</div>
+
+<p style="text-indent:2em;">这里出现了第五章用来数零点的对数导数，一端记录素数幂，另一端在延拓后能感知零点。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>另一个与平方有关的问题是剔除所有含平方因子的整数。每个素数只选零次或一次，生成的级数为 $\prod_p(1+p^{-s})=\zeta(s)/\zeta(2s)$。它统计无平方因子数，和只对素数平方求和是两个问题。</p></div>
+
+<h2 style="text-indent:0;">7.5 让两个函数相遇</h2>
+
+<p style="text-indent:2em;">在第 7.2 节的式 (7.1) 里换元 $u=nx$，就能把上一页每一项写成积分，</p>
+
+<div class="mmp-math">\[
+\Gamma(s)n^{-s}=\int_0^\infty x^{s-1}\mathrm{e}^{-nx}\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">当 $\sigma=\Re s\gt 1$，各项绝对值的积分之和为 $\Gamma(\sigma)\zeta(\sigma)\lt \infty$。交换求和与积分，再对 $\mathrm{e}^{-x}$ 求几何级数，</p>
+
+<div class="mmp-math">\[
+\tag{7.3} \Gamma(s)\zeta(s)=\int_0^\infty\frac{x^{s-1}}{\mathrm{e}^x-1}\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">右端在无穷远衰减很快，真正的障碍在 $0$。既然 $\mathrm{e}^x-1=x+x^2/2+\cdots$，被积函数最难积的那一项就是 $x^{s-2}$。</p>
+
+<div class="mmp-key">减去一项，再把它精确加回来</div>
+
+<p style="text-indent:2em;">从 $1$ 处分段，只处理靠近零的部分，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\Gamma(s)\zeta(s)
+ &=\frac1{s-1}+
+ \int_0^1 x^{s-1}\left(\frac1{\mathrm{e}^x-1}-\frac1x\right)\mathrm{d} x
+ +\int_1^\infty\frac{x^{s-1}}{\mathrm{e}^x-1}\,\mathrm{d} x .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">括号趋于 $-1/2$，故新积分在 $\sigma\gt 0$ 即有意义。第一项原来是 $\int_0^1 x^{s-2}\,\mathrm{d} x$，现在写成了亚纯函数。因为 $\Gamma(1)=1$，$\zeta$ 在 $1$ 处有简单极点，留数为 $1$。</p>
+
+<div class="mmp-key">把同一办法做到底</div>
+
+<p style="text-indent:2em;">令 $h(x)=x/(\mathrm{e}^x-1)$，补上 $h(0)=1$。在 $0$ 附近取 $h(x)=\sum_{k=0}^N b_kx^k+O(x^{N+1})$。将上式的零端积分重新写成</p>
+
+<div class="mmp-math">\[
+\int_0^1x^{s-2}\left(h(x)-\sum_{k=0}^N b_k x^k\right)\mathrm{d} x
+ +\sum_{k=0}^N\frac{b_k}{s+k-1}.
+\]</div>
+
+<p style="text-indent:2em;">积分在 $\sigma\gt -N$ 全纯。让 $N$ 任意大，再乘 $1/\Gamma(s)$，非正整数处可能出现的简单极点全部被零点抵消。这样就得到了整个复平面上除 $1$ 外全纯的 $\zeta$。</p>
+
+<div class="mmp-key">验算</div>
+
+<p style="text-indent:2em;">$b_1=-1/2$，而 $\Gamma$ 在 $0$ 的留数为 $1$，故 $\zeta(0)=-1/2$。又因 $h(x)+x/2$ 是偶函数，$b_3,b_5,\ldots$ 都为零。在 $s=-2,-4,\ldots$ 没有极点可抵消 $1/\Gamma$ 的零点，便得到平凡零点。</p>
+
+<h2 style="text-indent:0;">7.6 一条临界线，两类不同的问题</h2>
+
+<p style="text-indent:2em;">把第 7.4、7.5 节的结果画在 $s=\sigma+\mathrm{i} t$ 平面上。右边有欧拉乘积，左边有一串负偶数零点。为了看出中间为何特殊，这里引用黎曼函数方程，证明可沿高斯函数的傅里叶变换与泊松求和继续。取</p>
+
+<div class="mmp-math">\[
+\Lambda(s)=\pi^{-s/2}\Gamma(s/2)\zeta(s),\qquad \Lambda(s)=\Lambda(1-s).
+\]</div>
+
+<p style="text-indent:2em;">这是亚纯函数恒等式。结合 $\zeta(\bar s)=\overline{\zeta(s)}$，临界带内的零点关于实轴和直线 $\sigma=1/2$ 成对称分布。对称本身不能推出每个零点都在对称轴上。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch07-04.webp" alt="横向分区示意，负半轴压缩。浅色是临界带，橙叉是极点。"><figcaption>横向分区示意，负半轴压缩。浅色是临界带，橙叉是极点。</figcaption></figure>
+
+<div class="mmp-key">一个问零点，一个问函数值</div>
+
+<p style="text-indent:2em;">黎曼假设断言所有非平凡零点的实部都是 $1/2$。奇数特殊值的问题则在 $\sigma\gt 1$。若 $\pi,\zeta(3),\zeta(5),\ldots$ 在代数数域上代数独立，意思是任取有限多个不同成员，代入任何同样多变量的非零代数系数多项式，结果都不会是零。相比之下，$6\zeta(2)-\pi^2=0$ 就是一条代数关系。</p>
+
+<div class="mmp-key">研究旁注　 2026 年 12 月 13 日</div>
+
+<p style="text-indent:2em;"><a href="https://math.mit.edu/~drew/grh/" target="_blank" rel="noopener">Sutherland 的核验记录</a>报告，11 月公布的 RH 形式化证明已通过 Lean 内核重放、多种独立检查及命题比对。<a href="https://www.claymath.org/millennium-problems/" target="_blank" rel="noopener">Clay 数学研究所</a>将 RH 列在 Active problems 栏。 <a href="https://github.com/openai/math/blob/main/preprints/Algebraic-independence-of-odd-zeta-values-December-11-2026/paper.pdf" target="_blank" rel="noopener">OpenAI 12 月的奇数 $\zeta$ 值预印本</a>报告了上面的代数独立性结论。这里记录的是公开材料的状态，未独立复核整套证明。前面各页的推导不依赖这两项新结果。</p>
+
+<div class="mmp-key">回到积分</div>
+
+<p style="text-indent:2em;">在式 (7.3) 里写 $x=\mathrm{e}^u$，核中的 $x^{s-1}\mathrm{d} x$ 变成 $\mathrm{e}^{\sigma u}\mathrm{e}^{\mathrm{i} tu}\mathrm{d} u$。一个因子调权，另一个因子旋转。接下来会反复遇到这两种作用。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000112.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 6 章）：用闭路计算实积分</a></div>
+      <div><a href="../articles/000114.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 8 章）：从正交投影到傅里叶变换 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

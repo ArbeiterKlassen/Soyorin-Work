@@ -1,0 +1,160 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 10 章）：从一个温度到一整条温度曲线</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第四部分 · 数学物理方程初步与 Sturm–Liouville 理论 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">10.1 先问温度计放在哪里</h2>
+
+<p style="text-indent:2em;">一根金属杆，左端刚刚浸进热水，右端还凉着。要预测下一秒的温度，第一件事竟是决定需要多少支温度计。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch10-01.webp" alt="左边用一个数记录状态。右边在同一时刻要记录一条曲线。"><figcaption>左边用一个数记录状态。右边在同一时刻要记录一条曲线。</figcaption></figure>
+
+<p style="text-indent:2em;">如果内部传热很快，各处的温差可以忽略，设总热容为 $C$，环境温度为 $b(t)$。采用牛顿冷却模型，单位时间向外散出的热量为 $h(y-b)$。能量守恒给出</p>
+
+<div class="mmp-math">\[
+C y'=-h(y-b),\qquad y'+ay=ab(t),\quad a=h/C\gt 0 .
+\]</div>
+
+<p style="text-indent:2em;">把 $a$ 换成 $1/(RC)$，就认出了上一章的电容方程。这里每一个时刻只跟踪一个未知数，导数也只对时间取，得到常微分方程（ODE）。</p>
+
+<div class="mmp-key">一阶指的是最高阶导数</div>
+
+<p style="text-indent:2em;">一般可写作 $F(t,y,y')=0$。在能解出斜率的一支上，显式形式是 $y'=f(t,y)$。例如 $(y')^2=1$ 要分出两支。若 $f$ 对 $y$ 是一次或常数，就可写为</p>
+
+<div class="mmp-math">\[
+\tag{10.1} y'+p(t)y=q(t).
+\]</div>
+
+<p style="text-indent:2em;">从 $A(t)y'+B(t)y=D(t)$ 化到这里，须先选定 $A\ne0$ 的区间。若给定 $y(t_0)=y_0$，问题就变成沿着指定的斜率，从这个点出发画出一条曲线。</p>
+
+<div class="mmp-key">一个小办法的局限</div>
+
+<p style="text-indent:2em;">当 $b$ 恒定，令 $v=y-b$，可分离为 $\mathrm{d} v/v=-a\,\mathrm{d} t$，再补回被除掉的 $v=0$。若 $b$ 也变化，便有 $v'=-av-b'$。还能不能把左边一次积掉？</p>
+
+<h2 style="text-indent:0;">10.2 把两项认成一次乘积求导</h2>
+
+<p style="text-indent:2em;">试给式 (10.1) 两边乘同一个函数 $\mu$。如果能让左边恰好等于 $(\mu y)'$，积分就结束了。把想得到的和手头有的并排写，</p>
+
+<div class="mmp-math">\[
+\underbrace{\mu y'+\mu' y}_{(\mu y)'}
+ \qquad\quad
+ \underbrace{\mu y'+\mu p y}_{\mu(y'+py)} .
+\]</div>
+
+<p style="text-indent:2em;">只差 $\mu'=\mu p$。在 $p,q$ 连续的区间内，取</p>
+
+<div class="mmp-math">\[
+P(t)=\int_{t_0}^t p(s)\,\mathrm{d} s,\qquad \mu(t)=\mathrm{e}^{P(t)}.
+\]</div>
+
+<p style="text-indent:2em;">它处处为正，且 $\mu(t_0)=1$。把 $(\mu y)'=\mu q$ 从 $t_0$ 积到 $t$，再除以 $\mu(t)$，</p>
+
+<div class="mmp-math">\[
+\tag{10.2} y(t)=\underbrace{\mathrm{e}^{-P(t)}y_0}_{\text{初值留下的部分}}
+ +\underbrace{\int_{t_0}^t\mathrm{e}^{P(s)-P(t)}q(s)\,\mathrm{d} s}_{\text{各时刻输入留下的部分}} .
+\]</div>
+
+<p style="text-indent:2em;">每一步可逆，故解存在且唯一。乘在输入上的指数只累计从 $s$ 到 $t$ 这一段内的 $p$。</p>
+
+<div class="mmp-key">让室温匀速上升</div>
+
+<p style="text-indent:2em;">取 $t_0=0$，$b(t)=b_0+vt$，且 $y(0)=b_0$。温差 $d=b-y$ 满足 $d'+ad=v$，于是</p>
+
+<div class="mmp-math">\[
+d(t)=\mathrm{e}^{-at}\int_0^t v\mathrm{e}^{as}\,\mathrm{d} s
+ =\frac va(1-\mathrm{e}^{-at}),\qquad y(t)=b_0+vt-d(t).
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch10-02.webp" alt="取 $v\gt 0$，纵轴为相对初温的温升乘 $a/v$。起初物体与环境同温，物体曲线的初始斜率为零。"><figcaption>取 $v\gt 0$，纵轴为相对初温的温升乘 $a/v$。起初物体与环境同温，物体曲线的初始斜率为零。</figcaption></figure>
+
+<p style="text-indent:2em;">很久以后两条曲线几乎平行，温差趋于 $v/a$。若杆上各点的温差本来就不能忽略，应该怎样给每一小段写能量守恒？</p>
+
+<h2 style="text-indent:0;">10.3 热从左面进，又从右面出</h2>
+
+<p style="text-indent:2em;">设截面积 $A$、密度 $\rho$、比热 $c_p$、导热系数 $K$ 都是正常数。侧面绝热，没有内部热源，横截面内温度均匀。取向右为正，热流密度 $j$ 表示每单位面积、每单位时间向右通过的热量。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch10-03.webp" alt="箭头都按向右记正。对中间这段而言，左面的通量要加，右面的要减。"><figcaption>箭头都按向右记正。对中间这段而言，左面的通量要加，右面的要减。</figcaption></figure>
+
+<p style="text-indent:2em;">把细杆切开想象，在任意小段上写出能量的变化率，</p>
+
+<div class="mmp-math">\[
+\frac{\mathrm{d}}{\mathrm{d} t}\int_x^{x+\Delta x}\rho c_p A u(\xi,t)\,\mathrm{d}\xi
+ =A j(x,t)-A j(x+\Delta x,t).
+\]</div>
+
+<p style="text-indent:2em;">两边除以 $A\Delta x$，再令 $\Delta x\to0$。对光滑的温度和热流，左边是局部平均的极限，右边是负的差商，因此</p>
+
+<div class="mmp-math">\[
+\rho c_p u_t=-j_x .
+\]</div>
+
+<div class="mmp-key">第二个空间导数从哪里来</div>
+
+<p style="text-indent:2em;">傅里叶导热定律给出 $j=-K u_x$。温度向右上升，热就向左走，负号由此而来。把这个定律代入守恒式，得到偏微分方程（PDE）</p>
+
+<div class="mmp-math">\[
+\tag{10.3} \boxed{u_t=\kappa u_{xx}},\qquad \kappa=K/(\rho c_p).
+\]</div>
+
+<p style="text-indent:2em;">先看斜率，知道热往哪儿流。再比较两侧斜率，才知道这里积热还是失热。若温度沿杆线性下降，虽然一直有热流，流入和流出却正好抵消。若在一个峰顶 $u_{xx}\lt 0$，峰顶就会降温。</p>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>若 $K=K(x)$，守恒式给出 $\rho c_p u_t=(K u_x)_x$。把 $K$ 留在导数里面，后面会遇见的 Sturm–Liouville 形式已经出现了。</p></div>
+
+<h2 style="text-indent:0;">10.4 换成弦和电场，什么地方变了</h2>
+
+<div class="mmp-key">力学中的一条弦</div>
+
+<p style="text-indent:2em;">一颗质量为 $M$ 的小球连着弹簧，$My''=-ky$。若每个位置都有自己的位移，恢复力又来自左右邻居，就要重新计算这两股力的差。设弦的线密度为 $\mu_0$，张力大小近似为常数 $S$，忽略重力与阻尼，只看小幅横振动。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch10-04.webp" alt="两股张力分别沿切线向外拉。图中弦段向上凹，两股力的竖直分量之和向上。"><figcaption>两股张力分别沿切线向外拉。图中弦段向上凹，两股力的竖直分量之和向上。</figcaption></figure>
+
+<p style="text-indent:2em;">切线和水平线的有向夹角为 $\alpha$，小斜率下 $\sin\alpha\simeq\tan\alpha=u_x$。右端向右拉，左端向左拉。线性近似下的牛顿第二定律给出</p>
+
+<div class="mmp-math">\[
+\mu_0\int_x^{x+\Delta x}u_{tt}(\xi,t)\,\mathrm{d}\xi
+ =S\big[u_x(x+\Delta x,t)-u_x(x,t)\big].
+\]</div>
+
+<p style="text-indent:2em;">除以长度取极限，得 $u_{tt}=c^2u_{xx}$，$c^2=S/\mu_0$。同样的曲率，这次决定的是加速度。要预报运动，还得给出初速度。</p>
+
+<div class="mmp-key">静电学中的一块区域</div>
+
+<p style="text-indent:2em;">在均匀各向同性介质中静电场满足 $\nabla\times\mathbf E=0$。在单连通区域写 $\mathbf E=-\nabla V$。代入高斯定律 $\nabla\cdot(\epsilon\mathbf E)=\rho_e$，</p>
+
+<div class="mmp-math">\[
+\Delta V=-\rho_e/\epsilon,\qquad
+ \Delta=\nabla\cdot\nabla=\partial_x^2+\partial_y^2+\partial_z^2 .
+\]</div>
+
+<p style="text-indent:2em;">这就是泊松方程。无电荷区得到拉普拉斯方程 $\Delta V=0$。两块无限大平行极板之间，若只沿法向 $x$ 变化，则 $V''=0$，两端电压决定直线。三维问题在对称性足够时也能退回 ODE。</p>
+
+<h2 style="text-indent:0;">10.5 先找形状不变的解</h2>
+
+<p style="text-indent:2em;">回到两端恒为零温的杆。设初温 $u(x,0)=g(x)$。直觉上细小的凸起抹平得更快。能否找到这样一条曲线，冷却时只改变高度比例，沿杆的形状始终不变？</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch10-05.webp" alt="两组曲线都取无量纲时刻 $0,0.15,0.36$。灰、青、橙依次对应三个时刻。第三模态几乎已经贴平。"><figcaption>两组曲线都取无量纲时刻 $0,0.15,0.36$。灰、青、橙依次对应三个时刻。第三模态几乎已经贴平。</figcaption></figure>
+
+<p style="text-indent:2em;">把这个愿望写成 $u(x,t)=X(x)T(t)$，代入式 (10.3) 得 $XT'=\kappa X''T$。在 $XT\ne0$ 处，</p>
+
+<div class="mmp-math">\[
+\frac{T'(t)}{\kappa T(t)}=\frac{X''(x)}{X(x)}=-\lambda.
+\]</div>
+
+<p style="text-indent:2em;">为什么一定是常数？固定一个 $T(t_*)\ne0$ 的时刻，代回未相除的等式，便有 $X''(x)=[T'(t_*)/(\kappa T(t_*))]X(x)$，对所有 $x$ 成立，连节点也包括在内。再固定一个 $X(x_*)\ne0$ 的位置，得到时间方程。</p>
+
+<div class="mmp-math">\[
+\tag{10.4} -X''=\lambda X,\quad X(0)=X(L)=0,\qquad T'=-\kappa\lambda T .
+\]</div>
+
+<p style="text-indent:2em;">负号只是约定。先试 $X_n=\sin(n\pi x/L)$，直接求导得 $\lambda_n=(n\pi/L)^2$。由式 (10.2)，$T_n(0)=1$ 时 $T_n=\mathrm{e}^{-n^2\tau}$，其中 $\tau=\kappa\pi^2t/L^2$。图中振幅衰减率之比正好是 $9$。</p>
+
+<div class="mmp-key">猜中一条曲线以后</div>
+
+<p style="text-indent:2em;">初温很少恰是一个正弦。为什么这些形状能相加？有没有漏掉别的形状？能不能拼出任意初温？先记下这三个问题。下一章先看，若杆换成圆柱或球，负责描述形状的方程会变成什么样。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

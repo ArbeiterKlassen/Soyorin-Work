@@ -1,0 +1,236 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 8 章）：从正交投影到傅里叶变换</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第三部分 · 积分变换与电路方程 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">8.1 把一个瞬间单独取出来</h2>
+
+<p style="text-indent:2em;">第 <a href="../articles/000110.html">4.10</a> 节从整圈函数值里取出了一个系数。现在换个问题，能不能从一条连续信号里只取出某一瞬间的值？先在时刻 $a$ 左右各取 $\varepsilon$，求局部平均，</p>
+
+<div class="mmp-math">\[
+A_\varepsilon=\frac1{2\varepsilon}\int_{a-\varepsilon}^{a+\varepsilon} f(t)\,\mathrm{d} t
+ =\int_{\mathbb{R}}f(t)\delta_\varepsilon(t-a)\,\mathrm{d} t,\quad
+ \delta_\varepsilon(u)=\frac{\mathbf 1_{\{|u|\lt \varepsilon\}}}{2\varepsilon}.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch08-01.webp" alt="宽度每减半一次，高度就翻倍。保持不变的是面积。"><figcaption>宽度每减半一次，高度就翻倍。保持不变的是面积。</figcaption></figure>
+
+<p style="text-indent:2em;">若 $f$ 在附近可积且在 $a$ 连续，则</p>
+
+<div class="mmp-math">\[
+|A_\varepsilon-f(a)|\le\sup_{|t-a|\le\varepsilon}|f(t)-f(a)|\longrightarrow0 .
+\]</div>
+
+<p style="text-indent:2em;">这个极限定义了一种作用。对任意光滑紧支撑测试函数 $\varphi$，狄拉克分布满足</p>
+
+<div class="mmp-math">\[
+\langle\delta_a,\varphi\rangle=\varphi(a),\qquad
+ \int_{\mathbb{R}}\delta(t-a)\varphi(t)\,\mathrm{d} t=\varphi(a).
+\]</div>
+
+<p style="text-indent:2em;">后一式是常用的积分记号。若把 $\delta$ 当成只在一点非零的普通可积函数，它的积分必为零，无法保留刚才的单位面积。</p>
+
+<div class="mmp-key">缩放与平移</div>
+
+<p style="text-indent:2em;">令 $u=bt$，$b\ne0$，换元时要计入方向反转，故 $\delta(bt)=\delta(t)/|b|$。又有 $(f*\delta_a)(t)=f(t-a)$，这里卷积定义为 $(f*g)(t)=\int_{\mathbb{R}}f(t-u)g(u)\,\mathrm{d} u$。</p>
+
+<p style="text-indent:2em;">要取出某一时刻，可以让权重集中在一个点。要取出某个频率，则必须观察信号在一段时间里怎样变化。</p>
+
+<h2 style="text-indent:0;">8.2 先决定怎样衡量两个函数的相似程度</h2>
+
+<p style="text-indent:2em;">一个向量在单位方向 $e$ 上的坐标是 $\langle e,x\rangle$。把离散坐标的求和换成积分，在区间 $I$ 上选一个几乎处处为正的权 $w$，</p>
+
+<div class="mmp-math">\[
+\langle g,f\rangle_w=\int_I\overline{g(t)}f(t)w(t)\,\mathrm{d} t,\qquad
+ \|f\|_w^2=\langle f,f\rangle_w .
+\]</div>
+
+<p style="text-indent:2em;">取平方可积函数、把几乎处处相等的函数视为同一个元素，就得到完备的内积空间 $L^2(I,w\,\mathrm{d} t)$，即一个希尔伯特空间。完备的意思是每个柯西列都在空间内有极限。</p>
+
+<div class="mmp-key">怎样构造自己的基</div>
+
+<p style="text-indent:2em;">从想保留的函数 $\phi_0,\phi_1,\ldots$ 出发。对新来的 $\phi_k$，依次去掉前面已有的正交方向，</p>
+
+<div class="mmp-math">\[
+v_k=\phi_k-\sum_{j\lt k}e_j\langle e_j,\phi_k\rangle_w,\qquad
+ e_k=v_k/\|v_k\|_w .
+\]</div>
+
+<p style="text-indent:2em;">若余量为零，跳过这个重复方向。这就是 Gram–Schmidt 正交化。两边与 $e_i$ 作内积，和里只有 $j=i$ 留下，刚好相消。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch08-02.webp" alt="左图是去掉投影的几何动作。右图是正交化得到的前三个多项式，按方便作图的尺度绘制。"><figcaption>左图是去掉投影的几何动作。右图是正交化得到的前三个多项式，按方便作图的尺度绘制。</figcaption></figure>
+
+<p style="text-indent:2em;">在 $[-1,1]$ 上取 $w=1$，从 $1,t,t^2$ 开始。奇偶性已给出 $1\perp t$ 和 $t^2\perp t$，只需从 $t^2$ 减去平均值 $(2/3)/2=1/3$。把 $t^2-1/3$ 调整到在 $1$ 处取值 $1$，就得到 $P_2(t)=(3t^2-1)/2$。</p>
+
+<p style="text-indent:2em;">正交化保留了原有的张成空间。若想得到整个空间的基，还要证明有限线性组合稠密。只拿偶次幂去做，怎样正交化都无法逼近非零奇函数。</p>
+
+<h2 style="text-indent:0;">8.3 把频率相同的那一项转停</h2>
+
+<p style="text-indent:2em;">沿用第 8.2 节的内积，取观察区间 $[-T/2,T/2]$，用平均内积，即令 $w=1/T$。想让两支匀速旋转的箭头互相正交，就得让它们在这段时间内相对转过非零整数圈。取 $\omega_k=2\pi k/T$，$e_k(t)=\mathrm{e}^{\mathrm{i}\omega_k t}$，于是</p>
+
+<div class="mmp-math">\[
+\langle e_j,e_k\rangle=\frac1T\int_{-T/2}^{T/2}\mathrm{e}^{\mathrm{i}(\omega_k-\omega_j)t}\,\mathrm{d} t
+ =\begin{cases}1,&k=j,\\0,&k\ne j.\end{cases}
+\]</div>
+
+<p style="text-indent:2em;">将正负频率的指数相加或相减，就得到熟悉的余弦和正弦。若 $f(t)=\mathrm{e}^{\mathrm{i}\Omega t}$，用连续可调的 $\mathrm{e}^{-\mathrm{i}\omega t}$ 去匹配，直接积分得</p>
+
+<div class="mmp-math">\[
+\tag{8.1} \frac1T\int_{-T/2}^{T/2}\mathrm{e}^{\mathrm{i}(\Omega-\omega)t}\,\mathrm{d} t
+ =\frac{\sin[(\Omega-\omega)T/2]}{(\Omega-\omega)T/2}.
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch08-03.webp" alt="沿时间均匀采样画出箭头。橙点是连续时间平均。只有完全匹配时，所有时刻都指向同一方向。"><figcaption>沿时间均匀采样画出箭头。橙点是连续时间平均。只有完全匹配时，所有时刻都指向同一方向。</figcaption></figure>
+
+<div class="mmp-key">有限时间里，别的频率未必完全消失</div>
+
+<p style="text-indent:2em;">相对转一整圈，平均为零。相对只转半圈，仍会留下 $2/\pi$。因此精确正交发生在频率格点上。对任意固定的非零频差，把观察时间拉长，式 (8.1) 才趋于零。</p>
+
+<div class="mmp-key">真实信号的两支箭头</div>
+
+<p style="text-indent:2em;">若 $f(t)=A\cos(\omega_k t+\phi)$，$k\gt 0$，由欧拉公式得到在 $k$ 和 $-k$ 两个频率上的系数分别为 $A\mathrm{e}^{\mathrm{i}\phi}/2$ 和 $A\mathrm{e}^{-\mathrm{i}\phi}/2$。两项合起来才恢复原来的振幅和相位。</p>
+
+<div class="mmp-key">回看留数</div>
+
+<p style="text-indent:2em;">取 $T=2\pi$，让信号换成 $f(a+r\mathrm{e}^{\mathrm{i} t})$。第 <a href="../articles/000110.html">4.10</a> 节告诉我们，乘 $\mathrm{e}^{\mathrm{i} t}$ 再平均，就取出了频率 $-1$ 的系数。因此</p>
+
+<div class="mmp-math">\[
+\operatorname{Res}_a f
+ =r\,\frac1{2\pi}\int_{-\pi}^{\pi} f(a+r\mathrm{e}^{\mathrm{i} t})\mathrm{e}^{\mathrm{i} t}\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">这里 $r$ 要小到圆内只有 $a$ 这一个孤立奇点。原来 $\mathrm{d} z=\mathrm{i} r\mathrm{e}^{\mathrm{i} t}\mathrm{d} t$ 已经替我们做了频率匹配。</p>
+
+<h2 style="text-indent:0;">8.4 反变换中的两个归一化因子</h2>
+
+<p style="text-indent:2em;">先取光滑紧支撑信号 $f$，把它完整地放在一个长度为 $T$ 的周期内，再作周期延拓。上一节的正交性给出系数</p>
+
+<div class="mmp-math">\[
+c_k=\frac1T\int_{-T/2}^{T/2} f(t)\mathrm{e}^{-\mathrm{i}\omega_k t}\,\mathrm{d} t
+ =\frac1T\widehat f(\omega_k),\qquad
+ \widehat f(\omega)=\int_\mathbb{R} f(t)\mathrm{e}^{-\mathrm{i}\omega t}\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">当 $T$ 增大，频率间距 $\Delta\omega=2\pi/T$ 变小。关键的换算只有一步，$1/T=\Delta\omega/(2\pi)$。由光滑周期函数的傅里叶级数收敛定理，代入后有</p>
+
+<div class="mmp-math">\[
+f(t)=\frac1{2\pi}\sum_{k\in\mathbb Z}
+ \widehat f(\omega_k)\mathrm{e}^{\mathrm{i}\omega_k t}\Delta\omega .
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch08-04.webp" alt="示意图画的是频谱采样与积分小条。周期加倍，每条的宽度减半，求和逐渐接近积分。"><figcaption>示意图画的是频谱采样与积分小条。周期加倍，每条的宽度减半，求和逐渐接近积分。</figcaption></figure>
+
+<p style="text-indent:2em;">固定 $t$ 后令 $T\to\infty$。有限频段上是黎曼和，两端可用两次分部积分得到的 $|\widehat f(\omega)|\le\|f''\|_1/\omega^2$ 一致控制。由此得到</p>
+
+<div class="mmp-math">\[
+\tag{8.2} f(t)=\frac1{2\pi}\int_\mathbb{R}\widehat f(\omega)\mathrm{e}^{\mathrm{i}\omega t}\,\mathrm{d}\omega .
+\]</div>
+
+<p style="text-indent:2em;">若以每秒周数 $\nu=\omega/(2\pi)$ 为横轴，$\mathrm{d}\omega=2\pi\,\mathrm{d}\nu$，外面的常数就被吸收了。</p>
+
+<div class="mmp-key">离散时为什么是 $1/N$</div>
+
+<p style="text-indent:2em;">取 $N$ 个样点，每列含 $N$ 个单位相量，长度平方为 $N$，投影时要除以这个数。第一章的 $F^*F=NI$ 正好给出 $F^{-1}=F^*/N$。一个因子来自频率测度，另一个来自有限和的基向量范数。</p>
+
+<h2 style="text-indent:0;">8.5 傅里叶积分什么时候算得回来</h2>
+
+<p style="text-indent:2em;">式 (8.2) 用了光滑紧支撑。实际信号里常出现跳变，甚至有永不衰减的正弦波。需要分清三个层次。</p>
+
+<div class="mmp-key">绝对可积</div>
+
+<p style="text-indent:2em;">若 $f\in L^1(\mathbb{R})$，则 $|\widehat f(\omega)|\le\|f\|_1$，且由控制收敛知频谱连续。若 $\widehat f$ 也绝对可积，则反演在 $f$ 的连续点恢复原值。用式 (<a href="../articles/000112.html">6.1</a>) 试一试，取 $b=-\omega$ 就有</p>
+
+<div class="mmp-math">\[
+f(t)=\frac{a}{\pi(t^2+a^2)}\quad\longleftrightarrow\quad
+ \widehat f(\omega)=\mathrm{e}^{-a|\omega|}\qquad(a\gt 0).
+\]</div>
+
+<p style="text-indent:2em;">在 $t=0$ 反演，右边的面积 $2/a$ 除以 $2\pi$，正好等于 $f(0)$。</p>
+
+<div class="mmp-key">频谱不绝对可积时</div>
+
+<p style="text-indent:2em;">把反演积分截到 $[-B,B]$，代入正变换。对 $f\in L^1$，有限频带允许交换积分，得到</p>
+
+<div class="mmp-math">\[
+f_B(t)=\frac{1}{2\pi}\int_{-B}^B\widehat f(\omega)\mathrm{e}^{\mathrm{i}\omega t}\,\mathrm{d}\omega
+ =\int_\mathbb{R} f(t-u)\frac{\sin Bu}{\pi u}\,\mathrm{d} u .
+\]</div>
+
+<p style="text-indent:2em;">核是偶函数。以紧支撑、分段光滑的 $f$ 为例，在 $0\lt u\lt d$ 中将 $f(t-u)+f(t+u)$ 拆成左右极限之和与 $O(u)$ 误差。误差除以 $u$ 后可积，其正弦积分由黎曼–勒贝格引理趋零，远离零的部分同理。常数项则由式 (<a href="../articles/000112.html">6.2</a>) 给出</p>
+
+<div class="mmp-math">\[
+\lim_{B\to\infty}f_B(t)=\frac{f(t^-)+f(t^+)}2 .
+\]</div>
+
+<div class="mmp-key">有限能量</div>
+
+<p style="text-indent:2em;">对 $L^2(\mathbb{R})$，可以先用光滑紧支撑函数逼近，再按均方极限定义变换。由反演公式代入内积并交换积分，先在光滑紧支撑类得到、再按稠密性延伸的 Plancherel 等式为</p>
+
+<div class="mmp-math">\[
+\int_\mathbb{R} |f(t)|^2\,\mathrm{d} t=\frac1{2\pi}\int_\mathbb{R}|\widehat f(\omega)|^2\,\mathrm{d}\omega .
+\]</div>
+
+<p style="text-indent:2em;">均方收敛不保证每一点都收敛。整条实轴上的纯复指数也不在 $L^2$ 中，所以连续频率的“基”要理解为广义的频率分解。</p>
+
+<div class="mmp-key">一个永不停止的音</div>
+
+<p style="text-indent:2em;">用测试函数解释上一页的反演公式，便有</p>
+
+<div class="mmp-math">\[
+\mathcal F\{\delta(t-a)\}=\mathrm{e}^{-\mathrm{i}\omega a},\qquad
+ \mathcal F\{\mathrm{e}^{\mathrm{i}\omega_0t}\}=2\pi\delta(\omega-\omega_0).
+\]</div>
+
+<p style="text-indent:2em;">后一式代回逆变换，由抽样性质恰好还原一个纯音。这里的等式按温和分布理解。</p>
+
+<h2 style="text-indent:0;">8.6 从微分到卷积，再到希尔伯特变换</h2>
+
+<p style="text-indent:2em;">取衰减足够快的光滑函数，记 $F=\widehat f$。把核的变化写出来，便能看出常用变换性质的来历。</p>
+
+<table class="mmp-table">
+<thead>
+<tr><th>时域</th><th>频域</th><th>动作</th></tr>
+</thead>
+<tbody>
+<tr><td>$f(t-a)$</td><td>$\mathrm{e}^{-\mathrm{i}\omega a}F(\omega)$</td><td>换元 $u=t-a$</td></tr>
+<tr><td>$\mathrm{e}^{\mathrm{i} bt}f(t)$</td><td>$F(\omega-b)$</td><td>两个指数相乘</td></tr>
+<tr><td>$f(ct),\ c\ne0$</td><td>$F(\omega/c)/|c|$</td><td>换元并检查方向</td></tr>
+<tr><td>$f'(t)$</td><td>$\mathrm{i}\omega F(\omega)$</td><td>分部积分，端点为零</td></tr>
+<tr><td>$t f(t)$</td><td>$\mathrm{i} F'(\omega)$</td><td>对核求导</td></tr>
+</tbody></table>
+
+<p style="text-indent:2em;">为何卷积会变成乘积？先把 $g$ 看成一束具有不同延迟的权重，把 $f$ 的各个平移加起来。对 $f,g\in L^1$，双重积分绝对可积，故</p>
+
+<div class="mmp-math">\[
+\mathcal F(f*g)=\int_\mathbb{R} g(u)\left[\int_\mathbb{R} f(t-u)\mathrm{e}^{-\mathrm{i}\omega t}\mathrm{d} t\right]\mathrm{d} u
+ =F(\omega)G(\omega).
+\]</div>
+
+<div class="mmp-key">给每个正频率转一个负直角</div>
+
+<p style="text-indent:2em;">定义希尔伯特变换</p>
+
+<div class="mmp-math">\[
+(\mathcal H f)(t)=\frac1\pi\operatorname{pv}\int_\mathbb{R}\frac{f(t-u)}{u}\,\mathrm{d} u.
+\]</div>
+
+<p style="text-indent:2em;">这里的核是 $\operatorname{pv}(1/\pi u)$。它在零点奇异，第 <a href="../articles/000112.html">6.3</a> 节的主值恰好派上用场。由式 (<a href="../articles/000112.html">6.2</a>) 换符号，按分布意义有</p>
+
+<div class="mmp-math">\[
+\widehat{\mathcal H f}(\omega)=-\mathrm{i}\operatorname{sgn}(\omega)F(\omega).
+\]</div>
+
+<p style="text-indent:2em;">把核截在 $\varepsilon\lt |u|\lt R$，余弦项为奇函数，只剩 $-2\mathrm{i}\int_\varepsilon^R\sin(\omega u)/(\pi u)\,\mathrm{d} u$。令截断退去便得到所写乘子。</p>
+
+<p style="text-indent:2em;">对 $\omega_0\gt 0$，将余弦拆成正负两支相量，分别乘 $-\mathrm{i}$ 和 $\mathrm{i}$，得到 $\mathcal H\cos(\omega_0t)=\sin(\omega_0t)$。所以 $f+\mathrm{i}\mathcal H f$ 会把负频率消掉，将正频率加倍。</p>
+
+<div class="mmp-key">两个相近的名字</div>
+
+<p style="text-indent:2em;">希尔伯特空间给出长度、投影和收敛的框架。希尔伯特变换是其中可以研究的一个算子。它保持 $L^2$ 范数，因为上面的乘子几乎处处模长为 $1$。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

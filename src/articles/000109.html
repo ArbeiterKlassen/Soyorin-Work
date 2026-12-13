@@ -1,0 +1,328 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 3 章）：复积分与柯西公式</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第二部分 · 复积分、级数、留数与解析延拓 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">3.1 起点和终点相同，做功就相同吗</h2>
+
+<p style="text-indent:2em;">上一章末尾，复数沿单位圆绕了一圈。要记录它沿途转过多少角度，可以把每一小步的贡献加起来。先用一个熟悉的量试试这个办法。</p>
+
+<p style="text-indent:2em;">在平面向量场 $\mathbf F=(P,Q)$ 里，沿很短的位移 $\Delta\mathbf r$ 做功约为 $\mathbf F\cdot\Delta\mathbf r$。沿分段光滑曲线 $\gamma(t)=(x(t),y(t))$ 把小段相加，若场连续，就得到第二类曲线积分</p>
+
+<div class="mmp-math">\[
+W_\gamma=\int_\gamma P\,\mathrm{d} x+Q\,\mathrm{d} y
+ =\int_a^b [P(\gamma(t))x'(t)+Q(\gamma(t))y'(t)]\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">一小步走得越顺着场的方向，贡献越大。原路返回，每一步都反号。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-01.webp" alt="从 $A=(1,0)$ 到 $B=(0,1)$。灰色箭头表示同一个力场。"><figcaption>从 $A=(1,0)$ 到 $B=(0,1)$。灰色箭头表示同一个力场。</figcaption></figure>
+
+<div class="mmp-key">沿折线走</div>
+
+<p style="text-indent:2em;">从 $A$ 到原点，$y=0$ 且 $\mathrm{d} y=0$。再从原点到 $B$，$x=0$ 且 $\mathrm{d} x=0$。两段做功都是零。</p>
+
+<div class="mmp-key">沿四分之一圆走</div>
+
+<p style="text-indent:2em;">令 $x=\cos t,\ y=\sin t$。这一次</p>
+
+<div class="mmp-math">\[
+W_{\rm arc}=\int_0^{\pi/2}(\sin^2t+\cos^2t)\,\mathrm{d} t=\frac{\pi}{2}.
+\]</div>
+
+<p style="text-indent:2em;">同样的端点，两条路相差 $\pi/2$。若沿圆弧去、沿折线回，恰好绕扇形的边界逆时针走了一圈。于是比较两条路径，等价于计算一个闭路积分。</p>
+
+<div class="mmp-key">一个线索</div>
+
+<p style="text-indent:2em;">扇形面积是 $\pi/4$，正好是这个差的一半。换一个形状，沿边界一圈所做的功还等于面积的两倍吗？</p>
+
+<h2 style="text-indent:0;">3.2 格林定理把边界上的差搬到内部</h2>
+
+<p style="text-indent:2em;">先看一块小矩形。逆时针走时，下边向右，上边向左。两条水平边的贡献相加，留下的是 $P$ 从下到上的变化，前面带负号。两条竖边同理，留下 $Q$ 从左到右的变化。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-02.webp" alt="沿边界行走时，让区域留在左手侧。拼合后只剩外边界。"><figcaption>沿边界行走时，让区域留在左手侧。拼合后只剩外边界。</figcaption></figure>
+
+<p style="text-indent:2em;">写成积分，对 $P,Q$ 假设有连续一阶偏导。由一元微积分基本定理，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\oint_{\partial D}P\,\mathrm{d} x
+ &=\int_a^b[P(x,c)-P(x,d)]\,\mathrm{d} x=-\iint_D P_y\,\mathrm{d} A,\\
+ \oint_{\partial D}Q\,\mathrm{d} y
+ &=\int_c^d[Q(b,y)-Q(a,y)]\,\mathrm{d} y=\iint_D Q_x\,\mathrm{d} A.
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">上下界换成曲线 $y=c(x),d(x)$，第一行仍成立。左右界换成 $x=a(y),b(y)$，第二行也成立。对能作这两种有限分割的区域分别求和，内边抵消，便证明了格林定理在这类区域上的形式</p>
+
+<div class="mmp-math">\[
+\tag{3.1} \oint_{\partial D}P\,\mathrm{d} x+Q\,\mathrm{d} y=\iint_D(Q_x-P_y)\,\mathrm{d} A .
+\]</div>
+
+<p style="text-indent:2em;">通常的格林定理也适用于有分段光滑简单边界的有界区域。若有洞，沿洞口要顺时针走，做法依旧是让区域留在左手侧。</p>
+
+<div class="mmp-key">回到扇形</div>
+
+<p style="text-indent:2em;">$P=-y,\ Q=x$ 给出 $Q_x-P_y=2$。于是无论形状如何，只要按上述方向绕边界走一遍，功恰为面积的两倍。接下来把一个复积分拆开，就会看到两次这样的抵消。</p>
+
+<h2 style="text-indent:0;">3.3 把每一小段位移乘上一个复数</h2>
+
+<p style="text-indent:2em;">设 $\gamma:[a,b]\to\mathbb{C}$ 分段光滑，$f$ 在曲线上连续。在分割 $a=t_0\lt \cdots\lt t_N=b$ 的每一小段取 $\tau_j\in[t_{j-1},t_j]$，记 $\Delta z_j=\gamma(t_j)-\gamma(t_{j-1})$。定义</p>
+
+<div class="mmp-math">\[
+\int_\gamma f(z)\,\mathrm{d} z=
+ \lim_{\max\Delta t_j\to0}\sum_{j=1}^N f(\gamma(\tau_j))\,\Delta z_j .
+\]</div>
+
+<p style="text-indent:2em;">第一章告诉我们，每一项都把一段小箭头旋转、缩放，再首尾相加。这里保留了位移的方向。若把 $\mathrm{d} z$ 换成弧长元 $|\mathrm{d} z|$，反向走就不会变号了。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-03.webp" alt="取常函数 $f=\mathrm{i}$，每段都转过直角，总位移也转过直角。右图整体缩小以便比较。"><figcaption>取常函数 $f=\mathrm{i}$，每段都转过直角，总位移也转过直角。右图整体缩小以便比较。</figcaption></figure>
+
+<p style="text-indent:2em;">由 $\Delta z_j=\int_{t_{j-1}}^{t_j}\gamma'(t)\,\mathrm{d} t$，将小段常数换成 $f(\gamma(t))$ 时，总误差至多为各段上 $f\circ\gamma$ 的最大振幅乘曲线全长。由一致连续性，这个上界趋于零。因此</p>
+
+<div class="mmp-math">\[
+\tag{3.2} \int_\gamma f(z)\,\mathrm{d} z=\int_a^b f(\gamma(t))\gamma'(t)\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">令 $f=u+\mathrm{i} v$，直接相乘得</p>
+
+<div class="mmp-math">\[
+f\,\mathrm{d} z=(u\,\mathrm{d} x-v\,\mathrm{d} y)+\mathrm{i}(v\,\mathrm{d} x+u\,\mathrm{d} y).
+\]</div>
+
+<p style="text-indent:2em;">实部和虚部分别是两个实向量场 $(u,-v)$ 与 $(v,u)$ 的曲线积分。</p>
+
+<div class="mmp-key">以后反复用的估计</div>
+
+<p style="text-indent:2em;">由三角不等式，若 $|f|\le M$，则</p>
+
+<div class="mmp-math">\[
+\left|\int_\gamma f\,\mathrm{d} z\right|\le\int_a^b |f(\gamma(t))||\gamma'(t)|\,\mathrm{d} t\le M L(\gamma).
+\]</div>
+
+<p style="text-indent:2em;">以后想证明一个积分趋于零，只需管住被积函数有多大、路有多长。</p>
+
+<div class="mmp-key">沿单位圆验算一次</div>
+
+<p style="text-indent:2em;">取 $f(z)=\bar z$。令 $z=\mathrm{e}^{\mathrm{i} t}$，则 $\bar z\,\mathrm{d} z=\mathrm{i}\,\mathrm{d} t$，整圈积分为 $2\pi\mathrm{i}$。换成实坐标，</p>
+
+<div class="mmp-math">\[
+\bar z\,\mathrm{d} z=\tfrac12\mathrm{d}(x^2+y^2)+\mathrm{i}(x\,\mathrm{d} y-y\,\mathrm{d} x).
+\]</div>
+
+<p style="text-indent:2em;">圆上第一项为零，第二项正是上一页的功乘以 $\mathrm{i}$，格林定理给出 $2\pi\mathrm{i}$。两种算法相符。</p>
+
+<h2 style="text-indent:0;">3.4 路径无关、闭路为零与原函数</h2>
+
+<p style="text-indent:2em;">把式 (3.2) 的参数反过来，积分变号。把两条路顺次拼接，积分相加。保持方向的光滑换参只做了一次一元换元，积分值不变。连同对 $f$ 的线性，这些性质已经够我们证明下面的结论。</p>
+
+<p style="text-indent:2em;">设 $f$ 在区域 $D$ 上连续。在 $D$ 内，以下三句话等价。</p>
+
+<ol>
+<li>存在单值原函数 $F$，使 $F'=f$。</li>
+<li>任意两条起终点相同的分段光滑路径，积分相等。</li>
+<li>每一条分段光滑闭路的积分为零。</li>
+</ol>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-04.webp" alt="左边用回程比较两条路。右边只改变最后一小段，就能从积分找回导数。"><figcaption>左边用回程比较两条路。右边只改变最后一小段，就能从积分找回导数。</figcaption></figure>
+
+<div class="mmp-key">从原函数出发</div>
+
+<p style="text-indent:2em;">链式法则给出 $\frac{\mathrm{d}}{\mathrm{d} t}F(\gamma(t))=f(\gamma(t))\gamma'(t)$。逐段积分，中途端点抵消，得到复积分基本定理</p>
+
+<div class="mmp-math">\[
+\int_\gamma f\,\mathrm{d} z=F(\gamma(b))-F(\gamma(a)).
+\]</div>
+
+<p style="text-indent:2em;">这就证明了第一条推出第二条。取一条路为常值路径得第三条。反过来，沿 $\gamma_1$ 去、沿 $\gamma_2$ 回，第三条给出两积分之差为零。</p>
+
+<div class="mmp-key">从路径无关造出原函数</div>
+
+<p style="text-indent:2em;">固定 $a\in D$，定义 $F(z)=\int_a^z f(\zeta)\,\mathrm{d}\zeta$。由于路径无关，$F$ 单值。取 $h$ 足够小，使最后一段直线留在 $D$ 内。用 $\zeta=z+th$ 参数化，</p>
+
+<div class="mmp-math">\[
+\frac{F(z+h)-F(z)}h-f(z)=\int_0^1[f(z+th)-f(z)]\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">右端的模不超过 $\max_{0\le t\le1}|f(z+th)-f(z)|$，由连续性趋零。于是 $F'=f$。现在只剩一个实质问题，怎样从一点附近的可导性判断整条闭路的积分？</p>
+
+<h2 style="text-indent:0;">3.5 柯西积分定理为何成立</h2>
+
+<p style="text-indent:2em;">若 $f=u+\mathrm{i} v$ 在一块区域及其边界附近全纯，且 $u,v$ 有连续的一阶偏导，把复积分的两部分分别代入格林定理 (3.1)，就得到</p>
+
+<div class="mmp-math">\[
+\oint_{\partial D} f\,\mathrm{d} z
+ =\iint_D\underbrace{(-v_x-u_y)}_{0}\,\mathrm{d} A+
+ \mathrm{i}\iint_D\underbrace{(u_x-v_y)}_{0}\,\mathrm{d} A=0 .
+\]</div>
+
+<p style="text-indent:2em;">两个零都是 C–R 方程。这个证明让人看清了抵消，却用到偏导连续。第二章定义全纯时，只要求每一点都复可微。怎样仅凭这一点证明积分为零？</p>
+
+<div class="mmp-key">古萨的三角形引理</div>
+
+<p style="text-indent:2em;">若闭三角形 $T$ 包含在全纯区域内，记 $I(T)=\oint_{\partial T} f\,\mathrm{d} z$，则 $I(T)=0$。把三边中点相连，四个小三角形的边界积分相加恰为 $I(T)$。其中至少一个的积分模不小于 $|I(T)|/4$，否则总和的模达不到 $|I(T)|$。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-05.webp" alt="每次只保留一个符合下界的小三角形。图中为方便观察，连续选取了上方那块。"><figcaption>每次只保留一个符合下界的小三角形。图中为方便观察，连续选取了上方那块。</figcaption></figure>
+
+<p style="text-indent:2em;">反复选择，得到套在一起的闭三角形 $T_n$。它们的直径、周长分别为 $d/2^n,L/2^n$，故交于一点 $z_*$，且 $|I(T)|\le4^n|I(T_n)|$。</p>
+
+<div class="mmp-key">放大这个点</div>
+
+<p style="text-indent:2em;">给定 $\varepsilon\gt 0$，对充分大的 $n$，在 $T_n$ 上有</p>
+
+<div class="mmp-math">\[
+f(z)=f(z_*)+f'(z_*)(z-z_*)+E(z),\qquad |E(z)|\le\varepsilon |z-z_*|.
+\]</div>
+
+<p style="text-indent:2em;">前两项都是多项式，有原函数，闭路积分为零。只估计余项便得</p>
+
+<div class="mmp-math">\[
+|I(T)|\le 4^n\underbrace{\varepsilon d/2^n}_{\text{余项上界}}
+ \underbrace{L/2^n}_{\text{周长}}=\varepsilon dL .
+\]</div>
+
+<p style="text-indent:2em;">$\varepsilon$ 可任意小，故 $I(T)=0$。四倍的放大恰被两次减半抵消，这就是细分有效的原因。</p>
+
+<h2 style="text-indent:0;">3.6 从小三角形到任意闭路</h2>
+
+<div class="mmp-key">第一步，在圆盘内找原函数</div>
+
+<p style="text-indent:2em;">在全纯区域内取开圆盘，固定其中一点 $a$。这一次先只沿直线定义 $F(z)=\int_{[a,z]}f\,\mathrm{d}\zeta$，无需假设路径无关。圆盘是凸的，三角形 $a,z,z+h$ 整个留在盘内。由三角形引理，</p>
+
+<div class="mmp-math">\[
+F(z+h)-F(z)=\int_{[z,z+h]} f(\zeta)\,\mathrm{d}\zeta .
+\]</div>
+
+<p style="text-indent:2em;">沿用第 3.4 节的差商估计得到 $F'=f$。于是这个小圆盘内任意两条同端点路径的积分都相等。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-06.webp" alt="左图把两条长边之差改成一条短边。右图把一次连续变形分成许多小步。"><figcaption>左图把两条长边之差改成一条短边。右图把一次连续变形分成许多小步。</figcaption></figure>
+
+<div class="mmp-key">第二步，沿变形拼起来</div>
+
+<p style="text-indent:2em;">设闭路 $\gamma_0$ 能在区域内连续变成 $\gamma_1$。即有连续映射 $H(t,s)$，$0\le t,s\le1$，满足 $H(t,0)=\gamma_0(t)$，$H(t,1)=\gamma_1(t)$，且 $H(0,s)=H(1,s)$。</p>
+
+<p style="text-indent:2em;">整个变形的像是紧集，可取统一的正半径，使像中每一点为心的小圆盘都在区域内。又因 $H$ 一致连续，网格划得足够细时，每个小格的像都落在某个这样的圆盘里。将相邻顶点的像用直线相连。每个小格形成的折线积分为零，因为它在同一圆盘内。相加后，内边两两抵消，左右边也因闭路条件抵消。上下边的短弦可以换回原曲线段，仍由圆盘内路径无关保证。于是</p>
+
+<div class="mmp-math">\[
+\oint_{\gamma_0} f\,\mathrm{d} z=\oint_{\gamma_1} f\,\mathrm{d} z .
+\]</div>
+
+<div class="mmp-key">柯西积分定理</div>
+
+<p style="text-indent:2em;">在单连通区域内，每条闭路都能在其中缩成一个点。因此全纯函数沿任意分段光滑闭路的积分为零。结合第 3.4 节，便得路径无关性。两条固定端点的路径连续变形时，网格左右边为常值，同一证明仍适用。</p>
+
+<h2 style="text-indent:0;">3.7 为什么洞口的一圈不能丢掉</h2>
+
+<p style="text-indent:2em;">对 $f(z)=1/z$，取 $\gamma(t)=r\mathrm{e}^{\mathrm{i} t}$，其中 $r\gt 0$。代入式 (3.2)，</p>
+
+<div class="mmp-math">\[
+\tag{3.3} \oint_{|z|=r}\frac{\mathrm{d} z}{z}
+ =\int_0^{2\pi}\frac{\mathrm{i} r\mathrm{e}^{\mathrm{i} t}}{r\mathrm{e}^{\mathrm{i} t}}\,\mathrm{d} t=2\pi\mathrm{i} .
+\]</div>
+
+<p style="text-indent:2em;">本书单独写一圈圆周积分时，默认逆时针。缩小半径会缩短路程，却也使 $|1/z|$ 增大，两者恰好抵消。绕零的圆可以在去心平面内缩小，却无法在其中缩成一个点。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-07.webp" alt="左图内圈顺时针。把它们移到等式另一边，就得到右图的逆时针方向。"><figcaption>左图内圈顺时针。把它们移到等式另一边，就得到右图的逆时针方向。</figcaption></figure>
+
+<div class="mmp-key">多连通区域的推广</div>
+
+<p style="text-indent:2em;">设外圈 $\Gamma$ 包围有限个互不相交、互不嵌套的内圈 $C_j$，均为逆时针的分段光滑简单闭曲线。若 $f$ 在圈间及边界的一个开邻域中全纯，则</p>
+
+<div class="mmp-math">\[
+\tag{3.4} \oint_\Gamma f\,\mathrm{d} z=\sum_j\oint_{C_j} f\,\mathrm{d} z .
+\]</div>
+
+<p style="text-indent:2em;">从各洞口向外边界作互不交叉的切口，使区域展开成无洞区域。沿切口两侧各走一次，方向相反。为避免两侧重合，先挖去窄条，使剩余边界是一条简单闭路，内部无洞。柯西定理给出总积分为零。再让条宽趋零，两侧积分因连续性相消，端部短弧的积分由长度估计趋零。余下的正是外圈减各个内圈。</p>
+
+<div class="mmp-key">是否有洞只给出线索</div>
+
+<p style="text-indent:2em;">在同一个去心平面上，$1/z^2$ 有单值原函数 $-1/z$，所以任何闭路积分都为零。究竟哪些项会在缩圈时留下贡献，稍后可用级数逐项检验。</p>
+
+<h2 style="text-indent:0;">3.8 从一圈边界读出内部的值</h2>
+
+<p style="text-indent:2em;">已知一个全纯函数在边界上的值，怎样求出内部某点 $a$ 的值？直接积 $f$ 会得到零。刚才 $1/z$ 绕原点的积分却与半径无关。把原点平移到 $a$，试着积 $f(\zeta)/(\zeta-a)$。</p>
+
+<p style="text-indent:2em;">设 $\Gamma$ 是正向分段光滑简单闭曲线，$f$ 在它及其内部的一个开邻域上全纯。在 $a$ 周围挖去半径为 $\rho$ 的小圆盘。被积函数在剩余区域及边界附近全纯。由式 (3.4)，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\oint_\Gamma\frac{f(\zeta)}{\zeta-a}\,\mathrm{d}\zeta
+ &=\oint_{|\zeta-a|=\rho}\frac{f(\zeta)}{\zeta-a}\,\mathrm{d}\zeta\\
+ &=\mathrm{i}\int_0^{2\pi} f(a+\rho\mathrm{e}^{\mathrm{i} t})\,\mathrm{d} t .
+\end{aligned}
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch03-08.webp" alt="橙色的圆越小，圆上函数值越接近 $f(a)$。从头到尾，外圈积分都没有改变。"><figcaption>橙色的圆越小，圆上函数值越接近 $f(a)$。从头到尾，外圈积分都没有改变。</figcaption></figure>
+
+<p style="text-indent:2em;">将右边的 $f$ 换成常数 $f(a)$，误差的模不超过 $2\pi\max_{|\zeta-a|=\rho}|f(\zeta)-f(a)|$，由连续性趋零。因此得到<strong>柯西积分公式</strong></p>
+
+<div class="mmp-math">\[
+\tag{3.5} \boxed{f(a)=\frac{1}{2\pi\mathrm{i}}\oint_\Gamma\frac{f(\zeta)}{\zeta-a}\,\mathrm{d}\zeta .}
+\]</div>
+
+<div class="mmp-key">一个几何读法</div>
+
+<p style="text-indent:2em;">若外圈本来就是以 $a$ 为心、半径为 $R$ 的圆，同样的换元直接给出</p>
+
+<div class="mmp-math">\[
+f(a)=\frac1{2\pi}\int_0^{2\pi} f(a+R\mathrm{e}^{\mathrm{i} t})\,\mathrm{d} t .
+\]</div>
+
+<p style="text-indent:2em;">圆心处的值恰是圆周上各点函数值的平均。下一步把取值点稍微挪开，看看这圈数据还能告诉我们什么。</p>
+
+<h2 style="text-indent:0;">3.9 把取值点挪开一点</h2>
+
+<p style="text-indent:2em;">保持 $\Gamma$ 不动，让内部点从 $a$ 移到 $a+h$。用两次式 (3.5)，相减后除以 $h$。分母通分时恰好约去一个 $h$，</p>
+
+<div class="mmp-math">\[
+\frac{f(a+h)-f(a)}h
+ =\frac{1}{2\pi\mathrm{i}}\oint_\Gamma
+ \frac{f(\zeta)}{(\zeta-a-h)(\zeta-a)}\,\mathrm{d}\zeta .
+\]</div>
+
+<p style="text-indent:2em;">令 $d$ 为 $a$ 到边界的最短距离。只要 $|h|\lt d/2$，就有 $|\zeta-a-h|\ge d/2$。于是整条曲线上都满足</p>
+
+<div class="mmp-math">\[
+\left|\frac{1}{(\zeta-a-h)(\zeta-a)}-\frac1{(\zeta-a)^2}\right|
+ =\frac{|h|}{|\zeta-a-h|\,|\zeta-a|^2}\le\frac{2|h|}{d^3}.
+\]</div>
+
+<p style="text-indent:2em;">将上界乘以曲线长度、$\max_\Gamma |f|$，再除以 $2\pi$，就控制住了两个积分的差。这个差趋零，故</p>
+
+<div class="mmp-math">\[
+f'(a)=\frac{1}{2\pi\mathrm{i}}\oint_\Gamma\frac{f(\zeta)}{(\zeta-a)^2}\,\mathrm{d}\zeta .
+\]</div>
+
+<div class="mmp-key">再来一次会怎样</div>
+
+<p style="text-indent:2em;">记 $A=\zeta-a$，$B=A-h$。对整数 $m\ge1$，用幂差公式拆开</p>
+
+<div class="mmp-math">\[
+\frac{B^{-m}-A^{-m}}{h}
+ =\sum_{j=0}^{m-1}\frac{1}{A^{j+1}B^{m-j}}
+ \ \longrightarrow\ \frac{m}{A^{m+1}} .
+\]</div>
+
+<p style="text-indent:2em;">由于 $|A|\ge d,\ |B|\ge d/2$，每个倒数因子在整条曲线上一致收敛，有限乘积与和也如此。每求一次导数，分母多一次幂，分子多乘一个整数。归纳得到</p>
+
+<div class="mmp-math">\[
+\tag{3.6} \boxed{f^{(n)}(a)=\frac{n!}{2\pi\mathrm{i}}\oint_\Gamma
+ \frac{f(\zeta)}{(\zeta-a)^{n+1}}\,\mathrm{d}\zeta .}
+\]</div>
+
+<p style="text-indent:2em;">这也补上第二章留下的条件。全纯函数在每个内点都有任意阶复导数，每阶导函数仍全纯，故可反复应用 C–R，得到 $\partial_y^k f=\mathrm{i}^k\partial_x^k f$。实、虚部的二阶偏导连续，前面的调和性推导也就成立了。</p>
+
+<div class="mmp-key">留给下一章的数</div>
+
+<p style="text-indent:2em;">取圆周 $|\zeta-a|=R$，记 $M_R=\max|f|$。用长度 $2\pi R$ 估计式 (3.6) 得 $|f^{(n)}(a)/n!|\le M_R/R^n$。这些数正好能压住一串几何级数。</p>
+
+<div class="mmp-key">检验阶数</div>
+
+<p style="text-indent:2em;">以 $f(z)=z^2$、$a=1$ 为例，沿 $|\zeta-1|=1$ 求 $\oint\zeta^2/(\zeta-1)^3\,\mathrm{d}\zeta$。分母三次对应二阶导数，故结果为 $2\pi\mathrm{i} f''(1)/2!=2\pi\mathrm{i}$。换元 $w=\zeta-1$ 后，被积函数变成 $w^{-3}+2w^{-2}+w^{-1}$。前两项有单值原函数，最后一项由式 (3.3) 也给出 $2\pi\mathrm{i}$。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

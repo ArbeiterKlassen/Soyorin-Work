@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="无限相加，先算有限步、同一个截断位置，能管住多少点、收敛区域为什么是圆盘、泰勒展开从哪里来、为什么一个点能挡住整个收敛圆、零点是怎样分出阶数的等">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 4 章）：级数、奇点与零极点">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 4 章）：级数、奇点与零极点</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 4 章）：级数、奇点与零极点</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第二部分 · 复积分、级数、留数与解析延拓 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">4.1 无限相加，先算有限步</h2>
+
+<p style="text-indent:2em;">上一章从一圈边界算出了 $f(a),f'(a),f''(a),\ldots$。知道这些数，能不能把附近的函数值一项一项拼回来？先做一个可以精确算出误差的实验。</p>
+
+<p style="text-indent:2em;">从 $0$ 出发，第一步走 $1$，以后每一步都把上一步乘以 $q=\mathrm{i}/2$。每次转过直角，长度减半。画出来，折线似乎会走到一个确定的点。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-01.webp" alt="每个拐点是一笔有限的和。橙色点是这些部分和的极限。"><figcaption>每个拐点是一笔有限的和。橙色点是这些部分和的极限。</figcaption></figure>
+
+<div class="mmp-key">复数级数的定义</div>
+
+<p style="text-indent:2em;">给定复数列 $a_n$，记 $S_N=\sum_{n=0}^N a_n$。若存在 $S\in\mathbb{C}$ 使 $|S_N-S|\to0$，就说级数收敛到 $S$。由第二章的分量判据，这等价于实部与虚部的级数都收敛。特别地 $a_N=S_N-S_{N-1}\to0$，但反过来不成立，例如调和级数。</p>
+
+<div class="mmp-key">几何级数能走多远</div>
+
+<p style="text-indent:2em;">先对有限和做减法。$S_N-qS_N$ 的中间项全消，若 $q\ne1$，</p>
+
+<div class="mmp-math">\[
+\tag{4.1} S_N=\frac{1-q^{N+1}}{1-q},\qquad \frac1{1-q}-S_N=\frac{q^{N+1}}{1-q}.
+\]</div>
+
+<p style="text-indent:2em;">当 $|q|\lt 1$ 时右端趋零，所以图中的终点是 $1/(1-\mathrm{i}/2)=(4+2\mathrm{i})/5$。当 $|q|\ge1$ 时，连通项都不趋零。方向可以转动，步长不缩短就不可能停下来。</p>
+
+<div class="mmp-key">绝对收敛</div>
+
+<p style="text-indent:2em;">若 $\sum |a_n|$ 收敛，任意尾段位移的模都不超过同段路程。尾段路程能任意小，部分和便是柯西列。由复平面完备性，$\sum a_n$ 收敛。</p>
+
+<h2 style="text-indent:0;">4.2 同一个截断位置，能管住多少点</h2>
+
+<p style="text-indent:2em;">让每一项依赖 $z$，就得到函数项级数 $\sum u_n(z)$。现在 $S_N(z)$ 是一整个函数。把上一页的公比换成 $z$，每个 $|z|\lt 1$ 的点都满足</p>
+
+<div class="mmp-math">\[
+S_N(z)=1+z+\cdots+z^N\longrightarrow S(z)=\frac1{1-z}.
+\]</div>
+
+<p style="text-indent:2em;">假如想把多项式 $S_N$ 代替 $S$ 放进积分号，积分路径上的点共用同一个 $N$。能不能事先选定一个 $N$，让整条路上的误差一起小下来？</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-02.webp" alt="看通项 $x^n$。在每个固定的 $0\le x\lt 1$ 处它都趋零，但总能再向右挪到接近 $1$ 的地方。"><figcaption>看通项 $x^n$。在每个固定的 $0\le x\lt 1$ 处它都趋零，但总能再向右挪到接近 $1$ 的地方。</figcaption></figure>
+
+<div class="mmp-key">逐点与一致的区别</div>
+
+<p style="text-indent:2em;">逐点收敛允许 $N$ 的选择依赖于点。一致收敛要求给定 $\varepsilon\gt 0$ 后，能选一个 $N_0$，使所有 $N\ge N_0$ 和所有 $z\in E$ 都有 $|S_N(z)-S(z)|\lt \varepsilon$。</p>
+
+<p style="text-indent:2em;">在整个开单位圆盘内，$\sup |z^n|=1$。如果部分和一致收敛，相邻部分和之差必须一致趋零，故这里不可能一致收敛。可是一旦退到 $|z|\le r\lt 1$，式 (4.1) 就给出</p>
+
+<div class="mmp-math">\[
+\sup_{|z|\le r}|S(z)-S_N(z)|\le \frac{r^{N+1}}{1-r}\longrightarrow0 .
+\]</div>
+
+<div class="mmp-key">现在可以逐项积分了</div>
+
+<p style="text-indent:2em;">若连续函数项的部分和在有限长路径 $\gamma$ 上一致收敛到 $S$，则 $S$ 连续，且</p>
+
+<div class="mmp-math">\[
+\left|\int_\gamma S\,\mathrm{d} z-\sum_{n=0}^N\int_\gamma u_n\,\mathrm{d} z\right|
+ \le L(\gamma)\sup_{\gamma}|S-S_N|\longrightarrow0 .
+\]</div>
+
+<p style="text-indent:2em;">这就是上一章的长度估计。逐项求导还需要别的理由。</p>
+
+<h2 style="text-indent:0;">4.3 收敛区域为什么是圆盘</h2>
+
+<p style="text-indent:2em;">对幂级数 $\sum_{n\ge0}a_n(z-a)^n$，系数有大有小，方向也可能乱转。为什么判断收敛时，仍然先看离中心多远？</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-03.webp" alt="即使只知道橙色圆周上一个点收敛，也足以控制里面任意较小的闭圆盘。"><figcaption>即使只知道橙色圆周上一个点收敛，也足以控制里面任意较小的闭圆盘。</figcaption></figure>
+
+<p style="text-indent:2em;">假设在 $z_1\ne a$ 收敛，记 $\rho=|z_1-a|$。因为通项趋零，存在 $M$ 使 $|a_n|\rho^n\le M$。故每当 $|z-a|\le r\lt \rho$，</p>
+
+<div class="mmp-math">\[
+|a_n(z-a)^n|\le M(r/\rho)^n .
+\]</div>
+
+<p style="text-indent:2em;">右端是可和的几何级数，其尾和同时控制左边所有点的绝对尾和。这就是幂级数的 Abel 型估计。反过来，若某点发散，更远处就不可能有收敛点。</p>
+
+<div class="mmp-key">收敛半径</div>
+
+<p style="text-indent:2em;">把所有收敛点到中心距离的上确界记作 $R$。上述推理说明盘内绝对收敛，盘外发散。$R=0$ 时仅中心收敛，$R=\infty$ 时处处收敛。由根值判别法，</p>
+
+<div class="mmp-math">\[
+R=\frac1{\limsup_{n\to\infty}|a_n|^{1/n}} .
+\]</div>
+
+<p style="text-indent:2em;">因为通项模的 $n$ 次根的上极限等于 $|z-a|\limsup |a_n|^{1/n}$。它小于 $1$ 时最终受几何级数控制，大于 $1$ 时有无穷多项的模超过 $1$。约定 $1/0=\infty$，$1/\infty=0$。</p>
+
+<div class="mmp-key">圆周要另算</div>
+
+<p style="text-indent:2em;">$\sum_{n\ge1}z^n/n$ 的半径为 $1$。在 $1$ 处是调和级数，在 $-1$ 处却是收敛的交错级数。知道半径，仍然不能给整条边界下同一个结论。</p>
+
+<h2 style="text-indent:0;">4.4 泰勒展开从哪里来</h2>
+
+<p style="text-indent:2em;">有理式能凑出几何级数，一般的解析函数又该怎么办？翻回式 (<a href="../articles/000109.html">3.5</a>)。在那条公式里，函数本身可以很复杂，取值点 $z$ 却只出现在一个简单的分母里。</p>
+
+<p style="text-indent:2em;">令 $f$ 在闭圆盘 $|\zeta-a|\le R$ 的邻域内全纯，取内部一点 $z$。沿正向圆周 $C_R$，</p>
+
+<div class="mmp-math">\[
+f(z)=\frac1{2\pi\mathrm{i}}\oint_{C_R} f(\zeta)\frac1{\zeta-z}\,\mathrm{d}\zeta .
+\]</div>
+
+<p style="text-indent:2em;">想按 $z-a$ 排列各项，就把分母写成 $(\zeta-a)-(z-a)$。提出较长的那段，剩下的比值便小于 $1$。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-04.webp" alt="固定内部点，令 $\zeta$ 沿圆周走一圈。公比的方向一直在变，模却没有变。"><figcaption>固定内部点，令 $\zeta$ 沿圆周走一圈。公比的方向一直在变，模却没有变。</figcaption></figure>
+
+<p style="text-indent:2em;">几何级数在整条圆周上一致收敛，所以可以把求和搬出积分号，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+f(z)
+ &=\sum_{n=0}^\infty(z-a)^n
+ \left[\frac1{2\pi\mathrm{i}}\oint_{C_R}\frac{f(\zeta)}{(\zeta-a)^{n+1}}\,\mathrm{d}\zeta\right]\\
+ &=\sum_{n=0}^\infty \frac{f^{(n)}(a)}{n!}(z-a)^n .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">方括号中的积分正是上一章末尾算过的数。到这里才知道，这些导数确定了圆盘内的整个函数。</p>
+
+<div class="mmp-key">多项式近似有多准</div>
+
+<p style="text-indent:2em;">在 $|z-a|\le r\lt R$ 内，用上一章的系数上界估计尾和。若 $P_N$ 截止到 $N$ 次，令 $q=r/R$，则</p>
+
+<div class="mmp-math">\[
+|f(z)-P_N(z)|\le M_R\sum_{n=N+1}^\infty q^n
+ =M_R\frac{q^{N+1}}{1-q}.
+\]</div>
+
+<p style="text-indent:2em;">离边界越近，拿同样多项所能保证的精度越低。</p>
+
+<h2 style="text-indent:0;">4.5 为什么一个点能挡住整个收敛圆</h2>
+
+<p style="text-indent:2em;">用 $f(z)=1/(1-z)$ 做实验。以 $0$ 展开得到 $\sum z^n$，只能走到半径 $1$。可在 $z=-2$ 明明有 $f(-2)=1/3$。为什么一条远在另一侧的路也被挡住了？</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-05.webp" alt="两个圆都在 $1$ 处碰到极点。换中心后，$-2$ 已经落进了收敛圆。"><figcaption>两个圆都在 $1$ 处碰到极点。换中心后，$-2$ 已经落进了收敛圆。</figcaption></figure>
+
+<p style="text-indent:2em;">若原级数在 $-2$ 收敛，较小的圆盘内就处处收敛，这将包括 $1$。但在那里通项恒为 $1$。影响 $-2$ 的正是幂级数向内收敛的性质。</p>
+
+<div class="mmp-key">换一个中心</div>
+
+<p style="text-indent:2em;">把 $1-z$ 写成 $2-(z+1)$，便有</p>
+
+<div class="mmp-math">\[
+\frac1{1-z}=\frac12\sum_{n=0}^\infty\left(\frac{z+1}{2}\right)^n,\qquad
+ |z+1|\lt 2.
+\]</div>
+
+<p style="text-indent:2em;">代入 $z=-2$ 得 $\tfrac12(1-\tfrac12+\tfrac14-\cdots)=1/3$。函数值没有改变，改变的是表示它的坐标和有效范围。</p>
+
+<div class="mmp-key">为什么能反过来从级数求导</div>
+
+<p style="text-indent:2em;">在幂级数收敛圆内取 $0\lt r\lt \rho\lt R$。前面的估计给出 $|a_n|\rho^n\le M$，于是在 $|z-a|\le r$ 上，</p>
+
+<div class="mmp-math">\[
+|na_n(z-a)^{n-1}|\le \frac M\rho\,n(r/\rho)^{n-1}.
+\]</div>
+
+<p style="text-indent:2em;">右端级数收敛，故导数部分和一致收敛到连续函数 $g$。把多项式恒等式 $S_N(z+h)-S_N(z)=\int_{[z,z+h]}S_N'(\zeta)\,\mathrm{d}\zeta$ 取极限，再除以 $h$ 令其趋零，便得 $S'=g$。所以幂级数在盘内全纯。结合上一节，全纯与局部可展开成幂级数确实等价。</p>
+
+<div class="mmp-key">最近的极点</div>
+
+<p style="text-indent:2em;">一般地，若 $f$ 在 $|z-a|\lt d$ 内全纯，且圆周某处有极点，泰勒展开对每个半径小于 $d$ 的闭盘都成立，故收敛半径至少为 $d$。若半径更大，和函数就在该极点附近连续有界，可从圆内靠近极点时 $|f|$ 却趋于无穷，矛盾。故半径恰为 $d$。</p>
+
+<h2 style="text-indent:0;">4.6 零点是怎样分出阶数的</h2>
+
+<p style="text-indent:2em;">把 $f$ 在 $a$ 展开。如果 $f(a)=0$，常数项便消失。接着问，最先出现的非零项是哪一项？若第一项非零系数是 $c_m$，则</p>
+
+<div class="mmp-math">\[
+f(z)=(z-a)^m\underbrace{[c_m+c_{m+1}(z-a)+\cdots]}_{g(z)},\qquad
+ g(a)=c_m\ne0 .
+\]</div>
+
+<p style="text-indent:2em;">这就是 $m$ 阶零点。若所有系数都为零，函数在一个邻域中恒为零，便没有有限的阶数。由于 $g$ 连续且 $g(a)\ne0$，在足够小的圆盘里它不为零，所以有限阶零点都是孤立的。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-06.webp" alt="让 $z-a$ 转过 $30^\circ$，三个像分别转过 $30^\circ,60^\circ,90^\circ$。完"><figcaption>让 $z-a$ 转过 $30^\circ$，三个像分别转过 $30^\circ,60^\circ,90^\circ$。完整走一圈时，次数也按阶数放大。</figcaption></figure>
+
+<div class="mmp-key">极点恰好相反</div>
+
+<p style="text-indent:2em;">若 $f$ 在 $a$ 的某个去心邻域全纯，且 $f(z)=g(z)/(z-a)^m$，其中 $g$ 在 $a$ 附近全纯且 $g(a)\ne0$，则 $a$ 称为 $m$ 阶极点。$1/f$ 在此补上零值后恰有 $m$ 阶零点。沿小圆靠近时，$|f(z)|$ 与 $|z-a|^{-m}$ 同阶。</p>
+
+<div class="mmp-key">先约掉共同因子</div>
+
+<p style="text-indent:2em;">若分子分母在 $a$ 的零点阶数分别为 $p,q$，相除后剩下 $(z-a)^{p-q}$ 乘一个全纯且在 $a$ 非零的因子。$p\lt q$ 时为极点，$p\ge q$ 时原来缺失的函数值可以补上。例如</p>
+
+<div class="mmp-math">\[
+\frac{\mathrm{e}^z-1-z}{z^2}=\frac12+\frac{z}{3!}+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">这里 $0$ 是可去奇点。工程中的零极点图也要先约去公因子。例如 $H(s)=(s+1)/(s+2)$ 在 $-1$ 为零，在 $-2$ 有极点。沿虚轴取 $s=\mathrm{i}\omega$，$|H|$ 就是到零点的距离除以到极点的距离。若真的剩下负幂，普通泰勒级数在中心只能给出有限值，就需要扩大可用的幂次了。</p>
+
+<h2 style="text-indent:0;">4.7 洛朗展开的负幂从哪一圈来</h2>
+
+<p style="text-indent:2em;">设 $f$ 在圆环 $r\lt |\zeta-a|\lt R$ 上全纯。固定其中一点 $z$，选取 $r\lt \rho_1\lt |z-a|\lt \rho_2\lt R$。两条圆 $C_1,C_2$ 都按逆时针取向。再在 $z$ 处挖一个小洞，对 $f(\zeta)/(\zeta-z)$ 用式 (<a href="../articles/000109.html">3.4</a>)，缩去小洞便得</p>
+
+<div class="mmp-math">\[
+f(z)=\frac1{2\pi\mathrm{i}}\left(\oint_{C_2}-\oint_{C_1}\right)
+ \frac{f(\zeta)}{\zeta-z}\,\mathrm{d}\zeta .
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-07.webp" alt="展开前先比较两段长度。把短的除以长的，才能求和。"><figcaption>展开前先比较两段长度。把短的除以长的，才能求和。</figcaption></figure>
+
+<div class="mmp-key">外圈</div>
+
+<p style="text-indent:2em;">记 $w=z-a,\ \eta=\zeta-a$。与泰勒展开完全相同， $\displaystyle (\eta-w)^{-1}=\sum_{n\ge0}w^n/\eta^{n+1}$。</p>
+
+<div class="mmp-key">内圈</div>
+
+<p style="text-indent:2em;">此时 $|w|\gt |\eta|$，改提 $-w$，得到</p>
+
+<div class="mmp-math">\[
+\frac1{\eta-w}=-\frac1w\frac1{1-\eta/w}
+ =-\sum_{k=0}^\infty\frac{\eta^k}{w^{k+1}} .
+\]</div>
+
+<p style="text-indent:2em;">这个负号正好与内圈前面的负号抵消。两圈分别一致收敛，逐项积分，合在一起便是</p>
+
+<div class="mmp-math">\[
+\tag{4.2} f(z)=\sum_{n=0}^\infty c_n(z-a)^n+\sum_{k=1}^\infty\frac{c_{-k}}{(z-a)^k},
+ \quad c_n=\frac1{2\pi\mathrm{i}}\oint_C\frac{f(\zeta)}{(\zeta-a)^{n+1}}\,\mathrm{d}\zeta .
+\]</div>
+
+<p style="text-indent:2em;">系数公式对所有整数 $n$ 成立。$C$ 可取环内任一以 $a$ 为心的正向圆，因为在两圈之间被积函数全纯。取任一闭子环，把两条辅助圆再往外、往内各移一点，就得到两串几何级数的统一上界。</p>
+
+<h2 style="text-indent:0;">4.8 同一个中心，三套正确的答案</h2>
+
+<p style="text-indent:2em;">取 $f(z)=1/[(z-1)(z-2)]$，以 $0$ 为中心展开。它的两个极点把可用半径分成三段。先拆开</p>
+
+<div class="mmp-math">\[
+f(z)=-\frac1{z-1}+\frac1{z-2}.
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-08.webp" alt="每经过一个极点所在的圆，就有一个分式需要把公比倒过来。"><figcaption>每经过一个极点所在的圆，就有一个分式需要把公比倒过来。</figcaption></figure>
+
+<div class="mmp-key">第一段</div>
+
+<p style="text-indent:2em;">$|z|\lt 1$ 时，$z$ 和 $z/2$ 都可以作公比，</p>
+
+<div class="mmp-math">\[
+f(z)=\sum_{n=0}^\infty(1-2^{-n-1})z^n
+ =\frac12+\frac34z+\frac78z^2+\cdots .
+\]</div>
+
+<div class="mmp-key">第二段</div>
+
+<p style="text-indent:2em;">$1\lt |z|\lt 2$ 时，第一项用 $1/z$，第二项仍用 $z/2$，</p>
+
+<div class="mmp-math">\[
+f(z)=-\sum_{n=0}^\infty z^{-n-1}
+       -\sum_{n=0}^\infty\frac{z^n}{2^{n+1}} .
+\]</div>
+
+<div class="mmp-key">第三段</div>
+
+<p style="text-indent:2em;">$|z|\gt 2$ 时，两个分式都要提出 $z$，</p>
+
+<div class="mmp-math">\[
+f(z)=\sum_{n=0}^\infty(2^n-1)z^{-n-1}
+ =\frac1{z^2}+\frac3{z^3}+\frac7{z^4}+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">最后一行的 $1/z$ 项恰好相消，与 $|z|$ 很大时原式近似 $1/z^2$ 相符。第二段含有无穷多个负幂，可 $f(0)=1/2$。原因就在图上，第二段根本走不到原点附近。</p>
+
+<h2 style="text-indent:0;">4.9 要判断中心的奇点，就走到它身边</h2>
+
+<p style="text-indent:2em;">设函数在某个去心圆盘 $0\lt |z-a|\lt R$ 上全纯。此时才能任意贴近 $a$。如果 $a$ 是缺失的点，就称它为孤立奇点。洛朗级数中的负幂部分叫作主部，观察它便能区分三种情形。</p>
+
+<div class="mmp-key">可去奇点</div>
+
+<p style="text-indent:2em;">若主部为空，余下的幂级数在中心也收敛。补上 $f(a)=c_0$ 就得到全纯延拓。反过来，若 $f$ 在 $a$ 附近有界，设 $|f|\le M$。用半径 $\rho$ 的圆来算负幂系数，</p>
+
+<div class="mmp-math">\[
+|c_{-k}|=\left|\frac1{2\pi\mathrm{i}}\oint f(\zeta)(\zeta-a)^{k-1}\,\mathrm{d}\zeta\right|
+ \le M\rho^k,\qquad k\ge1 .
+\]</div>
+
+<p style="text-indent:2em;">左边与半径无关，让 $\rho\to0$，所有负幂系数都只能为零。</p>
+
+<div class="mmp-key">极点</div>
+
+<p style="text-indent:2em;">若最低次项为 $c_{-m}(z-a)^{-m}$，其中 $c_{-m}\ne0$，乘以 $(z-a)^m$ 就得到一个可延拓到 $a$ 的幂级数，常数项非零。这正是 $m$ 阶极点。反过来，将 $g(z)/(z-a)^m$ 中的 $g$ 展开也得到同一结论。</p>
+
+<div class="mmp-key">本性奇点</div>
+
+<p style="text-indent:2em;">若负幂项有无穷多项非零，乘以任何有限次幂也消不完。例如</p>
+
+<div class="mmp-math">\[
+\mathrm{e}^{1/z}=1+\frac1z+\frac1{2!z^2}+\frac1{3!z^3}+\cdots .
+\]</div>
+
+<p style="text-indent:2em;">沿正实轴趋零时它趋于无穷，沿负实轴趋零时它却趋于零。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-09.webp" alt="横轴是幂次。只看橙色负幂项向左延伸多远，线高仅作示意。"><figcaption>横轴是幂次。只看橙色负幂项向左延伸多远，线高仅作示意。</figcaption></figure>
+
+<p style="text-indent:2em;">若在整张去心圆盘上都不能选出单值全纯分支，如 $\log z$ 在原点附近，就不能套用上述三分法。</p>
+
+<h2 style="text-indent:0;">4.10 绕一圈，怎样只读出一个系数</h2>
+
+<p style="text-indent:2em;">式 (4.2) 给出了一组系数。会不会还有另一组系数，恰好也拼成同一个函数？取环内的圆 $z=a+\rho\mathrm{e}^{\mathrm{i} t}$，每一项都变成 $c_n\rho^n\mathrm{e}^{\mathrm{i} nt}$。幂次变成了旋转的圈数。</p>
+
+<p style="text-indent:2em;">在整圈上一致收敛，故可以先把每一项乘以 $\mathrm{e}^{-\mathrm{i} mt}$，再逐项求平均。若 $n\ne m$，相乘后还要转整数圈，平均为零。若 $n=m$，它就停了下来。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch04-10.webp" alt="乘以同一支反向旋转的相量。只有转速恰好匹配的那一项不再转动。"><figcaption>乘以同一支反向旋转的相量。只有转速恰好匹配的那一项不再转动。</figcaption></figure>
+
+<p style="text-indent:2em;">于是</p>
+
+<div class="mmp-math">\[
+\frac1{2\pi}\int_0^{2\pi} f(a+\rho\mathrm{e}^{\mathrm{i} t})\mathrm{e}^{-\mathrm{i} mt}\,\mathrm{d} t
+ =c_m\rho^m .
+\]</div>
+
+<p style="text-indent:2em;">左侧只用到了函数在圆周上的值，故 $c_m$ 唯一。回忆四点 DFT，那里对四个方向取和，这里对整圈连续取平均。离散时相差 $N$ 的倍数的频率会混同，连续整圈却能区分任意两个不同的整数频率。</p>
+
+<div class="mmp-key">同样的一圈，怎样换一个量来积</div>
+
+<p style="text-indent:2em;">若在圆周上把 $t$ 换回复变量，$\mathrm{d} z=\mathrm{i}(z-a)\mathrm{d} t$。于是</p>
+
+<div class="mmp-math">\[
+c_m=\frac1{2\pi\mathrm{i}}\oint_C f(z)(z-a)^{-m-1}\,\mathrm{d} z .
+\]</div>
+
+<p style="text-indent:2em;">要让额外的幂次恰为零，就得取 $m=-1$。这意味着只沿曲线积 $f(z)\,\mathrm{d} z$，天然就选出了一个特别的系数。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000109.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 3 章）：复积分与柯西公式</a></div>
+      <div><a href="../articles/000111.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 5 章）：留数与闭路积分 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

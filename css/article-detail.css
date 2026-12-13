@@ -881,3 +881,125 @@ list-style: disc;
     }
 }
 
+/* Mathematical Methods of Physics (MMP) Editorial Components */
+.mmp-key {
+    margin: 18px 0 6px;
+    font-weight: 700;
+    color: #006c70;
+    letter-spacing: 0.02em;
+    font-size: 1.03em;
+}
+[data-theme="dark"] .mmp-key {
+    color: #58b9bd;
+}
+
+.mmp-supplement {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-left: 3px solid #b5451d;
+    background: rgba(181, 69, 29, 0.055);
+    border-radius: 0 8px 8px 0;
+}
+[data-theme="dark"] .mmp-supplement {
+    border-left-color: #df7752;
+    background: rgba(223, 119, 82, 0.09);
+}
+.mmp-supplement-title {
+    font-weight: 700;
+    color: #b5451d;
+    margin-bottom: 6px;
+    font-size: 0.95em;
+}
+[data-theme="dark"] .mmp-supplement-title {
+    color: #eb8e6c;
+}
+.mmp-supplement p {
+    margin: 6px 0 !important;
+    text-indent: 0 !important;
+}
+
+.mmp-fig {
+    margin: 20px auto;
+    text-align: center;
+}
+.mmp-fig img {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
+    background: #ffffff;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    box-sizing: border-box;
+}
+.mmp-fig figcaption {
+    margin-top: 8px;
+    font-size: 0.9em;
+    color: var(--text-muted);
+    line-height: 1.55;
+    text-align: center;
+}
+
+.mmp-math {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 12px 0;
+}
+
+.mmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95em;
+}
+.mmp-table th,
+.mmp-table td {
+    padding: 8px 12px;
+    border: 1px solid var(--border-light);
+    text-align: left;
+}
+.mmp-table thead th {
+    background: var(--bg-secondary);
+    font-weight: 700;
+}
+
+.mmp-lab-card {
+    margin: 24px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border-light);
+    border-top: 3px solid #006c70;
+    border-radius: 10px;
+    background: var(--bg-secondary);
+}
+.mmp-lab-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.mmp-lab-head a {
+    font-size: 0.9em;
+    color: var(--text-link);
+    text-decoration: none;
+    font-weight: 600;
+}
+.mmp-lab-head a:hover {
+    text-decoration: underline;
+}
+.mmp-lab-desc {
+    margin: 4px 0 12px !important;
+    text-indent: 0 !important;
+    font-size: 0.92em;
+    color: var(--text-muted);
+}
+.mmp-lab-frame {
+    width: 100%;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    background: #f6f7f3;
+    display: block;
+}
+
+

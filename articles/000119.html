@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="积分因子的第三次出现、相减以后，只剩两个端点、实数、正交和正负号是三件事、圆盘和球面用哪一种权、把初温拆成可以单独演化的形状">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 13 章）：边界、正交性与 Sturm–Liouville 理论">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 13 章）：边界、正交性与 Sturm–Liouville 理论</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 13 章）：边界、正交性与 Sturm–Liouville 理论</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第四部分 · 数学物理方程初步与 Sturm–Liouville 理论 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">13.1 积分因子的第三次出现</h2>
+
+<p style="text-indent:2em;">一根两端固定、粗细不均的弦，哪里振得快，哪里振得慢？设单位长度质量为 $w(x)\gt 0$，张力为常数 $S$。沿用第 <a href="../articles/000116.html">10.4</a> 节的受力分析，$w u_{tt}=S u_{xx}$。试 $u=X(x)\cos\omega t$ 得</p>
+
+<div class="mmp-math">\[
+-(SX')'=\omega^2 wX .
+\]</div>
+
+<p style="text-indent:2em;">左边来自恢复力，右边的 $w$ 来自惯性。同样振幅下，较重的一段对动能的贡献更大。这提示我们，比较两个振型时，每一小段不一定应该算同样的分量。</p>
+
+<div class="mmp-key">把一批方程写成同一种形式</div>
+
+<p style="text-indent:2em;">设分离后的方程是</p>
+
+<div class="mmp-math">\[
+X''+A(x)X'+[B(x)+\lambda C(x)]X=0.
+\]</div>
+
+<p style="text-indent:2em;">为了把前两项合成一次求导，照第 <a href="../articles/000116.html">10.2</a> 节取 $p=\exp(\int A\,\mathrm{d} x)$。因为 $p'=pA$，所以 $pX''+pAX'=(pX')'$。将其移项，记 $q=-pB,\ w=pC$，得到</p>
+
+<div class="mmp-math">\[
+\tag{13.1} \boxed{\mathcal L X:=-(pX')'+qX=\lambda wX}.
+\]</div>
+
+<p style="text-indent:2em;">若 $C\gt 0$，就有正权 $w$。这里的 $p$ 与阿贝尔公式里的衰减因子互为倒数。特别地，两支同一 $\lambda$ 的解满足 $pW=$ 常数。</p>
+
+<div class="mmp-key">连同边界才是一个问题</div>
+
+<p style="text-indent:2em;">本章的正则情形取有限闭区间 $[a,b]$，$p$ 连续可微，$q,w$ 连续，三者实值，$p,w$ 在闭区间处处为正。在两端分别给定</p>
+
+<div class="mmp-math">\[
+\alpha_a X(a)+\beta_a p(a)X'(a)=0,\qquad
+ \alpha_b X(b)+\beta_b p(b)X'(b)=0 .
+\]</div>
+
+<p style="text-indent:2em;">每一对实系数不同时为零，且与 $\lambda$ 无关。端点固定取 $X=0$，绝热取 $pX'=0$，与环境换热可产生两者的线性组合。</p>
+
+<p style="text-indent:2em;">零函数永远满足方程。要找的是允许非零解的 $\lambda$，称为本征值，相应的非零解称为本征函数。换一个边界条件，本征值就可能改变。</p>
+
+<h2 style="text-indent:0;">13.2 相减以后，只剩两个端点</h2>
+
+<p style="text-indent:2em;">第 <a href="../articles/000118.html">12.3</a> 节里，行列式衡量两组状态是否共线。现在取两个满足同一组边界条件的函数 $u,v$，计算</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\bar u\,\mathcal L v-\overline{\mathcal L u}\,v
+ &=-\bar u(pv')'+(p\bar u')'v\\
+ &=\big[p(\bar u'v-\bar u v')\big]' .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">第一行中含 $q$ 的项成对消失。第二行展开时多出的两项分别为 $p\bar u'v'$ 与 $-p\bar u'v'$，也消失。积分便得到格林恒等式</p>
+
+<div class="mmp-math">\[
+\tag{13.2} \int_a^b(\bar u\,\mathcal L v-\overline{\mathcal L u}\,v)\,\mathrm{d} x
+ =\big[p(\bar u'v-\bar u v')\big]_a^b .
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch13-01.webp" alt="以实函数为例。每端的边界条件各规定一条过原点的直线。两端的直线可以不同。"><figcaption>以实函数为例。每端的边界条件各规定一条过原点的直线。两端的直线可以不同。</figcaption></figure>
+
+<p style="text-indent:2em;">在同一个端点，$(\bar u,p\bar u')$ 与 $(v,pv')$ 都满足 $\alpha X+\beta pX'=0$。因系数是实数，取共轭不改变约束。两个向量共线，行列式为零，右边两端各自为零。</p>
+
+<div class="mmp-key">权函数为何放进内积</div>
+
+<p style="text-indent:2em;">定义 $A=w^{-1}\mathcal L$，$\langle u,v\rangle_w=\int_a^b\bar u v w\,\mathrm{d} x$。权 $w$ 恰好抵消 $A$ 分母中的 $w$，上式便是</p>
+
+<div class="mmp-math">\[
+\langle u,Av\rangle_w=\langle Au,v\rangle_w .
+\]</div>
+
+<p style="text-indent:2em;">这是对称性。严格讨论自伴性还要指定算子定义域。以下的实性与正交性只用到刚证出的等式。</p>
+
+<h2 style="text-indent:0;">13.3 实数、正交和正负号是三件事</h2>
+
+<p style="text-indent:2em;">把本征函数 $X_m,X_n$ 代入式 (13.2)，边界消失，留下</p>
+
+<div class="mmp-math">\[
+\tag{13.3} (\lambda_n-\overline{\lambda_m})
+ \int_a^b\overline{X_m}X_nw\,\mathrm{d} x=0 .
+\]</div>
+
+<div class="mmp-key">先取同一个函数</div>
+
+<p style="text-indent:2em;">令 $m=n$。因为 $\int w|X_n|^2\gt 0$，只能有 $\lambda_n=\overline{\lambda_n}$。至此才知道本征值必为实数。再取不同本征值，第一因子非零，积分只能为零，于是得到带权正交。</p>
+
+<div class="mmp-key">同一个本征值有几条独立的解</div>
+
+<p style="text-indent:2em;">在本章的正则分离型边界下，左端初始向量已限制在一条直线上。任意两个非零本征函数可在左端经缩放取得相同的值与导数，由第 <a href="../articles/000118.html">12.2</a> 节的唯一性，它们处处成比例。周期边界把两端连在一起，不能照搬这一步。例如圆周上 $\cos m\phi$ 和 $\sin m\phi$ 在 $m\gt 0$ 时共享本征值 $m^2$。</p>
+
+<div class="mmp-key">实数未必为正</div>
+
+<p style="text-indent:2em;">把式 (13.1) 乘以 $\bar X$ 并分部积分一次，得到瑞利商</p>
+
+<div class="mmp-math">\[
+\tag{13.4} \lambda=
+ \frac{\displaystyle\int_a^b(p|X'|^2+q|X|^2)\,\mathrm{d} x-
+ [\bar X p X']_a^b}{\displaystyle\int_a^b w|X|^2\,\mathrm{d} x}.
+\]</div>
+
+<p style="text-indent:2em;">对 $-X''=\lambda X$，有 $p=w=1,q=0$。两端固定时边界项为零，分子若为零，$X$ 就是常数，端点又迫使它恒为零。故此时 $\lambda\gt 0$。配合第 <a href="../articles/000118.html">12.6</a> 节，就证完了零温杆的全部本征值。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch13-02.webp" alt="横坐标为 $\lambda L^2/\pi^2$。两端改为绝热，常数模态可以存在，谱里多了一个零。"><figcaption>横坐标为 $\lambda L^2/\pi^2$。两端改为绝热，常数模态可以存在，谱里多了一个零。</figcaption></figure>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>若在两端固定时改成 $-X''-CX=\lambda X$，则本征值整体减去 $C$。取 $C\gt (\pi/L)^2$ 就有负本征值。</p></div>
+
+<h2 style="text-indent:0;">13.4 圆盘和球面用哪一种权</h2>
+
+<p style="text-indent:2em;">第 <a href="../articles/000117.html">11.4</a> 节留下的径向方程，除以 $\rho$，把前两项合起来，便有</p>
+
+<div class="mmp-math">\[
+-(\rho R')'+\frac{m^2}{\rho}R=\gamma^2\rho R,\qquad 0\lt \rho\lt a .
+\]</div>
+
+<p style="text-indent:2em;">所以 $p=w=\rho$。这里 $p(0)=0$，已经越出正则问题的假设。先在 $[\varepsilon,a]$ 上积分，再检查极限。对轴上光滑的场，取 $R,R'$ 有界，$m\gt 0$ 时有 $R(0)=0$，故 $R=O(\rho)$。侧壁 $R(a)=0$，边界项 $\rho\bar R R'$ 在两端都消失。于是</p>
+
+<div class="mmp-math">\[
+\gamma^2=\frac{\int_0^a(\rho|R'|^2+m^2|R|^2/\rho)\,\mathrm{d}\rho}
+ {\int_0^a\rho|R|^2\,\mathrm{d}\rho}\gt 0 .
+\]</div>
+
+<p style="text-indent:2em;">分子为零将迫使 $R$ 为常数，侧壁再把常数压成零。对固定的 $m$，同样处理式 (13.2)，得到不同径向本征值的正交关系</p>
+
+<div class="mmp-math">\[
+\int_0^a \rho\,J_m(\gamma_i\rho)J_m(\gamma_j\rho)\,\mathrm{d}\rho=0
+ \quad(i\ne j).
+\]</div>
+
+<p style="text-indent:2em;">这里 $J_m$ 记第 <a href="../articles/000117.html">11.4</a> 节式 (<a href="../articles/000117.html">11.3</a>) 在轴上正则的第一类贝塞尔函数，$\gamma_j a$ 为其不同正零点。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch13-03.webp" alt="面积元也给出同一个权。外圈较长，同样的宽度应该占更大的分量。"><figcaption>面积元也给出同一个权。外圈较长，同样的宽度应该占更大的分量。</figcaption></figure>
+
+<div class="mmp-key">球上再看一次</div>
+
+<p style="text-indent:2em;">在第 <a href="../articles/000117.html">11.6</a> 节令 $m=0$，式 (<a href="../articles/000117.html">11.5</a>) 给 $p=1-s^2,w=1$。勒让德多项式及其导数在两端有界，所以边界项因 $1-s^2\to0$ 而消失。不同阶有 $\int_{-1}^1 P_iP_j\,\mathrm{d} s=0$。从面积看，球面带的权原为 $\sin\theta$，换元 $s=\cos\theta$ 正好把它吸收。两例只用端点极限证明了正交性。</p>
+
+<h2 style="text-indent:0;">13.5 把初温拆成可以单独演化的形状</h2>
+
+<p style="text-indent:2em;">正交性有多大用处？假定已经有一组带权正交的本征函数，想用前 $N$ 个去逼近初温 $g$。把差记为 $e=g-\sum_{n=1}^N b_nX_n$。让它和每个已选方向正交，得到</p>
+
+<div class="mmp-math">\[
+0=\langle X_j,e\rangle_w=\langle X_j,g\rangle_w-b_j\|X_j\|_w^2,\qquad
+ b_j=\frac{\langle X_j,g\rangle_w}{\|X_j\|_w^2}.
+\]</div>
+
+<p style="text-indent:2em;">若换一组系数，误差就多了一段与 $e$ 垂直的向量。由勾股定理，误差平方只会增加。这正是第八章的投影。</p>
+
+<div class="mmp-key">系数能算出，不代表已经拼完整</div>
+
+<p style="text-indent:2em;">只保留偶数编号的正弦，它们仍然正交，却永远拼不出第一支正弦。这里需要另一个结论。正则 Sturm–Liouville 谱定理保证，在本章所列的正则、实、分离齐次边界条件下，本征函数可构成 $L^2([a,b],w\,\mathrm{d} x)$ 的完备正交基。这里引用该定理，未从正交性推出完备性。奇异端点须另行研究。</p>
+
+<div class="mmp-key">沿着同一根细杆走完一遍</div>
+
+<p style="text-indent:2em;">对式 (<a href="../articles/000116.html">10.4</a>)，$X_n=\sin(n\pi x/L)$，由 $\sin^2\alpha=(1-\cos2\alpha)/2$ 得范数平方 $L/2$。给每一项配上自己的时间因子，便得到</p>
+
+<div class="mmp-math">\[
+\tag{13.5} u(x,t)=\sum_{n=1}^\infty b_n\mathrm{e}^{-\kappa(n\pi/L)^2t}\sin\frac{n\pi x}L,\quad
+ b_n=\frac2L\int_0^L g(x)\sin\frac{n\pi x}L\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">若 $g\in L^2$，系数平方可和。对 $t\ge t_0\gt 0$，指数压过任意固定次幂，故可逐项求导，满足方程和端点条件。$t\downarrow0$ 时先控制级数尾项的平方和，再令有限个指数趋于 $1$，就以均方意义回到 $g$。</p>
+
+<div class="mmp-key">拿两项验算</div>
+
+<p style="text-indent:2em;">取 $g=\sin(\pi x/L)+\tfrac12\sin(3\pi x/L)$，由正交性只剩这两项。令 $\tau=\kappa\pi^2t/L^2$，振幅之比从 $1/2$ 降到 $\mathrm{e}^{-8\tau}/2$。在杆的中点，</p>
+
+<div class="mmp-math">\[
+u(L/2,t)=\mathrm{e}^{-\tau}-\tfrac12\mathrm{e}^{-9\tau}.
+\]</div>
+
+<p style="text-indent:2em;">初始斜率对 $\tau$ 为 $-1+9/2\gt 0$。两支都在衰减，中点却先升温。第三支在中点向下，它先消失，中间的凹陷就先被填上了。</p>
+
+
+<div class="mmp-lab-card">
+  <div class="mmp-lab-head">
+    <span><strong>交互实验：</strong>热杆模态实验：两支都在衰减，中点为何先升温？</span>
+    <a href="../labs/mmp/heat-rod-modes.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+  </div>
+  <p class="mmp-lab-desc">拖动无量纲时间 τ 或点击播放，对照整根杆的温度曲线与中点温度计读数，直观理解高阶模态更快衰减造成的局部先升后降。</p>
+  <iframe class="mmp-lab-frame" src="../labs/mmp/heat-rod-modes.html" loading="lazy" style="height:760px;" title="热杆模态实验：两支都在衰减，中点为何先升温？"></iframe>
+</div>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000118.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 12 章）：二阶方程为什么需要两个解</a></div>
+      <div><a href="../articles/000120.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（第 14 章）：从边界往里看，拉普拉斯方程 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

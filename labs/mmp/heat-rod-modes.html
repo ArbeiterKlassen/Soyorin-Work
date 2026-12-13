@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两支都在衰减，中点为何先升温？ · 数学物理方法</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182d40;background:#f3f5ef;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1060px;margin:auto;padding:36px 22px}header{border-top:3px solid #006c70;padding-top:16px}small,.hint{color:#506678}h1{font:700 clamp(24px,4vw,36px)/1.4 "Songti SC",SimSun,serif;margin:12px 0 8px}h2{font-size:17px;margin:0 0 4px}p{margin:8px 0}.math{font:20px/1.6 Georgia,"Times New Roman",serif}.row,.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.plots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}article,.controls{background:#fff;border:1px solid #d5dedb;padding:18px;border-radius:10px}svg{display:block;width:100%;margin-top:8px}svg text{font:14px Georgia,serif;fill:#506678}button{background:white;border:1px solid #006c70;color:#006c70;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}button:hover,button:first-of-type{color:white;background:#006c70}input{accent-color:#006c70;cursor:pointer}input[type=range]{flex:1;min-width:120px}output{font-variant-numeric:tabular-nums;color:#006c70;font-weight:bold}label{cursor:pointer}.legend{font-size:14px}.hint{font-size:14px}#explain{margin:18px 0;border-left:3px solid #b5451d;padding-left:14px}a{color:#006c70}@media(max-width:750px){.plots{grid-template-columns:1fr}main{padding:20px 12px}.controls,article{padding:12px}}
+</style>
+<main>
+<header><small>数学物理方法　/　第 13.5 节 · 附录 B</small>
+<h1>两支都在衰减，中点为何先升温？</h1>
+<p>细杆两端固定在零温。拖动时间，比较整根杆的温度和中点一支温度计的读数。</p>
+<p class="math">u(s, τ) = e<sup>−τ</sup> sin(πs) + ½ e<sup>−9τ</sup> sin(3πs)</p>
+</header>
+<section class="controls">
+<label for="time">时间 τ　<output id="clock">0.000</output></label><input id="time" type="range" min="0" max="1.5" step="0.000001" value="0">
+<button id="play">播放</button><button id="peak">跳到中点最热时</button><button id="reset">回到起点</button>
+</section>
+<div class="plots">
+<article><h2>沿杆看 · 此刻每一处的温度</h2>
+<div class="legend row"><span style="color:#006c70">━ 总温度</span><label style="color:#506678"><input id="first" type="checkbox" checked> 第一模态</label><label style="color:#b5451d"><input id="third" type="checkbox" checked> 第三模态</label></div>
+<svg viewBox="0 0 450 303" id="space" role="img" aria-label="横轴为沿杆位置，实线表示温度，两条虚线表示叠加的模态"></svg>
+<p class="hint">勾选可显示分量。温度始终按两支模态的和计算。</p></article>
+<article><h2>盯住中点 · 温度随时间的变化</h2>
+<div class="legend">当前读数　<output id="temp"></output>　<span id="status"></span></div>
+<svg viewBox="0 0 450 303" id="trace" role="img" aria-label="中点温度先升后降，约在无量纲时刻 0.188 达到最高"></svg>
+<p class="hint">橙色虚线是峰值时刻 τ<sub>∗</sub> = ln(9/2) / 8 ≈ 0.188。</p></article>
+</div>
+<p class="math" id="value"></p>
+<p id="explain" aria-live="polite"></p>
+<p class="hint">位置 s = x/L，时间 τ = κπ²t/L²。中点处 sin(3π/2) = −1。对 M(τ) = e<sup>−τ</sup> − ½e<sup>−9τ</sup> 求导，令 M′ = 0 就能找到峰值。</p>
+<a href="../../articles/000126.html">← 返回附录：一根细杆的两张图</a>
+</main>
+<script>
+const $=id=>document.getElementById(id), time=$('time'),peak=Math.log(4.5)/8
+const ink='#006c70',orange='#b5451d',grey='#506678',grid='#d5dedb'
+const m=t=>Math.exp(-t)-.5*Math.exp(-9*t)
+function draw(id, xmax, ymin, ymax, xticks, yticks, label,axis, fn) {
+  const x=s=>48+365*s/xmax, y=v=>259-222*(v-ymin)/(ymax-ymin)
+  let html=''
+  function line(a,b,c,d,color=grid,dash=''){
+    html+='<line x1="'+x(a)+'" y1="'+y(b)+'" x2="'+x(c)+'" y2="'+y(d)+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>'
+  }
+  function text(px,py,value,anchor='middle'){html+='<text x="'+px+'" y="'+py+'" text-anchor="'+anchor+'">'+value+'</text>'}
+  function curve(f,color,dash=''){
+    let path=''
+    for(let i=0;i<=300;i++){let s=xmax*i/300;path+=(i?'L':'M')+x(s).toFixed(2)+' '+y(f(s)).toFixed(2)}
+    html+='<path d="'+path+'" stroke="'+color+'" stroke-dasharray="'+dash+'" stroke-width="'+(dash?1.8:3)+'" fill="none"/>'
+  }
+  function dot(s,v,color){html+='<circle cx="'+x(s)+'" cy="'+y(v)+'" r="5" stroke="white" stroke-width="1.5" fill="'+color+'"/>'}
+  for(let n of yticks){line(0,n,xmax,n,n===0?grey:grid);text(40,y(n)+4,n,'end')}
+  for(let n of xticks){line(n,ymin,n,ymax);text(x(n),280,n)}
+  text(48,22,label,'start');text(437,280,axis)
+  fn(line,curve,dot);$(id).innerHTML=html
+}
+function refresh(){
+  const t=+time.value,A=Math.exp(-t),B=.5*Math.exp(-9*t),a=s=>A*Math.sin(Math.PI*s),b=s=>B*Math.sin(3*Math.PI*s)
+  const stage=Math.abs(t-peak)<.00001?1:t<peak?0:2
+  $('clock').textContent=t.toFixed(3);$('temp').textContent=m(t).toFixed(4)
+  $('status').textContent=['正在升温','达到峰值','正在降温'][stage]
+  $('value').textContent='M(τ) = '+A.toFixed(5)+' − '+B.toFixed(5)+' ≈ '+m(t).toFixed(4)
+  $('explain').textContent=['第三模态在中点向下。它比第一模态更快地退去，原本的凹陷正在被填平。','两项对中点温度的变化率刚好抵消。两支模态都还在衰减。','负的第三模态已经很小，第一模态的衰减占了上风。中点也开始降温。'][stage]
+  draw('space',1,-.55,1.22,[0,.25,.5,.75,1],[-.5,0,.5,1],'u(s, τ)','s',(line,curve,dot)=>{
+    if($('first').checked)curve(a,grey,'7 5')
+    if($('third').checked)curve(b,orange,'3 4')
+    curve(s=>a(s)+b(s),ink);dot(.5,m(t),ink)
+  })
+  draw('trace',1.5,0,.85,[0,.5,1,1.5],[0,.2,.4,.6,.8],'M(τ)','τ',(line,curve,dot)=>{
+    line(peak,0,peak,m(peak),orange,'4 4');line(t,0,t,m(t),grey);curve(m,ink);dot(t,m(t),ink)
+  })
+}
+let frame=null,last=0
+function stop(){if(frame!==null)cancelAnimationFrame(frame);frame=null;$('play').textContent='播放'}
+function seek(t){stop();time.value=t;refresh()}
+function tick(now){
+  const next=+time.value+Math.min(now-last,80)/10000;last=now
+  if(next>=1.5){seek(1.5);return}
+  time.value=next;refresh();frame=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(frame!==null){stop();return}if(+time.value>=1.5)time.value=0;last=performance.now();$('play').textContent='暂停';frame=requestAnimationFrame(tick)}
+time.oninput=()=>seek(+time.value);$('reset').onclick=()=>seek(0);$('peak').onclick=()=>seek(peak)
+$('third').onchange=$('first').onchange=refresh;refresh()
+</script>
+</html>

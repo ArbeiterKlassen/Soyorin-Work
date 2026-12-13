@@ -1,0 +1,191 @@
+<div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 13 章）：边界、正交性与 Sturm–Liouville 理论</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第四部分 · 数学物理方程初步与 Sturm–Liouville 理论 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">13.1 积分因子的第三次出现</h2>
+
+<p style="text-indent:2em;">一根两端固定、粗细不均的弦，哪里振得快，哪里振得慢？设单位长度质量为 $w(x)\gt 0$，张力为常数 $S$。沿用第 <a href="../articles/000116.html">10.4</a> 节的受力分析，$w u_{tt}=S u_{xx}$。试 $u=X(x)\cos\omega t$ 得</p>
+
+<div class="mmp-math">\[
+-(SX')'=\omega^2 wX .
+\]</div>
+
+<p style="text-indent:2em;">左边来自恢复力，右边的 $w$ 来自惯性。同样振幅下，较重的一段对动能的贡献更大。这提示我们，比较两个振型时，每一小段不一定应该算同样的分量。</p>
+
+<div class="mmp-key">把一批方程写成同一种形式</div>
+
+<p style="text-indent:2em;">设分离后的方程是</p>
+
+<div class="mmp-math">\[
+X''+A(x)X'+[B(x)+\lambda C(x)]X=0.
+\]</div>
+
+<p style="text-indent:2em;">为了把前两项合成一次求导，照第 <a href="../articles/000116.html">10.2</a> 节取 $p=\exp(\int A\,\mathrm{d} x)$。因为 $p'=pA$，所以 $pX''+pAX'=(pX')'$。将其移项，记 $q=-pB,\ w=pC$，得到</p>
+
+<div class="mmp-math">\[
+\tag{13.1} \boxed{\mathcal L X:=-(pX')'+qX=\lambda wX}.
+\]</div>
+
+<p style="text-indent:2em;">若 $C\gt 0$，就有正权 $w$。这里的 $p$ 与阿贝尔公式里的衰减因子互为倒数。特别地，两支同一 $\lambda$ 的解满足 $pW=$ 常数。</p>
+
+<div class="mmp-key">连同边界才是一个问题</div>
+
+<p style="text-indent:2em;">本章的正则情形取有限闭区间 $[a,b]$，$p$ 连续可微，$q,w$ 连续，三者实值，$p,w$ 在闭区间处处为正。在两端分别给定</p>
+
+<div class="mmp-math">\[
+\alpha_a X(a)+\beta_a p(a)X'(a)=0,\qquad
+ \alpha_b X(b)+\beta_b p(b)X'(b)=0 .
+\]</div>
+
+<p style="text-indent:2em;">每一对实系数不同时为零，且与 $\lambda$ 无关。端点固定取 $X=0$，绝热取 $pX'=0$，与环境换热可产生两者的线性组合。</p>
+
+<p style="text-indent:2em;">零函数永远满足方程。要找的是允许非零解的 $\lambda$，称为本征值，相应的非零解称为本征函数。换一个边界条件，本征值就可能改变。</p>
+
+<h2 style="text-indent:0;">13.2 相减以后，只剩两个端点</h2>
+
+<p style="text-indent:2em;">第 <a href="../articles/000118.html">12.3</a> 节里，行列式衡量两组状态是否共线。现在取两个满足同一组边界条件的函数 $u,v$，计算</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\bar u\,\mathcal L v-\overline{\mathcal L u}\,v
+ &=-\bar u(pv')'+(p\bar u')'v\\
+ &=\big[p(\bar u'v-\bar u v')\big]' .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">第一行中含 $q$ 的项成对消失。第二行展开时多出的两项分别为 $p\bar u'v'$ 与 $-p\bar u'v'$，也消失。积分便得到格林恒等式</p>
+
+<div class="mmp-math">\[
+\tag{13.2} \int_a^b(\bar u\,\mathcal L v-\overline{\mathcal L u}\,v)\,\mathrm{d} x
+ =\big[p(\bar u'v-\bar u v')\big]_a^b .
+\]</div>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch13-01.webp" alt="以实函数为例。每端的边界条件各规定一条过原点的直线。两端的直线可以不同。"><figcaption>以实函数为例。每端的边界条件各规定一条过原点的直线。两端的直线可以不同。</figcaption></figure>
+
+<p style="text-indent:2em;">在同一个端点，$(\bar u,p\bar u')$ 与 $(v,pv')$ 都满足 $\alpha X+\beta pX'=0$。因系数是实数，取共轭不改变约束。两个向量共线，行列式为零，右边两端各自为零。</p>
+
+<div class="mmp-key">权函数为何放进内积</div>
+
+<p style="text-indent:2em;">定义 $A=w^{-1}\mathcal L$，$\langle u,v\rangle_w=\int_a^b\bar u v w\,\mathrm{d} x$。权 $w$ 恰好抵消 $A$ 分母中的 $w$，上式便是</p>
+
+<div class="mmp-math">\[
+\langle u,Av\rangle_w=\langle Au,v\rangle_w .
+\]</div>
+
+<p style="text-indent:2em;">这是对称性。严格讨论自伴性还要指定算子定义域。以下的实性与正交性只用到刚证出的等式。</p>
+
+<h2 style="text-indent:0;">13.3 实数、正交和正负号是三件事</h2>
+
+<p style="text-indent:2em;">把本征函数 $X_m,X_n$ 代入式 (13.2)，边界消失，留下</p>
+
+<div class="mmp-math">\[
+\tag{13.3} (\lambda_n-\overline{\lambda_m})
+ \int_a^b\overline{X_m}X_nw\,\mathrm{d} x=0 .
+\]</div>
+
+<div class="mmp-key">先取同一个函数</div>
+
+<p style="text-indent:2em;">令 $m=n$。因为 $\int w|X_n|^2\gt 0$，只能有 $\lambda_n=\overline{\lambda_n}$。至此才知道本征值必为实数。再取不同本征值，第一因子非零，积分只能为零，于是得到带权正交。</p>
+
+<div class="mmp-key">同一个本征值有几条独立的解</div>
+
+<p style="text-indent:2em;">在本章的正则分离型边界下，左端初始向量已限制在一条直线上。任意两个非零本征函数可在左端经缩放取得相同的值与导数，由第 <a href="../articles/000118.html">12.2</a> 节的唯一性，它们处处成比例。周期边界把两端连在一起，不能照搬这一步。例如圆周上 $\cos m\phi$ 和 $\sin m\phi$ 在 $m\gt 0$ 时共享本征值 $m^2$。</p>
+
+<div class="mmp-key">实数未必为正</div>
+
+<p style="text-indent:2em;">把式 (13.1) 乘以 $\bar X$ 并分部积分一次，得到瑞利商</p>
+
+<div class="mmp-math">\[
+\tag{13.4} \lambda=
+ \frac{\displaystyle\int_a^b(p|X'|^2+q|X|^2)\,\mathrm{d} x-
+ [\bar X p X']_a^b}{\displaystyle\int_a^b w|X|^2\,\mathrm{d} x}.
+\]</div>
+
+<p style="text-indent:2em;">对 $-X''=\lambda X$，有 $p=w=1,q=0$。两端固定时边界项为零，分子若为零，$X$ 就是常数，端点又迫使它恒为零。故此时 $\lambda\gt 0$。配合第 <a href="../articles/000118.html">12.6</a> 节，就证完了零温杆的全部本征值。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch13-02.webp" alt="横坐标为 $\lambda L^2/\pi^2$。两端改为绝热，常数模态可以存在，谱里多了一个零。"><figcaption>横坐标为 $\lambda L^2/\pi^2$。两端改为绝热，常数模态可以存在，谱里多了一个零。</figcaption></figure>
+
+<div class="mmp-supplement"><div class="mmp-supplement-title">补充推导</div><p>若在两端固定时改成 $-X''-CX=\lambda X$，则本征值整体减去 $C$。取 $C\gt (\pi/L)^2$ 就有负本征值。</p></div>
+
+<h2 style="text-indent:0;">13.4 圆盘和球面用哪一种权</h2>
+
+<p style="text-indent:2em;">第 <a href="../articles/000117.html">11.4</a> 节留下的径向方程，除以 $\rho$，把前两项合起来，便有</p>
+
+<div class="mmp-math">\[
+-(\rho R')'+\frac{m^2}{\rho}R=\gamma^2\rho R,\qquad 0\lt \rho\lt a .
+\]</div>
+
+<p style="text-indent:2em;">所以 $p=w=\rho$。这里 $p(0)=0$，已经越出正则问题的假设。先在 $[\varepsilon,a]$ 上积分，再检查极限。对轴上光滑的场，取 $R,R'$ 有界，$m\gt 0$ 时有 $R(0)=0$，故 $R=O(\rho)$。侧壁 $R(a)=0$，边界项 $\rho\bar R R'$ 在两端都消失。于是</p>
+
+<div class="mmp-math">\[
+\gamma^2=\frac{\int_0^a(\rho|R'|^2+m^2|R|^2/\rho)\,\mathrm{d}\rho}
+ {\int_0^a\rho|R|^2\,\mathrm{d}\rho}\gt 0 .
+\]</div>
+
+<p style="text-indent:2em;">分子为零将迫使 $R$ 为常数，侧壁再把常数压成零。对固定的 $m$，同样处理式 (13.2)，得到不同径向本征值的正交关系</p>
+
+<div class="mmp-math">\[
+\int_0^a \rho\,J_m(\gamma_i\rho)J_m(\gamma_j\rho)\,\mathrm{d}\rho=0
+ \quad(i\ne j).
+\]</div>
+
+<p style="text-indent:2em;">这里 $J_m$ 记第 <a href="../articles/000117.html">11.4</a> 节式 (<a href="../articles/000117.html">11.3</a>) 在轴上正则的第一类贝塞尔函数，$\gamma_j a$ 为其不同正零点。</p>
+
+<figure class="mmp-fig"><img src="../img/mmp/tikz-ch13-03.webp" alt="面积元也给出同一个权。外圈较长，同样的宽度应该占更大的分量。"><figcaption>面积元也给出同一个权。外圈较长，同样的宽度应该占更大的分量。</figcaption></figure>
+
+<div class="mmp-key">球上再看一次</div>
+
+<p style="text-indent:2em;">在第 <a href="../articles/000117.html">11.6</a> 节令 $m=0$，式 (<a href="../articles/000117.html">11.5</a>) 给 $p=1-s^2,w=1$。勒让德多项式及其导数在两端有界，所以边界项因 $1-s^2\to0$ 而消失。不同阶有 $\int_{-1}^1 P_iP_j\,\mathrm{d} s=0$。从面积看，球面带的权原为 $\sin\theta$，换元 $s=\cos\theta$ 正好把它吸收。两例只用端点极限证明了正交性。</p>
+
+<h2 style="text-indent:0;">13.5 把初温拆成可以单独演化的形状</h2>
+
+<p style="text-indent:2em;">正交性有多大用处？假定已经有一组带权正交的本征函数，想用前 $N$ 个去逼近初温 $g$。把差记为 $e=g-\sum_{n=1}^N b_nX_n$。让它和每个已选方向正交，得到</p>
+
+<div class="mmp-math">\[
+0=\langle X_j,e\rangle_w=\langle X_j,g\rangle_w-b_j\|X_j\|_w^2,\qquad
+ b_j=\frac{\langle X_j,g\rangle_w}{\|X_j\|_w^2}.
+\]</div>
+
+<p style="text-indent:2em;">若换一组系数，误差就多了一段与 $e$ 垂直的向量。由勾股定理，误差平方只会增加。这正是第八章的投影。</p>
+
+<div class="mmp-key">系数能算出，不代表已经拼完整</div>
+
+<p style="text-indent:2em;">只保留偶数编号的正弦，它们仍然正交，却永远拼不出第一支正弦。这里需要另一个结论。正则 Sturm–Liouville 谱定理保证，在本章所列的正则、实、分离齐次边界条件下，本征函数可构成 $L^2([a,b],w\,\mathrm{d} x)$ 的完备正交基。这里引用该定理，未从正交性推出完备性。奇异端点须另行研究。</p>
+
+<div class="mmp-key">沿着同一根细杆走完一遍</div>
+
+<p style="text-indent:2em;">对式 (<a href="../articles/000116.html">10.4</a>)，$X_n=\sin(n\pi x/L)$，由 $\sin^2\alpha=(1-\cos2\alpha)/2$ 得范数平方 $L/2$。给每一项配上自己的时间因子，便得到</p>
+
+<div class="mmp-math">\[
+\tag{13.5} u(x,t)=\sum_{n=1}^\infty b_n\mathrm{e}^{-\kappa(n\pi/L)^2t}\sin\frac{n\pi x}L,\quad
+ b_n=\frac2L\int_0^L g(x)\sin\frac{n\pi x}L\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">若 $g\in L^2$，系数平方可和。对 $t\ge t_0\gt 0$，指数压过任意固定次幂，故可逐项求导，满足方程和端点条件。$t\downarrow0$ 时先控制级数尾项的平方和，再令有限个指数趋于 $1$，就以均方意义回到 $g$。</p>
+
+<div class="mmp-key">拿两项验算</div>
+
+<p style="text-indent:2em;">取 $g=\sin(\pi x/L)+\tfrac12\sin(3\pi x/L)$，由正交性只剩这两项。令 $\tau=\kappa\pi^2t/L^2$，振幅之比从 $1/2$ 降到 $\mathrm{e}^{-8\tau}/2$。在杆的中点，</p>
+
+<div class="mmp-math">\[
+u(L/2,t)=\mathrm{e}^{-\tau}-\tfrac12\mathrm{e}^{-9\tau}.
+\]</div>
+
+<p style="text-indent:2em;">初始斜率对 $\tau$ 为 $-1+9/2\gt 0$。两支都在衰减，中点却先升温。第三支在中点向下，它先消失，中间的凹陷就先被填上了。</p>
+
+
+<div class="mmp-lab-card">
+  <div class="mmp-lab-head">
+    <span><strong>交互实验：</strong>热杆模态实验：两支都在衰减，中点为何先升温？</span>
+    <a href="../labs/mmp/heat-rod-modes.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+  </div>
+  <p class="mmp-lab-desc">拖动无量纲时间 τ 或点击播放，对照整根杆的温度曲线与中点温度计读数，直观理解高阶模态更快衰减造成的局部先升后降。</p>
+  <iframe class="mmp-lab-frame" src="../labs/mmp/heat-rod-modes.html" loading="lazy" style="height:760px;" title="热杆模态实验：两支都在衰减，中点为何先升温？"></iframe>
+</div>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>

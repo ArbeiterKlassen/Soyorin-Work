@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="把整根弦当作一个自变量、先对一个数求导，再让方向任意变化、没有显含位置时，少求一次导数、几个未知函数，和一个函数的几个自变量、当弦在受力点有折角、一阶变化为零以后，能量往哪边走等">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="数学物理方法学习笔记（第 19 章）：当未知量是一条曲线">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>数学物理方法学习笔记（第 19 章）：当未知量是一条曲线</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">数学物理方法学习笔记（第 19 章）：当未知量是一条曲线</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">第六部分 · 格林函数与变分法 · 返回<a href="../articles/000105.html">总序与目录</a> / <a href="../articles/000106.html">内容简介</a></p>
+
+<h2 style="text-indent:0;">19.1 把整根弦当作一个自变量</h2>
+
+<p style="text-indent:2em;">上一章从力出发，求出了弦的位移。现在反过来，把两端固定的弦摆成各种形状，逐个计算势能。哪一种形状会留下来？</p>
+
+<div class="mmp-key">从三个数开始</div>
+
+<p style="text-indent:2em;">第 <a href="../articles/000124.html">18</a> 章的矩阵 $A$ 是实对称正定的。定义</p>
+
+<div class="mmp-math">\[
+J(\mathbf u)=\tfrac12\mathbf u^{\mathsf T}A\mathbf u-\mathbf f^{\mathsf T}\mathbf u .
+\]</div>
+
+<p style="text-indent:2em;">沿任意方向 $\mathbf h$ 挪动一小步，代入 $\mathbf u+\varepsilon\mathbf h$。两个交叉项因对称性合并，</p>
+
+<div class="mmp-math">\[
+J(\mathbf u+\varepsilon\mathbf h)-J(\mathbf u)
+ =\varepsilon\,\mathbf h^{\mathsf T}(A\mathbf u-\mathbf f)
+ +\tfrac12\varepsilon^2\mathbf h^{\mathsf T}A\mathbf h .
+\]</div>
+
+<p style="text-indent:2em;">要使每个方向的一次项为零，恰好要解 $A\mathbf u=\mathbf f$。二次项还告诉我们，只要 $\mathbf h\ne0$，从这个解出发，无论朝哪边挪，势能都会升高。</p>
+
+<div class="mmp-key">再把相邻两点间的距离缩小</div>
+
+<p style="text-indent:2em;">第一项的二次型来自相邻位移之差的平方和。取间距 $h$，两端位移为零，张力取一，小斜率下用折线近似弦，</p>
+
+<div class="mmp-math">\[
+J_h=\frac12\sum_{i=0}^n\left(\frac{u_{i+1}-u_i}h\right)^2h
+ -\sum_{i=1}^nf_i u_i h
+ \longrightarrow
+ J[u]=\int_0^L\left[\tfrac12(u')^2-fu\right]\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">第一项是弦伸长的近似能量，因为小段弧长比原长多出约 $(u')^2\mathrm{d} x/2$。第二项是外力势能。每给一整条曲线 $u$，$J$ 都只返回一个数。这种从函数到数的映射叫泛函。</p>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch19-01.webp" alt="三个候选形状的端点相同。沿一个函数方向 $\eta$ 改变振幅 $\varepsilon$，泛函就变成普通的一元函数。"><figcaption>三个候选形状的端点相同。沿一个函数方向 $\eta$ 改变振幅 $\varepsilon$，泛函就变成普通的一元函数。</figcaption></figure>
+
+<h2 style="text-indent:0;">19.2 先对一个数求导，再让方向任意变化</h2>
+
+<p style="text-indent:2em;">设端点给定，$J[y]=\int_a^b F(x,y,y')\mathrm{d} x$。把 $F$ 的第三个自变量暂记作 $p$。取任意光滑方向 $\eta$，要求 $\eta(a)=\eta(b)=0$。令 $j(\varepsilon)=J[y+\varepsilon\eta]$。假定函数足够光滑，可以在积分下求导。一阶变分为</p>
+
+<div class="mmp-math">\[
+\delta J[y;\eta]=j'(0)=\int_a^b (F_y\eta+F_p\eta')\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">若 $y$ 是局部极值，沿每个可行方向都有 $j'(0)=0$。要把两个方向项合并，把 $\eta'$ 上的导数移过去，</p>
+
+<div class="mmp-math">\[
+\tag{19.1} \delta J=[F_p\eta]_a^b+
+ \int_a^b\left(F_y-\frac{\mathrm{d}}{\mathrm{d} x}F_p\right)\eta\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">边界项因固定端点而消失。剩下的积分对每个 $\eta$ 都为零。若括号内的连续函数在某点为正，就能在它保持正的一小段内放一顶非负、非零的光滑小峰，使积分严格为正。为负同理。故必有欧拉–拉格朗日方程</p>
+
+<div class="mmp-math">\[
+\tag{19.2} \boxed{F_y-\frac{\mathrm{d}}{\mathrm{d} x}F_p=0},\qquad p=y'(x).
+\]</div>
+
+<p style="text-indent:2em;">$\mathrm{d} F_p/\mathrm{d} x$ 是沿曲线的全导数，包括 $y$ 与 $y'$ 的变化。$\delta J$ 表示一阶变化，它与上一章的狄拉克 $\delta$ 用了同一个字母。</p>
+
+<div class="mmp-key">先验算上一页的弦</div>
+
+<p style="text-indent:2em;">取 $F=p^2/2-f(x)y$，便有 $F_y=-f,\ F_p=y'$，所以 $-y''=f$。上一章用格林函数解的方程从能量里重新出现了。</p>
+
+<div class="mmp-key">端点若能滑动</div>
+
+<p style="text-indent:2em;">若 $x=b$ 固定而 $y(b)$ 可自由变化，$\eta(b)$ 不再被迫为零。内部仍满足式 (19.2)，还要让 $F_p(b)\eta(b)$ 对任意 $\eta(b)$ 都消失，得到自然边界条件 $F_p(b)=0$。对这根弦就是 $y'(b)=0$。可见，把边界项划掉之前，先得弄清手里有没有固定端点。</p>
+
+<h2 style="text-indent:0;">19.3 没有显含位置时，少求一次导数</h2>
+
+<p style="text-indent:2em;">若 $F$ 不显含 $x$，沿解仍会因为 $y,y'$ 改变而变化。试着把变化的一部分打包，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\frac{\mathrm{d}}{\mathrm{d} x}(F-y'F_p)
+ &=F_x+F_y y'+F_p y''-y''F_p-y'\frac{\mathrm{d} F_p}{\mathrm{d} x}\\
+ &=F_x+y'\left(F_y-\frac{\mathrm{d} F_p}{\mathrm{d} x}\right)=F_x .
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">于是 $F_x=0$ 时，$F-y'F_p=C$。这就是 Beltrami 恒等式。与另一种简化对照，如果缺席的是 $y$，则由式 (19.2) 直接得 $F_p=C$。</p>
+
+<div class="mmp-key">两只同轴圆环之间的薄膜</div>
+
+<p style="text-indent:2em;">两环半径 $R$，中心分别在 $x=\pm d$。只在光滑的旋转曲面中寻找驻值，取母线半径 $y(x)\gt 0$。一小圈的面积为周长乘斜着的弧长，</p>
+
+<div class="mmp-math">\[
+S[y]=2\pi\int_{-d}^{d}y\sqrt{1+y'^2}\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">略去 $2\pi$。$F$ 不显含 $x$，所以 $y/\sqrt{1+y'^2}=a\gt 0$。对称曲线在腰部 $y'=0$，故 $a$ 正是最小半径。对右半边单调上升的一支，</p>
+
+<div class="mmp-math">\[
+x=\int_a^y \frac{a\,\mathrm{d} v}{\sqrt{v^2-a^2}}
+ =a\,\operatorname{arcosh}(y/a),\qquad y=a\cosh(x/a).
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch19-02.webp" alt="母线是悬链线，旋转后为悬链面。两端半径固定，未知的是腰部半径。"><figcaption>母线是悬链线，旋转后为悬链面。两端半径固定，未知的是腰部半径。</figcaption></figure>
+
+<p style="text-indent:2em;">还要解 $R=a\cosh(d/a)$。这个方程可能有两个正根，也可能无解。满足一阶必要条件并不能保证薄膜稳定。稍后要看二次变分。</p>
+
+<h2 style="text-indent:0;">19.4 几个未知函数，和一个函数的几个自变量</h2>
+
+<div class="mmp-key">同一时刻，两个位置</div>
+
+<p style="text-indent:2em;">设 $y_1(x),\ldots,y_N(x)$ 共同进入 $F$。每次只扰动一个分量，其他方向取零，便得到 $N$ 条方程，</p>
+
+<div class="mmp-math">\[
+F_{y_i}-\frac{\mathrm{d}}{\mathrm{d} x}F_{y_i'}=0,\qquad i=1,\ldots,N .
+\]</div>
+
+<p style="text-indent:2em;">例如两个质量均为 $M$ 的物块，左右墙与物块之间各有劲度 $k$ 的弹簧，两物块间再接一根劲度 $K$ 的弹簧。用相对平衡位置的位移 $x_1(t),x_2(t)$ 写作用量，取被积函数为动能减势能，</p>
+
+<div class="mmp-math">\[
+F=\tfrac M2(\dot x_1^2+\dot x_2^2)
+ -\tfrac k2(x_1^2+x_2^2)-\tfrac K2(x_2-x_1)^2 .
+\]</div>
+
+<p style="text-indent:2em;">对 $x_1,x_2$ 分别做变分，得到</p>
+
+<div class="mmp-math">\[
+M\ddot x_1+kx_1+K(x_1-x_2)=0,\qquad
+ M\ddot x_2+kx_2+K(x_2-x_1)=0 .
+\]</div>
+
+<p style="text-indent:2em;">相加时中间弹簧的力消失，相减时变成两倍。因此同相、反相两个模态的角频率平方为 $k/M$ 和 $(k+2K)/M$。</p>
+
+<div class="mmp-key">同一张膜，两个位置坐标</div>
+
+<p style="text-indent:2em;">现在只求一个 $u(x,y)$，但它会沿两个方向变化。对 $J[u]=\int_\Omega F(\mathbf x,u,\nabla u)\mathrm{d} V$，沿每个坐标方向各分部积分一次，记 $\mathbf p=\nabla u$，</p>
+
+<div class="mmp-math">\[
+\delta J=\int_\Omega(F_u-\nabla\cdot F_{\mathbf p})\eta\,\mathrm{d} V+
+ \int_{\partial\Omega}\eta\, F_{\mathbf p}\cdot\mathbf n\,\mathrm{d} S .
+\]</div>
+
+<p style="text-indent:2em;">固定边界值时得到 $F_u-\nabla\cdot F_{\mathbf p}=0$。若 $F=|\nabla u|^2/2-fu$，它就是 $-\Delta u=f$。令 $f=0$，调和函数又成了给定边值下的能量极小者，因为任取零边界扰动 $\eta$，交叉项分部积分后消失，</p>
+
+<div class="mmp-math">\[
+J[u+\eta]-J[u]=\tfrac12\int_\Omega|\nabla\eta|^2\,\mathrm{d} V .
+\]</div>
+
+<p style="text-indent:2em;">这同时给出了第十四章唯一性证明的另一种读法。</p>
+
+<h2 style="text-indent:0;">19.5 当弦在受力点有折角</h2>
+
+<p style="text-indent:2em;">第 <a href="../articles/000124.html">18.3</a> 节的折线在 $\xi$ 处连一阶导数都没有。若求解时只寻找处处二阶可导的函数，这个答案从一开始就被排除了。回到做分部积分以前的那一步。两端固定，在 $\xi$ 处施一单位力，势能为</p>
+
+<div class="mmp-math">\[
+J[u]=\tfrac12\int_0^L |u'|^2\,\mathrm{d} x-u(\xi).
+\]</div>
+
+<p style="text-indent:2em;">取实值函数。若 $u$ 驻定，那么对所有零端点扰动都有</p>
+
+<div class="mmp-math">\[
+\tag{19.3} \int_0^L u'\eta'\,\mathrm{d} x=\eta(\xi).
+\]</div>
+
+<p style="text-indent:2em;">把折线 $G(\cdot,\xi)$ 直接代入，左边变成</p>
+
+<div class="mmp-math">\[
+\frac{L-\xi}{L}\int_0^\xi\eta'\,\mathrm{d} x
+ -\frac{\xi}{L}\int_\xi^L\eta'\,\mathrm{d} x
+ =\frac{L-\xi}L\eta(\xi)+\frac{\xi}L\eta(\xi)=\eta(\xi).
+\]</div>
+
+<p style="text-indent:2em;">整个验算用不到折角处的二阶导数。这叫方程的弱形式。</p>
+
+<div class="mmp-key">泛函分析从哪里进来</div>
+
+<p style="text-indent:2em;">在一维取空间 $H_0^1(0,L)$。可用两端为零、绝对连续且导数平方可积的代表元来理解它。用 $\langle u,v\rangle_E=\int_0^L u'v'\mathrm{d} x$ 做内积。零端点排除了非零常数，空间在这个范数下完备。对任意 $\eta$，柯西–施瓦茨不等式给</p>
+
+<div class="mmp-math">\[
+|\eta(\xi)|=\left|\int_0^\xi\eta'(x)\mathrm{d} x\right|
+ \le\sqrt{\xi}\,\|\eta'\|_2 .
+\]</div>
+
+<p style="text-indent:2em;">所以在这个空间里，到指定位置读一个数是连续线性泛函。由里斯表示定理，有唯一的向量把这个操作写成内积。式 (19.3) 已经把它找出来了，正是 $G(\cdot,\xi)$。</p>
+
+<div class="mmp-key">又走回了单位向量</div>
+
+<p style="text-indent:2em;">在 $\mathbb{R}^n$ 里，$\mathbf e_j^{\mathsf T}\mathbf v=v_j$。在弦的能量内积里，$\langle G(\cdot,\xi),v\rangle_E=v(\xi)$。两次取坐标的做法几乎一样。若换成 $L^2$ 范数，单点的值连定义都不唯一。高维 $H_0^1$ 也不能照搬这条一维估计。讨论泛函前要先说明空间和范数。</p>
+
+<h2 style="text-indent:0;">19.6 一阶变化为零以后，能量往哪边走</h2>
+
+<p style="text-indent:2em;">沿同一条直线 $y+\varepsilon\eta$ 再求一次导。取 $F$ 二阶连续可微，沿原曲线计算系数。本书把 $j''(0)$ 称作二次变分，泰勒展开里的 $1/2$ 单独写，</p>
+
+<div class="mmp-math">\[
+\begin{aligned}
+\delta^2 J[y;\eta]&=\int_a^b
+ (F_{yy}\eta^2+2F_{yp}\eta\eta'+F_{pp}\eta'^2)\,\mathrm{d} x,\\
+ J[y+\varepsilon\eta]&=J[y]+\varepsilon\delta J+
+ \tfrac12\varepsilon^2\delta^2J+o(\varepsilon^2).
+\end{aligned}
+\]</div>
+
+<p style="text-indent:2em;">局部极小要求任意允许方向的二次变分非负。找到一个负方向就能排除极小。若出现零方向，只凭二阶项一般无法判断。无限维时，沿每个固定方向严格为正也不能代替对所有小扰动的一致估计。</p>
+
+<div class="mmp-key">算一条会失去稳定性的曲线</div>
+
+<p style="text-indent:2em;">两端固定为零，取</p>
+
+<div class="mmp-math">\[
+J[y]=\tfrac12\int_0^L(y'^2-\mu y^2)\,\mathrm{d} x.
+\]</div>
+
+<p style="text-indent:2em;">零函数总是驻点。用归一化正弦基写 $\eta=\sum b_n\varphi_n$，对光滑零端点函数分部积分，由正交性得</p>
+
+<div class="mmp-math">\[
+\delta^2J[0;\eta]=\sum_{n\ge1}\left[\left(\frac{n\pi}L\right)^2-\mu\right]|b_n|^2 .
+\]</div>
+
+<figure class="mmp-fig"><img loading="lazy" decoding="async" src="../img/mmp/tikz-ch19-03.webp" alt="只沿第一模态改变振幅，画出能量随振幅变化的曲线。记 $\lambda_1=(\pi/L)^2$。"><figcaption>只沿第一模态改变振幅，画出能量随振幅变化的曲线。记 $\lambda_1=(\pi/L)^2$。</figcaption></figure>
+
+<p style="text-indent:2em;">当 $\mu\lt \lambda_1$ 时每一项非负，非零扰动使总和严格为正。等于阈值时任意倍的第一模态都与零函数能量相同。大于阈值时第一模态能降低能量，高频方向却仍升高，零函数成为鞍点。这里的泛函恰好是二次型，没有余项，所以判断可以做到底。</p>
+
+<h2 style="text-indent:0;">19.7 又碰见了拉格朗日乘子</h2>
+
+<p style="text-indent:2em;">要让一根两端固定的弦尽可能省能，什么都不做就能取 $u=0$。若还要求它与横轴之间的有向面积固定为 $A$，问题就变了，</p>
+
+<div class="mmp-math">\[
+\min J[u]=\frac12\int_0^L u'^2\,\mathrm{d} x,\qquad
+ C[u]=\int_0^L u\,\mathrm{d} x=A .
+\]</div>
+
+<p style="text-indent:2em;">允许的小扰动必须满足 $\int\eta=0$，因此不能直接说对一切 $\eta$ 都有 $\delta J=0$。正是这点差别产生了乘子。</p>
+
+<div class="mmp-key">为什么只多出一个常数</div>
+
+<p style="text-indent:2em;">选一个零端点方向 $h$，使 $\int h=1$。把任意 $\eta$ 拆成</p>
+
+<div class="mmp-math">\[
+\eta=\underbrace{\left(\eta-h\int_0^L\eta\,\mathrm{d} x\right)}_{\text{保持面积的方向}}
+ +h\int_0^L\eta\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">在极值处，括号里的方向对一阶变化没有贡献。记 $\lambda=\delta J[u;h]$，由线性可知 $\delta J[u;\eta]=\lambda\int\eta=\lambda\delta C[u;\eta]$。这就导出了对 $J-\lambda(C-A)$ 作无约束变分的规则。若约束非线性，需要约束导数非零等正则条件，接着在可行切空间上检验增广泛函的二次变分。</p>
+
+<div class="mmp-key">把这条曲线算出来</div>
+
+<p style="text-indent:2em;">对所有方向有 $\int(u'\eta'-\lambda\eta)=0$。分部积分得 $-u''=\lambda$，边界给 $u=\lambda x(L-x)/2$。最后才用面积条件，</p>
+
+<div class="mmp-math">\[
+A=\frac{\lambda L^3}{12},\qquad
+ \boxed{u(x)=\frac{6A}{L^3}x(L-x)} .
+\]</div>
+
+<p style="text-indent:2em;">若再加任一面积为零的扰动，能量增量正好是 $\int\eta'^2/2$，故这是唯一极小解。第 <a href="../articles/000124.html">18.3</a> 节的均布载荷再次出现，原来维持这份面积所需的均布力就是乘子。</p>
+
+<div class="mmp-key">这个数还告诉我们什么</div>
+
+<p style="text-indent:2em;">代回去得到 $J_{\min}(A)=6A^2/L^3$，从而 $\mathrm{d} J_{\min}/\mathrm{d} A=12A/L^3=\lambda$。按这里的符号，乘子量出了再多要求一点面积要付出多少能量。若每一点各有一条独立约束，往往就需要一个乘子函数。</p>
+
+<h2 style="text-indent:0;">19.8 原来本征值也是拉格朗日乘子</h2>
+
+<p style="text-indent:2em;">把上一页的面积要求换成归一化。取实值 $X$，两端固定为零，沿用第十三章正则问题的假设，</p>
+
+<div class="mmp-math">\[
+J[X]=\int_a^b(pX'^2+qX^2)\,\mathrm{d} x,\qquad
+ C[X]=\int_a^b wX^2\,\mathrm{d} x=1.
+\]</div>
+
+<p style="text-indent:2em;">沿任意零端点方向 $\eta$ 令 $\delta(J-\lambda C)=0$，消掉因子二，再分部积分，</p>
+
+<div class="mmp-math">\[
+0=\int_a^b[pX'\eta'+(q-\lambda w)X\eta]\,\mathrm{d} x
+ =\int_a^b[-(pX')'+qX-\lambda wX]\eta\,\mathrm{d} x .
+\]</div>
+
+<p style="text-indent:2em;">于是 $-(pX')'+qX=\lambda wX$。乘回 $X$ 积分，用 $C[X]=1$，得到 $\lambda=J[X]$。第 <a href="../articles/000119.html">13.3</a> 节的瑞利商在这里取得了驻值。</p>
+
+<div class="mmp-key">哪一个本征值才是最小值</div>
+
+<p style="text-indent:2em;">将 $X$ 按带权标准正交本征函数展开，$X=\sum c_n X_n$。对满足边界条件且足够光滑的 $X$，用分部积分和正交性可得</p>
+
+<div class="mmp-math">\[
+\sum |c_n|^2=1,\qquad J[X]=\sum\lambda_n|c_n|^2\ge\lambda_1 .
+\]</div>
+
+<p style="text-indent:2em;">取第一支时等号成立。若还要求与前 $k-1$ 支正交，只能从第 $k$ 支起作加权平均，最低值就变成 $\lambda_k$。分离变量时一个个算出的频率，现在有了另一个来历。</p>
+
+<div class="mmp-key">留给通信专业的最后一道小题</div>
+
+<p style="text-indent:2em;">给定非零复信号 $s\in L^2[0,T]$，想在单位能量模板 $h$ 中最大化 $|\langle h,s\rangle|$。整体相位可调，先最大化实部。对 $\Re\langle h,s\rangle-\lambda(\|h\|^2-1)/2$ 沿任意复方向取实参数变分，得</p>
+
+<div class="mmp-math">\[
+\Re\langle\eta,s-\lambda h\rangle=0\quad\text{对所有 }\eta .
+\]</div>
+
+<p style="text-indent:2em;">故最佳方向是 $h=s/\|s\|$，最大值 $\|s\|$，也正好取到柯西–施瓦茨上界。若让滤波器在时刻 $T$ 读出这个内积，冲激响应取 $k(t)=\overline{h(T-t)}$，区间外补零，卷积就给出 $(k*s)(T)=\langle h,s\rangle$。</p>
+
+<p style="text-indent:2em;">第八章曾经拿一支旋转的箭头去匹配信号。这一次，允许我们自己挑那支箭头。</p>
+
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">GPT记录并整理，Gemini润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000124.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（第 18 章）：逆矩阵的一列与格林函数</a></div>
+      <div><a href="../articles/000126.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功，若要转载请保留原文链接并遵循 CC BY-NC-SA 协议');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
