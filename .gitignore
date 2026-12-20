@@ -2,3 +2,7 @@ node_modules/
 dist/
 .DS_Store
 *.log
+
+# Downloaded reference site
+/temp-mds/chaofengc-page/
+/temp-mds/chaofengc.github.io-master.zip
