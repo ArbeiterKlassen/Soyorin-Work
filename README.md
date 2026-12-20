@@ -126,4 +126,6 @@ node scripts/build.js
 
 ## License
 
-CC BY-NC-SA 4.0
+本仓库中原已授权、由站主拥有完整著作权的原创内容改用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。
+
+转载、投稿、第三方素材和另有声明的内容沿用各自许可。此前依 CC BY-NC-SA 获得的授权继续有效。 此变更不为原未授权的内容新增许可。

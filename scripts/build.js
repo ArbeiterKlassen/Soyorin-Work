@@ -250,7 +250,7 @@ document.querySelectorAll('.year').forEach(el => el.textContent = new Date().get
 
 document.body.oncopy = function() {
   if (typeof layer !== 'undefined') {
-    layer.msg("复制成功,若要转载请务必保留原文链接<br>并遵循 (CC)-BY-NC-SA 协议");
+    layer.msg("复制成功。本站原创内容适用 MITNC-1.0，转载及另署许可的内容请遵循原声明。");
   }
 };
 `;
