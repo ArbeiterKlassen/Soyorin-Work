@@ -2,6 +2,10 @@ node_modules/
 dist/
 .DS_Store
 *.log
+.env
+.env.*
+*r2-config*.json
+cfr2.txt
 
 # Downloaded reference site
 /temp-mds/chaofengc-page/

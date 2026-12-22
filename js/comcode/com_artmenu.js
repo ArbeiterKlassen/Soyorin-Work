@@ -8,6 +8,7 @@ function insertHtml(html) {
   }
 }
 var artmenu = [
+    {number:127,type:"art",class:"rec",subtype:"normal",links:"../articles/000127.html",time:"2026-12-23",author:"AKlassen",name:"我想要一个延迟七天的互联网",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"一个通信专业学生在信息论期末前夕关于信息过载的碎碎念：九块九日抛号全领域拒答、每天都在改变世界的科技新闻、给 Agent 治好了上下文却没治好自己，以及先安安心心吃完一顿早饭的小愿望"},
     {number:126,type:"art",class:"tec",subtype:"normal",links:"../articles/000126.html",time:"2026-12-14",author:"AKlassen",name:"数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"复变函数与积分变换专栏导读对照、热杆双模态衰减局部升温解析与交互实验、全书各章参考讲义与 DLMF 延伸资料索引"},
     {number:125,type:"art",class:"tec",subtype:"normal",links:"../articles/000125.html",time:"2026-12-14",author:"AKlassen",name:"数学物理方法学习笔记（第 19 章）：当未知量是一条曲线",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"把整根弦当作一个自变量、先对一个数求导，再让方向任意变化、没有显含位置时，少求一次导数、几个未知函数，和一个函数的几个自变量、当弦在受力点有折角、一阶变化为零以后，能量往哪边走等"},
     {number:124,type:"art",class:"tec",subtype:"normal",links:"../articles/000124.html",time:"2026-12-14",author:"AKlassen",name:"数学物理方法学习笔记（第 18 章）：逆矩阵的一列与格林函数",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"先把右边换成一个单位向量、网格变密以后，那个一要放多高、两段直线拼成一个逆算符、用两支齐次解，或用全部本征函数、拉普拉斯算符的点源有多尖、把边界放回来，镜像法与边界积分等"},

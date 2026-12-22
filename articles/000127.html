@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="一个通信专业学生在信息论期末前夕关于信息过载的碎碎念：九块九日抛号全领域拒答、每天都在改变世界的科技新闻、给 Agent 治好了上下文却没治好自己，以及先安安心心吃完一顿早饭的小愿望">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="我想要一个延迟七天的互联网">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>我想要一个延迟七天的互联网</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">我想要一个延迟七天的互联网</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">一个通信专业学生在信息论期末前夕关于信息过载的碎碎念 · 2026.12.23</p>
+
+<p style="text-indent:2em;">早上起床，打开 B 站。OpenAI 又证明了 BSD 猜想——虽然 BSD 的证明已经是好几天前的事了。</p>
+
+<p style="text-indent:2em;">中午吃饭，打开 B 站。SkyDive 又要斩杀具身智能了。虽然 VLA 确实被斩杀了，World Models 也没能幸免，怎么说呢，眼看着自己的科研方向快被 GPT 接管，一时间真不知道该怎么办才好。</p>
+
+<p style="text-indent:2em;">晚上洗完澡，打开 B 站。Anthropic 又给 Opus 5.6 整了点令人难以理解的新政策。我花了九块九买个日抛号，换来一个在生物、化学、数学、LLM、机器学习等各领域全面拒答的 AI——连 Claude 自己恐怕都受不了给它挂的那层外置拒答检测器，这跟挂了个尿袋有什么区别？可我实在懒得再喷了，A 畜嘛，畜就畜去吧，能活一天是一天。MITNC-1.0 我也挂了，至于人类未来怎么办：天要下雨，娘要嫁人，随她去吧。</p>
+
+<p style="text-indent:2em;">很好，人类文明今天又向前迈进了一大步，而本人至今仍未迈出宿舍大门。</p>
+
+<p style="text-indent:2em;">原本今天计划复习信息论，结果在真正翻开课本之前，我已经切身体会到了信息过载的全部痛苦。忽然想起前阵子自己刚写过一篇讨论<a href="../articles/000102.html">信息茧房与注意力外包</a>的文章，转头又撞进信息过载里——何等的牢笼啊，简直是十八层地狱。（哦，Windows 这自带输入法怎么这么难用，“茧房”这俩字能让我翻两年。）</p>
+
+<p style="text-indent:2em;">更令人难绷的是，我还为此花了九块九。</p>
+
+<p style="text-indent:2em;">“Claude 还是好女孩吗？”</p>
+
+<p style="text-indent:2em;">别逗你达里奥笑了。</p>
+
+<h2 style="text-indent:0;">一、 九块九买来的人工智能体验</h2>
+
+<p style="text-indent:2em;">本着没有调查就没有发言权的原则，看到 Opus 5.6 发布的消息后，我掏出九块九买了一个日抛账号，准备亲自考察一下当代前沿人工智能的发展水平。</p>
+
+<p style="text-indent:2em;">数学，拒答。生物，拒答。化学，拒答。LLM 训练，拒答。换了几个机器学习相关的问题，依旧拒答。</p>
+
+<p style="text-indent:2em;">我陷入了沉思：我究竟为什么要花九块九，专程从互联网上请来一位不愿意回答我问题的教授？武汉大学已经有足够丰富的教学资源了。有这个精力，我去打磨打磨论文，或者哪怕问问 GPT 和 Gemini 不好吗？再不济去问 Grok，起码它真的什么都敢聊；DeepSeek 也行呗。</p>
+
+<p style="text-indent:2em;">我犯得着和一个已经吞了我 200 刀、没提供任何服务、第二天就弹出 KYC 喜提封号大礼包的家伙生气吗？说到底，还是自己太贱了。</p>
+
+<h2 style="text-indent:0;">二、 世界每天都在发生足以改变世界的事情</h2>
+
+<p style="text-indent:2em;">以前我觉得，一个人能够接触到的信息越多，就越有可能做出正确的判断。现在看来，这个结论或许需要补上一个前提条件——这个人得拥有足够的时间和精力去处理这些信息。</p>
+
+<p style="text-indent:2em;">偏偏问题在于，我对这些新闻确实感兴趣。我是做计算机视觉和自动驾驶的，世界模型的新进展与我有关；我自己维护着一套多智能体系统，模型的能力、价格和使用政策与我有关；平时还捣鼓点游戏开发，图像生成、视频生成和代码模型的进步同样与我有关。甚至连一家海外人工智能公司突然修改订阅政策，都有可能直接影响到我下个月的科研预算。</p>
+
+<p style="text-indent:2em;">于是，每一条新闻似乎都有阅读的必要。可每一条新闻背后，又连着论文、GitHub 仓库、技术报告、社区评测、反对意见，以及几个小时之后准时到场的反转。等我好不容易弄明白昨天发布的模型究竟有没有宣传得那么神时，今天的模型已经发布了。</p>
+
+<p style="text-indent:2em;">是啊，GPT-ADA，还有 SkyDive。来不及为具身智能的死去而悲伤了，即将赶到现场然后被一脚踢死的，是世界模型。可惜了我的一大堆理论工作，以及为此燃烧 token 到机房冒烟的 GPT 和 DeepSeek——还有我自己，虽然我也说不清到底可惜在哪。浪费了一大堆时间搞科研，转头发现这个方向眼看就要完蛋了。我当初到底是哪来的信心，觉得搞 AI 就不会被 AI 一脚踢死呢？</p>
+
+<p style="text-indent:2em;">忽然想起来这两天网上很火的“大睡理论”，大意是什么都别干、睡觉就行了，别白费力气，因为你努力半天到头来所有事情都会被 AI 大人接管。细想还真是——我为什么不踏踏实实睡个好觉，醒来等着更强的 AI 解决之前没解决的所有难题呢？</p>
+
+<p style="text-indent:2em;">有一定道理，但不多；起码也是有一定道理。赞美欧姆弥赛亚。</p>
+
+<h2 style="text-indent:0;">三、 我给 AI 解决了上下文问题，却没给自己解决</h2>
+
+<p style="text-indent:2em;">这半年里，我花了相当大的精力处理大语言模型的长程记忆问题。我给它们设计了记忆压缩、分层监督、跨模型通信、任务优先级管理和历史决策检索机制，尽可能避免无关信息塞满宝贵的上下文窗口。</p>
+
+<p style="text-indent:2em;">然后我每天早上醒来，毫无防备地往自己的大脑里灌入几百条未经筛选的新闻。</p>
+
+<p style="text-indent:2em;">如果我手下的 Agent 胆敢在执行科研任务的过程中，每隔十分钟跑去刷一遍友商模型的最新动态，我估计早就在 <code>AGENTS.md</code> 里把它骂得狗血淋头了。遗憾的是，整套多智能体系统里，上下文管理做得最差的那个节点，恰好拥有最高管理权限。</p>
+
+<p style="text-indent:2em;">我甚至动过念头，干脆让 AI 帮我做个信息筛选，每天早上把 100 条“震撼世界”的新闻压缩成 1000 字丢给我看——这样至少我能从每天被 AI 核弹震得眩晕瘫坐 24 小时，缩水成只瘫坐 1 小时。当然，以后每天的新闻大概会涨到 1k 条，甚至 1M 条，那就辛苦 AI 了；其次是辛苦我的钱包，以及机房里的显卡。</p>
+
+<p style="text-indent:2em;">可转念一想，这么干我不又把自己理解世界的权力外包给 AI 了吗？好像确实完蛋了。但起码这一次，我清醒地知道自己为什么完蛋，也还算不错——我要是连让 AI 帮我总结这一步都想不到，才是真的完蛋了。</p>
+
+<h2 style="text-indent:0;">四、 我想要一个延迟七天的互联网</h2>
+
+<p style="text-indent:2em;">于是我开始认真考虑一件事：假如我接触到的所有科技新闻，都比真实世界晚七天，会发生什么？</p>
+
+<p style="text-indent:2em;">那些只活了六个小时的惊天突破，大概已经得到了澄清；那些号称能淘汰整个行业的新模型，或许已经有了相对可靠的独立评测；那些令人血压飙升的产品政策，说不定都已经来回改了三版。而真正值得关注的科研成果，七天以后依然值得关注——也许吧，这点我倒不敢打保票，毕竟如今的快科研，七天一个周期就足够把新成果卷成 Baseline 了。</p>
+
+<p style="text-indent:2em;">不过至少，黎曼猜想不会因为我晚七天知道它的证明，就重新变回猜想。我的四驱小车也不会因为我第一时间读完了具身智能的最新论文，就突然解决冬天电池掉电过快的问题——虽然具身智能的论文现在看来似乎也没什么读的必要了。</p>
+
+<p style="text-indent:2em;">我大概只是希望，有一天早上醒来，能够安安心心地吃完一顿早饭。而在这顿早饭结束之前，人类文明暂时不需要我去关心它的命运。</p>
+
+<p style="text-indent:2em;">我想先成为一个踏踏实实的工程师——在成为马克思那样的哲学家和革命家、然后去改造世界之前。</p>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">2026 年 12 月 23 日 · 武汉 · 作者亲撰，Gemini 润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000126.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料</a></div>
+      <div></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功。本站原创内容适用 MITNC-1.0，转载及另署许可的内容请遵循原声明。');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
