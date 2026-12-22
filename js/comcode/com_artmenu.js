@@ -8,6 +8,8 @@ function insertHtml(html) {
   }
 }
 var artmenu = [
+    {number:129,type:"art",class:"eup",subtype:"normal",links:"../articles/000129.html",time:"2026-12-23",author:"AKlassen",name:"思考的权力：人工智能、劳动时间与人的自我解放",headpic:"https://img.soyorin.work/article-img/eup.jpg",detail:"从叫停两个科研 AI 出发的严肃哲学手稿（引言、九章正文、结语及 20 条核验文献）：依次考察正确性的限度、康德与尚未获得的能力、节约的工时归谁、共同所有者的分工难题、放弃自由的自由、教育者受教育、先锋队与反对意见、革命继承问题及语言收件人"},
+    {number:128,type:"art",class:"rec",subtype:"normal",links:"../articles/000128.html",time:"2026-12-23",author:"AKlassen",name:"请问我可以参与一下我本人的科研吗",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"一个月烧掉 114 亿 Token 的本科生关于人工智能与主观能动性的碎碎念：叫停两个干活太快的科研 AI，一路从康德启蒙、省下的七小时归谁、马克思工作日缩短聊到教育者受教育与“我来上大学好歹也得把自己培养一下”"},
     {number:127,type:"art",class:"rec",subtype:"normal",links:"../articles/000127.html",time:"2026-12-23",author:"AKlassen",name:"我想要一个延迟七天的互联网",headpic:"https://img.soyorin.work/article-img/rec.jpg",detail:"一个通信专业学生在信息论期末前夕关于信息过载的碎碎念：九块九日抛号全领域拒答、每天都在改变世界的科技新闻、给 Agent 治好了上下文却没治好自己，以及先安安心心吃完一顿早饭的小愿望"},
     {number:126,type:"art",class:"tec",subtype:"normal",links:"../articles/000126.html",time:"2026-12-14",author:"AKlassen",name:"数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"复变函数与积分变换专栏导读对照、热杆双模态衰减局部升温解析与交互实验、全书各章参考讲义与 DLMF 延伸资料索引"},
     {number:125,type:"art",class:"tec",subtype:"normal",links:"../articles/000125.html",time:"2026-12-14",author:"AKlassen",name:"数学物理方法学习笔记（第 19 章）：当未知量是一条曲线",headpic:"https://img.soyorin.work/article-img/anon1.png",detail:"把整根弦当作一个自变量、先对一个数求导，再让方向任意变化、没有显含位置时，少求一次导数、几个未知函数，和一个函数的几个自变量、当弦在受力点有折角、一阶变化为零以后，能量往哪边走等"},

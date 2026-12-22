@@ -61,6 +61,28 @@
   },
   "articles": [
     {
+      "number": 129,
+      "class": "eup",
+      "links": "../articles/000129.html",
+      "time": "2026-12-23",
+      "author": "AKlassen",
+      "name": "思考的权力：人工智能、劳动时间与人的自我解放",
+      "headpic": "https://img.soyorin.work/article-img/eup.jpg",
+      "detail": "从叫停两个科研 AI 出发的严肃哲学手稿（引言、九章正文、结语及 20 条核验文献）：依次考察正确性的限度、康德与尚未获得的能力、节约的工时归谁、共同所有者的分工难题、放弃自由的自由、教育者受教育、先锋队与反对意见、革命继承问题及语言收件人",
+      "hasToc": true
+    },
+    {
+      "number": 128,
+      "class": "rec",
+      "links": "../articles/000128.html",
+      "time": "2026-12-23",
+      "author": "AKlassen",
+      "name": "请问我可以参与一下我本人的科研吗",
+      "headpic": "https://img.soyorin.work/article-img/rec.jpg",
+      "detail": "一个月烧掉 114 亿 Token 的本科生关于人工智能与主观能动性的碎碎念：叫停两个干活太快的科研 AI，一路从康德启蒙、省下的七小时归谁、马克思工作日缩短聊到教育者受教育与“我来上大学好歹也得把自己培养一下”",
+      "hasToc": true
+    },
+    {
       "number": 127,
       "class": "rec",
       "links": "../articles/000127.html",

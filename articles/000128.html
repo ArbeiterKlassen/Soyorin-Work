@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="一个月烧掉 114 亿 Token 的本科生关于人工智能与主观能动性的碎碎念：叫停两个干活太快的科研 AI，一路从康德启蒙、省下的七小时归谁、马克思工作日缩短聊到教育者受教育与“我来上大学好歹也得把自己培养一下”">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="请问我可以参与一下我本人的科研吗">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>请问我可以参与一下我本人的科研吗</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">请问我可以参与一下我本人的科研吗</h1>
+
+<p style="text-align:center;font-size:15px;color:var(--text-muted);">一个月烧掉了 114 亿 Token 的本科生关于人工智能和主观能动性的一点碎碎念 · 2026.12.23</p>
+
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">姊妹篇严肃哲学手稿见：<a href="../articles/000129.html">《思考的权力：人工智能、劳动时间与人的自我解放》</a></p>
+
+<p style="text-indent:2em;">前两天，我勒令两个帮我搞科研的 AI 立即停止科研。</p>
+<p style="text-indent:2em;">原因是它俩干得太快了，我看不完。</p>
+<p style="text-indent:2em;">这件事还挺令人难绷的。</p>
+<p style="text-indent:2em;">前段时间我每天都在研究如何让这俩东西在我睡觉的时候继续干活，如何在上下文压缩以后接着干活，如何在一个 AI 干完活以后通知另一个 AI 接着干活。</p>
+<p style="text-indent:2em;">好不容易，它俩终于学会了。</p>
+<p style="text-indent:2em;">我说你俩先别干了，让我看一眼。</p>
+<p style="text-indent:2em;">我自己粗略盘点了一下，假如把目前的理论工作算作十成，我觉得有八成大概是对的，其中有两成是我手里两篇论文的 rebuttal 可能用得上的，剩下六成还没有实验支撑。</p>
+<p style="text-indent:2em;">当然了，这个比例是我拍脑袋拍的，哪天我把实验跑完了发现八成都是错的也说不准。</p>
+<p style="text-indent:2em;">我光是要弄明白应该先跑哪几个实验，就得专门腾出一段时间来，禁止它俩继续给我生产新的理论成果。</p>
+<p style="text-indent:2em;">从提高整个课题组科研效率的角度出发，目前最应当被优化掉的成员显然是我。</p>
+<p style="text-indent:2em;">很遗憾，经费也是我出的。</p>
+<h2 style="text-indent:0;">一、我为什么仍然希望人工智能发展得快一点</h2>
+<p style="text-indent:2em;">前两天和同学辩论的时候，我说我对 AI 技术加速发展以后的社会仍然相当乐观。</p>
+<p style="text-indent:2em;">有时候我对 AI 技术加速主义最大的意见就是加速得还不够快。</p>
+<p style="text-indent:2em;">毕竟我一边担心自己做的方向哪天早上起来又被哪家 AI 公司顺手做完了，一边每隔几个小时就去看一眼我的 Codex 额度什么时候重置。</p>
+<p style="text-indent:2em;">我实在太喜欢问一些很蠢的问题了。</p>
+<p style="text-indent:2em;">譬如我看一篇论文，某个式子从上一行到下一行，作者说显然。</p>
+<p style="text-indent:2em;">我算了半个小时，没算出来。</p>
+<p style="text-indent:2em;">这个时候我可以把它丢给 GPT，要求它把中间省略的步骤给我补齐。补完了发现有一步我还是看不懂，接着问。再往前刨两步，发现是我大一学的高等数学忘了。</p>
+<p style="text-indent:2em;">很好，复习一下高等数学。</p>
+<p style="text-indent:2em;">总不能大半夜给我导师发条微信，老师，您睡了吗，我有个关于大一上学期高等数学的问题想请教您。</p>
+<p style="text-indent:2em;">以前也可以翻书。问题在于我得先知道我究竟是哪本书的哪一章没学明白。</p>
+<p style="text-indent:2em;">一个人连自己不会的那个东西叫什么都不知道的时候，居然可以用一堆极其不专业的、前言不搭后语的描述，把一个专业问题问出来。我觉得这已经是相当了不起的事情了。</p>
+<p style="text-indent:2em;">至于它会不会给我讲错，当然会。它讲错了我还能接着跟它吵，吵到最后把书翻出来，发现还真是我错了。</p>
+<p style="text-indent:2em;">我巴不得这东西再聪明一点，再便宜一点，最好哪天连我这点钱也不用花了。</p>
+<p style="text-indent:2em;">然后我就可以在看到那个显然的时候，直接让它把下面十页也一起推完，顺手写进我的论文里。</p>
+<p style="text-indent:2em;">高等数学也不用复习了。</p>
+<p style="text-indent:2em;">前一种用法让我有机会问完以前问不出口的问题。后一种用法连我有什么问题都一块儿省掉了。</p>
+<p style="text-indent:2em;">这两件事情我用的是同一个模型，甚至可以在同一个对话框里完成。</p>
+<p style="text-indent:2em;">最让我头疼的是，替我推完下面十页，恰恰就是我花钱买它来干的活。</p>
+<h2 style="text-indent:0;">二、康德可能也没想到这玩意后来按月付费了</h2>
+<p style="text-indent:2em;">康德在 1784 年写过一篇很短的文章，<a href="https://de.wikisource.org/wiki/Beantwortung_der_Frage%3A_Was_ist_Aufkl%C3%A4rung%3F" target="_blank" rel="noopener">《回答这个问题：什么是启蒙？》</a>。</p>
+<p style="text-indent:2em;">有一段话大意是说，我可以找一本书替我动脑子，找一个牧师替我管良心，再找个医生替我决定吃什么。只要我付得起钱，自然有人愿意替我干这些麻烦事。</p>
+<p style="text-indent:2em;">我看了一眼上个月的 DeepSeek 账单。</p>
+<p style="text-indent:2em;">一百一十四亿 Token。</p>
+<p style="text-indent:2em;">看来我不光付得起钱，我还有点批发的意思。</p>
+<p style="text-indent:2em;">不过康德说的那种不成熟有个很要命的限定。一个人有自己运用理智的能力，欠缺的是不靠别人指点也敢自己用一用的决心和勇气，这个时候才谈得上咎由自取。</p>
+<p style="text-indent:2em;">我觉得我跟同学辩论的时候把这个前提给吃了。</p>
+<p style="text-indent:2em;">我跟同学说，普罗大众应当学会夺权，把自己让渡给 AI 的学习、理解、思考的权力夺回来。</p>
+<p style="text-indent:2em;">这话说出来很爽，回去一琢磨，找谁夺呢？</p>
+<p style="text-indent:2em;">我现在打开电脑，拔了网线，掏出一张草稿纸，应该也没有哪个大语言模型敢从机箱里爬出来把我的笔抢了。</p>
+<p style="text-indent:2em;">但是假如我从大一开始，碰到不会推的式子就让它替我推，碰到不会写的程序就让它替我写，碰到程序跑不通就把报错丢回去让它自己改，四年以后，我依然拥有随时拔掉网线的自由。</p>
+<p style="text-indent:2em;">拔掉以后呢？</p>
+<p style="text-indent:2em;">到这个时候我究竟是懒得自己推，还是已经不会推了？更麻烦的是，假如我从来就没学会过这个东西，我当初究竟让渡了个什么出去？</p>
+<p style="text-indent:2em;">我想了半天。大一那个晚上，我让出去的可能只是半个小时。偏偏这半个小时原来是拿来把不会变成会的。</p>
+<p style="text-indent:2em;">跟同学聊到这里，我发现自己也挺老的了。我一说起一个人从什么时候开始用 AI，居然是从大学入学开始算的。</p>
+<p style="text-indent:2em;">我们这代 00后好歹还有机会感慨一下，我高三的时候这么一道破题怎么可能做不出来。</p>
+<p style="text-indent:2em;">20后呢？</p>
+<p style="text-indent:2em;">一个小孩子还没上学，抖音快手已经开始研究他看什么东西能多看半个小时了。等他上了学，卖 AI 的又开始研究怎么替他省下半个小时。</p>
+<p style="text-indent:2em;">这一天里他的半个小时还挺抢手的。</p>
+<p style="text-indent:2em;">他自己有没有什么事儿想花半个小时琢磨一下？</p>
+<p style="text-indent:2em;">我对我们受过的教育究竟在多大程度上培养了人的独立思考能力和个性，本来就相当悲观。起码我上学的时候，假如我对一道题有意见，最划算的做法永远是先按出题人的意思把分拿了，考完了再去找老师理论。</p>
+<p style="text-indent:2em;">考完以后一般就懒得去了。</p>
+<p style="text-indent:2em;">现在连揣摩出题人的意思这件事都可以代劳了。</p>
+<p style="text-indent:2em;">以前会的东西荒废了，和压根儿没机会学会，是两件事。我还知道自己高三的时候会做这道题。一个人要怎么怀念他从来没有过的东西？</p>
+<p style="text-indent:2em;">我担心的是，有朝一日我们连自己曾经会思考这件事都给忘了。</p>
+<p style="text-indent:2em;">我用夺权这个词的时候，写的是权力，力气的力。谁也没规定我不许学高数，谢天谢地，学校甚至规定我非学不可。</p>
+<p style="text-indent:2em;">就拿我自己的科研来说，我现在拥有两个 Agent 的最高管理权限，随时可以叫停它们、推翻它们的结论、要求它们按照我的思路重新做一遍。</p>
+<p style="text-indent:2em;">头一个操作我已经很熟练了。</p>
+<p style="text-indent:2em;">后两个操作对我的学术水平有一定要求。</p>
+<p style="text-indent:2em;">一个结论我看不懂，我凭什么推翻它？我连它用了哪些假设都不知道，叫它重新做一遍，我又怎么知道它第二遍有没有偷偷把第一遍的错误原封不动地给我带回来？</p>
+<p style="text-indent:2em;">再开一个更聪明的 Agent 帮我审一下。</p>
+<p style="text-indent:2em;">那这俩东西要是吵起来了呢？</p>
+<p style="text-indent:2em;">充个更贵的会员。</p>
+<h2 style="text-indent:0;">三、假如这两个 AI 都对了呢</h2>
+<p style="text-indent:2em;">说实话，我觉得讨论 AI 幻觉反而把这个问题讨论简单了。</p>
+<p style="text-indent:2em;">我们大可以假设一下，明天早上起来，AI 已经完全不产生幻觉了。它替我写的每一行代码都是对的，推的每一个定理都成立，甚至实验也全给我跑通了。</p>
+<p style="text-indent:2em;">我能不能心安理得地把名字签上去？</p>
+<p style="text-indent:2em;">我学通信的，平时算个傅里叶变换也没少偷懒。我当然不主张一个人每用一次 FFT 都得从头发明一遍快速傅里叶变换。真这么搞，人类文明大概也就发展到我复习完信号与系统为止了。</p>
+<p style="text-indent:2em;">问题是我今天这门课考的要是恰好就是 FFT 呢？</p>
+<p style="text-indent:2em;">同样一段程序，我拿它去处理一段信号，和我拿它去交一份要求我自己实现 FFT 的作业，哪怕输出的每一个点都一模一样，后一件事里依然有一个东西没有完成。</p>
+<p style="text-indent:2em;">我没学会。</p>
+<p style="text-indent:2em;">挺诡异的，整份实验报告里唯一没达到实验目的的实验对象是我本人。</p>
+<p style="text-indent:2em;">科研要更麻烦一些。一个人不可能把自己论文里用到的所有知识从头到尾证明一遍，几个人合作也没有必要把同一个工作重复做几遍。那我究竟得懂到什么程度，才有资格对一个结论负责？</p>
+<p style="text-indent:2em;">不妨虚构一篇论文，再请各位当一下审稿人。</p>
+<p style="text-indent:2em;">假如有个模型，碰到简单的画面算一遍就够了，碰到复杂的画面，多算一遍能把结果改得好一点。我想省点算力。</p>
+<p style="text-indent:2em;">我让 AI 把每一帧都算两遍，再把两次结果拿去跟标准答案一对，发现只有几十帧值得多算。它把这几十帧挑出来，给我算了一笔账，假如只在这几十帧上多算一次，精度能保住，还能省下一大堆算力。</p>
+<p style="text-indent:2em;">我很高兴，大笔一挥，在论文里写道，我们的方法在推理过程中能够自适应地分配计算资源。</p>
+<p style="text-indent:2em;">你问我一句，你能不能在算第二遍以前，告诉我哪几十帧值得算第二遍？</p>
+<p style="text-indent:2em;">坏了。</p>
+<p style="text-indent:2em;">这句话比我再找两个 AI 帮我把证明检查十遍都有用。所有的式子都可以是对的，所有的实验数据都可以是真的，我大笔一挥写上去的那句话依然得删。</p>
+<p style="text-indent:2em;">我甚至知道这事该怪谁。人家算的时候老老实实写了个假如，我写论文的时候嫌它不够有说服力，顺手给删了。</p>
+<p style="text-indent:2em;">所以我现在想给自己留个活。实验还没跑的时候，先由我自己写下来，我为什么要跑它，出来什么结果我就得承认自己想错了。等结果出来，再把这张纸翻出来看看。</p>
+<p style="text-indent:2em;">以免我这个碳基小模型充分发挥主观能动性，联合两个硅基大模型，把什么结果都解释成我早有预料。</p>
+<p style="text-indent:2em;">我说人得为自己发表的 AIGC 负责，起码在我这里有这么个很具体的意思。审稿人要是问起来，我应该能指出那个假如是怎么去掉的。要么我补上了一个在第二遍计算之前就能做出判断的方法，拿没见过的数据测给他看。要么我就把假如两个字老老实实写回去。</p>
+<p style="text-indent:2em;">给文章末尾加一行本人对全文负责，倒是比这两件事情都容易。</p>
+<h2 style="text-indent:0;">四、你凭什么认为这份卖身契是人家自愿签的</h2>
+<p style="text-indent:2em;">写到这里我发现，前两天我跟同学辩论的时候，可能有一句话说得相当站着说话不腰疼。</p>
+<p style="text-indent:2em;">我可以让两个 AI 停下来，等我把理论看明白了再去做实验。大不了今天少干一点，明天多干一点。</p>
+<p style="text-indent:2em;">当然了，鉴于我明天本来也有一整天的活，这个问题通常最后会由后天凌晨两点的我负责解决。</p>
+<p style="text-indent:2em;">假如我原来一天要读两篇论文，现在有了 AI，我花一个小时就能把这两篇论文大概看一遍。剩下的时间我可以把其中一篇的代码拉下来，从头跑一遍，看看作者吹的牛到底能不能复现。</p>
+<p style="text-indent:2em;">这时候有人跟我说，既然你一个小时能看两篇，那今天下班之前把这十六篇都看了，明早给我汇报。</p>
+<p style="text-indent:2em;">我怎么办？</p>
+<p style="text-indent:2em;">最搞笑的是，这个人也有可能就是昨天晚上给自己列 TODO 的我。</p>
+<p style="text-indent:2em;">如果大家都默认一个人有了 AI 以后就应该干八个人的活，等到这个人真的把思考也一起外包出去的时候，再语重心长地教育他，年轻人，你要学会独立思考。</p>
+<p style="text-indent:2em;">我建议先把剩下十四篇论文拿走。</p>
+<p style="text-indent:2em;">当然了，拿论文举例子有点耍赖。请 AI 替我把两篇论文总结一下，和我自己读懂两篇论文，压根儿就不是一回事。</p>
+<p style="text-indent:2em;">那我们干脆假定这回真有这么个技术进步。一个厂里，原来我干八个小时才能干完的活，现在一个小时就能干完，东西一模一样，质量完全合格。</p>
+<p style="text-indent:2em;"><strong>剩下的七个小时归谁？</strong></p>
+<p style="text-indent:2em;">厂里花钱买了设备，给我发八个小时的工资，当然要让我干够八个小时。订单足够多，正好能多生产七份。订单没变，坏了。假如原来我们八个人正好干完，现在留我一个就够了。</p>
+<p style="text-indent:2em;">你跟老板说，技术进步了，大家以后每天上一个小时班，工资照发吧。</p>
+<p style="text-indent:2em;">你猜老板觉得你俩谁更需要接受一下政治经济学教育。</p>
+<p style="text-indent:2em;">这事儿甚至用不着老板心眼坏。隔壁厂跟着买了一套设备，开始降价抢他的生意，他比我还着急。至于我，当然也有不使用 AI，按照自己喜欢的方式慢工出细活的自由。</p>
+<p style="text-indent:2em;">然后我就可以去睡桥洞了。</p>
+<p style="text-indent:2em;">大家都有光明的前途。这就是资本主义社会里相当有意思的个人选择。</p>
+<p style="text-indent:2em;">真要说起来，我可能还是全厂最积极引进这套设备的人。毕竟原来那个破活是我在干，有多恶心我最清楚。没准这套工作流就是我自己搓出来的，连夜写了文档，手把手教会了全组的人。</p>
+<p style="text-indent:2em;">到了月底，领导拿我上个月跑得最快的那一次给全组重新定了工时。</p>
+<p style="text-indent:2em;">下个月我再想改一改这套东西，发现没空了。</p>
+<p style="text-indent:2em;">马克思在<a href="https://www.marxists.org/chinese/marx-engels2/01/05.htm" target="_blank" rel="noopener">《1844 年经济学哲学手稿》</a>里谈到异化劳动，劳动者自己生产出来的东西取得了一种独立于他的力量，反过来支配他。我觉得我今天要给同学讲这段话，压根儿用不着科幻小说里那个觉醒了以后决定消灭全人类的人工智能。</p>
+<p style="text-indent:2em;">月底那张 Excel 就挺好。</p>
+<p style="text-indent:2em;">尤其是打开文件属性一看，作者还是我。</p>
+<p style="text-indent:2em;">总不能因为这事儿，我就把机器砸了，再把那七个小时的罪受一遍吧。</p>
+<p style="text-indent:2em;">可从一个人能在一小时里干完八小时的活，到八个人都能早点下班，中间隔着设备归谁，挣的钱归谁，谁来定工时，谁有权决定那七个人明天还用不用来上班。这里面哪一项会随着模型参数量的增加自动解决？</p>
+<p style="text-indent:2em;">我尤其讨厌一种很高明的算法。算技术进步的时候，我和厂里是一个集体，我们每人每天都能节省七个小时。算这七个小时怎么分的时候，我和厂里突然又成了签劳动合同的甲乙双方。</p>
+<p style="text-indent:2em;">马克思在<a href="https://www.marxists.org/chinese/marx-engels2/07/48.htm" target="_blank" rel="noopener">《资本论》第三卷第四十八章</a>谈到自由王国的时候，讲到人终于可以把人的能力的发挥当作目的本身。这么大一段哲学味道相当浓厚的论述，最后一句话我非常喜欢。</p>
+<blockquote><p>工作日的缩短是根本条件。</p></blockquote>
+<p style="text-indent:2em;">写得真好，建议把这句话印在每一家 AI 公司的发布会大屏幕上。每次演示完一个原来需要一天才能干完的活，现在只需要五分钟，主持人先别急着下台，顺便给我演示一下怎么下班。</p>
+<p style="text-indent:2em;">所以我觉得，撇开政治经济学，专门跑去批判一个靠出卖劳动力维持生活的人为什么不肯独立思考，实在是一种相当庸俗的道德说教。</p>
+<p style="text-indent:2em;">你要他签字，对这十六篇论文的调研结果负责，起码得允许他在读到第三篇的时候告诉你，前两篇结论打架，我得花两天把实验复现一下，剩下的暂时看不了。</p>
+<p style="text-indent:2em;">假如连这句话都不许他说，最后出了事倒想起来了，当初可是你自己签的字。</p>
+<p style="text-indent:2em;">这份卖身契到底是谁起草的？</p>
+<h2 style="text-indent:0;">五、假如明天生产资料全部公有化了呢</h2>
+<p style="text-indent:2em;">我把这句话问回了我自己。</p>
+<p style="text-indent:2em;">假如明天一早起来，生产资料已经全部公有化了，我就可以心安理得地把那十六篇论文丢给 GPT，自己一篇都不看了？</p>
+<p style="text-indent:2em;">先别急。我有理由怀疑，明天一早起来，我照样得交十六篇论文的调研报告。</p>
+<p style="text-indent:2em;">毕竟昨天晚上给我列 TODO 的那位同志，今天依然健在。</p>
+<p style="text-indent:2em;">假如全厂开了个会，大家一致认为应该扩大生产，先把隔壁缺的东西给补齐，我也投了赞成票。散会回来，我坐在工位上干了八个小时。</p>
+<p style="text-indent:2em;">前后两天我干的活一模一样。区别在哪儿？</p>
+<p style="text-indent:2em;">得看我投票之前知不知道隔壁缺多少东西，仓库里还有多少，扩产要干多久。我能不能提议先匀一批库存过去？负责排生产计划的同志算错了，我有没有办法让他改？下个月东西补齐了，他还让我加班，我能拿他怎么办？</p>
+<p style="text-indent:2em;">倘若连库存表都只有他一个人看得见，他倒是可以每天把我叫过去充分行使一次主人翁的权力。</p>
+<p style="text-indent:2em;">我就负责举一下手。</p>
+<p style="text-indent:2em;">好了，再往远了想。假如这些问题也都解决了，生产力高度发达，人与人之间的生产关系也发生了根本的改变。那七个小时当真归我了。</p>
+<p style="text-indent:2em;">我可以学数学，搞科研，开发游戏。</p>
+<p style="text-indent:2em;">我也可以睡觉。</p>
+<p style="text-indent:2em;">怎么写到这里我才想起来还可以睡觉。</p>
+<p style="text-indent:2em;">我偏不。我就要躺在家里，饿了等 AI 给我喂饭，醒了对着屏幕傻乐。连今天乐什么都由它替我决定。经过了相当充分的独立思考，我决定把自己培养成一个有机垃圾桶。</p>
+<p style="text-indent:2em;">请问诸位，有谁有权力跑来强迫我实现我本人的自由？</p>
+<p style="text-indent:2em;">我觉得没有。</p>
+<p style="text-indent:2em;">那我前面说了半天，人必须对他自己的发展负责，到这里怎么又可以不负责了？</p>
+<p style="text-indent:2em;">我觉得学数学挺有意思。可要是有人规定，全人类每天省下来的七个小时，一律拿出两个小时学数学，逢周五闭卷考试，我大概是头一个起来造反的。</p>
+<p style="text-indent:2em;">一个充分自由的人还得定期向谁证明，自己这段时间自由发展得相当充分？</p>
+<p style="text-indent:2em;">可我也没法拿一句我乐意把这个问题糊弄过去。今天我不想看库存表，有人替我看。明天我嫌开会麻烦，有人替我去。十年以后我心血来潮，想弄明白为什么又要加班，打开那张表，一个字也看不懂了。</p>
+<p style="text-indent:2em;">这十年里我每天都觉得自己挺自由的。这个自由感我相信是真的。至于人究竟有没有自由意志，容我先欠着，免得这篇文章写到明年。</p>
+<p style="text-indent:2em;">眼下我只想把委托收回来试试。</p>
+<p style="text-indent:2em;"><strong>还收得回来吗？</strong></p>
+<p style="text-indent:2em;">假如收不回来了，这笔账算在十年前那个充分行使了自由的我头上，倒也算得上权责对等。可今天的我把责任认下来，那张表就看得懂了？</p>
+<p style="text-indent:2em;">再假如我们全厂的人都把这件事交给了同一个同志去办，我们甚至亲手给下一批进厂的人安排好了一个只需要举手的岗位。他们连当初那场会都没赶上。</p>
+<p style="text-indent:2em;">我说人得对自己的发展负责，最让我头疼的就是这件事。一个人今天行使自由的方式，能把他明天行使同一种自由的本事给弄没了。几代人这么干下去，连这件事原来还用得着自己操心，可能都没人记得了。</p>
+<p style="text-indent:2em;">我得对我签字发表的东西负责。它影响了别人，别人当然有权找我算账。可我把自己耽误了，十年以后的我能不能起诉十年以前的我？</p>
+<p style="text-indent:2em;">这当然是句玩笑话。可要是把人有能力预见并承担自己行使自由的一切后果，当成讨论的一个公理，刚才那个最麻烦的问题就被我给假设掉了。</p>
+<p style="text-indent:2em;">我依然坚持，人得对自己的发展负责。这个责任有个很奇怪的地方。我欠人家两百块钱，朋友替我还了，这笔账就清了。我欠自己两章《资本论》，朋友替我读了，发展得比较全面的是我朋友。</p>
+<p style="text-indent:2em;">至于我究竟应不应该读《资本论》，马克思本人来了我也想跟他争一争。</p>
+<h2 style="text-indent:0;">六、谁来教育教育者</h2>
+<p style="text-indent:2em;">我跟 GPT 聊到这里，又想起自己前面说过，要实现人的自由而全面的发展，光有物质条件还不够，整个社会的教育，尤其是哲学教育，恐怕都得重新来过。</p>
+<p style="text-indent:2em;">它问我，谁来教育教育者？</p>
+<p style="text-indent:2em;">我寻思这下还碰到熟人了。马克思<a href="https://www.marxists.org/chinese/marx/marxist.org-chinese-marx-1845.htm" target="_blank" rel="noopener">《关于费尔巴哈的提纲》</a>第三条。</p>
+<p style="text-indent:2em;">既然都读到这儿了，怎么不把这一条读完呢？</p>
+<blockquote><p>环境的改变和人的活动或自我改变的一致，只能被看作是并合理地理解为革命的实践。</p></blockquote>
+<p style="text-indent:2em;">刚才我说，十年以后我看不懂那张表了。那排生产计划的同志是怎么学会看这张表的？</p>
+<p style="text-indent:2em;">他排了十年生产计划啊。</p>
+<p style="text-indent:2em;">我把这个活包给他干了十年。十年以后开会，他站起来侃侃而谈，我站起来连个像样的问题都提不出来。他环顾四周，发现全厂还真就他一个人有能力排这个计划。</p>
+<p style="text-indent:2em;">他甚至相当痛心疾首，你们的主人翁意识怎么这么差？</p>
+<p style="text-indent:2em;">现在我跟着他排一个月试试。他给我讲库存怎么盘，订单怎么排。我一看，你这个地方每天给我排满八小时，设备停下来检修的时候我拿什么干活？</p>
+<p style="text-indent:2em;">他说你们以前怎么没跟我反映过？</p>
+<p style="text-indent:2em;">反映过。您让我们自己克服一下。</p>
+<p style="text-indent:2em;">假如这次我俩能把检修时间老老实实算进去，工时定额跟着改了，我学会了一点怎么排生产计划，他也总算知道了我为什么老完不成他的计划。下个月换个人来排，至少他不用再去克服一次。</p>
+<p style="text-indent:2em;">假如我听完了他的讲座，回去接着克服，年底再考一遍主人翁意识，估计我能考得很好。</p>
+<p style="text-indent:2em;">谁规定了非得有一批人的意识先发展充分了，再由他们去教育剩下那批人？我连参与制定工时定额的机会都没有，倒要先把自己培养成一个合格的管理者，才配参与制定我自己的工时定额。</p>
+<p style="text-indent:2em;">这要求怎么听着这么耳熟。</p>
+<p style="text-indent:2em;">招应届生，要求三年工作经验。</p>
+<p style="text-indent:2em;">这么一想，哪怕有个全知全能的好心人，能把每个人的工时都安排得恰到好处，连我自己都想不出更好的办法，我依然有理由嫌他多管闲事。排这张表的十年里他学会了什么，我也想学。我还有可能学完以后觉得这厂压根儿就不值得接着开。</p>
+<p style="text-indent:2em;">谈人的自我解放，我觉得最容易从中省掉的恰恰就是这个自己。</p>
+<h2 style="text-indent:0;">七、假如群众经过实践，觉得老师讲错了呢</h2>
+<p style="text-indent:2em;">写到这里我想起了以前和同学聊过的<a href="../articles/000032.html">革命威望与执政稳定的张力</a>。当时我们聊到毛泽东晚年究竟想把什么东西留给后来的人。一个人的革命威望很难传给下一个人。那么，能不能让普通人在亲身参与改造社会的过程中，逐渐获得自己管理这个社会的能力？</p>
+<p style="text-indent:2em;">我现在想给当时的讨论补上半句话。</p>
+<p style="text-indent:2em;">假如群众当真在实践中受了教育，最后得出了一个跟发动这场实践的人完全相反的结论呢？</p>
+<p style="text-indent:2em;">譬如列宁在 1920 年谈布尔什维克党的纪律靠什么维持的时候，专门讲到一个条件，党的政治领导和策略要正确，而且<a href="https://www.marxists.org/chinese/lenin-cworks/39/001.htm" target="_blank" rel="noopener">最广大的群众根据切身经验也确信其正确</a>。</p>
+<p style="text-indent:2em;">我顺着这句话多想了一步。假如我根据自己的切身经验确信你搞错了，我和旁边几个有同样切身经验的人，能不能坐下来商量一个办法，一起要求你改？</p>
+<p style="text-indent:2em;">1921 年，喀琅施塔得事件期间，列宁给俄共（布）十大起草的<a href="https://www.marxists.org/chinese/lenin-cworks/41/001.htm" target="_blank" rel="noopener">关于党的统一的决议草案</a>，一面要求认真对待反对官僚主义的建议，一面要求立即解散党内按各自纲领组成的派别。按草案第四条，党的一般路线出了什么问题，该怎么改，不能先拿到按某种纲领组成的集团里讨论。</p>
+<p style="text-indent:2em;">一个刚刚经历了内战的政党为什么害怕分裂，我能理解。可如果我批评的恰好就是负责受理批评的那个机关，单独去找它，和我们几个商量好了拿出一套共同的主张去找它，分量能一样吗？</p>
+<p style="text-indent:2em;">哪一步走完，我就从一个提意见的同志变成了一个应当受到处分的派别成员？谁来认定这一步？</p>
+<p style="text-indent:2em;">从结果来看，至少在“如何维护一个永葆革命正确性的政党”这道题的作答上，苏共的实践最终失败了。当然，从现实历史讲，苏联解体只是最终结果，绝不是某个单点爆炸——在各个阶段，苏共在内外现实与哲学意识形态层面都攒着各种各样的问题，最后不过是长年累积后的总爆发。只是回到我手头这个具体问题：真要我去设计一个永葆正确性的先锋队，我连题目都不知道怎么列。一个组织有能力带着千百万人推翻旧的统治，等它掌握了国家机器，这千百万人要靠什么力量纠正它？再组织一个先锋队，专门负责教育上一个先锋队？</p>
+<p style="text-indent:2em;">我最初想在这里写上不断革命四个字。写完一看，坏了，这四个字够我跟同学再吵一个通宵了。</p>
+<p style="text-indent:2em;">1850 年马克思和恩格斯在<a href="https://www.marxists.org/chinese/marx/marxist.org-chinese-marx-1850-3.htm" target="_blank" rel="noopener">《中央委员会告共产主义者同盟书》</a>里讲不间断地进行革命，担心民主派小资产者达到了自己的目的便要收工，工人得有自己独立的组织和要求。</p>
+<p style="text-indent:2em;"><a href="https://www.marxists.org/archive/trotsky/1931/tpr/pr10.htm" target="_blank" rel="noopener">托洛茨基的不断革命论</a>又涉及民主革命如何发展到社会主义革命，以及革命的国际范围。</p>
+<p style="text-indent:2em;">到了毛泽东晚年，<a href="https://www.hnsjw.gov.cn/sitesources/hnsjct/page_pc/ztjj/gqbnhdgclswy/dswx/article107ee4a88f22470f904f5d701b04a398.html" target="_blank" rel="noopener">无产阶级专政下继续革命</a>的理论把矛头指向了执政党内被认定为走资本主义道路的当权派。</p>
+<p style="text-indent:2em;">这几场争论各有各的历史条件。把它们摆在一起，我有一个很朴素的疑问。昨天还得靠自己的组织才能开口说话的人，今天发现自己的组织也有了自己的利益，他还能靠谁开口？</p>
+<p style="text-indent:2em;">1966 年的<a href="https://zh.wikisource.org/zh-hans/中国共产党中央委员会关于无产阶级文化大革命的决定" target="_blank" rel="noopener">《十六条》</a>第四条开头就写着这么一句话。</p>
+<blockquote><p>无产阶级文化大革命，只能是群众自己解放自己，不能采用任何包办代替的办法。</p></blockquote>
+<p style="text-indent:2em;">第九条还具体写了，文化革命小组、文化革命委员会的成员和文化革命代表大会的代表不称职，群众可以讨论改选、撤换。</p>
+<p style="text-indent:2em;">十年以后，1976 年清明节，群众到天安门广场悼念周恩来，反对四人帮。有人因此被捕、被关押。直到<a href="https://cpc.people.com.cn/BIG5/64162/64165/72301/72318/4973154.html" target="_blank" rel="noopener">1978 年 11 月，北京市委宣布为天安门事件平反</a>。<a href="https://www.hnsjw.gov.cn/sitesources/hnsjct/page_pc/ztjj/gqbnhdgclswy/dswx/article107ee4a88f22470f904f5d701b04a398.html" target="_blank" rel="noopener">1981 年的历史决议</a>也写明，当时中央政治局和毛泽东对事件的性质作出了错误判断。</p>
+<p style="text-indent:2em;">我把这两段东西放在一起读，总觉得我们这些事后诸葛亮占了一个天大的便宜。</p>
+<p style="text-indent:2em;">一个人得在 1976 年 4 月决定自己去不去广场。他上哪儿提前找一份 1978 年 11 月的报纸看看？</p>
+<p style="text-indent:2em;">以前那篇对谈里，我们花了不少篇幅讨论当时的群众是否具备了理解毛泽东的思想、继承他的革命理想的条件。我现在觉得这个问法本身就偏了半边。还得反过来问，毛泽东在什么条件下才能够理解群众？当他理解错了的时候，群众有没有办法让他改？能不能赶在自己被抓进去以前就让他改？</p>
+<p style="text-indent:2em;">文革中被诬陷、批斗、迫害乃至丧命的人，每一个也都在我们随口就说出来的群众两个字里。一个人即使只有他自己一个人，也得有申辩的地方。要是他得先去凑一批比对面人多的群众，或者等到上面有一个更有威望的人肯替他说话，他才有资格免于挨打，那他解放了个什么？</p>
+<p style="text-indent:2em;">上次我们还讨论过，假如毛泽东最后那十年再多出十年、二十年，会怎么样。</p>
+<p style="text-indent:2em;">我现在更想知道，假如有一件事情，非得毛泽东活着、亲自点头，群众才有权去办，那么多出来的二十年里，得发生些什么，才能让大家往后办这件事的时候用不着再去找一个毛泽东？</p>
+<p style="text-indent:2em;">我能想到几件很具体的事。看库存的人得拿得到原始账本，有意见的人得能互相找到，选出来的人得换得掉，换人的办法也不能攥在等着被换的那位同志手里。</p>
+<p style="text-indent:2em;">可这些办法本身又要靠人去争取，去维持。连翻账本的时间都没有的人，怎么去争取翻账本的权力？好不容易争取到了，干了两年嫌麻烦，全权委托给一个专门替大家翻账本的机构。然后呢？</p>
+<p style="text-indent:2em;">这个然后，我到现在也没想明白。</p>
+<h2 style="text-indent:0;">八、我想听听你是怎么想的</h2>
+<p style="text-indent:2em;">从我给两个 Agent 按暂停，一路聊到文革，倒是很符合我跟同学聊天的习惯。题目起得再具体也没用，聊完谁也不知道怎么聊到这儿来的。</p>
+<p style="text-indent:2em;">其实我俩从一开始就有个办法，能把上面这一大堆麻烦事儿全省了。</p>
+<p style="text-indent:2em;">假如前两天我同学给我发了一大段话，认真跟我讨论他为什么对人工智能的发展感到悲观。我一看，好长，没看完，转发给 GPT。</p>
+<p style="text-indent:2em;">帮我总结一下他的主要观点，然后站在我的立场上进行有理有据的反驳，语气自然一点，像我平时说话，别分点，别用破折号。</p>
+<p style="text-indent:2em;">我同学收到以后也觉得好长，没看完，转发给他的 GPT。</p>
+<p style="text-indent:2em;">两个 GPT 就人工智能是否会导致人类放弃独立思考的问题展开了激烈的辩论。</p>
+<p style="text-indent:2em;">我俩在干什么？</p>
+<p style="text-indent:2em;">我俩在给它们提供网络通信服务。</p>
+<p style="text-indent:2em;">专业倒是挺对口的。</p>
+<p style="text-indent:2em;">我当然可以让 AI 替我润色一段话。甚至有些时候，我心里明明很在意一个人，憋了半天连句像样的安慰都说不出来，它帮我把这句话说出来，我很感谢它。</p>
+<p style="text-indent:2em;">可假如我连对方在难过什么都懒得看，最后发出去的那段话再体贴，我总觉得我欠人家点什么。</p>
+<p style="text-indent:2em;">人家花了半个小时跟我说这些话，可能就想占用我五分钟。恰好被我优化掉的，就是这五分钟。</p>
+<p style="text-indent:2em;">马克思在《提纲》第六条里，把现实中的人的本质说成一切社会关系的总和。我每次背到这句话都觉得抽象。现在倒有个很具体的问题想问问。</p>
+<p style="text-indent:2em;">假如有一天，我所有的朋友都能收到我及时、得体、饱含感情的回复，只有我本人已经好几年不知道他们过得怎么样了，我跟他们还是朋友吗？</p>
+<p style="text-indent:2em;">哦对了，这篇文章的初稿也是我让 GPT 帮我写的。</p>
+<p style="text-indent:2em;">我把前两天和同学辩论时自己的观点发给它，让它照着我上一篇博客的风格扩写成一个 Markdown，然后咱俩再讨论一下怎么改。</p>
+<p style="text-indent:2em;">初稿第四节写到那七个小时归我，我就高高兴兴地睡觉去了。</p>
+<p style="text-indent:2em;">后来跟它讨论了好几轮，我又把自己从床上薅了起来。假如七个小时已经归我了呢？</p>
+<p style="text-indent:2em;">写到这里有一个很麻烦的问题。</p>
+<p style="text-indent:2em;">假如 GPT 把我说服了，我把它的观点写进我的文章里，这篇文章究竟有多少是我自己想的？</p>
+<p style="text-indent:2em;">毕竟我跟同学辩论，本来也没打算保证自己辩论完了以后还和辩论之前想得一模一样。真要这样我还跟他辩个什么劲。</p>
+<p style="text-indent:2em;">我想，至少等文章发出来以后，有人指着其中一段问我，你这句话是不是说错了，我得知道他在问什么。我得能把我为什么这么想讲给他听。真说错了，该我回来改。</p>
+<p style="text-indent:2em;">至于我能不能把他的质疑再丢给 GPT，当然可以。</p>
+<p style="text-indent:2em;">但我得先看完。</p>
+<p style="text-indent:2em;">折腾了这么一大圈，我依然觉得普罗大众得学会夺权。真要让我说说从哪儿下手，我倒想先把前面那半个小时跟这七个小时放到一块儿算笔账。</p>
+<p style="text-indent:2em;">假如我有本事把一个本科生原来得花八个小时才能跑完的实验压到一个小时，省下来的七个小时，他能不能拿出半个小时，试一试他自己想出来的那个在我看来蠢得要死的办法？</p>
+<p style="text-indent:2em;">更重要的是，他用这半个小时把我的办法推翻了，我舍不舍得把已经写完的论文改了？</p>
+<p style="text-indent:2em;">我很乐意花一个月把这套工作流搓出来。原本得找师兄讲一个下午的东西，往后有个本科生大半夜突发奇想，自己就能动手试一遍了。这也是为什么写到这儿了，我对 AI 加速发展以后的社会依然相当乐观。</p>
+<p style="text-indent:2em;">不过哪天我真当了这个师兄，人家拿着我给他的工作流跑来，跟我说，师兄，我觉得你这个实验设计有问题，你先别往下跑了，让我看一眼。</p>
+<p style="text-indent:2em;">我最好还记得今天这篇博客。</p>
+<p style="text-indent:2em;">尤其是那天晚上就要交 rebuttal 的情况下。</p>
+<p style="text-indent:2em;">前两天我很着急地叫停了两个搞科研的 AI。</p>
+<p style="text-indent:2em;">其实人家也没做错什么。我让它们尽可能快地把问题解决掉，它们照办了。</p>
+<p style="text-indent:2em;">那六成空中楼阁，先放一放。我得把两篇论文里最怕审稿人追问的那句话找出来，想想跑个什么实验，能让我知道这句话到底该不该删。</p>
+<p style="text-indent:2em;">我给它俩布置任务的时候忘记写上去一件事情。</p>
+<p style="text-indent:2em;">我来上大学，好歹也得把我自己给培养一下吧。</p>
+
+<hr>
+<p style="text-align:right;color:var(--text-muted);font-size:0.92em;">2026 年 12 月 23 日 · 武汉 · 作者构思并讨论，GPT 帮忙整理初稿，Gemini 润色</p>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000127.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 我想要一个延迟七天的互联网</a></div>
+      <div><a href="../articles/000129.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">思考的权力：人工智能、劳动时间与人的自我解放 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功。本站原创内容适用 MITNC-1.0，转载及另署许可的内容请遵循原声明。');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
