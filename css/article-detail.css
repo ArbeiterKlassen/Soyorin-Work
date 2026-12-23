@@ -1002,4 +1002,101 @@ list-style: disc;
     display: block;
 }
 
+/* Travelogue Editorial Photography Grid & Figures */
+.travel-fig {
+    margin: 20px auto;
+    text-align: center;
+}
+.travel-fig img {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    object-fit: cover;
+    margin: 0 auto;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+.travel-fig.fit-contain img {
+    width: auto;
+    max-width: 100%;
+    max-height: 540px;
+    object-fit: contain;
+}
+.travel-fig img:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+}
+.travel-fig figcaption {
+    margin-top: 8px;
+    font-size: 0.88em;
+    color: var(--text-muted);
+    line-height: 1.55;
+    text-align: center;
+    text-indent: 0;
+}
+
+.travel-grid {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0 24px;
+    align-items: start;
+}
+.travel-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.travel-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.travel-grid figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+.travel-grid img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.26s ease, box-shadow 0.26s ease;
+}
+.travel-grid.portrait img {
+    aspect-ratio: 3 / 4;
+}
+.travel-grid.wide img {
+    aspect-ratio: 16 / 10;
+}
+.travel-grid img:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+}
+.travel-grid figcaption {
+    margin-top: 7px;
+    font-size: 0.84em;
+    color: var(--text-muted);
+    line-height: 1.5;
+    text-align: center;
+    text-indent: 0;
+}
+@media (max-width: 640px) {
+    .travel-grid.cols-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .travel-grid.cols-2 {
+        grid-template-columns: 1fr;
+    }
+    .travel-grid.cols-2.keep-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .travel-grid figcaption {
+        font-size: 0.8em;
+    }
+}
+
+
 
