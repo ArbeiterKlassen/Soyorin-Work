@@ -1,0 +1,133 @@
+<div class="big-container eis-big-container">
+  <article class="article eis-article">
+    <div class="eis-top-row">
+      <div class="eis-badge-box">
+        <h3>WHU · EIS</h3>
+      </div>
+      <div class="eis-dashed-banner">
+        <p>Soyorin.Work · 武汉大学电子信息学院学习与资料中枢</p>
+      </div>
+    </div>
+
+    <div class="topsign-title eis-header-card">
+      <div class="eis-header-main">
+        <div>
+          <h2 class="topsign-text eis-page-heading">电子信息本科学习与资料中枢</h2>
+          <p class="eis-header-sub">在线直读讲义 | 考前急救 | 交互实验 | LaTeX 试卷排版规范与 AI 整理套件</p>
+        </div>
+        <div class="eis-inline-stats" id="eis-inline-stats">
+          <span><b id="stat-courses">—</b> 课程</span>
+          <span><b id="stat-articles">—</b> 讲义</span>
+          <span><b id="stat-pdfs">—</b> PDF/真题</span>
+          <span><b id="stat-labs">—</b> 实验</span>
+          <span><b id="stat-specs">—</b> 规范套件</span>
+        </div>
+      </div>
+
+      <div class="eis-toolbar-row">
+        <button id="search-trigger" class="eis-search-bar" type="button" aria-label="全局检索">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span>搜索课程、章节、PDF、真题、实验或排版提示词…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+
+      <nav class="eis-view-pills" aria-label="EIS 专题切换">
+        <a class="eis-view-pill" href="#/" data-nav="home">全部课程</a>
+        <a class="eis-view-pill" href="#/survival" data-nav="survival">考前核武器</a>
+        <a class="eis-view-pill" href="#/labs" data-nav="labs">实验与自测馆</a>
+        <a class="eis-view-pill" href="#/specs" data-nav="specs">试卷排版规范</a>
+        <a class="eis-view-pill" href="#/about" data-nav="about">生态与说明</a>
+      </nav>
+    </div>
+
+    <div class="eis-mobile-nav-bar">
+      <button id="eis-mobile-nav-btn" class="eis-mobile-nav-btn" type="button" aria-expanded="false">
+        <span>展开课程目录（按学期）</span>
+        <span id="eis-mobile-nav-arrow">▾</span>
+      </button>
+    </div>
+
+    <div class="eis-layout">
+      <aside id="eis-sidebar" class="eis-sidebar-col" aria-label="课程与专题目录">
+        <ul class="column_box eis-col-box">
+          <li class="column-title">
+            <span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl">专题入口</a></span>
+          </li>
+          <li><a class="eis-side-link" href="#/" data-route="home"><span>全部课程</span><span class="eis-side-cnt" id="nav-count-courses">—</span></a></li>
+          <li><a class="eis-side-link" href="#/survival" data-route="survival"><span>考前核武器</span><span class="eis-side-cnt warn" id="nav-count-cheat">—</span></a></li>
+          <li><a class="eis-side-link" href="#/labs" data-route="labs"><span>实验与自测馆</span><span class="eis-side-cnt teal" id="nav-count-labs">—</span></a></li>
+          <li><a class="eis-side-link" href="#/specs" data-route="specs"><span>试卷排版规范</span><span class="eis-side-cnt blue" id="nav-count-specs">—</span></a></li>
+          <li><a class="eis-side-link" href="#/about" data-route="about"><span>生态与说明</span></a></li>
+        </ul>
+
+        <div id="sidebar-semesters" class="eis-side-semesters"></div>
+
+        <ul class="column_box eis-col-box">
+          <li class="column-title">
+            <span class="at-sort b-b-ece fl"><a class="at-sort-comment-a c-666 fl">武大电信生态</a></span>
+          </li>
+          <li class="eis-side-eco">
+            <a href="https://diveintoeis.github.io/" target="_blank" rel="noopener">DiveIntoEIS ↗</a>
+            <a href="https://whu-eis-courseware.pages.dev/#/" target="_blank" rel="noopener">WHU·EIS 开源共创 ↗</a>
+            <a href="../templates/index.html">← 返回 Soyorin 主站</a>
+            <p class="eis-side-note">阅读打卡进度仅保存于本地浏览器。</p>
+          </li>
+        </ul>
+      </aside>
+
+      <section class="eis-main-col">
+        <div id="eis-main" class="eis-main-body">
+          <div class="eis-loading">正在加载课程目录…</div>
+        </div>
+      </section>
+    </div>
+  </article>
+</div>
+
+<!-- 全局搜索 Modal -->
+<div id="search-modal" class="eis-modal" hidden role="dialog" aria-modal="true" aria-label="全局检索">
+  <div class="eis-modal-backdrop" data-close="search-modal"></div>
+  <div class="eis-search-dialog">
+    <div class="eis-search-input-row">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="global-search-input" type="search" autocomplete="off" placeholder="输入关键词：留数、DSP、FFT、考前默写、真题、样卷、whueis…">
+      <button class="eis-kbd-btn" type="button" data-close="search-modal">ESC</button>
+    </div>
+    <div id="global-search-results" class="eis-search-results">
+      <div class="eis-search-empty">键入关键词实时检索全部课程、讲义、PDF、真题、交互实验与试卷排版规范。</div>
+    </div>
+    <div class="eis-search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>ESC</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+<!-- PDF 在线阅览 Modal -->
+<div id="pdf-modal" class="eis-modal" hidden role="dialog" aria-modal="true" aria-label="PDF 在线阅览器">
+  <div class="eis-modal-backdrop" data-close="pdf-modal"></div>
+  <div class="eis-pdf-dialog">
+    <div class="eis-pdf-toolbar">
+      <div class="eis-pdf-meta">
+        <span class="eis-badge-pdf">PDF</span>
+        <strong id="pdf-modal-title">文档预览</strong>
+        <small id="pdf-modal-size"></small>
+      </div>
+      <div class="eis-pdf-actions">
+        <a id="pdf-modal-newtab" class="eis-btn eis-btn-sm" href="#" target="_blank" rel="noopener">新标签打开</a>
+        <a id="pdf-modal-download" class="eis-btn eis-btn-sm eis-btn-primary" href="#" download>下载原件</a>
+        <button class="eis-btn eis-btn-sm" type="button" data-close="pdf-modal">关闭</button>
+      </div>
+    </div>
+    <div class="eis-pdf-mobile-note">
+      移动端浏览器若未能内嵌翻页，请直接点击上方「新标签打开」或「下载原件」阅览。
+    </div>
+    <div class="eis-pdf-frame-wrap">
+      <iframe id="pdf-modal-frame" title="PDF 预览" src="about:blank"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="./eis.js" defer></script>

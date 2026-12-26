@@ -12,11 +12,13 @@ from pathlib import Path
 REPO_ROOT = Path(r"C:\Users\deepd\Documents\GitHub\Soyorin-Work")
 ARTICLES_PATH = REPO_ROOT / "src" / "data" / "articles.json"
 R2_ASSETS_PATH = REPO_ROOT / "eis" / "data" / "r2-assets.json"
+SPECS_PATH = REPO_ROOT / "eis" / "data" / "specs.json"
 OUT_PATH = REPO_ROOT / "eis" / "data" / "catalog.json"
 
 articles_raw = json.loads(ARTICLES_PATH.read_text(encoding="utf-8"))["articles"]
 articles_by_num = {int(a["number"]): a for a in articles_raw}
 r2_assets = json.loads(R2_ASSETS_PATH.read_text(encoding="utf-8"))["assets"]
+specs_data = json.loads(SPECS_PATH.read_text(encoding="utf-8")) if SPECS_PATH.exists() else None
 
 assets_by_course = {}
 for item in r2_assets:
@@ -411,11 +413,12 @@ total_articles = sum(len(c["articles"]) for c in courses)
 total_pdfs = sum(len(c["cheatsheets"]) + len(c["notesPdf"]) + len(c["pastExams"]) for c in courses)
 total_cheatsheets = sum(len(c["cheatsheets"]) for c in courses)
 total_labs = sum(len(c["labs"]) for c in courses)
+specs_count = len(specs_data["items"]) if specs_data and specs_data.get("items") else 0
 
 catalog = {
     "title": "Soyorin · WHU EIS 学术与资料中枢",
-    "subtitle": "在线直读讲义 · 交互物理/数值实验 · 考前核武器 · R2 极速资料库",
-    "updatedAt": "2026-12-26",
+    "subtitle": "在线直读讲义 · 交互物理/数值实验 · 考前核武器 · LaTeX 试卷排版规范",
+    "updatedAt": "2026-12-27",
     "semesters": ["大一", "大二·上", "大二·下", "大三·上", "进阶与竞赛"],
     "stats": {
         "courses": len(courses),
@@ -423,7 +426,9 @@ catalog = {
         "pdfs": total_pdfs,
         "cheatsheets": total_cheatsheets,
         "labs": total_labs,
+        "specs": specs_count,
     },
+    "specs": specs_data,
     "ecosystem": [
         {
             "name": "DiveIntoEIS",

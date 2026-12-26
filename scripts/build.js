@@ -216,6 +216,30 @@ for (const cfg of pageConfigs) {
   console.log(`  -> templates/${cfg.file}`);
 }
 
+// 4b. 从 EJS 生成独立的 eis/index.html（复用主站统一外壳与主题体系）
+const eisTplPath = join(root, 'src/templates/pages/eis.ejs');
+if (existsSync(eisTplPath)) {
+  const eisBody = ejs.render(readFileSync(eisTplPath, 'utf-8'), {});
+  const eisHtml = ejs.render(baseTpl, {
+    title: 'SOYORIN__WHU EIS 课程中枢',
+    description: 'Soyorin.Work · 武汉大学电子信息学院课程讲义、考前急救、交互实验与 LaTeX 试卷排版规范中枢',
+    keywords: 'Soyorin.Work, WHU, EIS, 电子信息, 课程笔记, 试卷排版, LaTeX',
+    theme: 'light',
+    basePath: '../',
+    cssFiles: ['index.css', 'sign.css', 'eis.css'],
+    hasToc: false,
+    isArticle: false,
+    hasHeadpic: true,
+    headpicTitle: '<div style="color:rgb(0,102,255);display: inline;">W</div>HU · EIS',
+    headpicSubtitle: '<div style="color:rgb(0,102,255);display: inline;">E</div>lektronik &amp; Information · 学术与资料中枢',
+    extraHead: '',
+    body: eisBody
+  });
+  ensureDir(join(root, 'eis'));
+  writeFileSync(join(root, 'eis/index.html'), eisHtml);
+  console.log('  -> eis/index.html');
+}
+
 // 5. 创建新的 main.js 替换 global_header.js 和 footer.js 的动态加载
 // 5. 创建新的 main.js 替换全局逻辑
 console.log('Creating new main.js...');
@@ -266,7 +290,7 @@ for (const jsFile of ['base.js', 'article-detail.js', 'comcode/com_artmenu.js'])
   const full = join(root, 'js', jsFile);
   if (existsSync(full)) hash.update(readFileSync(full));
 }
-for (const eisFile of ['eis/index.html', 'eis/eis.css', 'eis/eis.js', 'eis/data/catalog.json']) {
+for (const eisFile of ['src/styles/eis.css', 'src/templates/pages/eis.ejs', 'eis/index.html', 'eis/eis.js', 'eis/data/catalog.json', 'eis/data/specs.json']) {
   const full = join(root, eisFile);
   if (existsSync(full)) hash.update(readFileSync(full));
 }
