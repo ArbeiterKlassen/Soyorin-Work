@@ -266,6 +266,10 @@ for (const jsFile of ['base.js', 'article-detail.js', 'comcode/com_artmenu.js'])
   const full = join(root, 'js', jsFile);
   if (existsSync(full)) hash.update(readFileSync(full));
 }
+for (const eisFile of ['eis/index.html', 'eis/eis.css', 'eis/eis.js', 'eis/data/catalog.json']) {
+  const full = join(root, eisFile);
+  if (existsSync(full)) hash.update(readFileSync(full));
+}
 hash.update(baseTpl);
 hash.update(articleTpl);
 const buildVer = hash.digest('hex').slice(0, 8);
@@ -294,13 +298,17 @@ function isImmutableAsset(url) {
   if (url.origin === self.location.origin) {
     return /^\\/(fonts|img|essays_img|docs_img)\\//i.test(url.pathname);
   }
-  if (url.hostname === 'img.soyorin.work') return true;
+  if (url.hostname === 'img.soyorin.work') {
+    return /\\.(webp|png|jpe?g|gif|svg|avif)$/i.test(url.pathname);
+  }
   if (url.hostname === 'cdnjs.cloudflare.com' && url.pathname.indexOf('/ajax/libs/mathjax/') === 0) return true;
   return false;
 }
 
 function isSameOriginAppShell(url) {
-  return url.origin === self.location.origin && /\\.(html?|css|js)$/i.test(url.pathname);
+  if (url.origin !== self.location.origin) return false;
+  if (/^\\/eis\\/.*\\.json$/i.test(url.pathname)) return true;
+  return /\\.(html?|css|js)$/i.test(url.pathname);
 }
 
 self.addEventListener('fetch', function (event) {

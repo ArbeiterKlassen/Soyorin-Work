@@ -1,0 +1,620 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数字信号处理 · 章节自测</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --brand: #1f5eff;
+      --brand-soft: #eef3ff;
+      --text: #17202a;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --bg: #f4f6fb;
+      --green: #12a150;
+      --green-soft: #eaf8f0;
+      --red: #e5484d;
+      --red-soft: #fff0f0;
+      --amber: #b7791f;
+      --shadow: 0 8px 28px rgba(20, 32, 70, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+    header { height: 58px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 24px; position: sticky; top: 0; z-index: 10; }
+    .brand { font-weight: 700; color: var(--brand); font-size: 18px; }
+    .header-title { margin-left: 18px; color: var(--muted); font-size: 14px; }
+    .back-link { margin-left: auto; color: var(--brand); text-decoration: none; font-size: 14px; }
+    .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: calc(100vh - 58px); }
+    aside { background: #fff; border-right: 1px solid var(--line); padding: 22px 18px; }
+    .course-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .course-meta { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .progress-box { background: var(--brand-soft); border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+    .progress-box .label { color: var(--muted); font-size: 12px; }
+    .progress-box strong { display: block; margin-top: 4px; font-size: 24px; color: var(--brand); }
+    .chapter { padding: 11px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 6px; border: 1px solid transparent; }
+    .chapter:hover { background: #f8fafc; }
+    .chapter.active { background: var(--brand-soft); border-color: #cdd9ff; }
+    .chapter-title { font-size: 14px; line-height: 1.45; }
+    .chapter-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    main { padding: 28px 34px 40px; max-width: 1080px; width: 100%; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; }
+    .breadcrumb { color: var(--muted); font-size: 14px; }
+    .score { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+    .question-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 28px; }
+    .question-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .stem { font-size: 18px; line-height: 1.8; margin-bottom: 22px; white-space: pre-wrap; }
+    .options { display: grid; gap: 12px; }
+    .option { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; cursor: pointer; transition: .15s ease; background: #fff; }
+    .option:hover { border-color: #9db4ff; background: #fbfcff; }
+    .option.selected { border-color: var(--brand); background: var(--brand-soft); }
+    .option.correct { border-color: var(--green); background: var(--green-soft); }
+    .option.wrong { border-color: var(--red); background: var(--red-soft); }
+    .option.disabled { cursor: default; }
+    .key { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f1f3f7; font-weight: 700; color: #475467; }
+    .option.correct .key { background: var(--green); color: #fff; }
+    .option.wrong .key { background: var(--red); color: #fff; }
+    .feedback { display: none; margin-top: 22px; border-radius: 12px; padding: 15px 16px; line-height: 1.7; }
+    .feedback.show { display: block; }
+    .feedback.correct { background: var(--green-soft); color: #086c36; border: 1px solid #b7e4c9; }
+    .feedback.wrong { background: var(--red-soft); color: #9f1d22; border: 1px solid #f4c3c5; }
+    .solution { display: none; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: #fcfcfd; white-space: pre-wrap; line-height: 1.8; }
+    .solution.show { display: block; }
+    .solution strong { color: var(--brand); }
+    .actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+    button { border: 0; border-radius: 10px; padding: 11px 18px; font: inherit; cursor: pointer; }
+    button.primary { background: var(--brand); color: #fff; }
+    button.secondary { background: #fff; border: 1px solid var(--line); color: var(--text); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .modal-mask { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, .48); z-index: 100; padding: 28px; overflow: auto; }
+    .modal-mask.show { display: block; }
+    .modal { background: #fff; border-radius: 18px; max-width: 980px; margin: 0 auto; box-shadow: 0 24px 80px rgba(15, 23, 42, .22); overflow: hidden; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+    .modal-header h2 { margin: 0; font-size: 20px; }
+    .modal-body { padding: 22px 24px; }
+    .result-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .result-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .result-card span { color: var(--muted); font-size: 12px; }
+    .result-card strong { display: block; font-size: 24px; margin-top: 5px; }
+    .result-list { display: grid; gap: 8px; }
+    .result-item { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; cursor: pointer; }
+    .result-item:hover { border-color: #9db4ff; background: #fbfcff; }
+    .result-item .no { color: var(--muted); font-size: 13px; }
+    .result-item .q { line-height: 1.5; }
+    .status-chip { border-radius: 999px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+    .status-chip.correct { background: var(--green-soft); color: #087443; }
+    .status-chip.wrong { background: var(--red-soft); color: #b42328; }
+    .status-chip.unanswered { background: #f2f4f7; color: #667085; }
+    .modal-footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 22px; border-top: 1px solid var(--line); }
+    .modal-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+    @media (max-width: 840px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 20px 16px 32px; }
+      .question-card { padding: 20px; }
+      .modal-mask { padding: 12px; }
+      .modal-footer { flex-direction: column; }
+    }
+  </style>
+<script>(function(){var s=localStorage.getItem("soyorin-mode");var d=s?s==="2":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<style>[data-theme="dark"]{--brand:#6fa3ff;--brand-soft:#243047;--text:#edeae2;--muted:#9a9488;--line:#35332e;--bg:#191816;--green:#4cc38a;--green-soft:#182e25;--red:#ff6b6b;--red-soft:#341c1c;--shadow:0 8px 28px rgba(0,0,0,.35);}[data-theme="dark"] header,[data-theme="dark"] aside,[data-theme="dark"] .question-card,[data-theme="dark"] .score,[data-theme="dark"] .option,[data-theme="dark"] .btn,[data-theme="dark"] .result-card{background:#21201d!important;color:#edeae2!important;border-color:#35332e!important;}[data-theme="dark"] .chapter:hover{background:#2b2925!important;}[data-theme="dark"] .option:hover{background:#262c38!important;}[data-theme="dark"] .option.correct{background:#182e25!important;border-color:#4cc38a!important;}[data-theme="dark"] .option.wrong{background:#341c1c!important;border-color:#ff6b6b!important;}</style>
+</head>
+<body>
+  <header>
+    <div class="brand">章节练习</div>
+    <div class="header-title">从课件整理的章节选择题</div>
+    <a class="back-link" href="../../../eis/index.html#/labs">课程列表</a>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="course-name">数字信号处理</div>
+      <div class="course-meta">2 章 · 6 题</div>
+      <div class="progress-box">
+        <div class="label">当前正确率</div>
+        <strong id="scoreRate">0%</strong>
+      </div>
+      <div id="chapterList"></div>
+    </aside>
+    <main>
+      <div class="toolbar">
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div class="toolbar-actions">
+          <div class="score" id="progressText"></div>
+          <button class="secondary" id="examBtn">随机组卷</button>
+          <button class="secondary" id="exitExamBtn" style="display:none">退出试卷</button>
+          <button class="secondary" id="chapterResultBtn">本章结算</button>
+          <button class="secondary" id="totalResultBtn">总结算</button>
+        </div>
+      </div>
+      <section class="question-card">
+        <div class="question-top">
+          <span id="questionIndex"></span>
+          <span id="questionTag"></span>
+        </div>
+        <div class="stem" id="stem"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="solution" id="solution"></div>
+        <div class="actions">
+          <button class="secondary" id="prevBtn">上一题</button>
+          <div>
+            <button class="secondary" id="resetBtn">重做本题</button>
+            <button class="primary" id="nextBtn">下一题</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="modal-mask" id="resultModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="resultTitle">结算</h2>
+        <button class="secondary" id="closeResultBtn">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="result-cards" id="resultCards"></div>
+        <div class="result-list" id="resultList"></div>
+        <div class="modal-note" id="resultNote"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" id="exportWrongBtn">导出错题 JSON</button>
+        <button class="primary" id="retryWrongBtn">重做本次错题</button>
+      </div>
+    </div>
+  </div>
+  <script id="bank" type="application/json">{"schema_version": 1, "course": "数字信号处理", "updated_at": "2026-09-29", "chapters": [{"id": "ch1", "title": "第一章 绪论与信号基础", "source": "Lecture01_Intro_2026.pdf", "questions": [{"id": "ch1-q1", "type": "single_choice", "stem": "数字信号处理中，把连续时间信号转换为离散时间序列的关键步骤是（ ）。", "options": [{"key": "A", "text": "积分"}, {"key": "B", "text": "抽样"}, {"key": "C", "text": "整流"}, {"key": "D", "text": "限幅"}], "answer": "B", "solution": "抽样把连续时间信号 x_a(t) 在等间隔时刻取值，得到离散时间序列 x[n]=x_a(nT)。抽样是模拟信号进入数字处理链路的第一步。", "knowledge": "抽样", "difficulty": "easy"}, {"id": "ch1-q2", "type": "single_choice", "stem": "离散时间系统的线性性质要求系统同时满足（ ）。", "options": [{"key": "A", "text": "可加性和齐次性"}, {"key": "B", "text": "因果性和稳定性"}, {"key": "C", "text": "周期性和对称性"}, {"key": "D", "text": "记忆性和可逆性"}], "answer": "A", "solution": "线性系统满足叠加原理，即同时满足可加性和齐次性。因果性、稳定性、记忆性属于另外的性质，不由线性定义。", "knowledge": "线性系统", "difficulty": "easy"}, {"id": "ch1-q3", "type": "single_choice", "stem": "对于 LTI 系统，输出等于输入序列与冲激响应的（ ）。", "options": [{"key": "A", "text": "乘积"}, {"key": "B", "text": "卷积和"}, {"key": "C", "text": "正相关"}, {"key": "D", "text": "差分"}], "answer": "B", "solution": "LTI 系统完全由冲激响应 h[n] 描述。输入 x[n] 通过线性卷积与 h[n] 作用，输出 y[n]=x[n]*h[n]。", "knowledge": "LTI 系统", "difficulty": "easy"}]}, {"id": "ch2", "title": "第五章 DFT 与快速算法", "source": "Lecture05_DFT_2026.pdf", "questions": [{"id": "ch2-q1", "type": "single_choice", "stem": "N 点 DFT 的旋转因子 $W_N$ 定义为（ ）。", "options": [{"key": "A", "text": "$e^{j2\\pi/N}$"}, {"key": "B", "text": "$e^{-j2\\pi/N}$"}, {"key": "C", "text": "$e^{j2\\pi N}$"}, {"key": "D", "text": "$e^{-j\\pi N}$"}], "answer": "B", "solution": "旋转因子定义为 $W_N=e^{-j2\\pi/N}$。DFT 通过 $W_N^{kn}$ 对序列进行相关运算。", "knowledge": "DFT 定义", "difficulty": "easy"}, {"id": "ch2-q2", "type": "single_choice", "stem": "N 点 DFT X[k] 与 DTFT X(e^{jω}) 的关系是（ ）。", "options": [{"key": "A", "text": "DFT 是 DTFT 的频域等间隔采样"}, {"key": "B", "text": "DFT 是 DTFT 的时域反转"}, {"key": "C", "text": "DFT 是 DTFT 的导数"}, {"key": "D", "text": "两者没有关系"}], "answer": "A", "solution": "对于有限长序列，X[k]=X(e^{jω})|_{ω=2πk/N}。DFT 是 DTFT 在一个周期内的 N 点等间隔采样。", "knowledge": "DFT 与 DTFT", "difficulty": "easy"}, {"id": "ch2-q3", "type": "single_choice", "stem": "用 FFT 计算两个长度分别为 $N$ 和 $M$ 的序列的线性卷积时，循环卷积长度 $L$ 至少应满足（ ）。", "options": [{"key": "A", "text": "$L=N+M$"}, {"key": "B", "text": "$L=N+M-1$"}, {"key": "C", "text": "$L=N$"}, {"key": "D", "text": "$L=M$"}], "answer": "B", "solution": "线性卷积长度为 $N+M-1$。循环卷积长度 $L$ 不小于 $N+M-1$ 时，主值区间内不会发生混叠，循环卷积等于线性卷积。", "knowledge": "快速卷积", "difficulty": "medium"}]}]}</script>
+  <script>
+    let bank = JSON.parse(document.getElementById('bank').textContent);
+    const baseBank = bank;
+    const courseId = 'dsp';
+    const storageKey = 'exercise-service:' + bank.course;
+    const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    let answers = stored.answers || {};
+    const baseAnswers = answers;
+    let examMode = false;
+    let examAnswers = {};
+    let chapterIndex = stored.chapterIndex || 0;
+    let questionIndex = stored.questionIndex || 0;
+
+    const chapterList = document.getElementById('chapterList');
+    const questionIndexEl = document.getElementById('questionIndex');
+    const questionTag = document.getElementById('questionTag');
+    const stem = document.getElementById('stem');
+    const optionsEl = document.getElementById('options');
+    const feedback = document.getElementById('feedback');
+    const solution = document.getElementById('solution');
+    const breadcrumb = document.getElementById('breadcrumb');
+    const progressText = document.getElementById('progressText');
+    const scoreRate = document.getElementById('scoreRate');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const examBtn = document.getElementById('examBtn');
+    const exitExamBtn = document.getElementById('exitExamBtn');
+    const chapterResultBtn = document.getElementById('chapterResultBtn');
+    const totalResultBtn = document.getElementById('totalResultBtn');
+    const resultModal = document.getElementById('resultModal');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultCards = document.getElementById('resultCards');
+    const resultList = document.getElementById('resultList');
+    const resultNote = document.getElementById('resultNote');
+    const closeResultBtn = document.getElementById('closeResultBtn');
+    const exportWrongBtn = document.getElementById('exportWrongBtn');
+    const retryWrongBtn = document.getElementById('retryWrongBtn');
+    let resultScope = 'chapter';
+
+    function currentChapter() { return bank.chapters[chapterIndex]; }
+    function currentQuestion() { return currentChapter().questions[questionIndex]; }
+    function questionKey(ch, q) { return ch.id + ':' + q.id; }
+    function save() {
+      if (examMode) return;
+      const payload = { answers, chapterIndex, questionIndex, updated_at: Date.now() };
+      localStorage.setItem(storageKey, JSON.stringify(payload));
+      fetch('/api/progress?course=' + encodeURIComponent(courseId), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    }
+    async function loadServerProgress() {
+      try {
+        const response = await fetch('/api/progress?course=' + encodeURIComponent(courseId));
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data && data.answers && Object.keys(data.answers).length >= Object.keys(answers).length) {
+          answers = data.answers;
+          chapterIndex = data.chapterIndex || 0;
+          questionIndex = data.questionIndex || 0;
+        }
+      } catch (error) {
+        // Static file mode has no progress API; localStorage remains the fallback.
+      }
+    }
+    function isAnswered(ch, q) { return Boolean(answers[questionKey(ch, q)]); }
+    function isCorrect(ch, q) {
+      const selected = answers[questionKey(ch, q)];
+      return selected && selected === q.answer;
+    }
+    function stats() {
+      let answered = 0, correct = 0, wrong = 0, total = 0;
+      bank.chapters.forEach(ch => ch.questions.forEach(q => {
+        total += 1;
+        if (isAnswered(ch, q)) {
+          answered += 1;
+          if (isCorrect(ch, q)) correct += 1;
+          else wrong += 1;
+        }
+      }));
+      return { answered, correct, wrong, unanswered: total - answered, total, rate: answered ? Math.round(correct / answered * 100) : 0 };
+    }
+    function chapterStats(ch) {
+      let answered = 0, correct = 0, wrong = 0;
+      ch.questions.forEach(q => {
+        if (isAnswered(ch, q)) {
+          answered += 1;
+          if (isCorrect(ch, q)) correct += 1;
+          else wrong += 1;
+        }
+      });
+      return {
+        answered,
+        correct,
+        wrong,
+        unanswered: ch.questions.length - answered,
+        total: ch.questions.length,
+        rate: answered ? Math.round(correct / answered * 100) : 0
+      };
+    }
+    function chapterProgress(ch) {
+      const answered = ch.questions.filter(q => isAnswered(ch, q)).length;
+      return { answered, total: ch.questions.length };
+    }
+    function renderChapters() {
+      chapterList.innerHTML = '';
+      bank.chapters.forEach((ch, index) => {
+        const progress = chapterProgress(ch);
+        const div = document.createElement('div');
+        div.className = 'chapter' + (index === chapterIndex ? ' active' : '');
+        div.innerHTML = `<div class="chapter-title">${escapeHtml(ch.title)}</div>
+          <div class="chapter-meta">${progress.answered}/${progress.total} 已完成</div>`;
+        div.onclick = () => {
+          chapterIndex = index;
+          questionIndex = 0;
+          save();
+          render();
+        };
+        chapterList.appendChild(div);
+      });
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function typeset(element) {
+      if (!element) return;
+      if (!window.MathJax) {
+        setTimeout(() => typeset(element), 120);
+        return;
+      }
+      if (MathJax.typesetPromise) {
+        MathJax.typesetPromise([element]).catch(() => {});
+      }
+    }
+    function resultItems(scope) {
+      const items = [];
+      if (scope === 'chapter') {
+        const ch = currentChapter();
+        ch.questions.forEach((q, index) => items.push({ chapter: ch, chapterIndex, questionIndex: index, question: q }));
+      } else {
+        bank.chapters.forEach((ch, ci) => ch.questions.forEach((q, qi) => {
+          items.push({ chapter: ch, chapterIndex: ci, questionIndex: qi, question: q });
+        }));
+      }
+      return items;
+    }
+    function openResult(scope) {
+      if (!bank.chapters.length) return;
+      resultScope = scope;
+      const items = resultItems(scope);
+      const s = scope === 'chapter' ? chapterStats(currentChapter()) : stats();
+      resultTitle.textContent = (scope === 'chapter' ? currentChapter().title : '全部章节') + (scope === 'chapter' ? ' · 本章结算' : ' · 总结算');
+      resultCards.innerHTML = [
+        ['总题数', s.total],
+        ['已答', s.answered],
+        ['答对', s.correct],
+        ['答错', s.wrong],
+        ['未答', s.unanswered],
+        ['正确率', s.rate + '%']
+      ].map(([label, value]) => `<div class="result-card"><span>${label}</span><strong>${value}</strong></div>`).join('');
+      resultList.innerHTML = '';
+      items.forEach((item, index) => {
+        const status = !isAnswered(item.chapter, item.question) ? 'unanswered' : (isCorrect(item.chapter, item.question) ? 'correct' : 'wrong');
+        const statusText = status === 'correct' ? '正确' : (status === 'wrong' ? '错误' : '未答');
+        const row = document.createElement('div');
+        row.className = 'result-item';
+        row.innerHTML = `<div class="no">${index + 1}</div>
+          <div class="q">${escapeHtml(item.question.stem)}</div>
+          <span class="status-chip ${status}">${statusText}</span>`;
+        row.onclick = () => {
+          chapterIndex = item.chapterIndex;
+          questionIndex = item.questionIndex;
+          save();
+          closeResult();
+          render();
+        };
+        resultList.appendChild(row);
+      });
+      resultNote.textContent = scope === 'chapter'
+        ? '点击任意题目可以回到对应题目。'
+        : '总结算包含所有章节和未答题，点击任意题目可以跳转。';
+      typeset(resultCards);
+      typeset(resultList);
+      resultModal.classList.add('show');
+    }
+    function closeResult() {
+      resultModal.classList.remove('show');
+    }
+    function selectOption(optionKey) {
+      if (!bank.chapters.length) return;
+      const ch = currentChapter();
+      if (!ch.questions.length) return;
+      const q = currentQuestion();
+      const key = questionKey(ch, q);
+      if (answers[key]) return;
+      answers[key] = optionKey;
+      save();
+      render();
+      const chapterDone = chapterStats(ch).answered === ch.questions.length;
+      const all = stats();
+      if (all.answered === all.total) setTimeout(() => openResult('total'), 180);
+      else if (chapterDone) setTimeout(() => openResult('chapter'), 180);
+    }
+    function exportWrong(scope) {
+      const records = resultItems(scope)
+        .filter(item => isAnswered(item.chapter, item.question) && !isCorrect(item.chapter, item.question))
+        .map(item => ({
+          chapter: item.chapter.title,
+          chapter_id: item.chapter.id,
+          question_id: item.question.id,
+          stem: item.question.stem,
+          selected: answers[questionKey(item.chapter, item.question)],
+          answer: item.question.answer,
+          solution: item.question.solution,
+          knowledge: item.question.knowledge
+        }));
+      const payload = {
+        course: bank.course,
+        scope,
+        exported_at: new Date().toISOString(),
+        wrong_count: records.length,
+        records
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wrong_questions.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+    function startExam() {
+      const all = [];
+      baseBank.chapters.forEach(ch => ch.questions.forEach(q => {
+        all.push({ ...q, examChapterId: ch.id, examChapterTitle: ch.title });
+      }));
+      if (!all.length) {
+        alert('题库为空，无法组卷。');
+        return;
+      }
+      const defaultValue = Math.min(10, all.length);
+      const input = prompt('随机组卷题数', String(defaultValue));
+      if (input === null) return;
+      const count = Math.max(1, Math.min(all.length, Number(input) || defaultValue));
+      const selected = shuffle([...all]).slice(0, count).map((q, index) => ({
+        ...q,
+        id: `exam-${index + 1}-${q.id}`
+      }));
+      bank = {
+        schema_version: 1,
+        course: baseBank.course + ' · 随机试卷',
+        updated_at: '',
+        chapters: [
+          {
+            id: 'exam',
+            title: `随机试卷（${count} 题）`,
+            source: '随机组卷',
+            questions: selected
+          }
+        ]
+      };
+      examMode = true;
+      examAnswers = {};
+      answers = examAnswers;
+      chapterIndex = 0;
+      questionIndex = 0;
+      exitExamBtn.style.display = 'inline-block';
+      examBtn.style.display = 'none';
+      render();
+    }
+    function exitExam() {
+      bank = baseBank;
+      answers = baseAnswers;
+      examMode = false;
+      chapterIndex = 0;
+      questionIndex = 0;
+      exitExamBtn.style.display = 'none';
+      examBtn.style.display = 'inline-block';
+      render();
+    }
+    function renderQuestion() {
+      const ch = currentChapter();
+      if (!ch.questions.length) {
+        breadcrumb.textContent = ch.title;
+        questionIndexEl.textContent = '本章暂无题目';
+        questionTag.textContent = '';
+        stem.textContent = '本章还没有题目。请先在 question_bank.json 中补充选择题。';
+        optionsEl.innerHTML = '';
+        feedback.className = 'feedback';
+        solution.className = 'solution';
+        prevBtn.disabled = chapterIndex === 0;
+        nextBtn.disabled = chapterIndex === bank.chapters.length - 1;
+        resetBtn.disabled = true;
+        return;
+      }
+      const q = currentQuestion();
+      const selected = answers[questionKey(ch, q)];
+      breadcrumb.textContent = ch.title;
+      questionIndexEl.textContent = `第 ${questionIndex + 1} / ${ch.questions.length} 题`;
+      questionTag.textContent = q.knowledge ? `知识点：${q.knowledge}` : q.difficulty;
+      stem.textContent = q.stem;
+      optionsEl.innerHTML = '';
+      q.options.forEach(option => {
+        const div = document.createElement('div');
+        const revealed = Boolean(selected);
+        const classes = ['option'];
+        if (selected === option.key) classes.push('selected');
+        if (revealed && option.key === q.answer) classes.push('correct');
+        if (revealed && selected === option.key && selected !== q.answer) classes.push('wrong');
+        if (revealed) classes.push('disabled');
+        div.className = classes.join(' ');
+        div.innerHTML = `<div class="key">${escapeHtml(option.key)}</div><div>${escapeHtml(option.text)}</div>`;
+        if (!revealed) {
+          div.onclick = () => selectOption(option.key);
+        }
+        optionsEl.appendChild(div);
+      });
+      feedback.className = 'feedback';
+      solution.className = 'solution';
+      if (selected) {
+        const correct = selected === q.answer;
+        feedback.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+        feedback.textContent = correct ? `回答正确。正确答案：${q.answer}` : `回答错误。你选择了 ${selected}，正确答案是 ${q.answer}。`;
+        solution.className = 'solution show';
+        solution.innerHTML = `<strong>答案解析</strong><br>${escapeHtml(q.solution || '暂无解析')}`;
+      }
+      prevBtn.disabled = chapterIndex === 0 && questionIndex === 0;
+      nextBtn.disabled = chapterIndex === bank.chapters.length - 1 && questionIndex === ch.questions.length - 1;
+      resetBtn.disabled = false;
+      typeset(stem);
+      typeset(optionsEl);
+      typeset(feedback);
+      typeset(solution);
+    }
+    function renderProgress() {
+      const s = stats();
+      progressText.textContent = `已完成 ${s.answered}/${s.total} · 正确 ${s.correct}`;
+      scoreRate.textContent = `${s.rate}%`;
+    }
+    function render() {
+      if (!bank.chapters.length) {
+        chapterList.innerHTML = '<div class="chapter active">暂无章节</div>';
+        breadcrumb.textContent = '';
+        questionIndexEl.textContent = '';
+        questionTag.textContent = '';
+        stem.textContent = '题库还没有章节。请先在工作区的 service/question_bank.json 中添加章节和题目。';
+        optionsEl.innerHTML = '';
+        feedback.className = 'feedback';
+        solution.className = 'solution';
+        progressText.textContent = '已完成 0/0 · 正确 0';
+        scoreRate.textContent = '0%';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        resetBtn.disabled = true;
+        return;
+      }
+      chapterIndex = Math.max(0, Math.min(chapterIndex, bank.chapters.length - 1));
+      questionIndex = Math.max(0, Math.min(questionIndex, currentChapter().questions.length - 1));
+      renderChapters();
+      renderQuestion();
+      renderProgress();
+    }
+    prevBtn.onclick = () => {
+      if (questionIndex > 0) questionIndex -= 1;
+      else if (chapterIndex > 0) {
+        chapterIndex -= 1;
+        questionIndex = currentChapter().questions.length - 1;
+      }
+      save();
+      render();
+    };
+    nextBtn.onclick = () => {
+      if (questionIndex < currentChapter().questions.length - 1) questionIndex += 1;
+      else if (chapterIndex < bank.chapters.length - 1) {
+        chapterIndex += 1;
+        questionIndex = 0;
+      }
+      save();
+      render();
+    };
+    resetBtn.onclick = () => {
+      delete answers[questionKey(currentChapter(), currentQuestion())];
+      save();
+      render();
+    };
+    chapterResultBtn.onclick = () => openResult('chapter');
+    totalResultBtn.onclick = () => openResult('total');
+    examBtn.onclick = startExam;
+    exitExamBtn.onclick = exitExam;
+    closeResultBtn.onclick = closeResult;
+    resultModal.onclick = (event) => {
+      if (event.target === resultModal) closeResult();
+    };
+    exportWrongBtn.onclick = () => exportWrong(resultScope);
+    retryWrongBtn.onclick = () => {
+      const wrongItems = resultItems(resultScope).filter(item =>
+        isAnswered(item.chapter, item.question) && !isCorrect(item.chapter, item.question)
+      );
+      if (!wrongItems.length) {
+        resultNote.textContent = '当前范围没有错题需要重做。';
+        return;
+      }
+      wrongItems.forEach(item => {
+        delete answers[questionKey(item.chapter, item.question)];
+      });
+      save();
+      chapterIndex = wrongItems[0].chapterIndex;
+      questionIndex = wrongItems[0].questionIndex;
+      closeResult();
+      render();
+    };
+    document.addEventListener('keydown', (event) => {
+      if (resultModal.classList.contains('show')) {
+        if (event.key === 'Escape') closeResult();
+        return;
+      }
+      const key = event.key.toUpperCase();
+      if (['A', 'B', 'C', 'D'].includes(key)) {
+        selectOption(key);
+        return;
+      }
+      if (event.key === 'ArrowLeft') prevBtn.click();
+      if (event.key === 'ArrowRight') nextBtn.click();
+    });
+    (async function init() {
+      await loadServerProgress();
+      render();
+    })();
+  </script>
+</body>
+</html>
+

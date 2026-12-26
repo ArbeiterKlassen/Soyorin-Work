@@ -1,0 +1,1761 @@
+{
+  "title": "Soyorin · WHU EIS 学术与资料中枢",
+  "subtitle": "在线直读讲义 · 交互物理/数值实验 · 考前核武器 · R2 极速资料库",
+  "updatedAt": "2026-12-26",
+  "semesters": [
+    "大一",
+    "大二·上",
+    "大二·下",
+    "大三·上",
+    "进阶与竞赛"
+  ],
+  "stats": {
+    "courses": 18,
+    "articles": 79,
+    "pdfs": 67,
+    "cheatsheets": 19,
+    "labs": 7
+  },
+  "ecosystem": [
+    {
+      "name": "DiveIntoEIS",
+      "url": "https://diveintoeis.github.io/",
+      "desc": "斯坦福红白极简风静态课程树，覆盖 22 门电信课 + 5 门 CS 系统/AI 英文硬课。",
+      "tag": "极简课件树"
+    },
+    {
+      "name": "WHU · EIS 开源共创",
+      "url": "https://whu-eis-courseware.pages.dev/#/",
+      "desc": "按 23–26 级培养方案与 8 学期组织的社区共创课件库，支持全局搜索与教材大包。",
+      "tag": "培养方案共创"
+    }
+  ],
+  "courses": [
+    {
+      "id": "calculus",
+      "name": "高等数学 B2",
+      "enName": "Calculus B2",
+      "semester": "大一",
+      "type": "公必",
+      "credits": 5.0,
+      "summary": "多元微积分、重积分、曲线曲面积分与无穷级数——后续电磁场、数理方法与信号分析的全部地基。",
+      "tips": "格林、高斯、斯托克斯三大公式不要死背符号，务必对照几何边界方向画图推导。傅里叶级数与幂级数展开是高频大题，建议把近四年真题计时刷一遍。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "calculus",
+          "category": "past_exam",
+          "slug": "calc-b2-2020-2021",
+          "title": "2020–2021 高等数学 B2 试题及解答",
+          "tag": "真题+解答",
+          "key": "eis/calculus/calc-b2-2020-2021.pdf",
+          "url": "https://img.soyorin.work/eis/calculus/calc-b2-2020-2021.pdf",
+          "sizeBytes": 330192,
+          "sizeText": "322 KB"
+        },
+        {
+          "courseId": "calculus",
+          "category": "past_exam",
+          "slug": "calc-b2-2021-2022",
+          "title": "2021–2022 高等数学 B2 试题及解答",
+          "tag": "真题+解答",
+          "key": "eis/calculus/calc-b2-2021-2022.pdf",
+          "url": "https://img.soyorin.work/eis/calculus/calc-b2-2021-2022.pdf",
+          "sizeBytes": 308170,
+          "sizeText": "301 KB"
+        },
+        {
+          "courseId": "calculus",
+          "category": "past_exam",
+          "slug": "calc-b2-2022-2023",
+          "title": "2022–2023 高等数学 B2 试题及解答",
+          "tag": "真题+解答",
+          "key": "eis/calculus/calc-b2-2022-2023.pdf",
+          "url": "https://img.soyorin.work/eis/calculus/calc-b2-2022-2023.pdf",
+          "sizeBytes": 337208,
+          "sizeText": "329 KB"
+        },
+        {
+          "courseId": "calculus",
+          "category": "past_exam",
+          "slug": "calc-b2-2023-2024",
+          "title": "2023–2024 高等数学 B2 试题",
+          "tag": "历年真题",
+          "key": "eis/calculus/calc-b2-2023-2024.pdf",
+          "url": "https://img.soyorin.work/eis/calculus/calc-b2-2023-2024.pdf",
+          "sizeBytes": 303739,
+          "sizeText": "297 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "physics",
+      "name": "大学物理 A（上）",
+      "enName": "College Physics A (I)",
+      "semester": "大一",
+      "type": "公必",
+      "credits": 3.5,
+      "summary": "力学、热学与基础电磁/振动波动物理图像，配合历年期末卷与考前知识归纳快速查漏。",
+      "tips": "大物最容易在正负号与微元选取上丢冤枉分。考前先把「知识点归纳」过一轮公式前提条件，再用 18–23 年真题练熟典型建模套路。",
+      "articles": [],
+      "cheatsheets": [
+        {
+          "courseId": "physics",
+          "category": "cheatsheet",
+          "slug": "phys-a1-24-summary",
+          "title": "2024 年大物 A 上期末复习知识点归纳",
+          "tag": "考点归纳",
+          "key": "eis/physics/phys-a1-24-summary.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-24-summary.pdf",
+          "sizeBytes": 1673465,
+          "sizeText": "1.60 MB"
+        }
+      ],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-18-19",
+          "title": "18–19 学年大物 A 上期末试卷",
+          "tag": "期末真题",
+          "key": "eis/physics/phys-a1-18-19.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-18-19.pdf",
+          "sizeBytes": 616878,
+          "sizeText": "602 KB"
+        },
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-18-19-ans",
+          "title": "18–19 学年大物 A 上期末答案",
+          "tag": "参考答案",
+          "key": "eis/physics/phys-a1-18-19-ans.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-18-19-ans.pdf",
+          "sizeBytes": 500183,
+          "sizeText": "488 KB"
+        },
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-20-21",
+          "title": "20–21 学年大物 A 上期末试卷",
+          "tag": "期末真题",
+          "key": "eis/physics/phys-a1-20-21.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-20-21.pdf",
+          "sizeBytes": 859478,
+          "sizeText": "839 KB"
+        },
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-20-21-ans",
+          "title": "20–21 学年大物 A 上期末答案",
+          "tag": "参考答案",
+          "key": "eis/physics/phys-a1-20-21-ans.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-20-21-ans.pdf",
+          "sizeBytes": 810281,
+          "sizeText": "791 KB"
+        },
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-21-22-scan",
+          "title": "21–22 学年大物 A 上期末试卷（扫描版）",
+          "tag": "期末真题",
+          "key": "eis/physics/phys-a1-21-22-scan.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-21-22-scan.pdf",
+          "sizeBytes": 985276,
+          "sizeText": "962 KB"
+        },
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-21-22-ans",
+          "title": "21–22 学年大物 A 上期末答案",
+          "tag": "参考答案",
+          "key": "eis/physics/phys-a1-21-22-ans.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-21-22-ans.pdf",
+          "sizeBytes": 266427,
+          "sizeText": "260 KB"
+        },
+        {
+          "courseId": "physics",
+          "category": "past_exam",
+          "slug": "phys-a1-22-23",
+          "title": "22–23 学年大物 A 上期末试卷",
+          "tag": "期末真题",
+          "key": "eis/physics/phys-a1-22-23.pdf",
+          "url": "https://img.soyorin.work/eis/physics/phys-a1-22-23.pdf",
+          "sizeBytes": 2006930,
+          "sizeText": "1.91 MB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "prob",
+      "name": "概率论与数理统计",
+      "enName": "Probability & Statistics",
+      "semester": "大二·上",
+      "type": "公必",
+      "credits": 3.0,
+      "summary": "从随机变量、数字特征、极限定理到参数估计与假设检验，直接支撑通信原理、信息论与机器学习。",
+      "tips": "这门课一定要把「联合分布 → 边缘分布 → 条件分布 → 期望方差协方差」练到肌肉记忆，大三上《信息论》与《通信原理》随机过程章全靠它吃饭。",
+      "articles": [],
+      "cheatsheets": [
+        {
+          "courseId": "prob",
+          "category": "cheatsheet",
+          "slug": "prob-ch1-ex",
+          "title": "概率论习题 · 第 1 章",
+          "tag": "章节习题",
+          "key": "eis/prob/prob-ch1-ex.pdf",
+          "url": "https://img.soyorin.work/eis/prob/prob-ch1-ex.pdf",
+          "sizeBytes": 182888,
+          "sizeText": "179 KB"
+        },
+        {
+          "courseId": "prob",
+          "category": "cheatsheet",
+          "slug": "prob-ch2-ex",
+          "title": "概率论习题 · 第 2 章",
+          "tag": "章节习题",
+          "key": "eis/prob/prob-ch2-ex.pdf",
+          "url": "https://img.soyorin.work/eis/prob/prob-ch2-ex.pdf",
+          "sizeBytes": 339833,
+          "sizeText": "332 KB"
+        },
+        {
+          "courseId": "prob",
+          "category": "cheatsheet",
+          "slug": "prob-ch3-ex",
+          "title": "概率论习题 · 第 3 章",
+          "tag": "章节习题",
+          "key": "eis/prob/prob-ch3-ex.pdf",
+          "url": "https://img.soyorin.work/eis/prob/prob-ch3-ex.pdf",
+          "sizeBytes": 307691,
+          "sizeText": "300 KB"
+        },
+        {
+          "courseId": "prob",
+          "category": "cheatsheet",
+          "slug": "prob-ch456-ex",
+          "title": "概率论习题 · 第 4–6 章",
+          "tag": "章节习题",
+          "key": "eis/prob/prob-ch456-ex.pdf",
+          "url": "https://img.soyorin.work/eis/prob/prob-ch456-ex.pdf",
+          "sizeBytes": 462983,
+          "sizeText": "452 KB"
+        },
+        {
+          "courseId": "prob",
+          "category": "cheatsheet",
+          "slug": "prob-ch78-ex",
+          "title": "概率论习题 · 第 7–8 章",
+          "tag": "章节习题",
+          "key": "eis/prob/prob-ch78-ex.pdf",
+          "url": "https://img.soyorin.work/eis/prob/prob-ch78-ex.pdf",
+          "sizeBytes": 420872,
+          "sizeText": "411 KB"
+        }
+      ],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "prob",
+          "category": "past_exam",
+          "slug": "prob-mock",
+          "title": "概率论与数理统计模拟题",
+          "tag": "模拟卷",
+          "key": "eis/prob/prob-mock.pdf",
+          "url": "https://img.soyorin.work/eis/prob/prob-mock.pdf",
+          "sizeBytes": 370137,
+          "sizeText": "361 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "mmp",
+      "name": "数学物理方法",
+      "enName": "Mathematical Methods of Physics",
+      "semester": "大二·上",
+      "type": "专必",
+      "credits": 4.0,
+      "summary": "复变函数、留数积分、积分变换、分离变量、特殊函数与格林函数——22 篇站内长文 + 3 个可交互物理实验。",
+      "tips": "一门让人至今想不通为何只有 4 学分的硬骨头。不要陷入冗长计算而丢掉物理直觉：先玩一遍右侧「交互实验」看清模态与复导数几何，再回到留数与 Sturm–Liouville 正交展开。",
+      "articles": [
+        {
+          "id": "000105",
+          "title": "数学物理方法学习笔记（序）：四个学分，十二周，六十学时",
+          "summary": "《数学物理方法》全套笔记总序、主线直觉、阅读跳转导图、三个网页交互实验入口与全 22 篇完整目录",
+          "date": "2026-12-14",
+          "url": "../articles/000105.html"
+        },
+        {
+          "id": "000106",
+          "title": "数学物理方法学习笔记（内容简介）：一门让我至今无法理解为什么只有四个学分的课程",
+          "summary": "作者亲撰总纲：从复数乘法、留数定理与黎曼ζ函数，到积分变换、分离变量、勒让德/贝塞尔特殊函数，直至格林函数与变分法的十二周狂飙突进",
+          "date": "2026-12-14",
+          "url": "../articles/000106.html"
+        },
+        {
+          "id": "000107",
+          "title": "数学物理方法学习笔记（第 1 章）：复数、旋转与矩阵",
+          "summary": "同一支箭头，三种读法、从两根基向量构造复数乘法、欧拉公式与相量的投影、把一张方格纸送到另一张平面、从单位根到酉矩阵、从一张无限平面到黎曼球",
+          "date": "2026-12-14",
+          "url": "../articles/000107.html"
+        },
+        {
+          "id": "000108",
+          "title": "数学物理方法学习笔记（第 2 章）：极限、复可微与解析性",
+          "summary": "从开区间到开圆盘、无穷远点的邻域在哪里、复导数为什么只有两个自由度、满足柯西–黎曼方程就够了吗、从两族正交曲线到调和函数、从局部导数走向闭路积分",
+          "date": "2026-12-14",
+          "url": "../articles/000108.html"
+        },
+        {
+          "id": "000109",
+          "title": "数学物理方法学习笔记（第 3 章）：复积分与柯西公式",
+          "summary": "起点和终点相同，做功就相同吗、格林定理把边界上的差搬到内部、把每一小段位移乘上一个复数、路径无关、闭路为零与原函数、柯西积分定理为何成立、从小三角形到任意闭路等",
+          "date": "2026-12-14",
+          "url": "../articles/000109.html"
+        },
+        {
+          "id": "000110",
+          "title": "数学物理方法学习笔记（第 4 章）：级数、奇点与零极点",
+          "summary": "无限相加，先算有限步、同一个截断位置，能管住多少点、收敛区域为什么是圆盘、泰勒展开从哪里来、为什么一个点能挡住整个收敛圆、零点是怎样分出阶数的等",
+          "date": "2026-12-14",
+          "url": "../articles/000110.html"
+        },
+        {
+          "id": "000111",
+          "title": "数学物理方法学习笔记（第 5 章）：留数与闭路积分",
+          "summary": "绕一圈，最后剩下什么、挖去几个小圆，就得到留数定理、峰的高度能告诉我们留数吗、留数的物理读法，环量与通量、高阶极点，只取需要的那一项、无穷远点为什么多一个负号",
+          "date": "2026-12-14",
+          "url": "../articles/000111.html"
+        },
+        {
+          "id": "000112",
+          "title": "数学物理方法学习笔记（第 6 章）：用闭路计算实积分",
+          "summary": "先找一条现成的闭路、无穷长的弧，积分为什么能趋于零、柯西主值与小半圆、沿割线的两岸走一遍",
+          "date": "2026-12-14",
+          "url": "../articles/000112.html"
+        },
+        {
+          "id": "000113",
+          "title": "数学物理方法学习笔记（第 7 章）：从参数积分到黎曼 ζ 函数",
+          "summary": "积分写不下去，函数还能走多远、先把阶乘装进一个积分、递推向左走，割线积分又回来了、把每个自然数写成一串素数、让两个函数相遇、一条临界线，两类不同的问题",
+          "date": "2026-12-14",
+          "url": "../articles/000113.html"
+        },
+        {
+          "id": "000114",
+          "title": "数学物理方法学习笔记（第 8 章）：从正交投影到傅里叶变换",
+          "summary": "把一个瞬间单独取出来、先决定怎样衡量两个函数的相似程度、把频率相同的那一项转停、反变换中的两个归一化因子、傅里叶积分什么时候算得回来、从微分到卷积，再到希尔伯特变换",
+          "date": "2026-12-14",
+          "url": "../articles/000114.html"
+        },
+        {
+          "id": "000115",
+          "title": "数学物理方法学习笔记（第 9 章）：拉普拉斯变换与电路方程",
+          "summary": "旋转前，先给信号加一层包络、沿哪一条线反演、微分方程的初值去哪了、同一个 RC 电路，先看它怎样选频、再接上开关，跟踪最初的电压、最后一次回到留数，电路为什么会振荡",
+          "date": "2026-12-14",
+          "url": "../articles/000115.html"
+        },
+        {
+          "id": "000116",
+          "title": "数学物理方法学习笔记（第 10 章）：从一个温度到一整条温度曲线",
+          "summary": "先问温度计放在哪里、把两项认成一次乘积求导、热从左面进，又从右面出、换成弦和电场，什么地方变了、先找形状不变的解",
+          "date": "2026-12-14",
+          "url": "../articles/000116.html"
+        },
+        {
+          "id": "000117",
+          "title": "数学物理方法学习笔记（第 11 章）：从边界的形状选坐标",
+          "summary": "先把共同的空间问题取出来、先量小盒子的三条边、柱坐标里，外侧的弧更长、为什么圆柱里会出现贝塞尔方程、球面上一圈纬线有多长、把球上的两个角分开",
+          "date": "2026-12-14",
+          "url": "../articles/000117.html"
+        },
+        {
+          "id": "000118",
+          "title": "数学物理方法学习笔记（第 12 章）：二阶方程为什么需要两个解",
+          "summary": "能相加的是哪些解、同一点给两个数，和两端各给一个数、朗斯基行列式量的是哪块面积、知道一个解，怎样造出另一个、有外力时，怎样让两个系数随位置变化、常系数时，为什么总试指数",
+          "date": "2026-12-14",
+          "url": "../articles/000118.html"
+        },
+        {
+          "id": "000119",
+          "title": "数学物理方法学习笔记（第 13 章）：边界、正交性与 Sturm–Liouville 理论",
+          "summary": "积分因子的第三次出现、相减以后，只剩两个端点、实数、正交和正负号是三件事、圆盘和球面用哪一种权、把初温拆成可以单独演化的形状",
+          "date": "2026-12-14",
+          "url": "../articles/000119.html"
+        },
+        {
+          "id": "000120",
+          "title": "数学物理方法学习笔记（第 14 章）：从边界往里看，拉普拉斯方程",
+          "summary": "边界给了数据，里面还剩多少自由、矩形内，边界的细节能传多远、圆盘、球与圆柱，先看哪一面给了值、把最低次幂也当作未知数",
+          "date": "2026-12-14",
+          "url": "../articles/000120.html"
+        },
+        {
+          "id": "000121",
+          "title": "数学物理方法学习笔记（第 15 章）：球面怎样挑出勒让德多项式",
+          "summary": "先从赤道出发，再看两极、不用逐个解系数的办法、怎样按纬度展开球面上的数据、被舍掉的那一支去了哪里、把球面上的数据送进球内、从一个点电荷读出生成函数等",
+          "date": "2026-12-14",
+          "url": "../articles/000121.html"
+        },
+        {
+          "id": "000122",
+          "title": "数学物理方法学习笔记（第 16 章）：圆柱的高度与贝塞尔函数",
+          "summary": "先决定让哪一个方向振荡、从指标根到第一类函数、为什么还需要第二类函数、径向展开为什么除以相邻阶的平方、把上盖的电势传到圆柱里面、换一面通电，为什么要换一族函数",
+          "date": "2026-12-14",
+          "url": "../articles/000122.html"
+        },
+        {
+          "id": "000123",
+          "title": "数学物理方法学习笔记（第 17 章）：同一组空间模态，三种时间演化",
+          "summary": "先算一次空间，再给时间换三条规律、长方体、圆柱和球，各自允许哪些波数、三件同样热的物体，哪一件凉得快、把冷却公式变成能检查的数字、把温度换成波函数、同一个能级为什么能画出不同图样等",
+          "date": "2026-12-14",
+          "url": "../articles/000123.html"
+        },
+        {
+          "id": "000124",
+          "title": "数学物理方法学习笔记（第 18 章）：逆矩阵的一列与格林函数",
+          "summary": "先把右边换成一个单位向量、网格变密以后，那个一要放多高、两段直线拼成一个逆算符、用两支齐次解，或用全部本征函数、拉普拉斯算符的点源有多尖、把边界放回来，镜像法与边界积分等",
+          "date": "2026-12-14",
+          "url": "../articles/000124.html"
+        },
+        {
+          "id": "000125",
+          "title": "数学物理方法学习笔记（第 19 章）：当未知量是一条曲线",
+          "summary": "把整根弦当作一个自变量、先对一个数求导，再让方向任意变化、没有显含位置时，少求一次导数、几个未知函数，和一个函数的几个自变量、当弦在受力点有折角、一阶变化为零以后，能量往哪边走等",
+          "date": "2026-12-14",
+          "url": "../articles/000125.html"
+        },
+        {
+          "id": "000126",
+          "title": "数学物理方法学习笔记（附录）：专栏导读、一根细杆的两张图与延伸资料",
+          "summary": "复变函数与积分变换专栏导读对照、热杆双模态衰减局部升温解析与交互实验、全书各章参考讲义与 DLMF 延伸资料索引",
+          "date": "2026-12-14",
+          "url": "../articles/000126.html"
+        }
+      ],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "mmp",
+          "category": "notes_pdf",
+          "slug": "mmp-master",
+          "title": "数学物理方法完整讲义（LaTeX 精排总册）",
+          "tag": "讲义总册",
+          "key": "eis/mmp/mmp-master.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-master.pdf",
+          "sizeBytes": 2583938,
+          "sizeText": "2.46 MB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "notes_pdf",
+          "slug": "mmp-preface",
+          "title": "数学物理方法 · 序言",
+          "tag": "导读",
+          "key": "eis/mmp/mmp-preface.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-preface.pdf",
+          "sizeBytes": 647044,
+          "sizeText": "632 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [
+        {
+          "id": "mmp-complex",
+          "title": "复导数与共形映射实验",
+          "desc": "拖动复平面微元向量，直观感受柯西–黎曼条件、解析旋转与伸缩。",
+          "url": "../labs/mmp/complex-derivative.html",
+          "kind": "物理仿真"
+        },
+        {
+          "id": "mmp-rod",
+          "title": "一维热杆模态衰减实验",
+          "desc": "实时调整初始温度与模态阶数，观察高频分量为何比低频更快耗散。",
+          "url": "../labs/mmp/heat-rod-modes.html",
+          "kind": "物理仿真"
+        },
+        {
+          "id": "mmp-membrane",
+          "title": "圆膜正交振动实验",
+          "desc": "可视化贝塞尔函数零点与二维驻波节线，秒懂圆柱坐标下的本征模态。",
+          "url": "../labs/mmp/circular-membrane.html",
+          "kind": "物理仿真"
+        }
+      ],
+      "openTextbooks": []
+    },
+    {
+      "id": "eda",
+      "name": "数字电路与 EDA / FPGA",
+      "enName": "Digital Logic & EDA / FPGA",
+      "semester": "大二·上",
+      "type": "专必",
+      "credits": 3.5,
+      "summary": "数字逻辑设计、Verilog/EDA 试卷归档与 MINIFPGA 综合实验指导书。",
+      "tips": "写 Verilog 始终保持「硬件电路思维」：同步时序尽量单一时钟域，组合逻辑务必补全 else/default 防止意外综合出 Latch。考试前先把往年 EDA 卷的波形与状态机过一遍。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "eda",
+          "category": "notes_pdf",
+          "slug": "eda-fpga-guide",
+          "title": "基于 FPGA 的数字实验指导书（MINIFPGA 版）",
+          "tag": "实验指导",
+          "key": "eis/eda/eda-fpga-guide.pdf",
+          "url": "https://img.soyorin.work/eis/eda/eda-fpga-guide.pdf",
+          "sizeBytes": 10274526,
+          "sizeText": "9.80 MB"
+        }
+      ],
+      "pastExams": [
+        {
+          "courseId": "eda",
+          "category": "past_exam",
+          "slug": "eda-2020",
+          "title": "2020 年 EDA 期末试卷",
+          "tag": "历年真题",
+          "key": "eis/eda/eda-2020.pdf",
+          "url": "https://img.soyorin.work/eis/eda/eda-2020.pdf",
+          "sizeBytes": 316997,
+          "sizeText": "310 KB"
+        },
+        {
+          "courseId": "eda",
+          "category": "past_exam",
+          "slug": "eda-2021",
+          "title": "2021 年 EDA 期末试卷",
+          "tag": "历年真题",
+          "key": "eis/eda/eda-2021.pdf",
+          "url": "https://img.soyorin.work/eis/eda/eda-2021.pdf",
+          "sizeBytes": 2238647,
+          "sizeText": "2.13 MB"
+        },
+        {
+          "courseId": "eda",
+          "category": "past_exam",
+          "slug": "eda-2021-ans",
+          "title": "2021 年 EDA 期末参考答案",
+          "tag": "参考答案",
+          "key": "eis/eda/eda-2021-ans.pdf",
+          "url": "https://img.soyorin.work/eis/eda/eda-2021-ans.pdf",
+          "sizeBytes": 107094,
+          "sizeText": "105 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "signals",
+      "name": "信号与系统",
+      "enName": "Signals & Systems",
+      "semester": "大二·下",
+      "type": "专必",
+      "credits": 4.0,
+      "summary": "连续与离散系统的时域卷积、傅里叶/拉普拉斯/Z 变换三大工具，本专区汇总 19–25 年共 9 份期中期末卷与答案。",
+      "tips": "这是整个电子信息本科最重要的一门中枢课。务必彻底分清 CTFT / Laplace / Z 变换的收敛域（ROC）与因果稳定性判定，否则大三《DSP》和《通信原理》会连环卡壳。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2019-2020-final",
+          "title": "19–20 学年电信信号与系统期末试卷",
+          "tag": "期末真题",
+          "key": "eis/signals/signals-2019-2020-final.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2019-2020-final.pdf",
+          "sizeBytes": 334018,
+          "sizeText": "326 KB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2020-mid",
+          "title": "2020 年电信信号与系统期中试卷",
+          "tag": "期中真题",
+          "key": "eis/signals/signals-2020-mid.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2020-mid.pdf",
+          "sizeBytes": 423806,
+          "sizeText": "414 KB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2020-mid-ans",
+          "title": "2020 年电信信号与系统期中答案",
+          "tag": "参考答案",
+          "key": "eis/signals/signals-2020-mid-ans.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2020-mid-ans.pdf",
+          "sizeBytes": 315806,
+          "sizeText": "308 KB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2021-2022a-ans",
+          "title": "21–22 学年信号与系统期末 A 卷答案",
+          "tag": "参考答案",
+          "key": "eis/signals/signals-2021-2022a-ans.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2021-2022a-ans.pdf",
+          "sizeBytes": 209482,
+          "sizeText": "205 KB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2022-2023-final",
+          "title": "22–23 学年电信信号与系统期末试卷",
+          "tag": "期末真题",
+          "key": "eis/signals/signals-2022-2023-final.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2022-2023-final.pdf",
+          "sizeBytes": 2473200,
+          "sizeText": "2.36 MB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2023-2024-mid-ans",
+          "title": "23–24 学年信号与系统期中试卷及答案",
+          "tag": "期中+答案",
+          "key": "eis/signals/signals-2023-2024-mid-ans.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2023-2024-mid-ans.pdf",
+          "sizeBytes": 351825,
+          "sizeText": "344 KB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2023-final",
+          "title": "2023 年信号与系统期末试卷",
+          "tag": "期末真题",
+          "key": "eis/signals/signals-2023-final.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2023-final.pdf",
+          "sizeBytes": 2473200,
+          "sizeText": "2.36 MB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2024-final",
+          "title": "2024 年信号与系统期末试卷",
+          "tag": "期末真题",
+          "key": "eis/signals/signals-2024-final.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2024-final.pdf",
+          "sizeBytes": 575789,
+          "sizeText": "562 KB"
+        },
+        {
+          "courseId": "signals",
+          "category": "past_exam",
+          "slug": "signals-2025-final",
+          "title": "2025 年信号与系统期末试卷",
+          "tag": "期末真题",
+          "key": "eis/signals/signals-2025-final.pdf",
+          "url": "https://img.soyorin.work/eis/signals/signals-2025-final.pdf",
+          "sizeBytes": 202504,
+          "sizeText": "198 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "emf",
+      "name": "电磁场理论",
+      "enName": "Electromagnetic Field Theory",
+      "semester": "大二·下",
+      "type": "专必",
+      "credits": 3.0,
+      "summary": "矢量分析、麦克斯韦方程组、静态场、时变场、均匀平面波、传播与辐射，含 8 篇站内讲义与完整 LaTeX 推导册。",
+      "tips": "第 1 章矢量分析（梯度、散度、旋度与三大定理）至少要啃透一遍。复习时抓住「微分方程 + 边界条件 = 唯一解」主线，遇到波导与辐射先写波动方程再套边界。",
+      "articles": [
+        {
+          "id": "000035",
+          "title": "电磁场理论学习笔记（一）：矢量分析与场论基础",
+          "summary": "正交曲线坐标系与拉梅系数、矢量基本运算与三重积、标量场梯度与方向导数完整推导、矢量场散度与旋度定义及公式、亥姆霍兹定理与两个基本恒等式的多种证明",
+          "date": "2026-06-11",
+          "url": "../articles/000035.html"
+        },
+        {
+          "id": "000036",
+          "title": "电磁场理论学习笔记（二）：宏观电磁场理论基础",
+          "summary": "电荷守恒与电流连续性方程、库仑定律与静电场高斯定律、毕奥-萨伐尔定律与稳恒磁场、媒质电磁特性（极化/磁化/传导）、Maxwell方程组完整形式与边界条件",
+          "date": "2026-06-11",
+          "url": "../articles/000036.html"
+        },
+        {
+          "id": "000037",
+          "title": "电磁场理论学习笔记（三）：静态电磁场",
+          "summary": "静电场定解问题与电位函数、电容与静电力虚位移法、稳恒磁场磁矢势与矢量泊松方程、电感与磁场能量计算、静态电场与磁场的对偶关系",
+          "date": "2026-06-11",
+          "url": "../articles/000037.html"
+        },
+        {
+          "id": "000038",
+          "title": "电磁场理论学习笔记（四）：电磁场解析方法",
+          "summary": "静态电磁场唯一性定理及其证明、分离变量法（直角/圆柱/球坐标系）求解拉普拉斯方程、镜像法（平面镜像与球面镜像）的原理与应用",
+          "date": "2026-06-11",
+          "url": "../articles/000038.html"
+        },
+        {
+          "id": "000039",
+          "title": "电磁场理论学习笔记（五）：时变电磁场",
+          "summary": "波动方程推导、动态势函数与洛伦兹规范、达朗贝尔方程与推迟势、时谐场复振幅展开与频域Helmholtz方程、坡印廷定理与复坡印廷矢量",
+          "date": "2026-06-11",
+          "url": "../articles/000039.html"
+        },
+        {
+          "id": "000040",
+          "title": "电磁场理论学习笔记（六）：均匀平面波",
+          "summary": "理想介质与导电介质中平面波的完整推导：亥姆霍兹方程解、波阻抗与波速、趋肤深度、电磁波极化（线/圆/椭圆）、相速度与群速度",
+          "date": "2026-06-11",
+          "url": "../articles/000040.html"
+        },
+        {
+          "id": "000041",
+          "title": "电磁场理论学习笔记（七）：电磁波的传播",
+          "summary": "电磁波干涉与行驻波状态、反射系数与透射系数推导、驻波比SWR、斯涅耳定律与菲涅耳公式、全反射临界角与布儒斯特角",
+          "date": "2026-06-11",
+          "url": "../articles/000041.html"
+        },
+        {
+          "id": "000042",
+          "title": "电磁场理论学习笔记（八）：电磁波的辐射",
+          "summary": "天线辐射场三分区（近场/远场/感应区）、电偶极子与磁偶极子辐射场完整推导、广义Maxwell方程组与电磁对偶性原理",
+          "date": "2026-06-11",
+          "url": "../articles/000042.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "emf",
+          "category": "cheatsheet",
+          "slug": "emf-homework-section",
+          "title": "电磁场理论典型习题与解题梳理",
+          "tag": "习题梳理",
+          "key": "eis/emf/emf-homework-section.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-homework-section.pdf",
+          "sizeBytes": 306242,
+          "sizeText": "299 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "emf",
+          "category": "notes_pdf",
+          "slug": "emf-master",
+          "title": "电磁场理论完整笔记（LaTeX 精排总册）",
+          "tag": "讲义总册",
+          "key": "eis/emf/emf-master.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-master.pdf",
+          "sizeBytes": 517619,
+          "sizeText": "505 KB"
+        },
+        {
+          "courseId": "emf",
+          "category": "notes_pdf",
+          "slug": "emf-ch1-derivation",
+          "title": "第 1 章 矢量分析与场论推导详注",
+          "tag": "推导详注",
+          "key": "eis/emf/emf-ch1-derivation.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-ch1-derivation.pdf",
+          "sizeBytes": 485156,
+          "sizeText": "474 KB"
+        },
+        {
+          "courseId": "emf",
+          "category": "notes_pdf",
+          "slug": "emf-expand-1",
+          "title": "电磁场理论拓展专题（一）",
+          "tag": "专题拓展",
+          "key": "eis/emf/emf-expand-1.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-expand-1.pdf",
+          "sizeBytes": 223568,
+          "sizeText": "218 KB"
+        },
+        {
+          "courseId": "emf",
+          "category": "notes_pdf",
+          "slug": "emf-expand-2",
+          "title": "电磁场理论拓展专题（二）",
+          "tag": "专题拓展",
+          "key": "eis/emf/emf-expand-2.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-expand-2.pdf",
+          "sizeBytes": 302218,
+          "sizeText": "295 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "sensor",
+      "name": "传感器原理及应用",
+      "enName": "Sensors & Transducers",
+      "semester": "大二·下",
+      "type": "专选",
+      "credits": 2.0,
+      "summary": "绪论、静态/动态特性以及应变、电容、电感、压电、热电、磁敏、光电七大传感器，含 9 篇网页讲义与考前串讲。",
+      "tips": "概念题和计算分析题并重。重点记清各类传感器的物理效应、典型测量电桥/放大电路、温度补偿方式以及灵敏度/线性度/滞后等核心指标公式。",
+      "articles": [
+        {
+          "id": "000043",
+          "title": "传感器复习笔记（一）：传感器绪论",
+          "summary": "传感器定义与组成（GB7665-87）、分类体系、三大信息技术支柱地位、发展趋势",
+          "date": "2026-06-11",
+          "url": "../articles/000043.html"
+        },
+        {
+          "id": "000044",
+          "title": "传感器复习笔记（二）：传感器的一般特性",
+          "summary": "静态特性（线性度/灵敏度/精确度/迟滞/重复性）、动态特性（零阶/一阶/二阶系统阶跃响应）",
+          "date": "2026-06-11",
+          "url": "../articles/000044.html"
+        },
+        {
+          "id": "000045",
+          "title": "传感器复习笔记（三）：应变式传感器",
+          "summary": "应变效应与电阻应变片、直流电桥与温度补偿、柱式与梁式力传感器、压阻式传感器",
+          "date": "2026-06-11",
+          "url": "../articles/000045.html"
+        },
+        {
+          "id": "000046",
+          "title": "传感器复习笔记（四）：电容式传感器",
+          "summary": "变面积/变介质/变极距三种类型、差动式结构、测量电路、误差分析与计算举例",
+          "date": "2026-06-11",
+          "url": "../articles/000046.html"
+        },
+        {
+          "id": "000047",
+          "title": "传感器复习笔记（五）：电感式传感器",
+          "summary": "自感式与互感式传感器、差动变压器原理、涡流效应与电涡流传感器、零点残余电压",
+          "date": "2026-06-11",
+          "url": "../articles/000047.html"
+        },
+        {
+          "id": "000048",
+          "title": "传感器复习笔记（六）：压电式传感器",
+          "summary": "压电效应机制、石英晶体与压电陶瓷、等效电路与测量电路、电压放大器与电荷放大器",
+          "date": "2026-06-11",
+          "url": "../articles/000048.html"
+        },
+        {
+          "id": "000049",
+          "title": "传感器复习笔记（七）：热电式传感器",
+          "summary": "温度标尺、热电偶原理与基本定律、冷端补偿、热电阻与热敏电阻",
+          "date": "2026-06-11",
+          "url": "../articles/000049.html"
+        },
+        {
+          "id": "000050",
+          "title": "传感器复习笔记（八）：磁敏传感器",
+          "summary": "霍尔效应与霍尔元件、磁阻效应、磁敏二极管与三极管、磁敏传感器应用",
+          "date": "2026-06-11",
+          "url": "../articles/000050.html"
+        },
+        {
+          "id": "000051",
+          "title": "传感器复习笔记（九）：光电式传感器",
+          "summary": "光电效应、光敏电阻、光电二极管、光电晶体管、光电池、光电传感器应用电路",
+          "date": "2026-06-11",
+          "url": "../articles/000051.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "sensor",
+          "category": "cheatsheet",
+          "slug": "sensor-review-summary",
+          "title": "传感器原理考前串讲",
+          "tag": "考前串讲",
+          "key": "eis/sensor/sensor-review-summary.pdf",
+          "url": "https://img.soyorin.work/eis/sensor/sensor-review-summary.pdf",
+          "sizeBytes": 323594,
+          "sizeText": "316 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "sensor",
+          "category": "notes_pdf",
+          "slug": "sensor-notes",
+          "title": "传感器原理复习笔记（完整版）",
+          "tag": "复习笔记",
+          "key": "eis/sensor/sensor-notes.pdf",
+          "url": "https://img.soyorin.work/eis/sensor/sensor-notes.pdf",
+          "sizeBytes": 338965,
+          "sizeText": "331 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "ml",
+      "name": "机器学习",
+      "enName": "Machine Learning",
+      "semester": "大二·下",
+      "type": "专选",
+      "credits": 3.0,
+      "summary": "线性模型、SVM、决策树、集成学习、贝叶斯、概率图、聚类与 VC 维——附 7 份精排复习指南、7 页浓缩与终版速查表。",
+      "tips": "本课配备的 cheat_final 与 7 页考前浓缩非常适合闭卷/半开卷快速回溯。建议把 SVM 对偶推导、bias–variance 分解、VC 维泛化界和 EM 迭代步自己手推一遍。",
+      "articles": [],
+      "cheatsheets": [
+        {
+          "courseId": "ml",
+          "category": "cheatsheet",
+          "slug": "ml-review",
+          "title": "机器学习核心框架速览",
+          "tag": "核心速览",
+          "key": "eis/ml/ml-review.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-review.pdf",
+          "sizeBytes": 300186,
+          "sizeText": "293 KB"
+        },
+        {
+          "courseId": "ml",
+          "category": "cheatsheet",
+          "slug": "ml-exam-guide",
+          "title": "机器学习期末复习指南",
+          "tag": "复习指南",
+          "key": "eis/ml/ml-exam-guide.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-exam-guide.pdf",
+          "sizeBytes": 339152,
+          "sizeText": "331 KB"
+        },
+        {
+          "courseId": "ml",
+          "category": "cheatsheet",
+          "slug": "ml-exam-7p",
+          "title": "机器学习 7 页考前浓缩版",
+          "tag": "考前浓缩",
+          "key": "eis/ml/ml-exam-7p.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-exam-7p.pdf",
+          "sizeBytes": 343585,
+          "sizeText": "336 KB"
+        },
+        {
+          "courseId": "ml",
+          "category": "cheatsheet",
+          "slug": "ml-cheat-final",
+          "title": "机器学习考前速查表（Cheat Sheet 终版）",
+          "tag": "速查表",
+          "key": "eis/ml/ml-cheat-final.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-cheat-final.pdf",
+          "sizeBytes": 288604,
+          "sizeText": "282 KB"
+        },
+        {
+          "courseId": "ml",
+          "category": "cheatsheet",
+          "slug": "ml-exam-question",
+          "title": "机器学习典型题型与解析汇总",
+          "tag": "题型汇编",
+          "key": "eis/ml/ml-exam-question.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-exam-question.pdf",
+          "sizeBytes": 377934,
+          "sizeText": "369 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "ml",
+          "category": "notes_pdf",
+          "slug": "ml-note-vc",
+          "title": "专题讲义：VC 维与泛化误差上界",
+          "tag": "专题讲义",
+          "key": "eis/ml/ml-note-vc.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-note-vc.pdf",
+          "sizeBytes": 269712,
+          "sizeText": "263 KB"
+        },
+        {
+          "courseId": "ml",
+          "category": "notes_pdf",
+          "slug": "ml-note-bayes",
+          "title": "专题讲义：贝叶斯决策理论",
+          "tag": "专题讲义",
+          "key": "eis/ml/ml-note-bayes.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-note-bayes.pdf",
+          "sizeBytes": 234138,
+          "sizeText": "229 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": [
+        {
+          "title": "神经网络与深度学习",
+          "author": "邱锡鹏",
+          "url": "https://nndl.ai/",
+          "note": "复旦官方免费开源教材"
+        },
+        {
+          "title": "Deep Learning",
+          "author": "Ian Goodfellow, Yoshua Bengio & Aaron Courville",
+          "url": "https://www.deeplearningbook.org/",
+          "note": "花书官方免费在线版"
+        }
+      ]
+    },
+    {
+      "id": "comm",
+      "name": "通信原理",
+      "enName": "Principles of Communications",
+      "semester": "大三·上",
+      "type": "专必",
+      "credits": 4.0,
+      "summary": "从确知信号、随机过程、信道与模拟调制一路贯通到数字基带、带通、最佳接收、信源/信道编码与同步，含 13 篇站内讲义与自测题。",
+      "tips": "全书公式密但脉络极清晰：信源 → 调制 → 信道噪声 → 解调最佳接收 → 误码率/带宽效率。考前务必把《考前默写 10 条》背熟，匹配滤波器、2PSK/2FSK 误码率与奈奎斯特准则年年必考。",
+      "articles": [
+        {
+          "id": "000074",
+          "title": "通信原理学习笔记（一）：绪论",
+          "summary": "通信系统一般模型、模拟与数字通信特点、信息量与信源熵、有效性（频带利用率）与可靠性指标",
+          "date": "2026-12-05",
+          "url": "../articles/000074.html"
+        },
+        {
+          "id": "000075",
+          "title": "通信原理学习笔记（二）：确知信号",
+          "summary": "确知信号分类、傅里叶级数与连续频谱、能量谱与功率谱密度、自相关与互相关函数及帕塞瓦尔定理",
+          "date": "2026-12-05",
+          "url": "../articles/000075.html"
+        },
+        {
+          "id": "000076",
+          "title": "通信原理学习笔记（三）：随机过程",
+          "summary": "随机过程统计特性、严平稳与广义平稳、维纳-辛钦定理、高斯与窄带随机过程及瑞利/莱斯分布",
+          "date": "2026-12-05",
+          "url": "../articles/000076.html"
+        },
+        {
+          "id": "000077",
+          "title": "通信原理学习笔记（四）：信道",
+          "summary": "调制信道与编码信道模型、恒参信道无失真条件与多径衰落、加性高斯白噪声与香农信道容量公式",
+          "date": "2026-12-05",
+          "url": "../articles/000077.html"
+        },
+        {
+          "id": "000078",
+          "title": "通信原理学习笔记（五）：模拟调制系统",
+          "summary": "AM/DSB/SSB/VSB线性调制及相干/包络解调、FM非线性调制卡森带宽与抗噪增益、门限效应与FDM",
+          "date": "2026-12-05",
+          "url": "../articles/000078.html"
+        },
+        {
+          "id": "000079",
+          "title": "通信原理学习笔记（六）：数字基带传输系统",
+          "summary": "基带信号波形与功率谱、常用传输码型（AMI/HDB3/曼彻斯特）、奈奎斯特第一准则与眼图/均衡",
+          "date": "2026-12-05",
+          "url": "../articles/000079.html"
+        },
+        {
+          "id": "000080",
+          "title": "通信原理学习笔记（七）：数字带通传输系统",
+          "summary": "2ASK/2FSK/2PSK/2DPSK波形产生与解调、带宽与抗噪误码率对比、MPSK/QPSK与多进制调制性能",
+          "date": "2026-12-05",
+          "url": "../articles/000080.html"
+        },
+        {
+          "id": "000081",
+          "title": "通信原理学习笔记（八）：新型数字带通调制技术",
+          "summary": "MQAM星座结构与带宽效率、MSK正交最小频差与相位连续性、GMSK高斯滤波及OFDM子载波正交与IFFT实现",
+          "date": "2026-12-05",
+          "url": "../articles/000081.html"
+        },
+        {
+          "id": "000082",
+          "title": "通信原理学习笔记（九）：数字信号的最佳接收",
+          "summary": "MAP与ML统计判决准则、AWGN信道相关接收机、匹配滤波器最大输出信噪比推导及最佳误码率极限",
+          "date": "2026-12-05",
+          "url": "../articles/000082.html"
+        },
+        {
+          "id": "000083",
+          "title": "通信原理学习笔记（十）：信源编码",
+          "summary": "低通与带通抽样定理、均匀与A律13折线非均匀量化、PCM编码、DPCM与增量调制、时分复用TDM",
+          "date": "2026-12-05",
+          "url": "../articles/000083.html"
+        },
+        {
+          "id": "000084",
+          "title": "通信原理学习笔记（十一）：差错控制编码",
+          "summary": "纠检错基本概念与最小码距、线性分组码监督矩阵与伴随式译码、汉明码、循环码生成多项式与CRC",
+          "date": "2026-12-05",
+          "url": "../articles/000084.html"
+        },
+        {
+          "id": "000085",
+          "title": "通信原理学习笔记（十二）：伪随机序列",
+          "summary": "伪随机序列概念、线性反馈移位寄存器与本原多项式、m序列双值自相关特性与加扰/扩频应用",
+          "date": "2026-12-05",
+          "url": "../articles/000085.html"
+        },
+        {
+          "id": "000086",
+          "title": "通信原理学习笔记（十三）：同步原理",
+          "summary": "载波同步（导频法/平方环/科斯塔斯环）、码元同步、巴克码群同步假同步与漏同步概率分析",
+          "date": "2026-12-05",
+          "url": "../articles/000086.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "comm",
+          "category": "cheatsheet",
+          "slug": "comm-memorize-10",
+          "title": "通信原理 · 考前默写 10 条",
+          "tag": "考前默写",
+          "key": "eis/comm/comm-memorize-10.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-memorize-10.pdf",
+          "sizeBytes": 76631,
+          "sizeText": "75 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "comm",
+          "category": "notes_pdf",
+          "slug": "comm-master",
+          "title": "通信原理学习笔记（更新完整版）",
+          "tag": "讲义总册",
+          "key": "eis/comm/comm-master.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-master.pdf",
+          "sizeBytes": 578678,
+          "sizeText": "565 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [
+        {
+          "id": "quiz-comm",
+          "title": "通信原理 · 章节自测练习",
+          "desc": "覆盖核心章节概念与 MathJax 公式解析，支持即时判分与深浅色主题。",
+          "url": "../labs/eis/quiz/communications.html",
+          "kind": "在线刷题"
+        }
+      ],
+      "openTextbooks": []
+    },
+    {
+      "id": "dsp",
+      "name": "数字信号处理（DSP）",
+      "enName": "Digital Signal Processing",
+      "semester": "大三·上",
+      "type": "专必",
+      "credits": 3.0,
+      "summary": "序列与系统、DTFT/DFT/FFT、Z 变换、采样重建、幅度/相位群延迟到 IIR 滤波器设计，含 10 篇站内讲义、87 页浓缩与题库全解。",
+      "tips": "复习第一件事是画出「CTFT ↔ DTFT ↔ DFT ↔ Z 变换」四兄弟的关系图并分清频谱混叠与泄露。FFT 蝶形运算、双线性变换预畸变和群延迟特性是最稳的拿分点。",
+      "articles": [
+        {
+          "id": "000055",
+          "title": "数字信号处理学习笔记（一）：绪论与四种变换辨析",
+          "summary": "信号分类、系统性质与卷积复习，Z变换、DTFT、DFT、FFT四种变换的对比与相互关系",
+          "date": "2026-12-05",
+          "url": "../articles/000055.html"
+        },
+        {
+          "id": "000056",
+          "title": "数字信号处理学习笔记（二）：离散时间信号与序列",
+          "summary": "序列表示与典型序列、基本运算、抽样率转换（上/下抽样）、卷积与LCCDE差分方程",
+          "date": "2026-12-05",
+          "url": "../articles/000056.html"
+        },
+        {
+          "id": "000057",
+          "title": "数字信号处理学习笔记（三）：离散时间系统与卷积",
+          "summary": "线性时不变系统性质判定、因果与BIBO稳定充要条件、累加器、滑动平均与差分卷积核",
+          "date": "2026-12-05",
+          "url": "../articles/000057.html"
+        },
+        {
+          "id": "000058",
+          "title": "数字信号处理学习笔记（四）：离散时间傅里叶变换（DTFT）",
+          "summary": "DTFT定义与收敛条件、周期共轭对称性、常用变换对、Parseval能量定理与频域滤波分析",
+          "date": "2026-12-05",
+          "url": "../articles/000058.html"
+        },
+        {
+          "id": "000059",
+          "title": "数字信号处理学习笔记（五）：离散傅里叶变换（DFT）与快速算法",
+          "summary": "N点DFT矩阵形式、周期延拓与圆周移位/卷积、DFT与DTFT关系及基-2 FFT算法思想",
+          "date": "2026-12-05",
+          "url": "../articles/000059.html"
+        },
+        {
+          "id": "000060",
+          "title": "数字信号处理学习笔记（六）：Z 变换",
+          "summary": "Z变换定义与收敛域ROC性质、有理Z变换极零点分布、部分分式展开与长除法求逆Z变换",
+          "date": "2026-12-05",
+          "url": "../articles/000060.html"
+        },
+        {
+          "id": "000061",
+          "title": "数字信号处理学习笔记（七）：连续时间信号的采样与重建",
+          "summary": "理想采样时频模型、奈奎斯特采样定理与混叠、带通采样两步法、Sinc插值与DAC重建",
+          "date": "2026-12-05",
+          "url": "../articles/000061.html"
+        },
+        {
+          "id": "000062",
+          "title": "数字信号处理学习笔记（八）：变换域中的 LTI 系统（幅度特性）",
+          "summary": "零极点几何法分析频率响应、一阶/二阶IIR低高带通滤波器、FIR/IIR陷波器与全通滤波器",
+          "date": "2026-12-05",
+          "url": "../articles/000062.html"
+        },
+        {
+          "id": "000063",
+          "title": "数字信号处理学习笔记（九）：变换域中的 LTI 系统（相位特性与群延迟）",
+          "summary": "相位延迟与群延迟、零相位正反向滤波、最小相位与全通分解、四种线性相位FIR滤波器",
+          "date": "2026-12-05",
+          "url": "../articles/000063.html"
+        },
+        {
+          "id": "000064",
+          "title": "数字信号处理学习笔记（十）：IIR 数字滤波器设计",
+          "summary": "通阻带容差指标换算、Butterworth与Chebyshev原型、双线性变换预畸变及数字频谱变换",
+          "date": "2026-12-05",
+          "url": "../articles/000064.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "dsp",
+          "category": "cheatsheet",
+          "slug": "dsp-condensed-87p",
+          "title": "DSP 浓缩讲义（87 页完整版）",
+          "tag": "浓缩讲义",
+          "key": "eis/dsp/dsp-condensed-87p.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-condensed-87p.pdf",
+          "sizeBytes": 712639,
+          "sizeText": "696 KB"
+        },
+        {
+          "courseId": "dsp",
+          "category": "cheatsheet",
+          "slug": "dsp-qbank-solutions",
+          "title": "DSP 题库全解",
+          "tag": "题库全解",
+          "key": "eis/dsp/dsp-qbank-solutions.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-qbank-solutions.pdf",
+          "sizeBytes": 629571,
+          "sizeText": "615 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "dsp",
+          "category": "notes_pdf",
+          "slug": "dsp-master",
+          "title": "数字信号处理完整笔记（LaTeX 总册）",
+          "tag": "讲义总册",
+          "key": "eis/dsp/dsp-master.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-master.pdf",
+          "sizeBytes": 1009636,
+          "sizeText": "986 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [
+        {
+          "id": "quiz-dsp",
+          "title": "数字信号处理 · 章节自测练习",
+          "desc": "6 道高频核心自测题，实时判分与 MathJax 详细解析。",
+          "url": "../labs/eis/quiz/dsp.html",
+          "kind": "在线刷题"
+        }
+      ],
+      "openTextbooks": []
+    },
+    {
+      "id": "info",
+      "name": "信息论基础",
+      "enName": "Information Theory",
+      "semester": "大三·上",
+      "type": "专必",
+      "credits": 2.5,
+      "summary": "离散信源熵、信道容量、波形信源/信道、三大香农编码定理、率失真函数与无失真编码方法，含 8 篇网页讲义与完整总册。",
+      "tips": "牢牢把握数据处理不等式、Jensen 不等式和 Kraft 不等式这三根支柱。算题目时一定先写清 log 的底（bit / nat / Hart）再动手，避免因为底数混淆整道题白算。",
+      "articles": [
+        {
+          "id": "000093",
+          "title": "信息论基础学习笔记（一）：绪论",
+          "summary": "信息与不确定性的本质、消息/信息/信号三者关系、自信息量与互信息量定义、通信系统模型与信息论三大基本问题",
+          "date": "2026-12-06",
+          "url": "../articles/000093.html"
+        },
+        {
+          "id": "000094",
+          "title": "信息论基础学习笔记（二）：离散信源及其信息测度",
+          "summary": "离散信源信息熵与唯一性定理、条件熵/联合熵/互信息、扩展信源、平稳信源极限熵与马尔可夫信源",
+          "date": "2026-12-06",
+          "url": "../articles/000094.html"
+        },
+        {
+          "id": "000095",
+          "title": "信息论基础学习笔记（三）：离散信道及其信道容量",
+          "summary": "离散无记忆信道矩阵、疑义度与平均互信息凸性、对称/准对称信道容量计算、Blahut-Arimoto迭代算法与信道组合",
+          "date": "2026-12-06",
+          "url": "../articles/000095.html"
+        },
+        {
+          "id": "000096",
+          "title": "信息论基础学习笔记（四）：波形信源和波形信道",
+          "summary": "连续信源差熵与最大差熵定理、熵功率、AWGN信道容量与香农公式工程含义（带宽与信噪比互换及香农极限）",
+          "date": "2026-12-06",
+          "url": "../articles/000096.html"
+        },
+        {
+          "id": "000097",
+          "title": "信息论基础学习笔记（五）：无失真信源编码定理",
+          "summary": "等长码与渐近均分性（AEP）、变长码唯一可译性与Kraft-McMillan不等式、香农第一定理与香农/费诺/霍夫曼最佳码",
+          "date": "2026-12-06",
+          "url": "../articles/000097.html"
+        },
+        {
+          "id": "000098",
+          "title": "信息论基础学习笔记（六）：有噪信道编码定理",
+          "summary": "最大似然译码与Fano不等式、联合典型序列与香农第二定理、纠错码基础（汉明码、循环码、卷积码与Viterbi译码）及分离定理",
+          "date": "2026-12-06",
+          "url": "../articles/000098.html"
+        },
+        {
+          "id": "000099",
+          "title": "信息论基础学习笔记（七）：保真度准则下的信源编码",
+          "summary": "失真度与平均失真、信息率失真函数R(D)性质与参量计算、二元与高斯信源R(D)解析式及香农第三定理",
+          "date": "2026-12-06",
+          "url": "../articles/000099.html"
+        },
+        {
+          "id": "000100",
+          "title": "信息论基础学习笔记（八）：无失真的信源编码方法",
+          "summary": "霍夫曼码、费诺码、香农-费诺-埃利斯（SFE）码、游程编码与MH传真码、算术编码及LZ77/LZ78/LZW字典码",
+          "date": "2026-12-06",
+          "url": "../articles/000100.html"
+        }
+      ],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "info",
+          "category": "notes_pdf",
+          "slug": "info-master",
+          "title": "信息论基础完整笔记（LaTeX 总册）",
+          "tag": "讲义总册",
+          "key": "eis/info/info-master.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-master.pdf",
+          "sizeBytes": 913832,
+          "sizeText": "892 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "mcu",
+      "name": "微处理器与系统设计 / 微机原理",
+      "enName": "Microprocessors & System Design",
+      "semester": "大三·上",
+      "type": "专必",
+      "credits": 3.0,
+      "summary": "MCS-51 硬件结构、指令寻址、中断、定时器、串口、系统扩展与 AD/DA 接口，附 9 篇网页讲义 + 06–24 年多份真题。",
+      "tips": "寄存器位定义、中断向量地址、波特率初值公式与定时器工作方式表是最爱考的硬核记忆点。做接口扩展题时先画片选译码逻辑表，地址范围就不容易算错。",
+      "articles": [
+        {
+          "id": "000065",
+          "title": "微处理器与系统设计学习笔记（一）：绪论与单片机概述",
+          "summary": "单片机定义与演进、Keil C51/Proteus/Arduino工具链对比、数制转换与补码运算基础",
+          "date": "2026-12-05",
+          "url": "../articles/000065.html"
+        },
+        {
+          "id": "000066",
+          "title": "微处理器与系统设计学习笔记（二）：MCS-51 单片机硬件结构",
+          "summary": "8051内部资源、片内外ROM/RAM存储器配置与SFR、引脚功能、P0–P3口结构及复位/时钟时序",
+          "date": "2026-12-05",
+          "url": "../articles/000066.html"
+        },
+        {
+          "id": "000067",
+          "title": "微处理器与系统设计学习笔记（三）：指令系统与寻址方式",
+          "summary": "六种寻址方式、数据传送/算术/逻辑/控制转移/位操作五大类111条指令及典型汇编程序段",
+          "date": "2026-12-05",
+          "url": "../articles/000067.html"
+        },
+        {
+          "id": "000068",
+          "title": "微处理器与系统设计学习笔记（四）：单片机程序设计",
+          "summary": "C51存储类型与寄存器定义、流程图与子程序设计、查表/散转/延时程序及抗干扰软件容错",
+          "date": "2026-12-05",
+          "url": "../articles/000068.html"
+        },
+        {
+          "id": "000069",
+          "title": "微处理器与系统设计学习笔记（五）：中断系统",
+          "summary": "51五中断源与矢量入口、IE/IP/TCON寄存器控制、中断响应时序、嵌套机制与C51/汇编ISR",
+          "date": "2026-12-05",
+          "url": "../articles/000069.html"
+        },
+        {
+          "id": "000070",
+          "title": "微处理器与系统设计学习笔记（六）：定时器与计数器",
+          "summary": "T0/T1结构与TMOD/TCON控制、方式0–3原理对比、定时初值精确计算、PWM与门控测量",
+          "date": "2026-12-05",
+          "url": "../articles/000070.html"
+        },
+        {
+          "id": "000071",
+          "title": "微处理器与系统设计学习笔记（七）：串行通信接口",
+          "summary": "同步/异步通信、UART全双工结构与SCON/PCON、方式0–3工作原理、波特率与T1初值计算",
+          "date": "2026-12-05",
+          "url": "../articles/000071.html"
+        },
+        {
+          "id": "000072",
+          "title": "微处理器与系统设计学习笔记（八）：单片机系统扩展",
+          "summary": "51三总线扩展结构与ALE锁存、线选与译码器地址译码、外部ROM/RAM扩展及8255A并行接口",
+          "date": "2026-12-05",
+          "url": "../articles/000072.html"
+        },
+        {
+          "id": "000073",
+          "title": "微处理器与系统设计学习笔记（九）：I/O 接口与数模/模数转换",
+          "summary": "LED数码管静态/动态扫描、矩阵键盘行列反转法、DAC0832数模转换与ADC0809逐次逼近接口",
+          "date": "2026-12-05",
+          "url": "../articles/000073.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "mcu",
+          "category": "cheatsheet",
+          "slug": "mcu-outline-solutions",
+          "title": "微机原理习题解答与复习提纲",
+          "tag": "提纲题解",
+          "key": "eis/mcu/mcu-outline-solutions.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-outline-solutions.pdf",
+          "sizeBytes": 708286,
+          "sizeText": "692 KB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "cheatsheet",
+          "slug": "mcu-quick-memorize",
+          "title": "微机原理考前速背清单",
+          "tag": "考前速背",
+          "key": "eis/mcu/mcu-quick-memorize.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-quick-memorize.pdf",
+          "sizeBytes": 103802,
+          "sizeText": "101 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "mcu",
+          "category": "notes_pdf",
+          "slug": "mcu-master",
+          "title": "微处理器与系统设计完整笔记（LaTeX 总册）",
+          "tag": "讲义总册",
+          "key": "eis/mcu/mcu-master.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-master.pdf",
+          "sizeBytes": 1153934,
+          "sizeText": "1.10 MB"
+        }
+      ],
+      "pastExams": [
+        {
+          "courseId": "mcu",
+          "category": "past_exam",
+          "slug": "mcu-exam-2006-2015",
+          "title": "2006–2015 年微机原理期末真题合集",
+          "tag": "历年真题",
+          "key": "eis/mcu/mcu-exam-2006-2015.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-exam-2006-2015.pdf",
+          "sizeBytes": 4860434,
+          "sizeText": "4.64 MB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "past_exam",
+          "slug": "mcu-exam-2021-2022a",
+          "title": "2021–2022 年微机原理与接口技术 A 卷",
+          "tag": "历年真题",
+          "key": "eis/mcu/mcu-exam-2021-2022a.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-exam-2021-2022a.pdf",
+          "sizeBytes": 430524,
+          "sizeText": "420 KB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "past_exam",
+          "slug": "mcu-exam-2022-ans",
+          "title": "2022 年微机原理与接口技术参考答案",
+          "tag": "参考答案",
+          "key": "eis/mcu/mcu-exam-2022-ans.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-exam-2022-ans.pdf",
+          "sizeBytes": 430524,
+          "sizeText": "420 KB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "past_exam",
+          "slug": "mcu-exam-2024",
+          "title": "2024 年微机原理期末试卷",
+          "tag": "历年真题",
+          "key": "eis/mcu/mcu-exam-2024.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-exam-2024.pdf",
+          "sizeBytes": 405554,
+          "sizeText": "396 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "mv",
+      "name": "机器视觉与应用",
+      "enName": "Machine Vision & Applications",
+      "semester": "大三·上",
+      "type": "专选",
+      "credits": 2.5,
+      "summary": "成像几何、相机标定、特征提取、匹配与现代视觉检测流程，附 LaTeX 笔记总册与权威开源资料入口。",
+      "tips": "不要只调 OpenCV 黑盒函数——自己手写一遍针孔相机内外参矩阵、畸变模型和单应性（Homography）求解，做实验标定和写报告都会轻松很多。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "mv",
+          "category": "notes_pdf",
+          "slug": "mv-master",
+          "title": "机器视觉与应用学习笔记（LaTeX 总册）",
+          "tag": "讲义总册",
+          "key": "eis/mv/mv-master.pdf",
+          "url": "https://img.soyorin.work/eis/mv/mv-master.pdf",
+          "sizeBytes": 517859,
+          "sizeText": "506 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": [
+        {
+          "title": "OpenCV Official Documentation",
+          "author": "OpenCV Team",
+          "url": "https://docs.opencv.org/",
+          "note": "机器视觉常用算子权威手册"
+        },
+        {
+          "title": "《图像工程 / 计算机视觉教程》公开课件页",
+          "author": "章毓晋（清华大学）",
+          "url": "https://oa.ee.tsinghua.edu.cn/~zhangyujin/",
+          "note": "清华教师主页公开教学资源"
+        }
+      ]
+    },
+    {
+      "id": "opt",
+      "name": "计算方法与优化",
+      "enName": "Numerical Methods & Optimization",
+      "semester": "大三·上",
+      "type": "专选",
+      "credits": 2.5,
+      "summary": "数值线性代数、非线性方程、插值拟合与凸优化基础，附 3D 博伊西河水库群洪水演算仿真与章节自测。",
+      "tips": "强烈推荐先点开「交互实验」玩一遍博伊西河水库群 RK4 演算与参数反演三维页，再对照 Boyd《Convex Optimization》理解条件数、收敛阶与正则化的工程意义。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "opt",
+          "category": "notes_pdf",
+          "slug": "opt-master",
+          "title": "计算方法与优化学习笔记（LaTeX 总册）",
+          "tag": "讲义总册",
+          "key": "eis/opt/opt-master.pdf",
+          "url": "https://img.soyorin.work/eis/opt/opt-master.pdf",
+          "sizeBytes": 490832,
+          "sizeText": "479 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [
+        {
+          "id": "boise-flood-3d",
+          "title": "博伊西河 · 水库群洪水演算 3D 仿真",
+          "desc": "基于 Three.js + RK4 数值积分 + USGS 实测数据的交互式参数反演与水位可视化实验室。",
+          "url": "../labs/eis/boise-flood-3d.html",
+          "kind": "3D 交互仿真"
+        },
+        {
+          "id": "quiz-methods",
+          "title": "计算方法与优化 · 章节自测练习",
+          "desc": "6 道数值计算与优化核心自测题，带即时判分与推导解析。",
+          "url": "../labs/eis/quiz/methods.html",
+          "kind": "在线刷题"
+        }
+      ],
+      "openTextbooks": [
+        {
+          "title": "Convex Optimization",
+          "author": "Stephen Boyd & Lieven Vandenberghe",
+          "url": "https://web.stanford.edu/~boyd/cvxbook/",
+          "note": "斯坦福官方免费 PDF（优化理论圣经）"
+        }
+      ]
+    },
+    {
+      "id": "rf",
+      "name": "射频与高频电子线路",
+      "enName": "RF & High-Frequency Circuits",
+      "semester": "大三·上",
+      "type": "专必",
+      "credits": 2.5,
+      "summary": "高频谐振放大、功率放大、正弦波振荡与频率变换笔记框架（持续完善中）。",
+      "tips": "目前站内提供 LaTeX 笔记骨架；复习时可先结合《通信原理》的模拟调制章节对照理解混频、锁相环与检波电路。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "rf",
+          "category": "notes_pdf",
+          "slug": "rf-master",
+          "title": "射频与高频电子线路笔记骨架（LaTeX 总册）",
+          "tag": "笔记骨架",
+          "key": "eis/rf/rf-master.pdf",
+          "url": "https://img.soyorin.work/eis/rf/rf-master.pdf",
+          "sizeBytes": 105042,
+          "sizeText": "103 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "dlrl",
+      "name": "深度学习与强化学习",
+      "enName": "Deep Learning & Reinforcement Learning",
+      "semester": "大三·上",
+      "type": "专选",
+      "credits": 2.5,
+      "summary": "现代深度学习架构与强化学习笔记框架，直连三本全球公认的免费官方权威教材。",
+      "tips": "相比零散网课，直接精读邱锡鹏《NNDL》+ 花书《Deep Learning》+ Sutton《RL》官方免费版，建立起的数学和工程直觉要扎实得多。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "dlrl",
+          "category": "notes_pdf",
+          "slug": "dlrl-master",
+          "title": "深度学习与强化学习笔记骨架（LaTeX 总册）",
+          "tag": "笔记骨架",
+          "key": "eis/dlrl/dlrl-master.pdf",
+          "url": "https://img.soyorin.work/eis/dlrl/dlrl-master.pdf",
+          "sizeBytes": 98891,
+          "sizeText": "97 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": [
+        {
+          "title": "神经网络与深度学习",
+          "author": "邱锡鹏",
+          "url": "https://nndl.ai/",
+          "note": "复旦官方免费开源教材"
+        },
+        {
+          "title": "Deep Learning",
+          "author": "Ian Goodfellow, Yoshua Bengio & Aaron Courville",
+          "url": "https://www.deeplearningbook.org/",
+          "note": "花书官方免费在线版"
+        },
+        {
+          "title": "Reinforcement Learning: An Introduction (2nd Ed.)",
+          "author": "Richard S. Sutton & Andrew G. Barto",
+          "url": "http://incompleteideas.net/book/RLbook2020.pdf",
+          "note": "作者授权免费 PDF"
+        }
+      ]
+    },
+    {
+      "id": "mcm",
+      "name": "数学建模竞赛专区",
+      "enName": "CUMCM / LaTeX Survival Kit",
+      "semester": "进阶与竞赛",
+      "type": "竞赛",
+      "credits": 0,
+      "summary": "高教社杯国赛论文 LaTeX 模板预览、排版示范与常见建模公式速查。",
+      "tips": "数模竞赛拼的是「清晰的建模逻辑 + 可复现的数值验证 + 克制好看的矢量图与排版」。提前把 LaTeX 编译环境、bib 文献和绘图脚本练熟，比赛三天能省出一整夜睡眠。",
+      "articles": [],
+      "cheatsheets": [
+        {
+          "courseId": "mcm",
+          "category": "cheatsheet",
+          "slug": "mcm-2024a-formulas",
+          "title": "2024A 常用建模公式速查",
+          "tag": "公式速查",
+          "key": "eis/mcm/mcm-2024a-formulas.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-2024a-formulas.pdf",
+          "sizeBytes": 68490,
+          "sizeText": "67 KB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-template",
+          "title": "国赛论文 LaTeX 模板预览（template.pdf）",
+          "tag": "LaTeX 模板",
+          "key": "eis/mcm/mcm-template.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-template.pdf",
+          "sizeBytes": 298648,
+          "sizeText": "292 KB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-latex-temp",
+          "title": "数模论文排版示例（latex_temp.pdf）",
+          "tag": "排版示例",
+          "key": "eis/mcm/mcm-latex-temp.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-latex-temp.pdf",
+          "sizeBytes": 299617,
+          "sizeText": "293 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": [
+        {
+          "title": "Convex Optimization",
+          "author": "Stephen Boyd & Lieven Vandenberghe",
+          "url": "https://web.stanford.edu/~boyd/cvxbook/",
+          "note": "斯坦福官方免费 PDF（优化理论圣经）"
+        }
+      ]
+    }
+  ]
+}
