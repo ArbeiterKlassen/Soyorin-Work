@@ -29,6 +29,6 @@ document.querySelectorAll('.year').forEach(el => el.textContent = new Date().get
 
 document.body.oncopy = function() {
   if (typeof layer !== 'undefined') {
-    layer.msg("复制成功。本站原创内容适用 MITNC-1.0，转载及另署许可的内容请遵循原声明。");
+    layer.msg("复制成功。本站原创内容适用 MITNC-1.1，转载及另署许可的内容请遵循原声明。");
   }
 };
