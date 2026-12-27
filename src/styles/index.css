@@ -356,9 +356,16 @@
 .column-title .at-sort-comment-a {
     height: 40px;
     padding: 0 2px;
+    width: auto;
+    white-space: nowrap;
     text-align: left;
     border-bottom: #3aa4ff solid 2px;
     font-weight: bold;
+    transition: padding-right 0.2s ease;
+}
+
+.column-title .at-sort-comment-a:hover {
+    padding-right: 12px;
 }
 
 .column_box .column-category {

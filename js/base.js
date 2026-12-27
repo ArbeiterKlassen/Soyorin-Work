@@ -43,19 +43,10 @@ $(function () {
     );
 });
 
-/* 标题栏底部边框长度变化动画 */
+/* 标题栏底部边框长度变化动画（已交由纯 CSS padding-right 过渡处理，避免字体加载前锁死 width 导致换行） */
 function border_change(obj, length) {
     if (!obj || !obj.length) return;
-    obj.each(function () {
-        var $el = $(this);
-        var oldWidth = $el.width();
-        var changedWidth = oldWidth + length;
-        $el.on("mouseenter", function () {
-            $el.stop(true).animate({ width: changedWidth }, 200);
-        }).on("mouseleave", function () {
-            $el.stop(true).animate({ width: oldWidth }, 200);
-        });
-    });
+    obj.css("width", "");
 }
 
 class LazyImage {
