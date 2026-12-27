@@ -1,0 +1,170 @@
+<div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（五）：矩阵特征值与特征向量计算</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 5 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">Gershgorin 圆盘定理与特征值定位</h2>
+
+<p style="text-indent:2em;">求 $n$ 阶矩阵 $\mathbf{A}=(a_{ij})$ 的全部特征值等价于求 $n$ 次特征多项式 $\det(\lambda\mathbf{I}-\mathbf{A})=0$ 的根。当 $n\ge 5$ 时无一般求根公式，且特征多项式系数对扰动极其敏感（如著名的 Wilkinson 多项式），因此实际算法均通过<strong>相似变换</strong>迭代求谱。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（Gershgorin 圆盘定理）</strong></p><p style="text-indent:2em;">对任意 $\mathbf{A}=(a_{ij})\in\mathbb{C}^{n\times n}$，定义第 $i$ 个行圆盘</p>
+
+
+
+$$
+D_i = \left\{ z\in\mathbb{C} : |z - a_{ii}| \le R_i \right\},\qquad R_i = \sum_{j\neq i}|a_{ij}|.
+$$
+
+
+
+<p style="text-indent:2em;">则 $\mathbf{A}$ 的全部特征值都落在并集 $\bigcup_{i=1}^n D_i$ 内。进一步，若其中 $k$ 个圆盘的并集与其余 $n-k$ 个圆盘不相交，则该并集内<strong>恰有</strong> $k$ 个特征值（计重数）。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">因为 $\mathbf{A}$ 与 $\mathbf{A}^\top$ 具有相同特征值，也可对列作圆盘估计。圆盘定理常在考试中用于<strong>快速判断特征值符号、可逆性或严格对角占优矩阵的非奇异性</strong>。</p>
+
+<h2 style="text-indent:0;">幂法与规范化幂法</h2>
+
+<p style="text-indent:2em;">设 $\mathbf{A}$ 可对角化，特征值按模长降序排列且存在唯一主特征值：</p>
+
+
+
+$$
+|\lambda_1| > |\lambda_2| \ge |\lambda_3| \ge \cdots \ge |\lambda_n|,
+$$
+
+
+
+<p style="text-indent:2em;">对应特征向量 $\mathbf{v}_1,\dots,\mathbf{v}_n$。取初始向量 $\mathbf{u}_0$，设展开 $\mathbf{u}_0 = \sum_{i=1}^n c_i \mathbf{v}_i$ 且 $c_1\neq 0$。执行 $\mathbf{y}_k = \mathbf{A}\mathbf{u}_{k-1}$，为防止数值上溢或下溢，每步作<strong>规范化</strong>（通常用无穷范数按模最大分量缩放）：</p>
+
+
+
+$$
+m_k = \max_j |(\mathbf{y}_k)_j|\quad(\text{带符号取绝对值最大分量}),\qquad
+    \mathbf{u}_k = \frac{\mathbf{y}_k}{m_k}.
+$$
+
+
+
+<p style="text-indent:2em;">随着 $k\to\infty$，</p>
+
+
+
+$$
+\mathbf{y}_k \propto \lambda_1^k\left[c_1\mathbf{v}_1 + c_2\left(\frac{\lambda_2}{\lambda_1}\right)^k\mathbf{v}_2 + \cdots\right],
+$$
+
+
+
+<p style="text-indent:2em;">因此 $m_k \to \lambda_1$，$\mathbf{u}_k \to \mathbf{v}_1/\|\mathbf{v}_1\|_\infty$。收敛速度为线性，收敛比取决于<strong>优势比</strong> $|\lambda_2/\lambda_1|$；比值越接近 1，收敛越慢。</p>
+
+<p style="text-indent:2em;">对于实对称矩阵，可用<strong>Rayleigh 商</strong>把特征值估计精度从 $O(|\lambda_2/\lambda_1|^k)$ 提升至平方级 $O(|\lambda_2/\lambda_1|^{2k})$：</p>
+
+
+
+$$
+R(\mathbf{u}_k) = \frac{\mathbf{u}_k^\top \mathbf{A}\mathbf{u}_k}{\mathbf{u}_k^\top \mathbf{u}_k}.
+$$
+
+
+
+<h2 style="text-indent:0;">反幂法、原点位移与 Rayleigh 商迭代</h2>
+
+<p style="text-indent:2em;">若需要求按模<strong>最小</strong>的特征值或靠近给定估计值 $\mu$ 的特征值，可对 $(\mathbf{A}-\mu\mathbf{I})^{-1}$ 应用幂法。因为 $\mathbf{A}-\mu\mathbf{I}$ 的特征值为 $\lambda_i-\mu$，逆矩阵的主特征值就是 $1/(\lambda_p-\mu)$，其中 $\lambda_p$ 是最接近 $\mu$ 的特征值。</p>
+
+<p style="text-indent:2em;">实际计算<strong>绝不显式求逆</strong>，而是先对 $\mathbf{A}-\mu\mathbf{I}$ 做一次 LU 分解，再在每步迭代中求解线性方程组：</p>
+
+
+
+$$
+(\mathbf{A}-\mu\mathbf{I})\mathbf{y}_k = \mathbf{u}_{k-1},\qquad \mathbf{u}_k = \frac{\mathbf{y}_k}{\|\mathbf{y}_k\|},
+$$
+
+
+
+<p style="text-indent:2em;">最终特征值为 $\lambda_p \approx \mu + \frac{1}{m_k}$（或直接用 $\mathbf{u}_k^\top \mathbf{A}\mathbf{u}_k / \mathbf{u}_k^\top \mathbf{u}_k$）。
+若每一步把位移动态更新为当前 Rayleigh 商 $\mu_k = R(\mathbf{u}_k)$，即得到<strong>Rayleigh 商迭代（RQI）</strong>；对实对称矩阵具有局部<strong>三次收敛</strong>速度。</p>
+
+<h2 style="text-indent:0;">实对称矩阵的 Jacobi 旋转法</h2>
+
+<p style="text-indent:2em;">Jacobi 法通过一系列平面正交相似变换 $\mathbf{A}_{k+1} = \mathbf{J}(p,q,\theta)^\top \mathbf{A}_k \mathbf{J}(p,q,\theta)$ 逐步压低非对角元素的平方和，最终把实对称矩阵化为近似对角阵。</p>
+
+<p style="text-indent:2em;">设旋转矩阵 $\mathbf{J}(p,q,\theta)$ 只在 $(p,p),(p,q),(q,p),(q,q)$ 四个位置与单位阵不同（取 $\cos\theta,\ -\sin\theta;\ \sin\theta,\ \cos\theta$）。令变换后 $(p,q)$ 元为零，得</p>
+
+
+
+$$
+\cot 2\theta = \frac{a_{qq}-a_{pp}}{2a_{pq}} \quad(a_{pq}\neq 0).
+$$
+
+
+
+<p style="text-indent:2em;">每次消元保持 Frobenius 范数不变，并严格把非对角平方和减少 $2a_{pq}^2$：</p>
+
+
+
+$$
+\sum_{i\neq j}\bigl(a_{ij}^{(k+1)}\bigr)^2 = \sum_{i\neq j}\bigl(a_{ij}^{(k)}\bigr)^2 - 2a_{pq}^2.
+$$
+
+
+
+<p style="text-indent:2em;">累积所有正交旋转矩阵 $\mathbf{Q} = \mathbf{J}_1\mathbf{J}_2\cdots\mathbf{J}_m$，其列向量即对应特征向量。Jacobi 法代码极短、天然正交、高精度，缺点是计算量约为 QR 法的两倍，多用于中小规模对称阵。</p>
+
+<h2 style="text-indent:0;">Householder 三对角化与带位移 QR 算法</h2>
+
+<p style="text-indent:2em;">现代特征值库（LAPACK 等）对密集实对称矩阵采用两阶段策略：</p>
+
+
+
+<ol>
+<li><strong>有限步化简</strong>：用 $n-2$ 次 Householder 反射正交相似变换 $\mathbf{H}=\mathbf{I}-2\mathbf{w}\mathbf{w}^\top$（$\|\mathbf{w}\|_2=1$）把对称阵 $\mathbf{A}$ 精确化为对称三对角阵 $\mathbf{T}$；对非对称阵则化为上 Hessenberg 阵 $\mathbf{H}$。</li>
+<li><strong>隐式 QR 迭代</strong>：基本 QR 迭代写为
+
+
+$$
+\mathbf{A}_k - \mu_k\mathbf{I} = \mathbf{Q}_k\mathbf{R}_k,\qquad \mathbf{A}_{k+1} = \mathbf{R}_k\mathbf{Q}_k + \mu_k\mathbf{I} = \mathbf{Q}_k^\top \mathbf{A}_k \mathbf{Q}_k.
+$$
+
+
+它严格保持特征值不变（正交相似变换），而次对角元快速衰减为零。对于三对角阵，采用 <strong>Wilkinson 位移</strong>（取右下角 $2\times 2$ 子块两个特征值中更靠近 $t_{nn}$ 的那个），具有全局收敛且局部<strong>三次收敛</strong>的优异性质。</li>
+</ol>
+
+
+
+<h2 style="text-indent:0;">谱扰动与数值精度边界（实验 04 启示）</h2>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（Bauer–Fike 定理）</strong></p><p style="text-indent:2em;">设 $\mathbf{A}=\mathbf{V}\mathbf{\Lambda}\mathbf{V}^{-1}$ 可对角化，则扰动矩阵 $\mathbf{A}+\Delta\mathbf{A}$ 的任意特征值 $\tilde\lambda$ 必满足</p>
+
+
+
+$$
+\min_{\lambda\in\lambda(\mathbf{A})} |\tilde\lambda - \lambda| \le \kappa_2(\mathbf{V})\|\Delta\mathbf{A}\|_2.
+$$
+
+
+
+<p style="text-indent:2em;">对于实对称（或正规）矩阵，$\mathbf{V}$ 为正交阵，$\kappa_2(\mathbf{V})=1$，因此特征值问题本身是良态的，误差上界仅为 $\|\Delta\mathbf{A}\|_2$。</p></blockquote>
+
+
+
+<p style="text-indent:2em;"><strong>重要实测结论</strong>（对应实验 04）：</p>
+
+
+
+<ul>
+<li>双精度下正交相似算法（Jacobi / QR）产生的特征值误差是<strong>绝对量</strong> $\approx u\|\mathbf{A}\|_2$。因此<strong>相对误差</strong>满足 $\approx u\|\mathbf{A}\|_2 / |\lambda_i|$：小特征值必然损失有效数字。例如 $H_{12}$ 的 $\lambda_{\min}\approx 1.07\times 10^{-16} < u\|H_{12}\|_2$，最小特征值在双精度下已不可分辨。</li>
+<li><strong>残差小</strong> $\neq$ <strong>特征向量准</strong>：即使 $\|\mathbf{A}\hat{\ve v}-\hat\lambda\hat{\ve v}\|_2 \sim 10^{-16}$ 且正交性达 $10^{-15}$，当相邻特征值间距（gap）很小时，特征向量方向的扰动误差仍为 $O(u\|\mathbf{A}\|/\mathrm{gap})$。</li>
+</ul>
+
+
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>

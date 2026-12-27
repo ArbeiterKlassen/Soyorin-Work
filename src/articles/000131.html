@@ -1,0 +1,866 @@
+<div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（二）：线性方程组直接解法</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 2 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">问题与直接法概述</h2>
+
+<p style="text-indent:2em;">设系数矩阵为 $m\times n$。当 $m>n$ 时方程组通常超定，只能求最小二乘解；
+当 $m<n$ 时通常有无穷多解，需要和附加约束一起处理；本章讨论 $m=n$ 且
+$\det\ve A\ne0$ 的唯一解情形。</p>
+
+<p style="text-indent:2em;">线性方程组的一般形式为</p>
+
+
+
+$$
+\mathbf{A}\mathbf{x}=\mathbf{b},
+    \qquad
+    \mathbf{A}\in\mathbb{R}^{n\times n},\quad
+    \mathbf{x},\mathbf{b}\in\mathbb{R}^{n}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">当 $\det\mathbf{A}\ne0$ 时，方程组存在唯一解。Cramer 法则在理论上给出</p>
+
+
+
+$$
+x_i=\frac{\det\mathbf{A}_i}{\det\mathbf{A}},
+    \qquad i=1,2,\ldots,n,
+$$
+
+
+
+<p style="text-indent:2em;">其中 $\mathbf{A}_i$ 是把 $\mathbf{A}$ 的第 $i$ 列换成 $\mathbf{b}$ 后得到的矩阵。Cramer 法则的计算量随 $n$ 迅速增长。课件给出的估计是，$n=20$ 时约需 $1.022\times10^{21}$ 次运算，用当时的超级计算机也需要数百秒，普通计算机需要数年。因此实际计算必须采用直接法或迭代法。</p>
+
+<p style="text-indent:2em;">直接法经过有限步算术运算得到方程组的精确解，前提是计算过程中没有舍入误差。舍入误差不可避免，病态方程组会把微小扰动放大，直接法也可能产生较大误差。Gauss 消元法的渐近计算量约为</p>
+
+
+
+$$
+\frac{2}{3}n^3+O(n^2),
+$$
+
+
+
+<p style="text-indent:2em;">存储量约为 $O(n^2)$。对于大型稀疏方程组，直接法会破坏稀疏性，通常改用迭代法。</p>
+
+<p style="text-indent:2em;">迭代法从初始近似解出发，通过逐次逼近产生序列。它的存储量小，程序实现简单，适合稀疏矩阵。迭代法需要讨论收敛性和收敛速度。</p>
+
+<h2 style="text-indent:0;">Gauss 消元法</h2>
+
+<p style="text-indent:2em;">Gauss 消元法先把方程组化为上三角形方程组，再回代求解。消元过程对增广矩阵做行初等变换。设第 $k$ 步的主元为 $a_{kk}^{(k)}$，定义乘数</p>
+
+
+
+$$
+m_{ik}=\frac{a_{ik}^{(k)}}{a_{kk}^{(k)}},
+    \qquad i=k+1,k+2,\ldots,n.
+    
+$$
+
+
+
+<p style="text-indent:2em;">对 $i>k$ 和 $j\ge k$ 作行变换</p>
+
+
+
+$$
+a_{ij}^{(k+1)}=a_{ij}^{(k)}-m_{ik}a_{kj}^{(k)},
+    \qquad
+    b_i^{(k+1)}=b_i^{(k)}-m_{ik}b_k^{(k)}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">完成 $n-1$ 步消元后，$\mathbf{A}$ 化为上三角矩阵 $\mathbf{U}$，右端化为 $\mathbf{c}$。回代公式为</p>
+
+
+
+$$
+x_i=
+    \frac{b_i^{(i)}-\sum_{j=i+1}^{n}a_{ij}^{(i)}x_j}
+    {a_{ii}^{(i)}},
+    \qquad i=n,n-1,\ldots,1.
+    
+$$
+
+
+
+<p style="text-indent:2em;">Gauss 消元法的总加减乘除次数为</p>
+
+
+
+$$
+\frac{2n^3}{3}+\frac{3n^2}{2}-\frac{13n}{6}
+    =\frac{2n^3}{3}+O(n^2).
+    
+$$
+
+
+
+<p style="text-indent:2em;">消元过程占主要计算量，回代过程只占 $O(n^2)$。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+解线性方程组</p>
+
+
+
+$$
+\begin{cases}
+        10x_1-7x_2=7,\\
+        -3x_1+2x_2+6x_3=4,\\
+        5x_1-x_2+5x_3=6.
+    \end{cases}
+    
+$$
+
+
+
+<p style="text-indent:2em;">消元后得到</p>
+
+
+
+$$
+\begin{pmatrix}
+        10&-7&0&|&7\\
+        0&-0.1&6&|&6.1\\
+        0&0&155&|&155
+    \end{pmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">回代得到</p>
+
+
+
+$$
+x_3=1,\qquad x_2=-1,\qquad x_1=0.
+    
+$$
+
+
+
+<h2 style="text-indent:0;">Gauss–Jordan 消元法</h2>
+
+<p style="text-indent:2em;">Gauss–Jordan 消元法不仅消去主对角线下方元素，还消去主对角线上方元素。
+第 $k$ 步用第 $k$ 个方程消去其他方程中的 $x_k$，最终把系数矩阵化为
+对角矩阵或单位矩阵。每步乘数为</p>
+
+
+
+$$
+c_{ik}=\frac{a_{ik}^{(k)}}{a_{kk}^{(k)}},
+    \qquad i\ne k.
+$$
+
+
+
+<p style="text-indent:2em;">行变换为</p>
+
+
+
+$$
+\ve r_i\leftarrow \ve r_i-c_{ik}\ve r_k.
+$$
+
+
+
+<p style="text-indent:2em;">全部消元结束后直接得到</p>
+
+
+
+$$
+x_i=\frac{b_i^{(n)}}{a_{ii}^{(n)}}.
+$$
+
+
+
+<p style="text-indent:2em;">Gauss–Jordan 法的总运算量约为 $n^3+O(n^2)$，比顺序 Gauss 消元的
+$2n^3/3+O(n^2)$ 多约 $1/3$。它的每一步工作量均匀，适合并行计算，
+也常用于求逆矩阵。单独求解一个方程组时，通常优先使用 Gauss 消元或
+LU 分解。</p>
+
+<h2 style="text-indent:0;">列主元 Gauss 消元</h2>
+
+<p style="text-indent:2em;">如果主元 $a_{kk}^{(k)}$ 为零或绝对值很小，乘数 $m_{ik}$ 会很大，舍入误差被放大。处理方法是在第 $k$ 步从第 $k$ 列的第 $k$ 行到第 $n$ 行中选取绝对值最大的元素作为主元：</p>
+
+
+
+$$
+\left|a_{pk}^{(k)}\right|
+    =\max_{k\le i\le n}\left|a_{ik}^{(k)}\right|.
+    
+$$
+
+
+
+<p style="text-indent:2em;">交换第 $k$ 行和第 $p$ 行，再进行消元。该方法称为列主元 Gauss 消元法。列主元策略把乘数限制在</p>
+
+
+
+$$
+\left|m_{ik}\right|\le1,
+    
+$$
+
+
+
+<p style="text-indent:2em;">可以抑制误差增长。完全主元消元还会在剩余子矩阵中选绝对值最大的元素，同时交换行和列；它更稳定，但比较和交换的代价更高，实际使用较少。</p>
+
+<p style="text-indent:2em;">行交换等价于左乘置换矩阵。列主元消元最终可以写成</p>
+
+
+
+$$
+\mathbf{P}\mathbf{A}=\mathbf{L}\mathbf{U},
+    
+$$
+
+
+
+<p style="text-indent:2em;">其中 $\mathbf{P}$ 为置换矩阵，$\mathbf{L}$ 为单位下三角矩阵，$\mathbf{U}$ 为上三角矩阵。$\mathbf{P}$ 的行列式为 $\pm1$，因此行交换只改变 $\det\mathbf{A}$ 的符号。</p>
+
+<p style="text-indent:2em;">\paragraph{小主元示例}
+考虑</p>
+
+
+
+$$
+\begin{pmatrix}
+        10^{-8}&1\\
+        1&1
+    \end{pmatrix}
+    \begin{pmatrix}x_1\\x_2\end{pmatrix}
+    =
+    \begin{pmatrix}1\\2\end{pmatrix}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">不换行时乘数为</p>
+
+
+
+$$
+m_{21}=10^8.
+$$
+
+
+
+<p style="text-indent:2em;">消元后会形成大数相减，计算解明显偏离真值。交换两行后乘数为</p>
+
+
+
+$$
+m_{21}=10^{-8},
+$$
+
+
+
+<p style="text-indent:2em;">消元稳定。该矩阵本身的条件数不大，误差主要来自算法过程中的元素增长。</p>
+
+<h2 style="text-indent:0;">LU 分解</h2>
+
+<p style="text-indent:2em;">设 $D_k$ 为 $\ve A$ 的 $k$ 阶顺序主子式。$\ve A$ 存在唯一的 Doolittle
+分解 $\ve A=\ve L\ve U$ 的充要条件是</p>
+
+
+
+$$
+D_k\ne0,\qquad k=1,2,\ldots,n-1.
+    
+$$
+
+
+
+<p style="text-indent:2em;">对非奇异矩阵，$D_n=\det\ve A\ne0$。这个条件也等价于顺序 Gauss 消元
+过程中不出现零主元。条件不满足时，可以交换行并使用带置换的分解
+$\ve P\ve A=\ve L\ve U$。</p>
+
+<p style="text-indent:2em;">如果 $\mathbf{A}$ 的各阶顺序主子式都不为零，则存在唯一的单位下三角矩阵 $\mathbf{L}$ 和上三角矩阵 $\mathbf{U}$，使</p>
+
+
+
+$$
+\mathbf{A}=\mathbf{L}\mathbf{U}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">这种分解称为 Doolittle 分解。$\mathbf{L}$ 的对角线元素为 $1$。若令 $\mathbf{U}$ 的对角线元素为 $1$，则得到 Crout 分解。</p>
+
+<p style="text-indent:2em;">设</p>
+
+
+
+$$
+\mathbf{L}=
+    \begin{pmatrix}
+        1&0&\cdots&0\\
+        l_{21}&1&\cdots&0\\
+        \vdots&\vdots&\ddots&\vdots\\
+        l_{n1}&l_{n2}&\cdots&1
+    \end{pmatrix},
+    \qquad
+    \mathbf{U}=
+    \begin{pmatrix}
+        u_{11}&u_{12}&\cdots&u_{1n}\\
+        0&u_{22}&\cdots&u_{2n}\\
+        \vdots&\vdots&\ddots&\vdots\\
+        0&0&\cdots&u_{nn}
+    \end{pmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">比较 $\mathbf{A}=\mathbf{L}\mathbf{U}$ 两边的元素，得到</p>
+
+
+
+$$
+\begin{aligned}
+u_{kj}
+    &=a_{kj}-\sum_{p=1}^{k-1}l_{kp}u_{pj},
+    \qquad j=k,k+1,\ldots,n,
+    \\
+    l_{ik}
+    &=\frac{a_{ik}-\sum_{p=1}^{k-1}l_{ip}u_{pk}}{u_{kk}},
+    \qquad i=k+1,k+2,\ldots,n.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">计算顺序是先算 $\mathbf{U}$ 的第 $k$ 行，再算 $\mathbf{L}$ 的第 $k$ 列。</p>
+
+<p style="text-indent:2em;">分解完成后，方程组 $\mathbf{A}\mathbf{x}=\mathbf{b}$ 化为两个三角形方程组</p>
+
+
+
+$$
+\mathbf{L}\mathbf{y}=\mathbf{b},\qquad
+    \mathbf{U}\mathbf{x}=\mathbf{y}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">前代公式为</p>
+
+
+
+$$
+y_i=b_i-\sum_{j=1}^{i-1}l_{ij}y_j,
+    \qquad i=1,2,\ldots,n.
+    
+$$
+
+
+
+<p style="text-indent:2em;">回代公式为</p>
+
+
+
+$$
+x_i=
+    \frac{y_i-\sum_{j=i+1}^{n}u_{ij}x_j}{u_{ii}},
+    \qquad i=n,n-1,\ldots,1.
+    
+$$
+
+
+
+<p style="text-indent:2em;">LU 分解的计算量约为 $2n^3/3$。分解完成后，每增加一个右端向量，只需再花 $O(n^2)$ 次运算。因此，当右端向量较多时，LU 分解比重复 Gauss 消元更省计算。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+设</p>
+
+
+
+$$
+\mathbf{A}=
+    \begin{pmatrix}
+        2&1&1\\
+        4&3&3\\
+        8&7&9
+    \end{pmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">按式 （见相关公式） 和式 （见相关公式） 计算，得到</p>
+
+
+
+$$
+\mathbf{L}=
+    \begin{pmatrix}
+        1&0&0\\
+        2&1&0\\
+        4&3&1
+    \end{pmatrix},
+    \qquad
+    \mathbf{U}=
+    \begin{pmatrix}
+        2&1&1\\
+        0&1&1\\
+        0&0&2
+    \end{pmatrix}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">验证：</p>
+
+
+
+$$
+\mathbf{L}\mathbf{U}=
+    \begin{pmatrix}
+        2&1&1\\
+        4&3&3\\
+        8&7&9
+    \end{pmatrix}
+    =\mathbf{A}.
+$$
+
+
+
+<h2 style="text-indent:0;">对称正定矩阵与 Cholesky 分解</h2>
+
+<p style="text-indent:2em;">若 $\mathbf{A}$ 对称正定，则存在唯一的下三角矩阵 $\mathbf{L}$，其对角线元素为正，使得</p>
+
+
+
+$$
+\mathbf{A}=\mathbf{L}\mathbf{L}^{\mathrm T}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">该分解称为 Cholesky 分解。计算公式为</p>
+
+
+
+$$
+\begin{aligned}
+l_{jj}
+    &=\sqrt{a_{jj}-\sum_{k=1}^{j-1}l_{jk}^2},
+    \\
+    l_{ij}
+    &=\frac{a_{ij}-\sum_{k=1}^{j-1}l_{ik}l_{jk}}{l_{jj}},
+    \qquad i>j.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">Cholesky 分解不需要选主元，计算量约为 $n^3/3$，是 LU 分解的一半。它只适用于对称正定矩阵。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+设</p>
+
+
+
+$$
+\mathbf{A}=
+    \begin{pmatrix}
+        4&2\\
+        2&5
+    \end{pmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">由式 （见相关公式） 和式 （见相关公式） 得</p>
+
+
+
+$$
+\mathbf{L}=
+    \begin{pmatrix}
+        2&0\\
+        1&2
+    \end{pmatrix},
+    \qquad
+    \mathbf{L}\mathbf{L}^{\mathrm T}
+    =
+    \begin{pmatrix}
+        4&2\\
+        2&5
+    \end{pmatrix}.
+$$
+
+
+
+<h2 style="text-indent:0;">三对角方程组与追赶法</h2>
+
+<p style="text-indent:2em;">三对角方程组形如</p>
+
+
+
+$$
+\begin{pmatrix}
+        b_1&c_1&&\\
+        a_2&b_2&c_2&\\
+        &\ddots&\ddots&\ddots\\
+        &&a_n&b_n
+    \end{pmatrix}
+    \begin{pmatrix}
+        x_1\\x_2\\\vdots\\x_n
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        d_1\\d_2\\\vdots\\d_n
+    \end{pmatrix}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">令 $a_1=0$，$c_n=0$。如果矩阵满足对角占优条件</p>
+
+
+
+$$
+\left|b_1\right|\ge\left|c_1\right|,\qquad
+    \left|b_i\right|\ge\left|a_i\right|+\left|c_i\right|,\qquad
+    \left|b_n\right|>\left|a_n\right|,
+    
+$$
+
+
+
+<p style="text-indent:2em;">则三对角矩阵的顺序主子式都不为零，可以作无换行的 LU 分解。</p>
+
+<p style="text-indent:2em;">追赶法把三对角方程组化为两个二对角方程组。消元过程为</p>
+
+
+
+$$
+\begin{aligned}
+p_1&=b_1,\\
+    q_i&=\frac{a_i}{p_{i-1}},\qquad
+    p_i=b_i-q_i c_{i-1},
+    \qquad i=2,3,\ldots,n,
+    \\
+    y_1&=d_1,\qquad
+    y_i=d_i-q_i y_{i-1}.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">回代过程为</p>
+
+
+
+$$
+x_n=\frac{y_n}{p_n},\qquad
+    x_i=\frac{y_i-c_i x_{i+1}}{p_i},
+    \qquad i=n-1,n-2,\ldots,1.
+    
+$$
+
+
+
+<p style="text-indent:2em;">追赶法的总运算量为 $8n-7$，时间复杂度和空间复杂度都是 $O(n)$。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+解三对角方程组</p>
+
+
+
+$$
+\begin{pmatrix}
+        2&-1&0\\
+        -1&2&-1\\
+        0&-1&2
+    \end{pmatrix}
+    \begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+    =
+    \begin{pmatrix}0\\1\\0\end{pmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">消元得 $p_1=2$、$q_2=-1/2$、$p_2=3/2$、$q_3=-2/3$、$p_3=4/3$，进而</p>
+
+
+
+$$
+y_1=0,\qquad y_2=1,\qquad y_3=\frac23.
+$$
+
+
+
+<p style="text-indent:2em;">回代得到</p>
+
+
+
+$$
+x_3=\frac12,\qquad x_2=1,\qquad x_1=\frac12.
+$$
+
+
+
+<h2 style="text-indent:0;">带状与拟三对角方程组</h2>
+
+<p style="text-indent:2em;">如果矩阵的非零元素集中在主对角线附近，则称它为带状矩阵。设下带宽为 $p$，上带宽为 $q$，则</p>
+
+
+
+$$
+a_{ij}=0,\qquad j<i-p\ \text{或}\ j>i+q.
+    
+$$
+
+
+
+<p style="text-indent:2em;">无换行的 LU 分解会保持带状结构，计算量约为 $O(npq)$，远低于一般矩阵的 $O(n^3)$。</p>
+
+<p style="text-indent:2em;">拟三对角方程组在三条对角线之外还有两个角上的非零元素，其系数矩阵形如</p>
+
+
+
+$$
+\mathbf{A}=
+    \begin{pmatrix}
+        a_1&c_1&&d_1\\
+        d_2&a_2&c_2&\\
+        &\ddots&\ddots&\ddots\\
+        c_n&d_n&&a_n
+    \end{pmatrix}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">这类矩阵可以写成两个特殊三角矩阵的乘积。分解后前代和回代都只涉及邻近元素，算法的时间复杂度仍为 $O(n)$。课件给出的补充作业要求从分解公式出发写出两个三角形方程的计算公式，并统计四则运算次数和存储单元数。</p>
+
+<h2 style="text-indent:0;">向量范数与矩阵范数</h2>
+
+<p style="text-indent:2em;">设 $\ve x=(x_1,\ldots,x_n)^{\mathrm T}$。常用的向量范数为</p>
+
+
+
+$$
+\begin{aligned}
+\|\ve x\|_1&=\sum_{i=1}^{n}|x_i|,
+    \\
+    \|\ve x\|_2&=
+    \left(\sum_{i=1}^{n}|x_i|^2\right)^{1/2}
+    =(\ve x^{\mathrm T}\ve x)^{1/2},
+    \\
+    \|\ve x\|_\infty&=\max_{1\le i\le n}|x_i|.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">三种范数满足</p>
+
+
+
+$$
+\|\ve x\|_\infty\le\|\ve x\|_2\le\|\ve x\|_1
+    \le n\|\ve x\|_\infty.
+$$
+
+
+
+<p style="text-indent:2em;">由向量范数诱导的矩阵范数为</p>
+
+
+
+$$
+\|\ve A\|=\max_{\ve x\ne\ve0}
+    \frac{\|\ve A\ve x\|}{\|\ve x\|}
+    =\max_{\|\ve x\|=1}\|\ve A\ve x\|.
+$$
+
+
+
+<p style="text-indent:2em;">对 $n$ 阶矩阵，有</p>
+
+
+
+$$
+\begin{aligned}
+\|\ve A\|_1&=\max_{1\le j\le n}
+    \sum_{i=1}^{n}|a_{ij}|,\\
+    \|\ve A\|_\infty&=\max_{1\le i\le n}
+    \sum_{j=1}^{n}|a_{ij}|,\\
+    \|\ve A\|_2&=
+    \sqrt{\lambda_{\max}(\ve A^{\mathrm T}\ve A)}.
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">矩阵范数满足相容性
+$\|\ve A\ve x\|\le\|\ve A\|\|\ve x\|$。谱半径满足</p>
+
+
+
+$$
+\rho(\ve A)\le\|\ve A\|.
+    
+$$
+
+
+
+<p style="text-indent:2em;">当 $\ve A$ 对称时，$\rho(\ve A)=\|\ve A\|_2$。</p>
+
+<h2 style="text-indent:0;">误差、条件数与稳定性</h2>
+
+<p style="text-indent:2em;">设计算解为 $\hat{\mathbf{x}}$，残差为</p>
+
+
+
+$$
+\mathbf{r}=\mathbf{b}-\mathbf{A}\hat{\mathbf{x}}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">误差为</p>
+
+
+
+$$
+\mathbf{e}=\mathbf{x}-\hat{\mathbf{x}}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">由 $\mathbf{A}\mathbf{e}=\mathbf{r}$ 得</p>
+
+
+
+$$
+\left\|\mathbf{e}\right\|\le
+    \left\|\mathbf{A}^{-1}\right\|\left\|\mathbf{r}\right\|.
+    
+$$
+
+
+
+<p style="text-indent:2em;">因此</p>
+
+
+
+$$
+\frac{\left\|\mathbf{e}\right\|}{\left\|\mathbf{x}\right\|}
+    \le
+    \kappa(\mathbf{A})
+    \frac{\left\|\mathbf{r}\right\|}{\left\|\mathbf{b}\right\|},
+    \qquad
+    \kappa(\mathbf{A})=\left\|\mathbf{A}\right\|
+    \left\|\mathbf{A}^{-1}\right\|.
+    
+$$
+
+
+
+<p style="text-indent:2em;">$\kappa(\mathbf{A})$ 是条件数。条件数越大，方程组越病态，右端或系数的微小扰动越容易被放大。条件数与算法无关，算法稳定性决定舍入误差在消元过程中是否被放大。</p>
+
+<p style="text-indent:2em;">Gauss 消元的元素增长因子定义为</p>
+
+
+
+$$
+\rho=
+    \frac{\max\limits_{i,j,k}\left|a_{ij}^{(k)}\right|}
+    {\max\limits_{i,j}\left|a_{ij}\right|}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">列主元消元把乘数限制在 $1$ 以内，实际计算中增长因子通常较小。Wilkinson 的后向误差分析表明，Gauss 消元得到的计算解满足</p>
+
+
+
+$$
+(\mathbf{A}+\Delta\mathbf{A})\hat{\mathbf{x}}=\mathbf{b},
+    \qquad
+    \left\|\Delta\mathbf{A}\right\|
+    \lesssim c\,n\,u\,\rho\left\|\mathbf{A}\right\|,
+    
+$$
+
+
+
+<p style="text-indent:2em;">其中 $u$ 为单位舍入误差，$c$ 为与 $n$ 有关的常数。前向误差由后向误差和条件数共同决定：</p>
+
+
+
+$$
+\frac{\left\|\mathbf{e}\right\|}{\left\|\mathbf{x}\right\|}
+    \lesssim
+    \kappa(\mathbf{A})
+    \frac{\left\|\Delta\mathbf{A}\right\|}{\left\|\mathbf{A}\right\|}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">小主元本身不一定意味着矩阵病态，它可能只说明当前消元顺序不好。列主元消元正是为了避免这种由算法引起的元素增长。</p>
+
+<p style="text-indent:2em;">若计算解仍有较大误差，可以进行残差校正。先求
+$\ve A\ve x_m=\ve b$ 的近似解 $\ve x_m$，再计算残差</p>
+
+
+
+$$
+\ve r_m=\ve b-\ve A\ve x_m,
+$$
+
+
+
+<p style="text-indent:2em;">求解校正方程</p>
+
+
+
+$$
+\ve A\Delta\ve x_m=\ve r_m
+$$
+
+
+
+<p style="text-indent:2em;">并令</p>
+
+
+
+$$
+\ve x_{m+1}=\ve x_m+\Delta\ve x_m.
+    
+$$
+
+
+
+<p style="text-indent:2em;">校正方程可使用已经得到的 LU 分解。残差校正能削弱前向误差。病态矩阵
+会同时放大校正方程右端的舍入误差，因此通常需要更高精度的残差计算。</p>
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>

@@ -1,0 +1,205 @@
+<div>
+
+<h1 style="text-indent:0;">深度学习与强化学习笔记（一）：完整训练全貌与神经网络基本构件</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">深度学习与强化学习 · 第 1–2 讲 · <a href="../eis/#/course/dlrl">返回课程专区</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-master.pdf?v=20261227" target="_blank" rel="noopener">全 13 讲讲义 PDF（26 页）</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-openbook.pdf?v=20261227" target="_blank" rel="noopener">开卷速查手册 PDF（3 页）</a></p>
+
+<h2 style="text-indent:0;">第 1 讲：从一次完整训练看深度学习全貌</h2>
+
+<h3 style="text-indent:0;">学习任务分类与课程 13 讲脉络</h3>
+
+<p style="text-indent:2em;">以 MNIST 手写数字识别为起点，同样一批图像可以用于不同的学习范式，核心区别在于<strong>训练时可获得的反馈信号</strong>与<strong>评价目标</strong>：</p>
+
+
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>学习方式</th>
+<th>输入</th>
+<th>可用反馈信息</th>
+<th>优化目标</th>
+</tr></thead>
+<tbody>
+<tr><td>监督学习</td><td>手写图像</td><td>每张图对应的数字标签</td><td>准确识别新图类别</td></tr>
+<tr><td>无监督聚类</td><td>手写图像</td><td>图像间的相似性度量</td><td>按指定特征自然分组</td></tr>
+<tr><td>强化学习</td><td>游戏画面 / 状态</td><td>动作后的延迟奖励（如 FrozenLake）</td><td>最大化长期累积回报</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;"><strong>全课程十三讲主线</strong>：第 1–3 讲（训练流程、网络构件与编程框架）$\to$ 第 4–6 讲（CNN、RNN/LSTM/GRU、Transformer）$\to$ 第 7–8 讲（训练工程调参与生成模型）$\to$ 第 9–12 讲（MDP/DP、MC/TD、DQN、策略梯度与 Actor-Critic）$\to$ 第 13 讲（大模型后训练 RLHF、DPO 与 GRPO）。</p>
+
+<h3 style="text-indent:0;">MNIST 数据表示、归一化与划分规范</h3>
+
+
+
+<ul>
+<li><strong>二维灰度图展平</strong>：MNIST 每张图像为 $28\times 28$ 灰度图（$0$ 为黑，$255$ 为白），按行优先展平为 $784$ 维向量；1-based 下标换算为
+
+
+$$
+\text{向量编号} = (r-1)\times 28 + c, \qquad x_i = \frac{\text{灰度值}_i}{255}\in [0,1].
+$$
+
+
+例如第 9 行第 18 列位于第 $8\times 28 + 18 = 242$ 位，灰度 $254 \to 254/255 \approx 0.9961$。<strong>训练与推理必须采用相同的展平顺序和缩放约定</strong>。</li>
+<li><strong>数据集严格划分（70,000 张）</strong>：训练集 $50{,}000$ 张（计算梯度更新参数）、验证集 $10{,}000$ 张（比较不同轮次/超参并选模型）、测试集 $10{,}000$ 张（仅最终报告一次）。<strong>防泄漏红线</strong>：重复图片或同一原图的不同增强副本必须按原图分组后划分，切勿跨集合泄漏；反复依据测试集调参等价于测试集参与模型选择。</li>
+<li><strong>基线对照</strong>：十分类均匀随机猜测期望准确率为 $10\%$；始终预测训练集最多类（数字 1，占 $5{,}678/50{,}000=11.36\%$）在验证集仅得 $10.64\%$。任何有效模型都必须显著超越这类平凡基线。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">前向预测、Softmax 与交叉熵损失</h3>
+
+<p style="text-indent:2em;">课程贯穿实验使用单隐藏层 MLP：$784 \to 64\,(\mathrm{ReLU}) \to 10\,(\text{logits})$，批大小 $B=64$ 时各层张量形状为 $(64,784)\to (64,64)\to (64,10)$。</p>
+
+
+
+<ul>
+<li><strong>Softmax 归一化</strong>：将任意实数得分（logits）$z_1,\dots,z_K$ 变为正且和为 $1$ 的概率分布：
+
+
+$$
+p_k = \operatorname{softmax}(\ve z)_k = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}.
+$$
+
+
+<strong>三分类算例</strong>：$\ve z = [2,1,0]$ $\implies$ $[e^2, e^1, e^0] \approx [7.389, 2.718, 1.000]$，总和 $11.107$，得概率 $[0.665, 0.245, 0.090]$。</li>
+<li><strong>单样本与批平均交叉熵</strong>：记真实类别概率为 $p_y$，单张交叉熵损失为 $\ell = -\ln p_y$，整批平均损失为 $\mathcal L = \frac{1}{B}\sum_{i=1}^B \ell_i$。若两次预测均判对（如 $p_3=0.55$ vs $p_3=0.95$），准确率无法区分，而损失分别约为 $0.598$ 与 $0.051$，能提供连续优化信号。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">梯度更新、批/轮计数与模型选择</h3>
+
+
+
+<ul>
+<li><strong>有限差分验证斜率</strong>：固定其余参数，只微调一条权重 $w$，用双侧差商 $\frac{\mathcal L(w+\delta)-\mathcal L(w-\delta)}{2\delta}$ 可核对偏导数符号与量级。本讲两层网络共 $784\times 64 + 64 + 64\times 10 + 10 = 50{,}890$ 个参数，逐个差分代价过高，需反向传播一次求全梯度。</li>
+<li><strong>小批量 SGD</strong>：$\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal L$。<strong>关键现象</strong>：某一步整批平均损失下降时，批内个别样本的损失仍可能上升，个别原本刚排第一的样本也可能因竞争类升幅更大而由对转错。</li>
+<li><strong>一轮（Epoch）更新次数</strong>：$50{,}000$ 张图按 $B=64$ 划分，$781\times 64 = 49{,}984$，余 $16$ 张单独组成末批，故每轮执行 $781+1=782$ 次参数更新（末批均值分母为实际张数 $16$）。</li>
+<li><strong>检查点与错例分析</strong>：每轮结束固定参数后重算整个训练集与验证集指标（防止轮内参数变动造成偏差），保存结构+权重+预处理约定，并结合混淆矩阵定位易混类别（如 4 与 9、3 与 8）。</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">第 2 讲：神经网络基本构件与训练原理</h2>
+
+<h3 style="text-indent:0;">为何必须引入非线性激活</h3>
+
+<p style="text-indent:2em;">若隐藏层无非线性激活，三层线性网络复合为 $\ve W_3\ve W_2\ve W_1 \ve x = \ve W_{\mathrm{eff}}\ve x$，表达能力仍等价于单层线性变换。</p>
+
+
+
+<ul>
+<li><strong>正弦函数拟合实验</strong>：在 $[-3,3]$ 上取 $200$ 点拟合 $\sin x$，无激活网络收敛 MSE 为 $0.167995$（恰等于最小二乘直线误差），加入 ReLU 后形成分段线性逼近，可准确拟合波形弯曲。</li>
+<li><strong>“坏掉的网络”诊断</strong>：含两个 Sigmoid 隐藏层的回归网络若采用默认初始化和较小学习率，会出现损失停滞。根源在于 $\sigma'(z)=\sigma(z)(1-\sigma(z))\le 0.25$，两层导数连乘至多 $0.0625$，$L$ 层连乘至多 $0.25^L$，导致浅层梯度指数衰减。</li>
+</ul>
+
+
+
+
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>激活函数</th>
+<th>表达式</th>
+<th>值域</th>
+<th>最大导数</th>
+<th>核心特性与适用场景</th>
+</tr></thead>
+<tbody>
+<tr><td>Sigmoid</td><td>$1/(1+e^{-z})$</td><td>$(0,1)$</td><td>$0.25$</td><td>非零均值、两端饱和；常用于二分类输出/门控</td></tr>
+<tr><td>Tanh</td><td>$\frac{e^z-e^{-z}}{e^z+e^{-z}}$</td><td>$(-1,1)$</td><td>$1$</td><td>零均值但仍饱和；RNN/LSTM 候选态</td></tr>
+<tr><td>ReLU</td><td>$\max(0,z)$</td><td>$[0,\infty)$</td><td>$1$</td><td>正区不饱和；负区导数为 $0$（神经元死亡风险）</td></tr>
+<tr><td>LeakyReLU</td><td>$\max(\alpha z,z)$</td><td>$(-\infty,\infty)$</td><td>$1$</td><td>负区保留小斜率 $\alpha$，缓解死亡问题</td></tr>
+<tr><td>GELU</td><td>$z\,\Phi(z)$</td><td>$(-0.17,\infty)$</td><td>$\approx 1.09$</td><td>平滑随机门控直觉，Transformer/LLM 标配</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<h3 style="text-indent:0;">损失函数对比与 Softmax+CE 梯度推导</h3>
+
+
+
+<ul>
+<li><strong>回归任务</strong>：MSE $\frac{1}{2}(y-\hat y)^2$（处处可微，对离群点敏感）、MAE $|y-\hat y|$（鲁棒，原点不可微）、Huber 损失（小误差二次、大误差线性，兼顾两者）。</li>
+<li><strong>分类任务</strong>：二分类用 BCE $-[y\ln\hat p+(1-y)\ln(1-\hat p)]$；多分类用交叉熵 $\ell=-\sum_{k=1}^K y_k\ln\hat y_k$。</li>
+<li><strong>经典梯度化简（必考）</strong>：当 $\hat{\ve y}=\operatorname{softmax}(\ve z)$ 且 $\ve y$ 为 one-hot 标签时，
+
+
+$$
+\frac{\partial \ell}{\partial z_j}
+        = -\sum_{k=1}^K \frac{y_k}{\hat y_k}\frac{\partial \hat y_k}{\partial z_j}
+        = -\sum_{k=1}^K y_k(\delta_{kj}-\hat y_j)
+        = \hat y_j - y_j \implies \nabla_{\ve z}\ell = \hat{\ve y} - \ve y.
+$$
+
+
+该形式不仅简洁，还自动消除了 Sigmoid/Softmax 单独求导带来的饱和项。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">反向传播、梯度检验与显存估算</h3>
+
+<p style="text-indent:2em;">对第 $l$ 层 $\ve z^{(l)}=\ve W^{(l)}\ve a^{(l-1)}+\ve b^{(l)}$、$\ve a^{(l)}=\phi(\ve z^{(l)})$，定义局部误差项 $\bm\delta^{(l)}=\frac{\partial \ell}{\partial \ve z^{(l)}}$：</p>
+
+
+
+$$
+\begin{aligned}
+\bm\delta^{(L)} &= \hat{\ve y} - \ve y \quad (\text{Softmax + CE}),\\
+    \bm\delta^{(l)} &= \bigl((\ve W^{(l+1)})^\top\bm\delta^{(l+1)}\bigr)\odot \phi'(\ve z^{(l)}),\\
+    \frac{\partial \ell}{\partial \ve W^{(l)}} &= \bm\delta^{(l)}(\ve a^{(l-1)})^\top,\qquad
+    \frac{\partial \ell}{\partial \ve b^{(l)}} = \bm\delta^{(l)}.
+\end{aligned}
+$$
+
+
+
+
+
+<ul>
+<li><strong>数值梯度检验</strong>：用中心差分 $\hat g_i = \frac{\mathcal L(\theta+\varepsilon \ve e_i)-\mathcal L(\theta-\varepsilon \ve e_i)}{2\varepsilon}$（常用 FP64、$\varepsilon=10^{-5}\!\sim\!10^{-7}$），核对相对误差 $\frac{\|\ve g_{\mathrm{bp}}-\ve g_{\mathrm{num}}\|}{\|\ve g_{\mathrm{bp}}\|+\|\ve g_{\mathrm{num}}\|}<10^{-7}$。</li>
+<li><strong>参数量与计算量</strong>：线性层 $(d_{\mathrm{in}}\to d_{\mathrm{out}})$ 参数量为 $d_{\mathrm{in}}d_{\mathrm{out}}+d_{\mathrm{out}}$；单样本前向乘加次数约 $d_{\mathrm{in}}d_{\mathrm{out}}$（FLOPs 约 $2d_{\mathrm{in}}d_{\mathrm{out}}$）；反向传播计算量约前向的 $2$ 倍，故一次完整前+反向约前向的 $3$ 倍。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">初始化、归一化与基础泛化</h3>
+
+
+
+<ul>
+<li><strong>权重初始化</strong>：全零初始化导致同层神经元完全对称、永远同步更新；<strong>Xavier (Glorot)</strong> 初始化取 $\mathrm{Var}(W)=\frac{2}{n_{\mathrm{in}}+n_{\mathrm{out}}}$（适配 Tanh/Sigmoid）；<strong>He (Kaiming)</strong> 初始化取 $\mathrm{Var}(W)=\frac{2}{n_{\mathrm{in}}}$（适配 ReLU 砍掉一半负半轴方差）。</li>
+<li><strong>BatchNorm</strong>：按通道跨 batch（及空间维度）做标准化
+
+
+$$
+\hat x = \frac{x-\mu_B}{\sqrt{\sigmama_B^2+\varepsilon}},\qquad y=\gamma\hat x+\beta.
+$$
+
+
+训练阶段用当前批次的 $(\mu_B,\sigmama_B^2)$ 并以动量更新运行均值/方差；评估阶段（<code>eval</code>）固定使用累计运行统计量。</li>
+<li><strong>正则化基石</strong>：权重衰减（L2 惩罚）、Dropout（训练随机置零并按 $1/(1-p)$ 缩放，推理关闭）以及验证集早停，是抑制“训练降而验证升”过拟合现象的三件基础工具（第 7 讲将展开系统工程调优）。</li>
+</ul>
+
+
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/dlrl">返回课程专区</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-master.pdf?v=20261227" target="_blank" rel="noopener">全 13 讲讲义 PDF（26 页）</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-openbook.pdf?v=20261227" target="_blank" rel="noopener">开卷速查手册 PDF（3 页）</a></p>
+
+</div>

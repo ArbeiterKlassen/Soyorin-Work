@@ -1,0 +1,707 @@
+<div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（三）：线性方程组迭代解法</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 3 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">迭代格式与矩阵分裂</h2>
+
+<p style="text-indent:2em;">直接法适合中小规模稠密方程组。大型稀疏问题若直接做 LU 分解，系数矩阵
+中的零元素会被大量填充，存储量和运算量都会增加。迭代法保留原矩阵，
+每次只做矩阵与向量乘法，适合稀疏矩阵。</p>
+
+<p style="text-indent:2em;">把方程组改写为等价的不动点形式</p>
+
+
+
+$$
+\ve x=\ve B\ve x+\ve f.
+    
+$$
+
+
+
+<p style="text-indent:2em;">从初值 $\ve x^{(0)}$ 出发，构造一级定常迭代</p>
+
+
+
+$$
+\ve x^{(k+1)}=\ve B\ve x^{(k)}+\ve f,
+    \qquad k=0,1,2,\ldots.
+    
+$$
+
+
+
+<p style="text-indent:2em;">一级迭代表示第 $k+1$ 步只使用第 $k$ 步的向量。定常迭代表示 $\ve B$ 和
+$\ve f$ 不随迭代次数改变。</p>
+
+<p style="text-indent:2em;">设 $\ve A=\ve M-\ve N$，其中 $\ve M$ 非奇异且形如
+$\ve M\ve z=\ve d$ 的方程容易求解。由</p>
+
+
+
+$$
+\ve A\ve x=\ve b
+    \iff
+    \ve M\ve x=\ve N\ve x+\ve b
+$$
+
+
+
+<p style="text-indent:2em;">得到迭代矩阵</p>
+
+
+
+$$
+\ve B=\ve M^{-1}\ve N
+    =\ve I-\ve M^{-1}\ve A,
+    \qquad
+    \ve f=\ve M^{-1}\ve b.
+    
+$$
+
+
+
+<p style="text-indent:2em;">不同迭代法的区别，本质上是对 $\ve M$ 的选择不同。</p>
+
+<h2 style="text-indent:0;">收敛性、误差与收敛速度</h2>
+
+<p style="text-indent:2em;">设 $\ve x^*$ 是方程组的精确解，误差向量为
+$\ve e^{(k)}=\ve x^{(k)}-\ve x^*$。由迭代格式和
+$\ve x^*=\ve B\ve x^*+\ve f$ 得</p>
+
+
+
+$$
+\ve e^{(k+1)}=\ve B\ve e^{(k)},
+    \qquad
+    \ve e^{(k)}=\ve B^k\ve e^{(0)}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">对任意初值都收敛的充要条件是</p>
+
+
+
+$$
+\rho(\ve B)<1.
+    
+$$
+
+
+
+<p style="text-indent:2em;">其中</p>
+
+
+
+$$
+\rho(\ve B)=\max_i|\lambda_i(\ve B)|
+$$
+
+
+
+<p style="text-indent:2em;">是迭代矩阵的谱半径。谱半径既决定是否收敛，也决定渐近收敛速度。</p>
+
+<p style="text-indent:2em;">若在某种相容矩阵范数下 $\|\ve B\|<1$，则迭代法收敛，并有误差估计</p>
+
+
+
+$$
+\begin{aligned}
+\left\|\ve e^{(k)}\right\|
+    &\le
+    \frac{\|\ve B\|}{1-\|\ve B\|}
+    \left\|\ve x^{(k)}-\ve x^{(k-1)}\right\|,
+    \\
+    \left\|\ve e^{(k)}\right\|
+    &\le
+    \frac{\|\ve B\|^k}{1-\|\ve B\|}
+    \left\|\ve x^{(1)}-\ve x^{(0)}\right\|.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">实际程序常用后验误差
+\(\|\ve x^{(k)}-\ve x^{(k-1)}\|<\varepsilon\) 或
+\(\|\ve b-\ve A\ve x^{(k)}\|<\varepsilon\) 作为停止条件。</p>
+
+<p style="text-indent:2em;">渐近收敛速度定义为</p>
+
+
+
+$$
+R=-\ln\rho(\ve B).
+$$
+
+
+
+<p style="text-indent:2em;">$\rho(\ve B)$ 越小，$R$ 越大。若要使误差缩小为初值的 $10^{-s}$ 倍，
+至少需要约</p>
+
+
+
+$$
+k\ge\frac{s\ln 10}{R}
+$$
+
+
+
+<p style="text-indent:2em;">步。</p>
+
+<h2 style="text-indent:0;">Jacobi 迭代</h2>
+
+<p style="text-indent:2em;">把系数矩阵分裂为</p>
+
+
+
+$$
+\ve A=\ve D-\ve L-\ve U,
+$$
+
+
+
+<p style="text-indent:2em;">其中 $\ve D$ 为对角部分，$\ve L$ 和 $\ve U$ 分别为严格下三角和严格上三角
+部分。Jacobi 法取</p>
+
+
+
+$$
+\ve M_J=\ve D,
+    \qquad
+    \ve N_J=\ve L+\ve U.
+$$
+
+
+
+<p style="text-indent:2em;">迭代矩阵为</p>
+
+
+
+$$
+\ve B_J=\ve D^{-1}(\ve L+\ve U)
+    =\ve I-\ve D^{-1}\ve A.
+    
+$$
+
+
+
+<p style="text-indent:2em;">分量形式为</p>
+
+
+
+$$
+x_i^{(k+1)}
+    =
+    \frac{1}{a_{ii}}
+    \left(
+    b_i-\sum_{\substack{j=1\\j\ne i}}^n a_{ij}x_j^{(k)}
+    \right),
+    \qquad i=1,2,\ldots,n.
+    
+$$
+
+
+
+<p style="text-indent:2em;">每一步中所有分量只使用上一轮的值，因此各分量可以并行计算。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+对</p>
+
+
+
+$$
+\begin{pmatrix}
+        8&-3&2\\
+        4&11&-1\\
+        6&3&12
+    \end{pmatrix}
+    \begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+    =
+    \begin{pmatrix}20\\33\\36\end{pmatrix},
+$$
+
+
+
+<p style="text-indent:2em;">Jacobi 迭代为</p>
+
+
+
+$$
+\begin{cases}
+        x_1^{(k+1)}=(3x_2^{(k)}-2x_3^{(k)}+20)/8,\\
+        x_2^{(k+1)}=(-4x_1^{(k)}+x_3^{(k)}+33)/11,\\
+        x_3^{(k+1)}=(-6x_1^{(k)}-3x_2^{(k)}+36)/12.
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">取 $\ve x^{(0)}=(0,0,0)^{\mathrm T}$，第十次迭代得到</p>
+
+
+
+$$
+\ve x^{(10)}
+    \approx(3.000032,1.999838,0.9998813)^{\mathrm T},
+$$
+
+
+
+<p style="text-indent:2em;">而精确解为 $(3,2,1)^{\mathrm T}$。</p>
+
+<h2 style="text-indent:0;">Gauss–Seidel 迭代</h2>
+
+<p style="text-indent:2em;">Gauss–Seidel 法立即使用本次迭代已经更新的分量。取</p>
+
+
+
+$$
+\ve M_{GS}=\ve D-\ve L,
+    \qquad
+    \ve N_{GS}=\ve U,
+$$
+
+
+
+<p style="text-indent:2em;">则迭代矩阵为</p>
+
+
+
+$$
+\ve B_{GS}=(\ve D-\ve L)^{-1}\ve U.
+    
+$$
+
+
+
+<p style="text-indent:2em;">分量形式为</p>
+
+
+
+$$
+x_i^{(k+1)}
+    =
+    \frac{1}{a_{ii}}
+    \left(
+    b_i
+    -\sum_{j=1}^{i-1}a_{ij}x_j^{(k+1)}
+    -\sum_{j=i+1}^{n}a_{ij}x_j^{(k)}
+    \right).
+    
+$$
+
+
+
+<p style="text-indent:2em;">它通常比 Jacobi 法收敛快，但不便于按分量并行计算，而且收敛性不能由
+Jacobi 法直接推出。</p>
+
+<h2 style="text-indent:0;">逐次松弛与 SSOR</h2>
+
+<p style="text-indent:2em;">在 Gauss–Seidel 新分量上加入松弛，得到逐次超松弛法</p>
+
+
+
+$$
+x_i^{(k+1)}
+    =
+    (1-\omega)x_i^{(k)}
+    +
+    \frac{\omega}{a_{ii}}
+    \left(
+    b_i
+    -\sum_{j=1}^{i-1}a_{ij}x_j^{(k+1)}
+    -\sum_{j=i+1}^{n}a_{ij}x_j^{(k)}
+    \right).
+    
+$$
+
+
+
+<p style="text-indent:2em;">矩阵形式为</p>
+
+
+
+$$
+(\ve D-\omega\ve L)\ve x^{(k+1)}
+    =
+    \left[(1-\omega)\ve D+\omega\ve U\right]\ve x^{(k)}
+    +\omega\ve b,
+$$
+
+
+
+<p style="text-indent:2em;">迭代矩阵为</p>
+
+
+
+$$
+\ve B_\omega
+    =
+    (\ve D-\omega\ve L)^{-1}
+    \left[(1-\omega)\ve D+\omega\ve U\right].
+    
+$$
+
+
+
+<p style="text-indent:2em;">$\omega=1$ 时退化为 Gauss–Seidel 法，$0<\omega<1$ 为低松弛，
+$1<\omega<2$ 为超松弛。松弛法调换向前和向后两个半迭代可以得到
+对称逐次超松弛法（SSOR）。</p>
+
+<p style="text-indent:2em;">Jacobi 松弛的迭代矩阵为</p>
+
+
+
+$$
+\ve B_{J,\omega}
+    =(1-\omega)\ve I+\omega\ve B_J.
+$$
+
+
+
+<p style="text-indent:2em;">若 $\ve B_J$ 的特征值都是实数，并记其最小、最大特征值为
+$\lambda_{\min}$、$\lambda_{\max}$，则</p>
+
+
+
+$$
+\omega_{\mathrm{opt}}
+    =
+    \frac{2}{2-\lambda_{\max}-\lambda_{\min}}.
+    
+$$
+
+
+
+<h2 style="text-indent:0;">经典迭代法的收敛判定</h2>
+
+
+
+<ol>
+<li>若 $\ve A$ 严格按行对角占优，即
+
+
+$$
+|a_{ii}|>\sum_{\substack{j=1\\j\ne i}}^n|a_{ij}|,
+        \qquad i=1,2,\ldots,n,
+$$
+
+
+则 Jacobi 法和 Gauss–Seidel 法都收敛。</li>
+<li>若 $\ve A$ 弱对角占优且不可约，则 Jacobi 法和
+    Gauss–Seidel 法仍都收敛。</li>
+<li>若 $\ve A$ 对称正定，则 Gauss–Seidel 法必收敛。Jacobi 法
+    不一定收敛，其收敛的充要条件是 $\ve D-2\ve A$ 对称正定。</li>
+<li>对任意系数矩阵，SOR 法收敛的必要条件是
+    \(0<\omega<2\)。若 $\ve A$ 对称正定，则 SOR 法收敛的充要条件也是
+    \(0<\omega<2\)。</li>
+<li>若 $\ve A$ 严格对角占优，则 SOR 法在
+    \(0<\omega\le1\) 时收敛。</li>
+<li>在对称正定且满足相容次序等附加条件的矩阵族中，最优松弛因子为
+
+
+$$
+\omega_{\mathrm{opt}}
+        =
+        \frac{2}{1+\sqrt{1-\rho(\ve B_J)^2}}.
+        
+$$
+
+
+一般矩阵没有简单的通用公式。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">对于非负 Jacobi 迭代矩阵，Jacobi 法和 Gauss–Seidel 法的谱半径满足以下
+四种关系之一。</p>
+
+
+
+$$
+\begin{aligned}
+    &\rho(\ve B_J)=\rho(\ve B_{GS})=0,\\
+    &0<\rho(\ve B_{GS})<\rho(\ve B_J)<1,\\
+    &\rho(\ve B_J)=\rho(\ve B_{GS})=1,\\
+    &1<\rho(\ve B_J)<\rho(\ve B_{GS}).
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">因此，两者要么同时收敛，要么同时发散；收敛时 Gauss–Seidel 通常更快。
+交换方程顺序会改变 Jacobi 和 Gauss–Seidel 的迭代矩阵及收敛性。</p>
+
+<h2 style="text-indent:0;">共轭梯度法</h2>
+
+<h3 style="text-indent:0;">变分形式</h3>
+
+<p style="text-indent:2em;">设 $\ve A$ 对称正定。二次泛函</p>
+
+
+
+$$
+\varphi(\ve x)
+    =
+    \frac12\ve x^{\mathrm T}\ve A\ve x
+    -\ve b^{\mathrm T}\ve x
+    
+$$
+
+
+
+<p style="text-indent:2em;">满足</p>
+
+
+
+$$
+\nabla\varphi(\ve x)=\ve A\ve x-\ve b=-\ve r.
+$$
+
+
+
+<p style="text-indent:2em;">因此，求 $\ve A\ve x=\ve b$ 的唯一解等价于求
+$\varphi$ 的唯一极小点。</p>
+
+<h3 style="text-indent:0;">最速下降法</h3>
+
+<p style="text-indent:2em;">给定当前点 $\ve x^{(k)}$ 和搜索方向
+$\ve p^{(k)}$，令</p>
+
+
+
+$$
+\ve x^{(k+1)}
+    =
+    \ve x^{(k)}+\alpha_k\ve p^{(k)}.
+$$
+
+
+
+<p style="text-indent:2em;">最速下降法取负梯度方向</p>
+
+
+
+$$
+\ve p^{(k)}=\ve r^{(k)}
+    =\ve b-\ve A\ve x^{(k)}.
+$$
+
+
+
+<p style="text-indent:2em;">沿该方向作一维精确搜索，令
+\(\frac{\mathrm d}{\mathrm d\alpha}\varphi(\ve x^{(k)}+\alpha\ve p^{(k)})=0\)，
+得到</p>
+
+
+
+$$
+\alpha_k
+    =
+    \frac{(\ve r^{(k)},\ve p^{(k)})}
+    {(\ve A\ve p^{(k)},\ve p^{(k)})}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">最速下降法实现简单，但相邻搜索方向正交，病态问题中容易呈锯齿形，
+收敛可能很慢。</p>
+
+<h3 style="text-indent:0;">共轭梯度算法</h3>
+
+<p style="text-indent:2em;">共轭梯度法选择 $\ve A$-共轭方向</p>
+
+
+
+$$
+(\ve A\ve p^{(i)},\ve p^{(j)})=0,
+    \qquad i\ne j.
+$$
+
+
+
+<p style="text-indent:2em;">标准计算格式为</p>
+
+
+
+$$
+\begin{aligned}
+\ve r^{(0)}&=\ve b-\ve A\ve x^{(0)},
+    \qquad \ve p^{(0)}=\ve r^{(0)},\\
+    \alpha_k&=
+    \frac{(\ve r^{(k)},\ve r^{(k)})}
+    {(\ve A\ve p^{(k)},\ve p^{(k)})},\\
+    \ve x^{(k+1)}&=\ve x^{(k)}+\alpha_k\ve p^{(k)},\\
+    \ve r^{(k+1)}&=\ve r^{(k)}-\alpha_k\ve A\ve p^{(k)},\\
+    \beta_k&=
+    \frac{(\ve r^{(k+1)},\ve r^{(k+1)})}
+    {(\ve r^{(k)},\ve r^{(k)})},\\
+    \ve p^{(k+1)}&=\ve r^{(k+1)}+\beta_k\ve p^{(k)}.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">每步的主要开销是一次矩阵与向量乘法。精确算术下最多迭代 $n$ 步得到
+精确解。实际计算受舍入误差影响，通常以残差范数作为停止条件。</p>
+
+<p style="text-indent:2em;">共轭梯度法在每一步都使误差的 $\ve A$-范数
+\(\|\ve x^{(k)}-\ve x^*\|_{\ve A}\) 在相应的 Krylov 子空间内最小。
+对对称正定矩阵，经典误差界为</p>
+
+
+
+$$
+\left\|\ve x^{(k)}-\ve x^*\right\|_{\ve A}
+    \le
+    2
+    \left(
+    \frac{\sqrt{\kappa_2(\ve A)}-1}
+    {\sqrt{\kappa_2(\ve A)}+1}
+    \right)^k
+    \left\|\ve x^{(0)}-\ve x^*\right\|_{\ve A}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">条件数越大，收敛越慢。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+用共轭梯度法求解</p>
+
+
+
+$$
+\begin{pmatrix}3&2\\2&6\end{pmatrix}\ve x
+    =
+    \begin{pmatrix}2\\-8\end{pmatrix},
+    \qquad
+    \ve x^{(0)}=(-2,-2)^{\mathrm T}.
+$$
+
+
+
+<p style="text-indent:2em;">有</p>
+
+
+
+$$
+\ve r^{(0)}=\ve p^{(0)}=(12,8)^{\mathrm T},
+    \qquad
+    \ve A\ve p^{(0)}=(52,72)^{\mathrm T}.
+$$
+
+
+
+<p style="text-indent:2em;">第一步得到</p>
+
+
+
+$$
+\alpha_0=0.173333,\qquad
+    \ve x^{(1)}
+    =
+    (0.08,-0.613333)^{\mathrm T}.
+$$
+
+
+
+<p style="text-indent:2em;">继续一次迭代即得到精确解
+\(\ve x=(2,-2)^{\mathrm T}\)。</p>
+
+<h2 style="text-indent:0;">预条件共轭梯度法</h2>
+
+<p style="text-indent:2em;">病态矩阵会使共轭梯度法收敛很慢。预条件技术选择对称正定的
+$\ve M\approx\ve A$，把方程组变为条件数更小的等价系统。
+预条件共轭梯度法（PCG）的常用计算格式为</p>
+
+
+
+$$
+\begin{aligned}
+\ve r^{(0)}&=\ve b-\ve A\ve x^{(0)},\\
+    \ve M\ve z^{(0)}&=\ve r^{(0)},
+    \qquad \ve p^{(0)}=\ve z^{(0)},\\
+    \alpha_k&=
+    \frac{(\ve z^{(k)},\ve r^{(k)})}
+    {(\ve A\ve p^{(k)},\ve p^{(k)})},\\
+    \ve x^{(k+1)}&=\ve x^{(k)}+\alpha_k\ve p^{(k)},\\
+    \ve r^{(k+1)}&=\ve r^{(k)}-\alpha_k\ve A\ve p^{(k)},\\
+    \ve M\ve z^{(k+1)}&=\ve r^{(k+1)},\\
+    \beta_k&=
+    \frac{(\ve z^{(k+1)},\ve r^{(k+1)})}
+    {(\ve z^{(k)},\ve r^{(k)})},\\
+    \ve p^{(k+1)}&=\ve z^{(k+1)}+\beta_k\ve p^{(k)}.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">常用预优矩阵如下。</p>
+
+
+
+<ul>
+<li>Jacobi 预条件取
+    $\ve M=\operatorname{diag}(a_{11},\ldots,a_{nn})$；</li>
+<li>三对角预条件只保留 $\ve A$ 的主对角线和两条相邻对角线；</li>
+<li>块 Jacobi 预条件保留块对角矩阵；</li>
+<li>SSOR 预条件利用前向和后向半迭代；</li>
+<li>不完全 Cholesky 分解写成
+    $\ve A=\ve L\ve L^{\mathrm T}+\ve R$，取
+    $\ve M=\ve L\ve L^{\mathrm T}$。</li>
+</ul>
+
+
+
+<p style="text-indent:2em;">$\ve M$ 越接近 $\ve A$，条件数越接近 $1$，但求解
+$\ve M\ve z=\ve r$ 的成本也会增加。预条件子的选择需要在收敛速度和
+单步成本之间平衡。</p>
+
+<h2 style="text-indent:0;">方法选择</h2>
+
+
+
+<p style="text-indent:2em;"><p style="text-align:center;font-size:0.9em;color:var(–text-muted);">线性方程组求解方法的选择</p></p>
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>方法</th>
+<th>适用条件</th>
+<th>主要特点</th>
+</tr></thead>
+<tbody>
+<tr><td>\raggedright Gauss / LU</td><td>\raggedright 中小规模稠密矩阵</td><td>$O(n^3)$，结果稳定，LU 可复用多个右端项</td></tr>
+<tr><td>\raggedright 追赶法</td><td>\raggedright 三对角或固定带宽矩阵</td><td>时间和存储量均为 $O(n)$</td></tr>
+<tr><td>\raggedright Jacobi</td><td>对角占优、适合并行</td><td>每步只需上一轮向量，收敛可能较慢</td></tr>
+<tr><td>\raggedright Gauss–Seidel</td><td>对角占优或对称正定</td><td>通常比 Jacobi 快，分量更新有数据依赖</td></tr>
+<tr><td>\raggedright SOR</td><td>\raggedright 对称正定或特殊结构矩阵</td><td>\(0<\omega<2\)，合适松弛因子可显著加速</td></tr>
+<tr><td>\raggedright CG / PCG</td><td>\raggedright 大型稀疏对称正定矩阵</td><td>只需矩阵向量乘法，PCG 改善病态问题</td></tr>
+<tr><td>\raggedright GMRES / BiCGSTAB</td><td>\raggedright 非对称矩阵</td><td>CG 条件不足时采用</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">选择方法时先判断矩阵规模、稀疏性、对称性、正定性和条件数。中小规模
+稠密问题优先用带列主元的 LU；大型稀疏对称正定问题优先考虑
+PCG；非对称稀疏问题可考虑 GMRES 或 BiCGSTAB。</p>
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>

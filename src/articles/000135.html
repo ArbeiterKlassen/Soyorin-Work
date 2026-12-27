@@ -1,0 +1,242 @@
+<div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（六）：插值、样条与最小二乘逼近</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 6 章（对齐 chap 6.pdf） · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">Lagrange 插值多项式、性质与事后误差估计</h2>
+
+<p style="text-indent:2em;">给定 $n+1$ 个互异节点 $x_0,x_1,\dots,x_n$ 及对应函数值 $y_i=f(x_i)$，存在<strong>唯一</strong>次数不超过 $n$ 的代数多项式 $L_n(x)$ 满足 $L_n(x_i)=y_i$：</p>
+
+
+
+$$
+L_n(x) = \sum_{i=0}^{n} y_i\,\ell_i(x),\qquad
+    \ell_i(x) = \prod_{\substack{j=0\\ j\ne i}}^{n} \frac{x-x_j}{x_i-x_j}.
+$$
+
+
+
+<p style="text-indent:2em;">基函数满足 Kronecker 性质 $\ell_i(x_k)=\delta_{ik}$，且对任意 $k=0,1,\dots,n$ 有<strong>幂函数精确性</strong>：</p>
+
+
+
+$$
+\sum_{j=0}^{n} x_j^k\,\ell_j(x) \equiv x^k \quad\bigl(\text{特别地 } \sum_{j=0}^n \ell_j(x)\equiv 1\bigr).
+$$
+
+
+
+<p style="text-indent:2em;">若 $f\in C^{n+1}[a,b]$，则<strong>插值余项</strong>（由 Rolle 定理反复求导证明）为</p>
+
+
+
+$$
+R_n(x) = f(x) - L_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\,\omega_{n+1}(x),\qquad
+    \omega_{n+1}(x) = \prod_{j=0}^{n}(x-x_j),
+$$
+
+
+
+<p style="text-indent:2em;">其中 $\xi$ 介于 $x$ 与诸节点之间。</p>
+
+
+
+<ul>
+<li><strong>内插 vs 外插</strong>：当 $x\in[x_0,x_n]$ 时 $|\omega_{n+1}(x)|$ 较小；外插时 $|\omega_{n+1}(x)|$ 随距离急剧放大，工程中须慎用外插。</li>
+<li><strong>事后误差估计</strong>：无高阶导数上界时，常在邻近两组节点上分别作同阶插值 $L_n(x)$ 与 $\widetilde L_n(x)$，利用差值估计误差（如课件 $e^{1.5}$ 二次 Lagrange 算例）。</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">Newton 插值、差商性质与等距差分公式</h2>
+
+<p style="text-indent:2em;">Lagrange 法的缺点是增加节点时须全部重算。Newton 插值通过<strong>差商（均差）</strong>实现增量更新：</p>
+
+
+
+$$
+f[x_i] = f(x_i),\qquad
+    f[x_i,\dots,x_{i+k}] = \frac{f[x_{i+1},\dots,x_{i+k}] - f[x_i,\dots,x_{i+k-1}]}{x_{i+k}-x_i}.
+$$
+
+
+
+<p style="text-indent:2em;"><strong>差商四条核心性质</strong>（课件必考）：</p>
+
+
+
+<ol>
+<li><strong>线性组合表达</strong>：$f[x_0,\dots,x_n] = \sum_{j=0}^n \dfrac{f(x_j)}{\prod_{i\ne j}(x_j-x_i)}$；</li>
+<li><strong>对称性</strong>：与节点排列顺序无关；</li>
+<li><strong>降次性</strong>：若 $f(x)$ 为 $m$ 次多项式，则其 $k$ 阶差商为 $m-k$ 次多项式（$k>m$ 时恒为 $0$）；</li>
+<li><strong>与导数关系</strong>：$f[x_0,\dots,x_n] = \dfrac{f^{(n)}(\xi)}{n!}$。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">Newton 插值多项式写为</p>
+
+
+
+$$
+N_n(x) = f[x_0] + f[x_0,x_1](x-x_0) + \cdots + f[x_0,\dots,x_n]\prod_{j=0}^{n-1}(x-x_j),
+$$
+
+
+
+<p style="text-indent:2em;">求值时常用<strong>秦九韶（Horner）算法</strong>嵌套计算以减少乘法次数。由唯一性知 $N_n(x)\equiv L_n(x)$，余项亦可写成 $R_n(x)=f[x,x_0,\dots,x_n]\omega_{n+1}(x)$。</p>
+
+<p style="text-indent:2em;"><strong>等距节点 Newton 差分插值公式</strong>：设 $x_k=x_0+kh$（$h>0$）。定义向前差分 $\Delta f_i = f_{i+1}-f_i$、$\Delta^k f_i = \Delta^{k-1}f_{i+1}-\Delta^{k-1}f_i$ 与向后差分 $\nabla f_i = f_i-f_{i-1}$、$\nabla^k f_i = \nabla^{k-1}f_i-\nabla^{k-1}f_{i-1}$。差分与差商满足 $f[x_i,\dots,x_{i+k}] = \dfrac{\Delta^k f_i}{k!\,h^k}$。</p>
+
+
+
+<ul>
+<li><strong>Newton 前插公式</strong>（待求点 $x$ 靠近表头，令 $x=x_0+th$）：
+
+
+$$
+N_n(x_0+th) = f_0 + t\,\Delta f_0 + \frac{t(t-1)}{2!}\Delta^2 f_0 + \cdots + \frac{t(t-1)\cdots(t-n+1)}{n!}\Delta^n f_0.
+$$
+
+</li>
+<li><strong>Newton 后插公式</strong>（待求点 $x$ 靠近表尾，令 $x=x_n+th$）：
+
+
+$$
+N_n(x_n+th) = f_n + t\,\nabla f_n + \frac{t(t+1)}{2!}\nabla^2 f_n + \cdots + \frac{t(t+1)\cdots(t+n-1)}{n!}\nabla^n f_n.
+$$
+
+</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">Hermite 插值与重节点差商构造</h2>
+
+<p style="text-indent:2em;">若同时匹配函数值与导数值，则称 Hermite 插值：<strong>完全导数型</strong>给定全部节点的 $f(x_i),f'(x_i)$（$i=0,\dots,n$），存在唯一次数不超过 $2n+1$ 的多项式 $H_{2n+1}(x)$；<strong>不完全导数型</strong>仅在部分节点给定各阶导数。</p>
+
+
+
+<ul>
+<li><strong>两点三次 Hermite 插值</strong>（记 $h=x_1-x_0,\ t=(x-x_0)/h$）：
+
+
+$$
+H_3(x) = y_0(1+2t)(1-t)^2 + y_1(3-2t)t^2 + h y_0' t(1-t)^2 - h y_1' (1-t)t^2,
+$$
+
+
+余项 $R(x)=\frac{f^{(4)}(\xi)}{4!}(x-x_0)^2(x-x_1)^2$。</li>
+<li><strong>通用构造方法——重节点差商</strong>：若节点 $x_i$ 给定 $f(x_i),f'(x_i),\dots,f^{(m_i-1)}(x_i)$，则在差商表中将其重复排列 $m_i$ 次，并规定极限重节点差商
+
+
+$$
+f[\underbrace{x_i,x_i,\dots,x_i}_{k+1\text{ 个}}] = \frac{f^{(k)}(x_i)}{k!}.
+$$
+
+
+所得 Newton 形式多项式即为满足条件的唯一 Hermite 插值多项式，余项为 $R(x)=\frac{f^{(N+1)}(\xi)}{(N+1)!}\prod_i(x-x_i)^{m_i}$（其中 $N+1=\sum m_i$）。</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">Runge 现象、Chebyshev 节点与分段低次插值</h2>
+
+<p style="text-indent:2em;">等距高次插值不保证收敛。经典反例 Runge 函数 $f(x)=\frac{1}{1+25x^2}$ 在 $[-1,1]$ 上端点剧烈震荡。本质原因有三：(1) 节点分布不均使 $|\omega_{n+1}|$ 在端点暴增；(2) 函数未必具任意高阶光滑导数；(3) 高阶导数 $f^{(n+1)}(\xi)$ 本身可能急剧增长。解决途径：改用 <strong>Chebyshev 零点</strong> $x_k=\cos\frac{2k+1}{2(n+1)}\pi$（最小化 $\max_{[-1,1]}|\omega_{n+1}|$），或改用<strong>分段低次插值 / 样条插值</strong>。</p>
+
+
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>分段插值类型</th>
+<th>整体光滑性</th>
+<th>截断误差上界（等距步长 $h$）</th>
+<th>所需数据</th>
+</tr></thead>
+<tbody>
+<tr><td>分段线性插值</td><td>$C^0[a,b]$</td><td>$\dfrac{M_2}{8}h^2$（$M_2=\max|f''|$）</td><td>仅函数值 $y_i$</td></tr>
+<tr><td>分段二次插值</td><td>$C^0[a,b]$</td><td>$\dfrac{\sqrt{3}}{27}M_3 h^3$（$M_3=\max|f'''|$）</td><td>仅函数值 $y_i$</td></tr>
+<tr><td>分段三次 Hermite</td><td>$C^1[a,b]$</td><td>$\dfrac{M_4}{384}h^4$（$M_4=\max|f^{(4)}|$）</td><td>函数值 $y_i$ 与导数值 $y_i'$</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<h2 style="text-indent:0;">三次样条插值：三弯矩法与三转角法</h2>
+
+<p style="text-indent:2em;">设剖分 $a=x_0<x_1<\cdots<x_n=b$，$h_j=x_{j+1}-x_j$。分段三次样条共有 $4n$ 个自由度：$n+1$ 个函数值条件 + $3(n-1)$ 个内节点 $0,1,2$ 阶连续条件 $=4n-2$ 个方程，故须补充 <strong>2 个边界条件</strong>封闭方程组。记 $\mu_j=\frac{h_{j-1}}{h_{j-1}+h_j}$、$\lambda_j=1-\mu_j=\frac{h_j}{h_{j-1}+h_j}$（$j=1,\dots,n-1$）：</p>
+
+
+
+<ul>
+<li><strong>三弯矩方程（$M_j=S''(x_j)$）</strong>：
+
+
+$$
+\mu_j M_{j-1} + 2 M_j + \lambda_j M_{j+1} = 6 f[x_{j-1},x_j,x_{j+1}].
+$$
+
+</li>
+<li><strong>三转角方程（$m_j=S'(x_j)$）</strong>：
+
+
+$$
+\lambda_j m_{j-1} + 2 m_j + \mu_j m_{j+1} = 3\bigl(\lambda_j f[x_{j-1},x_j] + \mu_j f[x_j,x_{j+1}]\bigr).
+$$
+
+
+注意系数 $\mu_j$ 与 $\lambda_j$ 在两方程中位置恰好互换！求出 $\{m_j\}$ 后直接按两点三次 Hermite 公式构造每段 $S(x)$。</li>
+<li><strong>三类边界条件</strong>：(1) 第一类（固支）：给定 $S'(a),S'(b)$；(2) 第二类（给定二阶导，$M_0=M_n=0$ 为<strong>自然样条</strong>，弯曲能量 $\int_a^b [S'']^2\,\,\mathrm{d} x$ 最小）；(3) 第三类（周期）：$S'(a)=S'(b),S''(a)=S''(b)$。补齐后均为严格对角占优三对角阵，追赶法 $O(n)$ 求解。</li>
+<li><strong>收敛性</strong>：若 $f\in C^4[a,b]$ 且满足第一/二类边界条件，三次样条插值具整体四阶精度 $|f(x)-S(x)|=O(h^4)$。</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">B 样条与 NURBS 直觉（实验 05 启示）</h2>
+
+<p style="text-indent:2em;">传统三次样条修改单个数据点会影响整条曲线，工程几何建模广泛使用具<strong>局部支集性</strong>的 B 样条与有理 B 样条（NURBS）。Cox–de Boor 递推定义 $p$ 次基函数：</p>
+
+
+
+$$
+N_{i,0}(u) = \begin{cases}1,& u_i\le u < u_{i+1},\\ 0,& \text{其他},\end{cases}
+    \quad
+    N_{i,p}(u) = \frac{u-u_i}{u_{i+p}-u_i}N_{i,p-1}(u) + \frac{u_{i+p+1}-u}{u_{i+p+1}-u_{i+1}}N_{i+1,p-1}(u).
+$$
+
+
+
+<p style="text-indent:2em;">它满足非负性、单位分割性与局部支集性。加正权重 $w_i$ 后得 $\mathbf{C}(u) = \frac{\sum_i w_i \mathbf{P}_i N_{i,p}(u)}{\sum_i w_i N_{i,p}(u)}$，能<strong>精确表示圆、椭圆、球面等二次曲线/曲面</strong>。实验 05 表明，在物理耦合建模中几何曲率误差会被物理公式进一步放大，控制 $C^2/G^2$ 连续性至关重要。</p>
+
+<h2 style="text-indent:0;">离散数据的最小二乘拟合与法方程</h2>
+
+<p style="text-indent:2em;">面对带噪或超定数据 $(x_i,y_i)$（$i=0,\dots,m$），选取基函数组 $\{\varphi_0,\dots,\varphi_n\}$（$n<m$），求 $S^*(x)=\sum_{k=0}^n c_k\varphi_k(x)$ 使带权残差平方和 $\sum_{i=0}^m \omega_i[S^*(x_i)-y_i]^2$ 最小，得<strong>法方程</strong> $\ve G\ve c = \ve F$（即 $\ve A^\top\ve A\ve c=\ve A^\top\ve y$，无权时）：</p>
+
+
+
+$$
+\sum_{k=0}^{n} (\varphi_j,\varphi_k)\,c_k = (y,\varphi_j),\qquad j=0,1,\dots,n.
+$$
+
+
+
+
+
+<ul>
+<li><strong>唯一解充要条件</strong>：$\ve A^\top\ve A$ 可逆 $\iff \mathrm{Rank}(\ve A^\top\ve A)=n+1 \iff$ 基函数组<strong>关于给定点集 $\{x_i\}$ 线性无关</strong>。<strong>PPT 反例</strong>：$\sin x,\sin 2x$ 在 $[0,2\pi]$ 上连续线性无关，但在点集 $\{0,\pi,2\pi\}$ 上全取零向量，故关于该点集线性相关！</li>
+<li><strong>非线性转线性常用变换</strong>：指数型 $y=ae^{bx}\xrightarrow{\ln}\ln y=\ln a+bx$；幂函数 $y=ax^b\xrightarrow{\ln}\ln y=\ln a+b\ln x$；双曲型 $y=\frac{1}{a+bx}\to \frac{1}{y}=a+bx$。</li>
+<li><strong>病态缓解</strong>：单项式基 $\{1,x,\dots,x^n\}$ 高次法方程接近 Hilbert 阵，工程中改用正交多项式或直接作 <strong>QR 分解</strong>。</li>
+</ul>
+
+
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>

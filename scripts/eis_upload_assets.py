@@ -108,13 +108,15 @@ WHITELIST = [
     ("mv", "notes_pdf", "mv-master", "机器视觉与应用学习笔记（LaTeX 总册）", r"电子信息_大三上_六门课\04_机器视觉与应用\master.pdf", "讲义总册"),
 
     # opt - 计算方法与优化
-    ("opt", "notes_pdf", "opt-master", "计算方法与优化学习笔记（LaTeX 总册）", r"电子信息_大三上_六门课\05_计算方法与优化\master.pdf", "讲义总册"),
+    ("opt", "notes_pdf", "opt-master", "计算方法与优化完整讲义（全 8 章 LaTeX 总册）", r"电子信息_大三上_六门课\05_计算方法与优化\master.pdf", "讲义总册"),
+    ("opt", "cheatsheet", "opt-sprint", "计算方法与优化 · 闭卷考前速查与 12 大手算母题", r"电子信息_大三上_六门课\05_计算方法与优化\考前速查与手算母题.pdf", "闭卷冲刺"),
 
     # rf - 射频与高频电子线路
     ("rf", "notes_pdf", "rf-master", "射频与高频电子线路笔记骨架（LaTeX 总册）", r"电子信息_大三上_六门课\02_射频与高频电子线路\master.pdf", "笔记骨架"),
 
     # dlrl - 深度学习与强化学习
-    ("dlrl", "notes_pdf", "dlrl-master", "深度学习与强化学习笔记骨架（LaTeX 总册）", r"电子信息_大三上_六门课\06_深度学习与强化学习\master.pdf", "笔记骨架"),
+    ("dlrl", "notes_pdf", "dlrl-master", "深度学习与强化学习完整讲义（全 13 讲 PPT 对齐版）", r"电子信息_大三上_六门课\06_深度学习与强化学习\master.pdf", "讲义总册"),
+    ("dlrl", "cheatsheet", "dlrl-openbook", "深度学习与强化学习 · 开卷速查手册（含 GRPO/DPO/PPO）", r"电子信息_大三上_六门课\06_深度学习与强化学习\开卷速查手册.pdf", "开卷速查"),
 
     # signals - 信号与系统
     ("signals", "past_exam", "signals-2019-2020-final", "19–20 学年电信信号与系统期末试卷", r"信号与系统复习\信号与系统\19-20电信信号与系统期末试卷.pdf", "期末真题"),
@@ -218,7 +220,18 @@ def scan_pdf_pii(path: Path) -> str | None:
 
 
 def main():
-    print(f"PDF extractor: fitz={_HAS_FITZ}, pypdf={_HAS_PYPDF}")
+    only_courses = None
+    if "--only" in sys.argv:
+        idx = sys.argv.index("--only")
+        if idx + 1 < len(sys.argv):
+            only_courses = {s.strip() for s in sys.argv[idx + 1].split(",") if s.strip()}
+    version_tag = None
+    if "--version" in sys.argv:
+        idx = sys.argv.index("--version")
+        if idx + 1 < len(sys.argv):
+            version_tag = sys.argv[idx + 1].strip()
+
+    print(f"PDF extractor: fitz={_HAS_FITZ}, pypdf={_HAS_PYPDF}, only={only_courses}, version={version_tag}")
     cfg = r2_upload.load_config()
 
     to_upload = []
@@ -227,6 +240,8 @@ def main():
 
     for entry in WHITELIST:
         cid, cat, slug, title, rel, tag = entry
+        if only_courses is not None and cid not in only_courses:
+            continue
         p = COURSE_ROOT / rel
         if not p.exists():
             # Fallback: search under mcu folder if nested
@@ -259,10 +274,12 @@ def main():
             extra_headers={
                 "Content-Type": "application/pdf",
                 "Content-Disposition": "inline",
-                "Cache-Control": "public, max-age=31536000, immutable",
+                "Cache-Control": "public, max-age=3600" if only_courses else "public, max-age=31536000, immutable",
             },
         )
         url = f"{cfg['public_base_url']}/{obj_key}"
+        if version_tag:
+            url = f"{url}?v={version_tag}"
         return {
             "courseId": cid,
             "category": cat,
@@ -289,15 +306,29 @@ def main():
 
     out_path = REPO_ROOT / "eis" / "data" / "r2-assets.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    if only_courses is not None and out_path.exists():
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+        kept = [r for r in existing.get("assets", []) if r["courseId"] not in only_courses]
+        merged = kept + uploaded
+        merged.sort(key=lambda r: order.get((r["courseId"], r["slug"]), 9999))
+        final_assets = merged
+        final_skipped = [
+            s for s in existing.get("skippedPii", []) if s["courseId"] not in only_courses
+        ] + [{"courseId": c, "slug": s, "file": fn, "reason": rs} for c, s, fn, rs in skipped]
+        final_missing = [
+            m for m in existing.get("missing", []) if m["courseId"] not in only_courses
+        ] + [{"courseId": c, "rel": r} for c, r in missing]
+    else:
+        final_assets = uploaded
+        final_skipped = [{"courseId": c, "slug": s, "file": fn, "reason": rs} for c, s, fn, rs in skipped]
+        final_missing = [{"courseId": c, "rel": r} for c, r in missing]
+
     out_path.write_text(
         json.dumps(
             {
-                "assets": uploaded,
-                "skippedPii": [
-                    {"courseId": c, "slug": s, "file": fn, "reason": rs}
-                    for c, s, fn, rs in skipped
-                ],
-                "missing": [{"courseId": c, "rel": r} for c, r in missing],
+                "assets": final_assets,
+                "skippedPii": final_skipped,
+                "missing": final_missing,
             },
             ensure_ascii=False,
             indent=2,
@@ -306,7 +337,7 @@ def main():
     )
 
     total_mb = sum(r["sizeBytes"] for r in uploaded) / 1048576
-    print(f"\nUPLOADED {len(uploaded)} PDFs ({total_mb:.2f} MB) -> {out_path}")
+    print(f"\nUPLOADED {len(uploaded)} PDFs ({total_mb:.2f} MB), total manifest={len(final_assets)} -> {out_path}")
 
     # Verify 100% live HEAD responses
     def head_check(rec):
@@ -316,18 +347,21 @@ def main():
             headers={"User-Agent": "SoyorinEISVerify/1.0"},
         )
         with urllib.request.urlopen(req, timeout=15) as r:
-            return rec["url"], r.status, r.headers.get("Content-Type", "")
+            cl = r.headers.get("Content-Length", "")
+            return rec["url"], r.status, r.headers.get("Content-Type", ""), cl, rec["sizeBytes"]
 
     ok_cnt = 0
     bad = []
     with ThreadPoolExecutor(max_workers=8) as ex:
         for fut in as_completed([ex.submit(head_check, rec) for rec in uploaded]):
             try:
-                u, st, ct = fut.result()
-                if st == 200 and "application/pdf" in ct.lower():
+                u, st, ct, cl, expected = fut.result()
+                size_ok = (not cl) or (int(cl) == expected)
+                if st == 200 and "application/pdf" in ct.lower() and size_ok:
                     ok_cnt += 1
+                    print(f"[HEAD-OK] {u} ({st}, {ct}, bytes={cl or 'chunked'})")
                 else:
-                    bad.append((u, st, ct))
+                    bad.append((u, st, ct, cl, expected))
             except Exception as e:
                 bad.append((str(e),))
 

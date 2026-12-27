@@ -1,0 +1,195 @@
+<div>
+
+<h1 style="text-indent:0;">深度学习与强化学习笔记（二）：编程范式、Roofline 框架思想与 CNN</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">深度学习与强化学习 · 第 3–4 讲 · <a href="../eis/#/course/dlrl">返回课程专区</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-master.pdf?v=20261227" target="_blank" rel="noopener">全 13 讲讲义 PDF（26 页）</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-openbook.pdf?v=20261227" target="_blank" rel="noopener">开卷速查手册 PDF（3 页）</a></p>
+
+<h2 style="text-indent:0;">第 3 讲：深度学习编程范式与主流框架思想</h2>
+
+<h3 style="text-indent:0;">张量内存布局、视图与广播机制</h3>
+
+<p style="text-indent:2em;">理解深度学习框架的性能与 bug，核心是区分<strong>逻辑形状</strong>与<strong>底层一维连续存储</strong>：</p>
+
+
+
+<ul>
+<li><strong>核心元信息</strong>：<code>shape</code>（各维长度）、<code>stride</code>（沿某维前进 1 格在底层数组中跳过的元素数）、<code>storage_offset</code>（起始偏移）。连续行主序矩阵 $(M,N)$ 的步长为 $(N,1)$。</li>
+<li><strong>转置与视图/复制</strong>：<code>t()</code> 或 <code>permute()</code> 仅交换 <code>shape</code> 与 <code>stride</code>，<strong>共享底层存储</strong>，但结果不再连续（non-contiguous）；<code>view()</code> 要求连续且零拷贝，<code>reshape()</code> 优先零拷贝、必要时才复制。</li>
+<li><strong>广播（Broadcasting）与 <code>expand</code>/<code>repeat</code></strong>：从最右维对齐，两维相等或其中之一为 $1$ 时可广播。<code>expand()</code> 通过将对应维 <code>stride</code> 设为 $0$ 实现零拷贝虚拟扩展；<code>repeat()</code> 会真正分配内存并复制数据。</li>
+<li><strong>广播的反向传播</strong>：前向把某向量复制加到 $B$ 个样本上（如偏置 $\ve b$），反向传播时必须沿被广播的维度<strong>求和</strong>：$\frac{\partial \mathcal L}{\partial b_j}=\sum_{i=1}^B \frac{\partial \mathcal L}{\partial z_{ij}}$。</li>
+<li><strong>通道布局与设备</strong>：视觉张量常见 <code>NCHW</code>（PyTorch 默认）与 <code>NHWC</code>（Tensor Core 友好，访存局部性更优）；所有参与运算的张量必须在同一 <code>device</code> 且兼容 <code>dtype</code>。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">计算图、算子融合与主流框架执行范式</h3>
+
+<p style="text-indent:2em;">计算图是有向无环图（DAG）：节点表示张量/算子，有向边表示数据依赖；前向按拓扑序求值，反向按逆拓扑序传播梯度。<strong>算子融合（Operator Fusion）</strong>将多个连续逐元素操作（如 <code>bias + ReLU + add</code>）合并为一个核函数，减少中间结果往返全局显存（HBM）的带宽开销。</p>
+
+
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>执行范式 / 框架</th>
+<th>构图与执行方式</th>
+<th>核心优点</th>
+<th>局限与注意点</th>
+</tr></thead>
+<tbody>
+<tr><td>静态图（早期 TF1）</td><td>先定义完整图再运行</td><td>全局图优化、易部署、开销低</td><td>控制流受限、调试困难</td></tr>
+<tr><td>动态图（PyTorch Eager）</td><td>边执行边构图</td><td>原生 Python 控制流、极易调试</td><td>逐算子调度开销、缺全局融合</td></tr>
+<tr><td><code>tf.function</code> 追踪</td><td>Python 函数追踪成静态图</td><td>兼顾写法灵活与图优化</td><td>不同输入 shape/dtype 触发重追踪</td></tr>
+<tr><td><code>torch.compile</code></td><td>Dynamo 捕获字节码并编译</td><td>无侵入加速、融合算子</td><td>遇到不支持写法出现<strong>图中断（graph break）</strong></td></tr>
+<tr><td>JAX 函数式变换</td><td>纯函数 + <code>jit</code>/<code>grad</code>/<code>vmap</code></td><td>自动向量化（逐样本梯度）与 XLA 编译</td><td>要求无副作用纯函数，显式传递参数/随机键</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<h3 style="text-indent:0;">自动求导（AD）原理与工程边界</h3>
+
+<p style="text-indent:2em;">四种求导方法对比：符号微分（易表达式膨胀）、数值微分（有截断与舍入误差，仅用于梯度检验）、<strong>前向模式 AD（JVP）</strong>与<strong>反向模式 AD（VJP）</strong>。</p>
+
+
+
+<ul>
+<li><strong>复杂度决定胜负</strong>：设函数 $f:\mathbb R^n\to\mathbb R^m$，一次前向 AD 计算雅可比矩阵的一列（$\ve J\ve v$），需 $n$ 次得到全雅可比；一次反向 AD 计算一行（$\ve v^\top\ve J$），只需 $m$ 次。深度学习中参数量 $n\sim 10^8$ 而标量损失 $m=1$，故<strong>反向模式 AD 绝对主导</strong>（单次前+反向耗时仅前向的常数倍）。</li>
+<li><strong>分支汇合与共享变量</strong>：若同一变量 $x$ 被多个分支使用（$y=f(u(x),v(x))$），反向梯度按链式法则<strong>相加</strong>：$\frac{\partial y}{\partial x}=\frac{\partial y}{\partial u}\frac{\partial u}{\partial x}+\frac{\partial y}{\partial v}\frac{\partial v}{\partial x}$。</li>
+<li><strong>梯度控制三种方式</strong>：<code>requires_grad_(False)</code>（冻结某参数，优化器不再更新它）、<code>torch.no_grad()</code>（关闭整个上下文内的构图记录，用于验证/推理省显存）、<code>detach()</code>（从计算图中截断某个张量的梯度回传路径，如 DQN/RLHF 固定目标）。</li>
+<li><strong>易错工程坑</strong>：(1) PyTorch 默认<strong>累加梯度</strong>，每步必须 <code>zero_grad()</code>；(2) <strong>原地修改（in-place）</strong>可能覆盖反向传播所需的中间激活而报错；(3) 默认一次 <code>backward()</code> 后释放计算图；(4) <strong>激活检查点（Gradient Checkpointing）</strong>舍弃部分前向中间激活，在反向时重算，以时间换显存。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">PyTorch 模型构建与训练标准范式</h3>
+
+<p style="text-indent:2em;">完整训练程序由四类组件串联：<strong>数据</strong>（<code>Dataset</code> 实现 <code>__len__</code>/ <code>__getitem__</code>，<code>DataLoader</code> 负责打乱/组批/预取）、<strong>模型</strong>（继承 <code>nn.Module</code>，区分可训练 <code>Parameter</code> 与不求导但随模型保存的持久 <code>buffer</code>）、<strong>损失与优化器</strong>（检查替换分类头后是否遗漏新参数）、<strong>训练/验证循环</strong>。</p>
+
+
+
+<ul>
+<li><strong>模式切换</strong>：训练前 <code>model.train()</code>，验证/推理前 <code>model.eval()</code> + <code>torch.no_grad()</code>（影响 Dropout 与 BatchNorm）。</li>
+<li><strong>验证损失加权平均</strong>：若末批不满（如最后一批仅 $16$ 张），不能对各批平均损失做简单算术平均，而应按样本数加权：$\frac{\sum_b n_b \bar\ell_b}{\sum_b n_b}$。</li>
+<li><strong>梯度累积末组处理</strong>：当不能整除累积步数 $K$ 时，末组必须按实际微批数缩放，避免末尾梯度偏小。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">GPU 加速、Roofline 模型与混合精度训练</h3>
+
+
+
+<ul>
+<li><strong>算术强度与 Roofline 模型</strong>：定义算术强度 $\mathrm{AI} = \frac{\text{总浮点运算量（FLOPs）}}{\text{总访存字节数（Bytes）}}$，实测性能受限于
+
+
+$$
+\text{Perf} \le \min\bigl(\text{Peak FLOPs},\; \mathrm{AI}\times \text{Memory Bandwidth}\bigr).
+$$
+
+
+矩阵乘法（GEMM）数据复用高、$\mathrm{AI}$ 大，易处于<strong>计算受限区（compute-bound）</strong>；逐元素运算（ReLU/Softmax）与小批量矩阵向量乘（LLM 解码）$\mathrm{AI}$ 低，处于<strong>访存受限区（memory-bound）</strong>，算子融合是核心加速手段。</li>
+<li><strong>GPU 计时规范</strong>：CUDA 算子异步发射，计时前必须预热（warmup）并在起止点调用 <code>torch.cuda.synchronize()</code>；训练循环内频繁读取标量 <code>.item()</code> 会强制设备同步拖慢吞吐。</li>
+<li><strong>混合精度训练（AMP）与浮点格式</strong>：FP32（1 符号/8 指数/23 尾数）、FP16（1/5/10，动态范围极小，易上溢/下溢）、BF16（1/8/7，与 FP32 同指数范围，不易溢出但精度略低）。FP16 训练需保留 FP32 主权重并配合<strong>损失缩放（Loss Scaling）</strong>防梯度下溢；<strong>若使用梯度裁剪，必须先 <code>unscale_</code> 再 <code>clip_grad_norm_</code></strong>。</li>
+<li><strong>多设备数据并行（DDP）</strong>：各卡持完整模型副本处理不重叠微批，反向后通过 AllReduce 同步平均梯度；当单卡装不下模型参数+优化器状态时，需转向模型并行或分片（ZeRO/FSDP）。</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">第 4 讲：卷积神经网络 CNN 与视觉表示</h2>
+
+<h3 style="text-indent:0;">局部连接、权值共享与卷积输出/感受野计算</h3>
+
+<p style="text-indent:2em;">相比将图像直接展平送入全连接层，卷积层利用图像的空间局部性与平移结构实现<strong>局部连接</strong>（每个神经元只看局部窗口）与<strong>权值共享</strong>（同一卷积核滑过整张特征图检测同类特征），既大幅削减参数量又天然具备<strong>平移等变性</strong>（配合池化获得局部平移不变性）。</p>
+
+
+
+<ul>
+<li><strong>输出尺寸与参数量</strong>：给定输入尺寸 $H_{\mathrm{in}}\times W_{\mathrm{in}}\times C_{\mathrm{in}}$、卷积核 $K$、填充 $P$、步幅 $S$、空洞率 $D$、输出通道 $C_{\mathrm{out}}$：
+
+
+$$
+H_{\mathrm{out}} = \left\lfloor \frac{H_{\mathrm{in}} + 2P - D(K-1) - 1}{S}\right\rfloor + 1,
+        \qquad
+        \mathrm{Params} = C_{\mathrm{out}}\bigl(K^2 C_{\mathrm{in}} + 1\bigr)\;(\text{含偏置}).
+$$
+
+</li>
+<li><strong>感受野（Receptive Field）递推</strong>：记输入层 $R_0=1, J_0=1$（累计步幅 Jump）：
+
+
+$$
+R_l = R_{l-1} + (K_l - 1)J_{l-1}, \qquad J_l = J_{l-1}\cdot S_l.
+$$
+
+
+<strong>经典结论</strong>：两个串联的 $3\times 3$ 卷积（$S=1$）感受野为 $1+2+2=5$，等效于一个 $5\times 5$ 卷积，但参数量仅 $2\times 9C^2=18C^2 < 25C^2$（省 $28\%$），且多一次非线性变换（VGG 核心思想）。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">经典网络演进与 ResNet 残差机制</h3>
+
+
+
+<ul>
+<li><strong>LeNet $\to$ AlexNet $\to$ VGG</strong>：逐步加深并引入 ReLU、Dropout、数据增强与小核堆叠；但普通网络过深时会出现<strong>退化问题</strong>（连训练集误差也升高，非过拟合所致）。</li>
+<li><strong>ResNet 残差块与梯度高速公路</strong>：令块学习残差映射 $\mathcal F(\ve x)=\mathcal H(\ve x)-\ve x$，输出 $\ve x_{l+1}=\ve x_l+\mathcal F(\ve x_l)$（PyTorch <code>BasicBlock</code> 为两个 $3\times 3$ <code>Conv+BN</code>，末端相加后再 ReLU；下采样时短接路径用 $1\times 1$ 卷积对齐通道与尺寸）。连乘展开得
+
+
+$$
+\frac{\partial \mathcal L}{\partial \ve x_l}
+        = \frac{\partial \mathcal L}{\partial \ve x_L}
+        \left(\ve I + \frac{\partial}{\partial \ve x_l}\sum_{i=l}^{L-1}\mathcal F(\ve x_i)\right).
+$$
+
+
+常数项 $\ve I$ 构成无损梯度回传通路，使极深网络可稳定优化。</li>
+<li><strong>ResNet-18（ImageNet $224\times 224\times 3$）形状追踪</strong>：输入端 $7\times 7$ 卷积 + MaxPool $\to 64\times 56\times 56$；Stage 1（两基本块）$\to 64\times 56\times 56$；Stage 2 $\to 128\times 28\times 28$；Stage 3 $\to 256\times 14\times 14$；Stage 4 $\to 512\times 7\times 7$；全局平均池化后接 FC（$512\to 1000$）。</li>
+</ul>
+
+
+
+<h3 style="text-indent:0;">视觉表示与迁移学习（热狗分类实验）</h3>
+
+
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>目标数据规模</th>
+<th>与预训练数据关系</th>
+<th>优先方案</th>
+</tr></thead>
+<tbody>
+<tr><td>样本少</td><td>域接近（如自然图像）</td><td>冻结主干，仅训练新分类层（线性探针基线）</td></tr>
+<tr><td>样本少</td><td>成像差异大（如医学影像）</td><td>寻找更相近的预训练模型</td></tr>
+<tr><td>样本多</td><td>视觉内容相似</td><td>微调后几个阶段或全量微调（分层学习率）</td></tr>
+<tr><td>样本多</td><td>域差异大</td><td>对照比较全量微调与从头训练</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+
+
+<ul>
+<li><strong>热狗二分类微调要点</strong>：输入预处理（Resize/CenterCrop/Mean-Std）必须与预训练权重完全一致；替换 <code>model.fc = nn.Linear(512, 2)</code>；全量微调采用<strong>差分学习率</strong>（预训练主干用小学习率如 $5\times 10^{-5}$，随机初始化新分类头用 $10\times$ 较大学习率如 $5\times 10^{-4}$）。</li>
+<li><strong>极易混淆考点：<code>requires_grad_(False)</code> 与 <code>model.eval()</code> 的区别</strong>。前者仅停止计算参数梯度（停止优化器更新权重与 $\gamma,\beta$），<strong>不会阻止 BatchNorm 在训练模式下继续更新运行均值和方差</strong>；若要彻底冻结主干特征提取器，必须同时对冻结模块保持 <code>eval()</code> 模式。</li>
+</ul>
+
+
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/dlrl">返回课程专区</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-master.pdf?v=20261227" target="_blank" rel="noopener">全 13 讲讲义 PDF（26 页）</a> · <a href="https://img.soyorin.work/eis/dlrl/dlrl-openbook.pdf?v=20261227" target="_blank" rel="noopener">开卷速查手册 PDF（3 页）</a></p>
+
+</div>

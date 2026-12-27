@@ -11,9 +11,9 @@
   ],
   "stats": {
     "courses": 18,
-    "articles": 79,
-    "pdfs": 67,
-    "cheatsheets": 19,
+    "articles": 93,
+    "pdfs": 69,
+    "cheatsheets": 21,
     "labs": 7,
     "specs": 4
   },
@@ -1686,21 +1686,90 @@
       "semester": "大三·上",
       "type": "专选",
       "credits": 2.5,
-      "summary": "数值线性代数、非线性方程、插值拟合与凸优化基础，附 3D 博伊西河水库群洪水演算仿真与章节自测。",
-      "tips": "强烈推荐先点开「交互实验」玩一遍博伊西河水库群 RK4 演算与参数反演三维页，再对照 Boyd《Convex Optimization》理解条件数、收敛阶与正则化的工程意义。",
-      "articles": [],
-      "cheatsheets": [],
+      "summary": "数值分析与最优化完整 8 章精排讲义（误差、直接/迭代法、非线性方程、特征值、插值样条、微积分/ODE 与凸优化）+ 5 页闭卷考前速查与 12 大手算母题 + 3D 博伊西河水库群仿真与章节自测。",
+      "tips": "全部 8 章已对齐官方课件 chap 2–8（含 Newton 差分、重节点 Hermite、三弯矩/三转角、Gauss 4 族与显式 RK Butcher 障碍）。闭卷考前先刷《闭卷考前速查与 12 大手算母题》，再点开 3D 仿真页加深 RK4 参数反演直觉。",
+      "articles": [
+        {
+          "id": "000130",
+          "title": "计算方法与优化学习笔记（一）：误差分析与浮点数基础",
+          "summary": "绝对/相对误差、有效数字、IEEE 754 双精度机器精度、误差传播、避免相近数相减与算法数值稳定性",
+          "date": "2026-12-27",
+          "url": "../articles/000130.html"
+        },
+        {
+          "id": "000131",
+          "title": "计算方法与优化学习笔记（二）：线性方程组直接解法",
+          "summary": "Gauss 消元与列主元、Doolittle LU 分解、Cholesky 平方根分解、三对角追赶法与矩阵条件数扰动界",
+          "date": "2026-12-27",
+          "url": "../articles/000131.html"
+        },
+        {
+          "id": "000132",
+          "title": "计算方法与优化学习笔记（三）：线性方程组迭代解法",
+          "summary": "Jacobi、Gauss–Seidel 与 SOR 松弛迭代、谱半径充要条件、严格对角占优与最优松弛因子",
+          "date": "2026-12-27",
+          "url": "../articles/000132.html"
+        },
+        {
+          "id": "000133",
+          "title": "计算方法与优化学习笔记（四）：非线性方程与方程组求解",
+          "summary": "二分法、不动点迭代与收敛阶、Newton 切线法、重根修正、弦截法与非线性方程组 Newton 迭代（全章详注）",
+          "date": "2026-12-27",
+          "url": "../articles/000133.html"
+        },
+        {
+          "id": "000134",
+          "title": "计算方法与优化学习笔记（五）：矩阵特征值与特征向量计算",
+          "summary": "Gershgorin 圆盘定理、幂法、原点平移反幂法、Rayleigh 商加速、Jacobi 旋转法与 QR 算法思想",
+          "date": "2026-12-27",
+          "url": "../articles/000134.html"
+        },
+        {
+          "id": "000135",
+          "title": "计算方法与优化学习笔记（六）：插值、样条与最小二乘逼近",
+          "summary": "Lagrange 与幂函数精确性、Newton 差商与等距前后插、重节点 Hermite、Runge 现象、三次样条三弯矩/三转角、NURBS 与法方程",
+          "date": "2026-12-27",
+          "url": "../articles/000135.html"
+        },
+        {
+          "id": "000136",
+          "title": "计算方法与优化学习笔记（七）：数值微积分、有限元与常微分方程数值解",
+          "summary": "Newton–Cotes 四阶表与偶数阶超精度、复化/Romberg、Gauss 四大公式与恒正稳定性、显隐式 Euler/RK4/Butcher 障碍与爆破警示",
+          "date": "2026-12-27",
+          "url": "../articles/000136.html"
+        },
+        {
+          "id": "000137",
+          "title": "计算方法与优化学习笔记（八）：最优化理论与算法",
+          "summary": "凸集与凸函数、一维精确/Armijo 线搜索、最速下降/共轭梯度/Newton/拟 Newton/Gauss–Newton 与 KKT 条件",
+          "date": "2026-12-27",
+          "url": "../articles/000137.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "opt",
+          "category": "cheatsheet",
+          "slug": "opt-sprint",
+          "title": "计算方法与优化 · 闭卷考前速查与 12 大手算母题",
+          "tag": "闭卷冲刺",
+          "key": "eis/opt/opt-sprint.pdf",
+          "url": "https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227",
+          "sizeBytes": 232784,
+          "sizeText": "227 KB"
+        }
+      ],
       "notesPdf": [
         {
           "courseId": "opt",
           "category": "notes_pdf",
           "slug": "opt-master",
-          "title": "计算方法与优化学习笔记（LaTeX 总册）",
+          "title": "计算方法与优化完整讲义（全 8 章 LaTeX 总册）",
           "tag": "讲义总册",
           "key": "eis/opt/opt-master.pdf",
-          "url": "https://img.soyorin.work/eis/opt/opt-master.pdf",
-          "sizeBytes": 490832,
-          "sizeText": "479 KB"
+          "url": "https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227",
+          "sizeBytes": 631946,
+          "sizeText": "617 KB"
         }
       ],
       "pastExams": [],
@@ -1764,21 +1833,76 @@
       "semester": "大三·上",
       "type": "专选",
       "credits": 2.5,
-      "summary": "现代深度学习架构与强化学习笔记框架，直连三本全球公认的免费官方权威教材。",
-      "tips": "相比零散网课，直接精读邱锡鹏《NNDL》+ 花书《Deep Learning》+ Sutton《RL》官方免费版，建立起的数学和工程直觉要扎实得多。",
-      "articles": [],
-      "cheatsheets": [],
+      "summary": "完整对齐全 13 讲官方 PPT（含编程范式/Roofline、CNN/RNN/Transformer、训练工程、AE/GAN/Diffusion/CFG/整流流、MDP/MC/TD、DQN/Rainbow、A2C/DDPG/TRPO/PPO 与 RLHF/DPO/GRPO），含 6 篇站内长文、26 页总册与 3 页开卷速查圣经。",
+      "tips": "开卷考场直接打印 3 页《开卷速查手册》（含全 13 讲 5 秒关键词索引、12 大对比矩阵、8 套手算模板与 GRPO 铅笔题算例），课后精读邱锡鹏《NNDL》+ 花书《Deep Learning》+ Sutton《RL》官方免费教材夯实理论。",
+      "articles": [
+        {
+          "id": "000138",
+          "title": "深度学习与强化学习笔记（一）：完整训练全貌与神经网络基本构件",
+          "summary": "MNIST 784 展平与数据划分、Softmax+CE 梯度化简、Sigmoid 消失与非线性、反向传播四式、Xavier/He 与 BatchNorm",
+          "date": "2026-12-27",
+          "url": "../articles/000138.html"
+        },
+        {
+          "id": "000139",
+          "title": "深度学习与强化学习笔记（二）：编程范式、Roofline 框架思想与 CNN",
+          "summary": "stride/view/expand/广播反向、静态/动态/torch.compile/JAX、前反向 AD、Roofline 与 AMP、CNN 感受野/ResNet-18/热狗迁移学习",
+          "date": "2026-12-27",
+          "url": "../articles/000139.html"
+        },
+        {
+          "id": "000140",
+          "title": "深度学习与强化学习笔记（三）：RNN/LSTM/GRU 与注意力/Transformer",
+          "summary": "二维 RNN 手算、BPTT 雅可比连乘、LSTM/GRU 门控与参数量、缩放点积注意力 3 位置算例、BiLSTM 临界 n*、RoPE/Pre-LN/KV Cache",
+          "date": "2026-12-27",
+          "url": "../articles/000140.html"
+        },
+        {
+          "id": "000141",
+          "title": "深度学习与强化学习笔记（四）：模型训练工程调参与生成模型",
+          "summary": "动量换算、Adam 偏差修正与 AdamW 16B/param 显存、二次稳定界、32 样本测试、AE/VAE ELBO/GAN/DDPM/DDIM/CFG/整流流与 FID",
+          "date": "2026-12-27",
+          "url": "../articles/000141.html"
+        },
+        {
+          "id": "000142",
+          "title": "深度学习与强化学习笔记（五）：MDP/DP、MC/TD 与 DQN 及其改进",
+          "summary": "Bellman 方程、批量 MC vs TD、SARSA/期望 SARSA/Q-learning 同样本对照、Double Q、致命三角与 Rainbow 六组件（含 PER）",
+          "date": "2026-12-27",
+          "url": "../articles/000142.html"
+        },
+        {
+          "id": "000143",
+          "title": "深度学习与强化学习笔记（六）：策略梯度、PPO 与大模型后训练 RLHF/GRPO",
+          "summary": "REINFORCE 与无偏基线、A2C/A3C、DDPG 四网软更新、TRPO/PPO-Clip 分段算例、Bradley–Terry RM、DPO 闭式推导与 GRPO 铅笔题",
+          "date": "2026-12-27",
+          "url": "../articles/000143.html"
+        }
+      ],
+      "cheatsheets": [
+        {
+          "courseId": "dlrl",
+          "category": "cheatsheet",
+          "slug": "dlrl-openbook",
+          "title": "深度学习与强化学习 · 开卷速查手册（含 GRPO/DPO/PPO）",
+          "tag": "开卷速查",
+          "key": "eis/dlrl/dlrl-openbook.pdf",
+          "url": "https://img.soyorin.work/eis/dlrl/dlrl-openbook.pdf?v=20261227",
+          "sizeBytes": 266754,
+          "sizeText": "261 KB"
+        }
+      ],
       "notesPdf": [
         {
           "courseId": "dlrl",
           "category": "notes_pdf",
           "slug": "dlrl-master",
-          "title": "深度学习与强化学习笔记骨架（LaTeX 总册）",
-          "tag": "笔记骨架",
+          "title": "深度学习与强化学习完整讲义（全 13 讲 PPT 对齐版）",
+          "tag": "讲义总册",
           "key": "eis/dlrl/dlrl-master.pdf",
-          "url": "https://img.soyorin.work/eis/dlrl/dlrl-master.pdf",
-          "sizeBytes": 98891,
-          "sizeText": "97 KB"
+          "url": "https://img.soyorin.work/eis/dlrl/dlrl-master.pdf?v=20261227",
+          "sizeBytes": 486323,
+          "sizeText": "475 KB"
         }
       ],
       "pastExams": [],

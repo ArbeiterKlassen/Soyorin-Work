@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="二分法、不动点迭代与收敛阶、Newton 切线法、重根修正、弦截法与非线性方程组 Newton 迭代（全章详注）">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="计算方法与优化学习笔记（四）：非线性方程与方程组求解">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>计算方法与优化学习笔记（四）：非线性方程与方程组求解</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../eis/index.html">EIS 课程</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../eis/index.html">EIS 课程</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（四）：非线性方程与方程组求解</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 4 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">问题的提出</h2>
+
+<p style="text-indent:2em;">线性方程（组）只含未知量的一次项和常数项。只要方程的系数矩阵非奇异，
+解的存在性、唯一性和求解方法都已经清楚。把一次项换成其他函数，方程就
+成为非线性方程。非线性问题在科学计算中随处可见，它的解可能不存在，可能
+唯一，也可能有无穷多个，而且一般没有解析表达式。</p>
+
+<p style="text-indent:2em;">代数方程求根是一个古老的问题。理论上，$n$ 次代数方程在复数域内一定
+有 $n$ 个根（按重数计）。16 世纪已经得到三次、四次方程的求根公式
+（卡尔丹公式、费拉里方法）；19 世纪阿贝尔（N. H. Abel，1802–1829）
+证明高于四次的<strong>一般</strong>代数方程没有公式解，并由此提出阿贝尔积分与
+阿贝尔函数。所以对一般的非线性方程，只能求数值解。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（来自工程的状态方程）</strong></p><p style="text-indent:2em;">真实气体的状态方程为</p>
+
+
+
+$$
+\left(P+\frac{a}{V^2}\right)(V-b)=RT,
+$$
+
+
+
+<p style="text-indent:2em;">其中 $P$ 是压力，$V$ 是体积，$T$ 是温度，$R$ 是气体常数。已知气体的温度
+$T$ 与压力 $P$，求体积 $V$ 就等价于解</p>
+
+
+
+$$
+f(V)=\left(P+\frac{a}{V^2}\right)(V-b)-RT=0.
+    
+$$
+
+
+
+<p style="text-indent:2em;">这是关于 $V$ 的三次代数方程。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">超越方程的情况更复杂。解可能是一个，也可能是几个，还可能是无穷多个。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（解的存在与个数）</strong></p><p style="text-indent:2em;">(1) $\mathrm{e}^x+1=0$ 无解；(2) $\mathrm{e}^x-x=0$ 有一个解；
+(3) $x^2-4\sin x=0$ 有两个解；(4) $x^3-6x^2+5x=0$ 有三个解；
+(5) $\cos x=0$ 有无穷多个解。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">方程组的情况还要复杂。例如</p>
+
+
+
+$$
+\begin{cases}
+        \sin\dfrac{\pi x}{2}=y,\\[4pt]
+        1-y=\dfrac{1}{2}x^2
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">在平面上是两条抛物线，没有交点，无解；而</p>
+
+
+
+$$
+\begin{cases}
+        y=x^2+a,\\
+        x=y^2
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">的解的个数随参数 $a$ 改变：$a=1$ 时无解，$a=\frac14$ 时一个解
+$x_1=x_2=\frac12$，$a=0$ 时两个解 $x_1=x_2=0$、$x_1=x_2=1$，$a=-1$ 时
+四个解。解的结构依赖参数，这是非线性问题与线性问题的本质差别。</p>
+
+<h2 style="text-indent:0;">根、重根与根的存在性</h2>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（根与零点）</strong></p><p style="text-indent:2em;">若存在 $x^*$ 使 $f(x^*)=0$，则称 $x^*$ 为方程 $f(x)=0$ 的<strong>根</strong>，
+也称 $x^*$ 为函数 $f(x)$ 的<strong>零点</strong>。若</p>
+
+
+
+$$
+f(x)=(x-x^*)^m g(x),\qquad g(x^*)\neq 0,\quad m\in\mathbb{Z}_+,
+$$
+
+
+
+<p style="text-indent:2em;">则称 $x^*$ 为 $f(x)=0$ 的 <strong>$m$ 重根</strong>。$m=1$ 时称<strong>单根</strong>。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">当 $f(x)$ 是 $n$ 次多项式</p>
+
+
+
+$$
+f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0=0,\qquad a_n\neq 0
+$$
+
+
+
+<p style="text-indent:2em;">时，称为 <strong>$n$ 次代数方程</strong>；$f(x)$ 含指数函数、三角函数等超越函数时，
+称为 <strong>超越方程</strong>。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（$m$ 重零点的充要条件）</strong></p><p style="text-indent:2em;">设 $f(x)\in C^m[a,b]$，则点 $p\in(a,b)$ 是 $f(x)$ 的 $m$ 重零点，当且仅当</p>
+
+
+
+$$
+f(p)=f'(p)=\cdots=f^{(m-1)}(p)=0,\qquad \text{但 } f^{(m)}(p)\neq 0.
+$$
+
+</blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>证明</strong></p><p style="text-indent:2em;">充分性。把 $f(x)$ 在点 $p$ 作 $m-1$ 阶 Taylor 展开，</p>
+
+
+
+$$
+f(x)=f(p)+f'(p)(x-p)+\cdots+\frac{f^{(m-1)}(p)}{(m-1)!}(x-p)^{m-1}
+    +\frac{f^{(m)}(\xi)}{m!}(x-p)^m,
+$$
+
+
+
+<p style="text-indent:2em;">$\xi$ 位于 $x$ 与 $p$ 之间。由假设 $f(p)=\cdots=f^{(m-1)}(p)=0$，得</p>
+
+
+
+$$
+f(x)=\frac{f^{(m)}(\xi)}{m!}(x-p)^m=(x-p)^m g(x),
+    \qquad g(x)=\frac{f^{(m)}(\xi)}{m!},
+$$
+
+
+
+<p style="text-indent:2em;">且 $g(p)=\dfrac{f^{(m)}(p)}{m!}\neq 0$，按定义 $p$ 是 $m$ 重零点。</p>
+
+<p style="text-indent:2em;">必要性。由 $f(x)=(x-x^*)^m g(x)$、$g(x^*)\neq 0$ 逐次求导即得。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（三重零点）</strong></p><p style="text-indent:2em;">给定方程 $x-\sin x=0$，问 $x^*=0$ 是几重零点。
+设 $f(x)=x-\sin x$，则 $f(0)=0$，$f'(x)=1-\cos x$、$f'(0)=0$，
+$f''(x)=\sin x$、$f''(0)=0$，$f^{(3)}(x)=\cos x$、$f^{(3)}(0)=1$。
+由定理 （见相关公式），$x^*=0$ 是三重零点。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">对非线性方程求根，需要回答三个问题：</p>
+
+
+
+<ol>
+<li>方程有没有根？如果有根，有几个根？（存在性）</li>
+<li>这些根大致在哪里？如何把根隔离开来？（隔离）</li>
+<li>根的精确化。把根的近似值算到要求的精度。</li>
+</ol>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（根的存在性定理）</strong></p><p style="text-indent:2em;">(1) 设 $f(x)$ 于 $[a,b]$ 上连续；(2) 且 $f(a)\cdot f(b)<0$，
+则存在 $x^*\in(a,b)$ 使 $f(x^*)=0$。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">因此非线性方程 $f(x)=0$ 于 $(a,b)$ 内至少有一个实根，或 $f(x)$ 于 $(a,b)$
+内至少有一个实零点。利用微积分的有关结果容易证明这个定理：如果 $f(x)$
+在 $[a,b]$ 上还是单调的，则 $f(x)=0$ <strong>仅有一个</strong>实根。</p>
+
+<h2 style="text-indent:0;">有根区间与隔根区间</h2>
+
+<p style="text-indent:2em;">若区间 $[a,b]$ 包含方程 $f(x)=0$ 的根，则称 $[a,b]$ 为 $f(x)=0$ 的
+<strong>有根区间</strong>；若区间 $[a,b]$ 仅含方程 $f(x)=0$ 的一个根，则称
+$[a,b]$ 为 $f(x)=0$ 的<strong>隔根区间</strong>。在近似方法求根时，需要知道
+方程的根所在区间。确定有根区间、隔根区间的方法有描图法、搜索法、分析法。</p>
+
+<p style="text-indent:2em;">\paragraph{描图法}
+画出 $y=f(x)$ 的草图，求出曲线与 $x$ 轴交点的大致位置。也可将
+$f(x)=0$ 等价变形为 $g_1(x)=g_2(x)$ 的形式，则 $y=g_1(x)$ 与 $y=g_2(x)$
+两条曲线交点的横坐标所在的子区间即为含根区间。</p>
+
+<p style="text-indent:2em;">\paragraph{逐步搜索法}
+运用零点定理可以得到逐步搜索法。先确定方程 $f(x)=0$ 的所有实根所在的
+区间为 $[a,b]$，从 $x_0=a$ 出发，以步长 $h=(b-a)/n$ 逐步搜索，其中 $n$
+是正整数，在 $[a,b]$ 取定节点</p>
+
+
+
+$$
+x_i=x_0+ih,\qquad (i=0,1,2,\ldots,n),
+$$
+
+
+
+<p style="text-indent:2em;">计算 $f(x_i)$ 的值，依据函数值异号及实根的个数确定隔根区间。通过调整
+步长，总可找到所有隔根区间。</p>
+
+<p style="text-indent:2em;">\paragraph{分析法}
+运用微积分等基础理论分析方程之有根区间、隔根区间。特别地，对于 $m$ 次
+代数方程 $f(x)=x^m+a_{m-1}x^{m-1}+\cdots+a_1x+a_0=0$，其根的模的上下界
+有如下结论：</p>
+
+
+
+<ol>
+<li>若 $\mu=\max\{|a_{m-1}|,|a_{m-2}|,\ldots,|a_1|,|a_0|\}$，则方程
+    根的模小于 $\mu+1$；</li>
+<li>若 $\nu=\dfrac{1}{|a_0|}\max\{1,|a_{m-1}|,\ldots,|a_1|\}$，则方程
+    根的模大于 $\dfrac{1}{\nu+1}$。</li>
+</ol>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（代数方程的隔根区间）</strong></p><p style="text-indent:2em;">求方程 $x^3-3.2x^2+1.9x+0.8=0$ 的隔根区间。</p>
+
+<p style="text-indent:2em;">解：设方程的根为 $\alpha$，$\mu=\max\{|-3.2|,|1.9|,|0.8|\}=3.2$，</p>
+
+
+
+$$
+\nu=\frac{1}{|0.8|}\max\{1,|-3.2|,|1.9|\}=4,
+$$
+
+
+
+<p style="text-indent:2em;">故 $0.2<|\alpha|<4.2$，即有根区间为 $(-4.2,-0.2)$ 和 $(0.2,4.2)$。</p></blockquote>
+
+
+
+<h2 style="text-indent:0;">非线性方程求根的条件数与敏感性</h2>
+
+<p style="text-indent:2em;">与线性方程组不同，非线性方程求根问题有对输入（初始根）的敏感性问题，
+即输入数据的扰动对方程根的影响。对非线性方程，曲线陡峭处 $|f'(x)|>0$
+大，对初始根不敏感；曲线平坦处 $f'(x)\approx 0$，非常敏感。</p>
+
+<p style="text-indent:2em;">可以定义与函数值计算问题类似的条件数，</p>
+
+
+
+$$
+\mathrm{cond}_{(f(x)=0)}=\frac{1}{|f'(x^*)|}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">条件数大时，非线性方程求根问题对初始根是敏感的。对于敏感的非线性方程的
+求根问题，$f(x)\approx 0$ 并不意味着 $x$ 能近似精确解，在设定算法判停
+准则时则应注意这一点。因此需要研究求解非线性方程（组）的有效数值方法。</p>
+
+<h2 style="text-indent:0;">本章内容安排</h2>
+
+<p style="text-indent:2em;">本章先介绍非线性方程求根方法，接着介绍非线性方程组求解的数值方法，
+特别是牛顿类方法。</p>
+
+
+
+<ol>
+<li>第一节 非线性方程求根的二分法</li>
+<li>第二节 非线性方程的简单（不动点）迭代法</li>
+<li>第三节 非线性方程的 Newton 迭代法</li>
+<li>第四节 迭代加速技术</li>
+<li>第五节 非线性方程组的简单迭代法</li>
+<li>第六节 非线性方程组的 Newton 型迭代法</li>
+<li>第七节 无约束优化算法</li>
+</ol>
+
+
+
+<h2 style="text-indent:0;">二分法</h2>
+
+<h3 style="text-indent:0;">算法原理</h3>
+
+<p style="text-indent:2em;">设方程 $f(x)=0$ 于 $[a,b]$ 内仅有一个实根 $x^*$，区间端点满足
+$f(a)f(b)<0$。二分法求根 $f(x)=0$ 的实根 $x^*$，就是将<strong>有根区间</strong>
+$[a,b]$ <strong>逐步半分</strong>，检查函数符号的变化，以便确定含根的充分小区间。</p>
+
+<p style="text-indent:2em;">二分法的工作原理：每次二分根所在的区间 $[a_k,b_k]$ 成两个等长的子区间
+$[a_k,(a_k+b_k)/2]$ 和 $[(a_k+b_k)/2,b_k]$，并剔除不含根的区间，
+直至根所在的子区间变得充分小，即隔根区间的长度 $|b_k-a_k|<\varepsilon$。</p>
+
+<p style="text-indent:2em;">记 $a_1=a$，$b_1=b$。第一步半分（$k=1$）：将 $[a_1,b_1]$ 半分，计算中点
+$x_1=(a_1+b_1)/2$。如果 $f(a_1)\cdot f(x_1)<0$，则根一定在
+$[a_1,x_1]\equiv[a_2,b_2]$ 内；否则，一定在 $[x_1,b_1]\equiv[a_2,b_2]$ 内
+（若 $f(x_1)=0$，则 $x_1=x^*$）。于是得到长度缩小一半的隔根区间
+$[a_2,b_2]$，有</p>
+
+
+
+$$
+f(a_2)\cdot f(b_2)<0,\qquad b_2-a_2=\frac{1}{2}(b_1-a_1).
+$$
+
+
+
+<p style="text-indent:2em;">重复上述过程，设已完成第 1 步、$\ldots$、第 $k-1$ 步半分计算，得到隔根
+区间序列</p>
+
+
+
+$$
+[a_1,b_1]\supset[a_2,b_2]\supset\cdots\supset[a_k,b_k],
+$$
+
+
+
+<p style="text-indent:2em;">且满足 $f(a_k)\cdot f(b_k)<0$，即 $x^*\in[a_k,b_k]$，</p>
+
+
+
+$$
+b_k-a_k=\frac{1}{2^{k-1}}(b-a).
+$$
+
+
+
+<p style="text-indent:2em;">进行第 $k$ 步半分计算：计算 $x_k=(a_k+b_k)/2$，且有</p>
+
+
+
+$$
+|x^*-x_k|\leq\frac{b_k-a_k}{2}=\frac{1}{2^k}(b-a).
+    
+$$
+
+
+
+<p style="text-indent:2em;">确定新含根区间 $[a_{k+1},b_{k+1}]$：如果 $f(a_k)\cdot f(x_k)<0$，则根一定
+在 $[a_{k+1},b_{k+1}]=[a_k,x_k]$ 内；否则，根一定在
+$[a_{k+1},b_{k+1}]=[x_k,b_k]$ 内。于是隔根区间序列满足</p>
+
+
+
+$$
+[a_1,b_1]\supset[a_2,b_2]\supset\cdots\supset[a_k,b_k]
+    \supset[a_{k+1},b_{k+1}],
+$$
+
+
+
+<p style="text-indent:2em;">近似根序列 $x_k=(a_k+b_k)/2$，且 $\lim_{k\to\infty}x_k=x^*$。</p>
+
+<h3 style="text-indent:0;">半分次数与停止条件</h3>
+
+<p style="text-indent:2em;">理论上可用二分法把实根 $x^*$ 的近似值计算到任意指定的精度。设
+$\varepsilon>0$ 为给定精度要求，在假设计算过程没有误差的前提下，可以确定
+需要半分次数 $k$，使</p>
+
+
+
+$$
+|x_k-x^*|\leq\frac{b-a}{2^k}<\varepsilon .
+$$
+
+
+
+<p style="text-indent:2em;">由 $2^{-k}<\varepsilon/(b-a)$ 两边取对数，即得</p>
+
+
+
+$$
+k>\frac{\ln(b-a)-\ln\varepsilon}{\ln 2}.
+    
+$$
+
+
+
+<p style="text-indent:2em;"><strong>二分法的停止条件</strong>：设方程的根 $x^*$，在实际计算时，如果取
+$|x_{k+1}-x_k|<\varepsilon_1$ 或 $|f(x_k)|<\varepsilon_2$，则不能保证
+$x$ 的精度。因此实际算法同时给出三种出口：</p>
+
+
+
+<ol>
+<li>$|f(x_k)|<\varepsilon_1$ 或 $h=(b_k-a_k)/2<\varepsilon_2$，输出
+    $x_k$、$f(x_k)$、$k$；</li>
+<li>$f(a_k)\cdot f(x_k)<0$，则 $a_{k+1}=a_k$，$b_{k+1}=x_k$；否则
+    $a_{k+1}=x_k$，$b_{k+1}=b_k$；</li>
+<li>$k=N_0$（最大半分次数）时也强制终止，并提示未达到精度要求。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">算法描述如下。</p>
+
+<p style="text-indent:2em;">\paragraph{算法（二分法）}
+输入 $a$，$b$，$N_0$，$\varepsilon_1$，$\varepsilon_2$；
+对 $k=1,2,\ldots,N_0$：计算 $x_k=(a_k+b_k)/2$、$f(x_k)$、
+$h=(b_k-a_k)/2$；若 $|f(x_k)|<\varepsilon_1$ 或 $h<\varepsilon_2$，输出
+$x_k,f(x_k),k$ 并停；若 $f(a_k)f(x_k)<0$，置 $b_k\leftarrow x_k$，
+否则置 $a_k\leftarrow x_k$。若 $k=N_0$ 仍未达精度，输出“分半 $N_0$ 次
+还没有达到精度要求信息”。</p>
+
+<p style="text-indent:2em;">程序框图（文字描述）：输入 $a,b,\varepsilon_1,\varepsilon_2,N_0$；
+$h\leftarrow(b-a)/2$；循环 $k=1,2,\ldots,N_0$，计算 $x\leftarrow(a+b)/2$；
+若 $|f(x)|<\varepsilon_1$ 且 $h<\varepsilon_2$ 则输出 $x,f(x)$ 并停；
+否则判别 $f(a)\cdot f(x)<0$：成立则 $b\leftarrow x$，否则 $a\leftarrow x$；
+最后 $h\leftarrow(b-a)/2$ 继续循环。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（二分法求 $x^6-x-1=0$）</strong></p><p style="text-indent:2em;">用二分法求 $f(x)=x^6-x-1=0$ 于 $[1,2]$ 内一个实根，并要求精确到小数后
+第 3 位，即 $|x^*-x_k|<0.5\times10^{-3}$。</p>
+
+<p style="text-indent:2em;">解：由 $\varepsilon=0.5\times10^{-3}$ 及
+$k>(\ln(b-a)-\ln\varepsilon)/\ln 2$，可确定所需分半次数 $k=11$。
+迭代结果见表 （见相关公式）。</p>
+
+
+
+<p style="text-indent:2em;"><p style="text-align:center;font-size:0.9em;color:var(–text-muted);">二分法迭代结果（$f(x)=x^6-x-1$，$[1,2]$）</p></p>
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>$k$</th>
+<th>$[a_k,b_k]$</th>
+<th>$x_k$</th>
+<th>$f(x_k)$</th>
+</tr></thead>
+<tbody>
+<tr><td>1</td><td>$[1.0000,2.0000]$</td><td>1.5000</td><td>$8.890625$</td></tr>
+<tr><td>2</td><td>$[1.0000,1.5000]$</td><td>1.2500</td><td>$1.564697$</td></tr>
+<tr><td>3</td><td>$[1.0000,1.2500]$</td><td>1.1250</td><td>$-0.097713$</td></tr>
+<tr><td>4</td><td>$[1.1250,1.2500]$</td><td>1.1875</td><td>$0.616653$</td></tr>
+<tr><td>$\vdots$</td><td>$\vdots$</td><td>$\vdots$</td><td>$\vdots$</td></tr>
+<tr><td>11</td><td>$[1.1338,1.1348]$</td><td>1.1343</td><td>$-4.59\times10^{-3}$</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">于是 $x^*\approx x_{11}=1.1343$。二分法求解非线性方程的精度与时间复杂性
+是否满意？答案要在与后面迭代法的比较中给出。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">二分法的评价与精度极限</h3>
+
+<p style="text-indent:2em;"><strong>优点</strong>：算法简单，在有限区间内，计算过程中的误差逐次减半，算法
+稳定性、收敛性总能得到保证。</p>
+
+<p style="text-indent:2em;"><strong>缺点与注意点</strong>：</p>
+
+
+
+<ol>
+<li>为求出足够准确的近似解，往往需要计算很多次函数值（函数值计算的
+    时间复杂性很高），是一种收敛较慢的方法，通常用于求根的粗略近似值，
+    作为后面要讨论的迭代法的初始值。</li>
+<li>所以二分法常与其他方法结合构成非线性方程的数值求解方案。</li>
+<li>另一方面，二分法只适用于求单个方程的奇数重实根，不能求复根和
+    偶数重根，也不能推广到方程组的情况。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">理论上二分法能得到任意精度的近似解，实际上在浮点算术体系中，准确度
+不可能随迭代过程一直提高。机器精度、舍入误差都会对结果造成影响，特别是
+对条件数较大的非线性方程，为保障精度，常采用双精度浮点数计算。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（双精度下的精度极限）</strong></p><p style="text-indent:2em;">编制程序用二分法求解方程 $f(x)=x^2-2=0$，初始区间为 $[1,2]$：</p>
+
+
+
+<pre><code>M=2; a=1; b=2; k=0;
+while b-a&gt;eps        
+  x=a+(b-a)/2;       b= 1.500000000000000
+  if x^2&gt;M           a= 1.250000000000000
+    b=x;   
+  else               b= 1.437500000000000
+    a=x;   
+  end                a= 1.414213562373095
+  k=k+1;             b= 1.414213562373095
+end</code></pre>
+
+
+
+<p style="text-indent:2em;">程序执行了 52 步就结束了，输出结果 $a=1.41421356237309$，
+$b=1.41421356237310$。按十六进制格式输出：</p>
+
+
+
+<pre><code>a= 3ff6a09e667f3bcd      b= 3ff6a09e667f3bcd+1</code></pre>
+
+
+
+<p style="text-indent:2em;">可见最终区间 $(a,b)$ 的两个端点已经是两个<strong>相邻的浮点数</strong>，即使让
+二分过程继续执行下去，区间仍然不会改变，也就是说，迭代再多的次数，结果
+的准确度也无法提高了。</p>
+
+<p style="text-indent:2em;">一般地，二分法迭代过程中，有根区间缩小的极限情况是它的端点 $a_k,b_k$ 为
+两个相邻的机器浮点数。此时 $b_k-a_k=2^{(\mathrm{L}-1)-m}$，其中 $2^{L-1}$
+为 $x^*$ 的二进制表示中指数的最高位，$2^{-m}$ 为机器精度，
+$b_k+a_k\approx2^{L-1}$。在实际计算中，执行的机器精度限制相对误差：
+$|b_k-a_k|\lesssim 2^{-m}|b_k|$ 即 $|x_k-x^*|\leq 2^{-m}|x^*|$，说明在
+准确解较大的情况下，执行二分法时无论迭代多少次都无法保证解的误差非常小。</p></blockquote>
+
+
+
+<h2 style="text-indent:0;">简单（不动点）迭代法</h2>
+
+<h3 style="text-indent:0;">迭代格式与几何意义</h3>
+
+<p style="text-indent:2em;">迭代法是一种逐次逼近法，即用某个渐近过程逐渐逼近真解，是求解非线性方程
+（组）的基本方法，但存在是否收敛与收敛快慢问题。为得到用迭代法求非线性
+方程 $f(x)=0$ 根的近似值的迭代计算公式，首先将方程 $f(x)=0$ 转化为等价
+方程</p>
+
+
+
+$$
+x=g(x).
+    
+$$
+
+
+
+<p style="text-indent:2em;">方程 $x=g(x)$ 的解就是直线 $y=x$ 与 $y=g(x)$ 的交点的横坐标。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（迭代法）</strong></p><p style="text-indent:2em;">设非线性方程 $f(x)=0$ 有等价方程 $x=g(x)$，选取方程根的一个初始近似
+$x_0$，且按公式</p>
+
+
+
+$$
+x_{k+1}=g(x_k),\qquad (k=0,1,2,\ldots)
+    
+$$
+
+
+
+<p style="text-indent:2em;">构造一近似解序列 $x_1=g(x_0),x_2=g(x_1),\ldots,x_{k+1}=g(x_k),\ldots$。
+这种方法称为<strong>迭代法</strong>，或<strong>单点迭代法</strong>，或<strong>不动点法</strong>。
+$g(x)$ 称为<strong>迭代函数</strong>，$x_{k+1}=g(x_k)$ 称为<strong>迭代格式</strong>。
+如果 $x_{k+1}=g(x_k)$ 产生的序列 $\{x_k\}$ 极限存在，即
+$\lim_{k\to\infty}x_k=x^*$，则称近似解序列 $\{x_k\}$ 收敛，或迭代格式
+$x_{k+1}=g(x_k)$ 收敛，否则称 $\{x_k\}$ 不收敛或发散。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">若 $\{x_k\}$ 收敛且 $g(x)$ 为连续函数，则
+$\lim_{k\to\infty}x_{k+1}=\lim_{k\to\infty}g(x_k)=g(x^*)$。因此 $x^*$ 是
+方程 $x=g(x)$ 或 $f(x)=0$ 的解，又称为函数 $g(x)$ 的<strong>不动点</strong>。</p>
+
+<p style="text-indent:2em;">把 $f(x)=0$ 转换成等价形式 $x=g(x)$ 的方法很多，等价方程的不同选择对应
+不同的迭代格式，它们的收敛性可能有很大的差异。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（两个等价形式的差别）</strong></p><p style="text-indent:2em;">对方程 $f(x)=x-\sin x-0.5=0$，取两种迭代格式</p>
+
+
+
+$$
+(a)\ x_{k+1}=\sin x_k+0.5\equiv g_1(x_k),\qquad
+    (b)\ x_{k+1}=\sin^{-1}(x_k-0.5)\equiv g_2(x_k).
+$$
+
+
+
+<p style="text-indent:2em;">初始值 $x_0=1.0$。计算结果：$(a)$ 收敛，$x^*\approx1.497300$；
+$(b)$ 出现 $\arcsin(x_4-0.5)=\arcsin(-1.987761)$，无定义，发散。
+等价方程的不同选择对应不同的迭代格式，它们的收敛性有很大的差异。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（不同初值收敛到不同根或不收敛）</strong></p><p style="text-indent:2em;">方程 $f(x)=x^3-x=0$ 有三个实根：$x=-1,0,1$。将方程改写为
+$x=g(x)=x^3$，迭代公式为 $x_{k+1}=x_k^3$，选择初值
+$x_0=0.5,\ 1.2,\ -0.8,\ -1.1$，求方程 $x^3-x=0$ 的近似解，结果如下表。</p>
+
+
+
+<p style="text-indent:2em;"><p style="text-align:center;font-size:0.9em;color:var(–text-muted);">迭代格式 $x_{k+1</p>=x_k^3$ 在不同初值下的收敛性}</p>
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>$k$</th>
+<th>$(a)\ x_0=0.5$</th>
+<th>$(b)\ x_0=1.2$</th>
+<th>$(c)\ x_0=-0.8$</th>
+<th>$(d)\ x_0=-1.1$</th>
+</tr></thead>
+<tbody>
+<tr><td>0</td><td>0.5</td><td>1.2</td><td>$-0.8$</td><td>$-1.1$</td></tr>
+<tr><td>1</td><td>0.125</td><td>1.728</td><td>$-0.512$</td><td>$-1.331$</td></tr>
+<tr><td>2</td><td>0.001953125</td><td>5.16</td><td>$-0.134$</td><td>$-2.36$</td></tr>
+<tr><td>3</td><td>$7.45\times10^{-9}$</td><td>137.4</td><td>$-0.0024$</td><td>$-13.1$</td></tr>
+<tr><td>4</td><td>收敛</td><td>不收敛</td><td>收敛</td><td>不收敛</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">注：求另外两个根 $-1$、$1$ 须构造新的等价方程 $x=x^{1/3}$ 及迭代公式
+$x_{k+1}=x_k^{1/3}$。因此，对于用迭代法求方程 $f(x)=0$ 近似解需要研究
+下述问题：(1) 如何选取迭代函数 $g(x)$ 使迭代 $x_{k+1}=g(x_k)$ 收敛；
+(2) 若 $\{x_k\}$ 收敛较慢时，怎样加速 $\{x_k\}$ 收敛。</p></blockquote>
+
+
+
+<p style="text-indent:2em;"><strong>几何意义</strong>：从 $y=g(x)$ 上一点 $p_0(x_0,g(x_0))$ 出发，沿着平行于
+$x$ 轴方向前进与 $y=x$ 交于 $(x_1,x_1)$ 并对应有 $y=g(x)$ 上一点
+$p_1(x_1,g(x_1))$，依此类推得近似解序列 $\{x_k\}$。从几何上看，求方程
+$x=g(x)$ 根的问题，就是求曲线 $x=g(x)$ 与直线 $y=x$ 交点的横坐标。</p>
+
+<p style="text-indent:2em;">当迭代函数 $g(x)$ 的导数 $g'(x)$ 在根 $x^*$ 处满足指定条件时，从几何上
+来考查迭代过程 $x_{k+1}=g(x_k)$ 的收敛情况：当 $0<g'(x)<1$ 时单调收敛；
+当 $-1<g'(x)<0$ 时振荡收敛；当 $|g'(x)|>1$ 时发散。由迭代法的几何意义
+可知，为了保证迭代过程收敛，应该要求迭代函数 $g(x)$ 的导数满足
+$|g'(x)|<1$（$x\in[a,b]$），否则，方程于 $[a,b]$ 可能有几个根或迭代法
+不收敛。因此，可以确定<strong>迭代函数的导数的模小于 1 是迭代格式收敛
+的必要条件</strong>。</p>
+
+<h3 style="text-indent:0;">收敛性定理</h3>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（不动点迭代的收敛性）</strong></p><p style="text-indent:2em;">设方程 $x=g(x)$，</p>
+
+
+
+<ol>
+<li>设 $g(x)$ 于 $[a,b]$ 一阶导数存在；</li>
+<li>当 $x\in[a,b]$ 时有 $g(x)\in[a,b]$；</li>
+<li>$g'(x)$ 满足条件 $|g'(x)|\leq L<1$，$x\in[a,b]$。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">则</p>
+
+
+
+<ol>
+<li>$x=g(x)$ 在 $[a,b]$ 上有唯一解 $x^*$；</li>
+<li>对任意选取初始值 $x_0\in[a,b]$，迭代格式
+    $x_{k+1}=g(x_k)$ 收敛，即 $\lim_{k\to\infty}x_k=x^*$；</li>
+<li>误差关系 $|x^*-x_k|\leq\dfrac{1}{1-L}|x_{k+1}-x_k|$；</li>
+<li>误差估计 $|x^*-x_k|\leq\dfrac{L^k}{1-L}|x_1-x_0|$，
+    $(k=1,2,\ldots)$。</li>
+</ol>
+
+</blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>证明</strong></p><p style="text-indent:2em;">(a) 作函数 $f(x)=x-g(x)$，$a\leq x\leq b$。由定理条件 (2)(3)，有</p>
+
+
+
+$$
+f'(x)=1-g'(x)>0,\qquad a\leq x\leq b,
+$$
+
+
+
+<p style="text-indent:2em;">$f(a)=a-g(a)\leq 0$，$f(b)=b-g(b)\geq 0$。若 $f(a)=a-g(a)=0$ 或
+$f(b)=b-g(b)=0$，则 $f(x)=0$ 或 $x=g(x)$ 在 $[a,b]$ 内有唯一解；又若
+$f(a)=a-g(a)<0$、$f(b)=b-g(b)>0$，根据存在性定理，有 $f(x)=0$、
+$x=g(x)$ 在 $[a,b]$ 内有唯一解。</p>
+
+<p style="text-indent:2em;">(b) 由定理假设条件 (2)，当取 $x_0\in[a,b]$ 时，则有 $x_k\in[a,b]$，
+$(k=1,2,\ldots)$。记误差 $e_k=x^*-x_k$，由中值定理有</p>
+
+
+
+$$
+x^*-x_{k+1}=g(x^*)-g(x_k)=g'(c)(x^*-x_k),
+$$
+
+
+
+<p style="text-indent:2em;">其中 $c$ 在 $x^*$ 与 $x_k$ 之间，即 $c\in[a,b]$。又利用假设条件 (3) 得到
+误差的递推关系：</p>
+
+
+
+$$
+\begin{aligned}
+|x^*-x_{k+1}|&\leq|g'(c)|\,|x^*-x_k|\leq L|x^*-x_k|,\\
+    |x^*-x_k|&\leq L|x^*-x_{k-1}|\leq L^2|x^*-x_{k-1}|\\
+    &\leq\cdots\leq L^k|x^*-x_0|\to0\quad(k\to\infty),
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">则 $\lim_{k\to\infty}x_k=x^*$。</p>
+
+<p style="text-indent:2em;">(c) 取迭代公式 $x_{k+1}=g(x_k)$，显然有</p>
+
+
+
+$$
+|x_{k+1}-x_k|=|g(x_k)-g(x_{k-1})|=|g'(c)(x_k-x_{k-1})|
+    \leq L|x_k-x_{k-1}|,
+$$
+
+
+
+<p style="text-indent:2em;">其中 $c$ 在 $x_{k-1}$ 与 $x_k$ 之间，于是</p>
+
+
+
+$$
+|x_{k+1}-x_k|=|x^*-x_k-(x^*-x_{k+1})|\geq|x^*-x_k|-|x^*-x_{k+1}|
+    \geq|x^*-x_k|-L|x^*-x_k|=(1-L)|x^*-x_k|,
+$$
+
+
+
+<p style="text-indent:2em;">即 $|x^*-x_k|\leq\dfrac{1}{1-L}|x_{k+1}-x_k|\leq\dfrac{L}{1-L}|x_k-x_{k-1}|$。</p>
+
+<p style="text-indent:2em;">(d) 反复利用上式 $|x^*-x_k|\leq\dfrac{1}{1-L}|x_{k+1}-x_k|$ 可得
+$|x^*-x_k|\leq\dfrac{L^k}{1-L}|x_1-x_0|$。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">由结果 (c) 可知，当相邻两次迭代满足条件 $|x_{k+1}-x_k|<\varepsilon$ 时，
+则误差 $|x^*-x_k|<\dfrac{\varepsilon}{1-L}$。所以，可利用
+$|x_{k+1}-x_k|<\varepsilon$ 控制迭代中止，但是要注意，当 $L\approx1$ 时，
+即使 $|x_{k+1}-x_k|$ 很小，但误差 $|x^*-x_k|$ 还可能较大。</p>
+
+<p style="text-indent:2em;">当已知 $x_0,x_1$、$L\ (<1)$ 及给定精度要求 $\varepsilon$ 时，利用 (d)
+可确定使误差达到给定精度要求所需要迭代次数 $k$：事实上，由</p>
+
+
+
+$$
+|x^*-x_k|\leq\frac{L^k}{1-L}|x_1-x_0|<\varepsilon,
+$$
+
+
+
+<p style="text-indent:2em;">有</p>
+
+
+
+$$
+k>\frac{\ln\left(\varepsilon(1-L)/|x_1-x_0|\right)}{\ln L}.
+$$
+
+
+
+<p style="text-indent:2em;">若迭代格式从任何可取的初值出发都能保证收敛（如线性方程组求解的迭代法），
+其收敛性就不依赖于初始近似解的选择，则称迭代格式为<strong>全局收敛</strong>。
+定理中的假设条件 $|g'(x)|\leq L<1$，$x\in[a,b]$，在一般情况下，可能对于
+大范围的含根区间不满足或者不易找到，但在根的邻近，容易验证上述条件成立。
+若为保正收敛性必须选取初值充分接近所求的根，则称它为<strong>局部收敛</strong>。</p>
+
+<p style="text-indent:2em;"><strong>注</strong>：定理条件是<strong>非必要</strong>的，可将 $[a,b]$ 缩小，定义局部收敛性：
+若存在 $x^*$ 的某个 $\delta$ 邻域 $H_\delta=\{x\mid|x-x^*|\leq\delta\}$，
+迭代函数 $g(x)$ 在 $H_\delta$ 上连续可微，且 $|g'(x^*)|<1$，则对
+$\forall x_0\in H_\delta$ 有迭代格式 $x_{k+1}=g(x_k)$ 收敛，并称迭代过程
+具有局部收敛性。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（局部收敛性）</strong></p><p style="text-indent:2em;">给定方程 $x=g(x)$，(1) 设 $x^*$ 为方程 $x=g(x)$ 的解；(2) 设 $g(x)$ 在
+$x^*$ 的邻近连续可微，且有 $|g'(x^*)|<1$。则存在 $x^*$ 的某个邻域 $S$，
+对任意初值 $x_0\in S$，迭代格式 $x_{k+1}=g(x_k)$ 收敛于 $x^*$。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>证明</strong></p><p style="text-indent:2em;">取 $[a,b]=[x^*-\delta,x^*+\delta]$，易验证定理条件 (1)(3)。于是只要验证
+前述定理中条件 (2) 成立。事实上，设 $x\in S$，$g(x)=x^*$，</p>
+
+
+
+$$
+|x^*-x'|=|g(x)-g(x^*)|=|g'(c)(x-x^*)|,\qquad c\in S,
+$$
+
+
+
+<p style="text-indent:2em;">$\leq L|x-x^*|<|x-x^*|\leq\delta$ 说明 $x'\in S$，即 $g(x)\in S$。定理得证。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（两根、两种格式）</strong></p><p style="text-indent:2em;">讨论迭代法解以下方程的收敛性：</p>
+
+
+
+$$
+f(x)=x-\ln(x+2)=0.
+$$
+
+
+
+<p style="text-indent:2em;">解：(1) 由图，因为 $f(0)=-\ln2<0$；$f(2)=2-\ln2>0$，于是
+$f(0)\cdot f(2)<0$，同理 $f(-1.9)\cdot f(-1)<0$。即知，方程于 $[0,2]$
+及 $[-1.9,-1]$ 内有根，记为 $x_1^*$ 及 $x_2^*$。</p>
+
+<p style="text-indent:2em;">(2) 考查取初值 $x_0\in[0,2]$ 迭代过程 $x_{k+1}=\ln(x_k+2)$ 的收敛性，
+其中迭代函数为 $g_1(x)=\ln(x+2)$。$g_1(x)$ 一阶导存在，定理条件 (1)
+成立。显然，$g_1(0)=\ln2\approx0.6931>0$，$g_1(2)=\ln4\approx1.386<2$ 且
+$g_1(x)$ 为增函数，所以，当 $0\leq x\leq2$ 时，$0\leq g_1(x)\leq2$，定理
+条件 (2) 成立。又 $g_1'(x)=\dfrac{1}{x+2}$，有
+$|g_1'(x)|=\dfrac{1}{x+2}\leq g_1'(0)=\dfrac{1}{2}<1$，$x\in[0,2]$，定理
+条件 (3) 成立。于是，由全局收敛定理可知，当初值 $x_0\in[0,2]$ 时迭代过程
+收敛。</p>
+
+<p style="text-indent:2em;">如果要求近似根 $x_k$ 准确到小数后第 6 位，即要求
+$|x_1^*-x_k|\leq\frac12\times10^{-6}$，计算结果如下表。</p>
+
+
+
+<p style="text-indent:2em;"><p style="text-align:center;font-size:0.9em;color:var(–text-muted);">迭代 $x_{k+1</p>=\ln(x_k+2)$，$x_0=0$}</p>
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>$k$</th>
+<th>$x_{k+1}=\ln(x_k+2)$</th>
+<th>备注</th>
+</tr></thead>
+<tbody>
+<tr><td>0</td><td>0.0</td><td></td></tr>
+<tr><td>1</td><td>0.69314718</td><td></td></tr>
+<tr><td>2</td><td>0.99071046</td><td></td></tr>
+<tr><td>$\vdots$</td><td>$\vdots$</td><td></td></tr>
+<tr><td>14</td><td>1.1461931</td><td></td></tr>
+<tr><td>15</td><td>1.1461932</td><td></td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">由上表可知 $|x_{15}-x_{14}|\approx10^{-7}$，且 $L=\dfrac12$，所以</p>
+
+
+
+$$
+|x_1^*-x_{14}|\leq\frac{1}{1-L}|x_{15}-x_{14}|
+    \leq2\times10^{-7}<0.5\times10^{-6},
+$$
+
+
+
+<p style="text-indent:2em;">$x_{14}\approx1.1461931$，$|f(x_{14})|\approx0.8\times10^{-7}$。</p>
+
+<p style="text-indent:2em;">再看 $x_2^*$。如果要求近似根 $x_k$ 准确到小数后第 6 位，则为求
+$[-1.9,-1]$ 内方程的根 $x_2^*$，仍考察迭代格式 $x_{k+1}=\ln(x_k+2)$。
+显然 $|g_1'(x)|=\dfrac{1}{x+2}>g'(-1)=1$，当 $x\in[-1.9,-1]$。所以，
+迭代过程 $x_{k+1}=\ln(x_k+2)$（初值 $x_0\in[-1.9,-1]$，$x_0\neq0$）不收敛
+于 $x_2^*$。</p>
+
+<p style="text-indent:2em;">(4) 可将方程转化等价方程：$x=\mathrm{e}^x-2\equiv g_2(x)$，且有
+$g_2'(x)=\mathrm{e}^x$。当 $x\in[-1.9,-1]$ 时，$|g_2'(x)|\leq g_2'(-1)
+\approx0.368<1$，所以，当选取 $x\in[-1.9,-1]$ 时迭代格式
+$x_{k+1}=\mathrm{e}^{x_k}-2$ 收敛。如取 $x_0=-1$，则迭代 12 次有
+$x_2^*\approx x_{12}=-1.841405660$，且有 $|f(x_{12})|\approx0.2\times10^{-8}$。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">\paragraph{算法（一般迭代法）}
+(1) 选取解的初始估计 $x_0$、给定精度要求 $\varepsilon$ 和最大迭代次数
+$N_0$；(2) 对于 $k=1,2,\ldots,N_0$ 计算 $x_{k+1}=g(x_k)$，当
+$|x_{k+1}-x_k|<\varepsilon$ 时迭代终止。</p>
+
+<h3 style="text-indent:0;">收敛阶</h3>
+
+<p style="text-indent:2em;">由上面例题可见，对于方程 $f(x)=0$，迭代函数 $g(x)$ 选取不同，相应由
+迭代法产生的 $\{x_k\}$ 收敛情况也不一样。因此应该选取迭代函数，使构造的
+迭代过程 $x_{k+1}=g(x_k)$ 收敛且收敛较快。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（收敛阶）</strong></p><p style="text-indent:2em;">设序列 $\{x_k\}$ 收敛到 $x^*$，$e_k=x_k-x^*$，若存在正实数 $p\geq1$ 及
+常数 $c>0$，使</p>
+
+
+
+$$
+\lim_{k\to\infty}\frac{|e_{k+1}|}{|e_k|^p}=c
+    
+$$
+
+
+
+<p style="text-indent:2em;">（$c$ 称为渐近误差常数），则称序列 $\{x_k\}$ 是 <strong>$p$ 阶收敛</strong>的。
+当 $p=1,\ c<1$ 时，称为<strong>线性收敛</strong>；$p>1$ 为<strong>超线性收敛</strong>；
+$p=2$ 时为<strong>平方</strong>或<strong>二次收敛</strong>。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">$p$ 的大小反映了迭代法收敛的快慢，是收敛速度的一种度量。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（$p$ 阶收敛的充要条件）</strong></p><p style="text-indent:2em;">设迭代法的迭代函数 $g(x)$ 的各阶导数 $g^{(p)}(x)$（$p>1$）在不动点 $x^*$
+的邻域内连续，则迭代法 $x_{k+1}=g(x_k)$ 是 $p$ 阶收敛的充要条件是</p>
+
+
+
+$$
+g(x^*)=x^*,\quad g^{(l)}(x^*)=0,\ l=1,2,\ldots,p-1,
+    \quad\text{且}\quad \lim_{k\to\infty}\frac{e_{k+1}}{e_k^p}
+    =\frac{1}{p!}g^{(p)}(x^*)\neq0.
+$$
+
+</blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>证明</strong></p><p style="text-indent:2em;">（充分性）由 Taylor 公式</p>
+
+
+
+$$
+g(x_k)=g(x^*)+g'(x^*)(x_k-x^*)+\cdots
+    +\frac{1}{(p-1)!}g^{(p-1)}(x^*)(x_k-x^*)^{p-1}
+    +\frac{1}{p!}g^{(p)}(\xi)(x_k-x^*)^p,
+$$
+
+
+
+<p style="text-indent:2em;">又 $x_{k+1}=g(x_k)$，$x^*=g(x^*)$，及 $g^{(l)}(x^*)=0$，$l=1,2,\ldots,p-1$，
+得</p>
+
+
+
+$$
+x_{k+1}-x^*=\frac{1}{p!}g^{(p)}(\xi)(x_k-x^*)^p,
+$$
+
+
+
+<p style="text-indent:2em;">整理得 $\dfrac{x_{k+1}-x^*}{(x_k-x^*)^p}=\dfrac{1}{p!}g^{(p)}(\xi)$，$\xi$
+介于 $x_k$、$x^*$ 之间。取极限得
+$\lim_{k\to\infty}\dfrac{e_{k+1}}{e_k^p}=\dfrac{1}{p!}g^{(p)}(x^*)\neq0$。</p>
+
+<p style="text-indent:2em;">（必要性）设 $x_{k+1}=g(x_k)$ 是 $p$ 阶收敛的，则有 $\lim_{k\to\infty}x_k=x^*$，
+即 $\lim e_k=0$，且 $x^*=g(x^*)$。（反证法）设结论不成立，则存在最小正整数
+$p_0(\neq p)$，满足 $g^{(l)}(x^*)=0$，$l=1,2,\ldots,p_0$，
+$g^{(p_0)}(x^*)\neq0$，$p_0\neq p$ 可分为两种情形：情形一 $p_0\leq p-1$，
+由充分性证明知，迭代格式是 $p_0$ 阶收敛的，即
+$\lim_{k\to\infty}\dfrac{x_{k+1}-x^*}{e_k^{p_0}}=\dfrac{1}{p_0!}g^{(p_0)}(x^*)
+\ (p_0\leq p-1)$，而 $\dfrac{x_{k+1}-x^*}{e_k^p}=\dfrac{x_{k+1}-x^*}{e_k^{p_0}}
+\cdot\dfrac{1}{e_k^{p-p_0}}$，$k\to\infty$ 时的极限不存在，与 $p$ 阶收敛
+矛盾；情形二 $p_0\geq p+1$，证明方法与情形一类同。</p></blockquote>
+
+
+
+<p style="text-indent:2em;"><strong>推论</strong>：若 $g(x)$ 满足收敛定理的条件，则产生的序列满足
+$\lim_{k\to\infty}x_k=x^*$。如果在 $[a,b]$ 或 $x^*$ 的邻域有 $g'(x)\neq0$，
+且 $|g'(x)|<1$，取 $x_0\neq x^*$，必有</p>
+
+
+
+$$
+e_{k+1}=x_{k+1}-x^*=g(x_k)-g(x^*)=g'(\xi)e_k
+    \ \Longrightarrow\ \lim_{k\to\infty}\frac{|e_{k+1}|}{|e_k|}
+    =|g'(x^*)|<1,
+$$
+
+
+
+<p style="text-indent:2em;">即迭代法收敛则必<strong>线性收敛</strong>。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（由误差序列判定阶）</strong></p><p style="text-indent:2em;">设有非线性方程求解的三个迭代求解过程，其迭代解 $x_k$ 的误差
+$|e(x_k)|=|x_k-x^*|$ 随迭代计算变化情况分别为：</p>
+
+
+
+<ol>
+<li>$10^{-2},10^{-3},10^{-4},10^{-5},\ldots$；</li>
+<li>$10^{-2},10^{-4},10^{-6},10^{-8},\ldots$；</li>
+<li>$10^{-2},10^{-4},10^{-8},10^{-16},\ldots$。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">显然，这三个迭代序列有不同的收敛速度，(3) 最快，(1) 最慢。再仔细观察，
+发现迭代序列 (1)(2) 相邻步误差之比 $|e(x_{k+1})/e(x_k)|$ 为常数 $10^{-1}$
+和 $10^{-2}$；序列 (3) 相邻步误差之比 $|e(x_{k+1})/e(x_k)|$ 会越来越小并
+趋近于 0，而 $|e(x_{k+1})/e^2(x_k)|$ 为常数 1。说明方法 (1)(2) 是一阶
+收敛的，方法 (3) 是二阶收敛的。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（构造三阶收敛格式）</strong></p><p style="text-indent:2em;">有求解方程 $x^3-a=0$ 的迭代格式
+$x_{k+1}=\varphi(x_k)=px_k+\dfrac{q a}{x_k^2}+\dfrac{r a^2}{x_k^5}$，
+试确定常数 $p$、$q$、$r$ 使迭代格式局部收敛到 $x^*=\sqrt[3]{a}$，
+$(a>0)$ 并具有尽可能高的收敛阶，并指出这个阶。</p>
+
+<p style="text-indent:2em;">解：$\varphi(x)=px+\dfrac{qa}{x^2}+\dfrac{ra^2}{x^5}$，
+$\varphi'(x)=p-\dfrac{2qa}{x^3}-\dfrac{5ra^2}{x^6}$，
+$\varphi''(x)=\dfrac{6qa}{x^4}+\dfrac{30ra^2}{x^7}$。又 $\varphi(x^*)=x^*$，
+$\varphi'(x^*)=0$，$\varphi''(x^*)=0$，$x^*=\sqrt[3]{a}$，$(a>0)$，得到</p>
+
+
+
+$$
+p+q+r=1,\qquad p-2q-5r=0,\qquad q+5r=0,
+$$
+
+
+
+<p style="text-indent:2em;">解得 $p=q=5/9$，$r=-1/9$，至少三阶收敛。又
+$\varphi^{(3)}(x^*)=10/\sqrt[3]{a^2}\neq0$，故上述迭代格式收敛的最高阶为
+三阶。本例具有三阶收敛，但这是个特例。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（线性收敛的实例）</strong></p><p style="text-indent:2em;">写出用迭代法求方程 $f(x)=\mathrm{e}^x+10x-2=0$ 的解的迭代格式，试问该
+迭代法是几阶收敛？</p>
+
+<p style="text-indent:2em;">解：因为 $f(0)=-1$，$f(1)=\mathrm{e}+8>0$，所以在 $[0,1]$ 区间至少有一个解。
+又方程有等价形式为 $x=\dfrac15-\dfrac{\mathrm{e}^x}{10}$，令
+$g(x)=1/5-\mathrm{e}^x/10$，则 $g'(x)=-\mathrm{e}^x/10$，
+$\forall x\in[0,1]$，均有 $|g'(x)|=\dfrac{\mathrm{e}^x}{10}\leq\dfrac{\mathrm{e}}{10}<1$。
+迭代格式为 $x_{k+1}=\dfrac15-\dfrac{\mathrm{e}^{x_k}}{10}$，$x_0=0$。
+由于</p>
+
+
+
+$$
+x^*-x_{k+1}=-\frac{1}{10}(\mathrm{e}^{x^*}-\mathrm{e}^{x_k})
+    =-\frac{1}{10}\mathrm{e}^{\eta}(x^*-x_k),
+$$
+
+
+
+<p style="text-indent:2em;">$\eta$ 介于 $x_k$、$x^*$ 之间。所以
+$\dfrac{x^*-x_{k+1}}{x^*-x_k}=-\dfrac{1}{10}\mathrm{e}^{\eta}$，取极限得
+$\lim_{n\to\infty}\dfrac{|x^*-x_{k+1}|}{|x^*-x_k|}=\dfrac{1}{10}\mathrm{e}^{x^*}$。
+因此，上述迭代法求解方程 $\mathrm{e}^x+10x-2=0$ 的解的迭代格式是 1 阶
+收敛，即线性收敛。收敛阶虽低，但有一些特定的格式有较高的收敛阶。</p></blockquote>
+
+
+
+<h2 style="text-indent:0;">Newton 迭代法（切线法）</h2>
+
+<h3 style="text-indent:0;">迭代格式</h3>
+
+<p style="text-indent:2em;">解非线性方程 $f(x)=0$ 的牛顿法是一种通过<strong>线性化</strong>非线性函数而构造
+的迭代法。牛顿法的最大优点是在方程单根附近具有较高的收敛速度（二阶）。
+牛顿法不仅可用来计算 $f(x)=0$ 的实根，还可计算方程的复根。牛顿法还有为
+适应问题特征而改造得到的有针对性的迭代方法。更重要的是，牛顿法能推广到
+非线性方程组。</p>
+
+<p style="text-indent:2em;">用切线代替曲线，用线性函数的零点作为 $f(x)$ 的零点的近似值。任取初始值
+$x_0\in[a,b]$，$y=f(x)$ 上过点 $(x_0,f(x_0))$ 的切线方程为</p>
+
+
+
+$$
+y=f(x_0)+f'(x_0)(x-x_0),
+$$
+
+
+
+<p style="text-indent:2em;">与 $x$ 轴交于点 $x_1$，$x_1=x_0-\dfrac{f(x_0)}{f'(x_0)}$；过点
+$(x_1,f(x_1))$ 的切线方程为 $y=f(x_1)+f'(x_1)(x-x_1)$，与 $x$ 轴交于点
+$x_2$，$x_2=x_1-\dfrac{f(x_1)}{f'(x_1)}$；$\ldots\ldots$ 如此得<strong>牛顿
+迭代公式</strong></p>
+
+
+
+$$
+x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">牛顿法也是一种不动点迭代法，相应的迭代函数为</p>
+
+
+
+$$
+\varphi(x)=x-\frac{f(x)}{f'(x)}.
+$$
+
+
+
+<p style="text-indent:2em;">为了保证计算的进行，应用牛顿法时要求 $f'(x_k)\neq0$，$k=0,1,2,\ldots$。</p>
+
+<h3 style="text-indent:0;">误差分析：平方收敛</h3>
+
+<p style="text-indent:2em;">下面利用 $f(x)$ 的泰勒公式进行误差分析。设已知 $f(x)=0$ 根 $x^*$ 的第
+$k$ 次近似 $x_k$，于是 $f(x)$ 在 $x_k$ 点泰勒公式为（设 $f(x)$ 二次连续
+可微）</p>
+
+
+
+$$
+f(x)=f(x_k)+f'(x_k)(x-x_k)+\frac{f''(c)}{2!}(x-x_k)^2,
+$$
+
+
+
+<p style="text-indent:2em;">其中 $c$ 在 $x$ 与 $x_k$ 之间。如果用线性函数
+$P(x)=f(x_k)+f'(x_k)(x-x_k)$ 近似代替 $f(x)$，其误差为
+$\dfrac{f''(c)}{2!}(x-x_k)^2$。而用线性方程 $P(x)=0$ 的根（记为 $x_{k+1}$）
+作为 $f(x)=0$ 根 $x^*$ 的近似值，就得到牛顿迭代公式
+$x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$。</p>
+
+<p style="text-indent:2em;">令 $x=x^*$ 是 $f(x)=0$ 的根，则有</p>
+
+
+
+$$
+0=f(x^*)=f(x_k)+f'(x_k)(x^*-x_k)+\frac{f''(c)}{2!}(x^*-x_k)^2,
+$$
+
+
+
+<p style="text-indent:2em;">设 $f'(x_k)\neq0$，于是</p>
+
+
+
+$$
+x^*=x_k-\frac{f(x_k)}{f'(x_k)}-\frac{f''(c)}{2f'(x_k)}(x^*-x_k)^2,
+$$
+
+
+
+<p style="text-indent:2em;">进一步，利用牛顿公式 $x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$，即得误差关系式</p>
+
+
+
+$$
+x^*-x_{k+1}=-\frac{f''(c)}{2f'(x_k)}(x^*-x_k)^2.
+    
+$$
+
+
+
+<p style="text-indent:2em;">上述误差公式说明 $x_{k+1}$ 的误差是与 $x_k$ 的误差的<strong>平方成比例</strong>的。
+牛顿迭代法所求得近似解的误差将非常快的减少。</p>
+
+<h3 style="text-indent:0;">收敛性</h3>
+
+<p style="text-indent:2em;"><strong>局部收敛性定理</strong>：设 $f\in C^2[a,b]$，若 $x^*$ 为 $f(x)$ 在 $[a,b]$
+上的根，且 $f'(x^*)\neq0$，则存在 $x^*$ 的邻域 $B_\delta(x^*)$，使得任取
+初值 $x_0\in B_\delta(x^*)$，牛顿法产生的序列 $\{x_k\}$ 收敛到 $x^*$，且
+满足</p>
+
+
+
+$$
+\lim_{k\to\infty}\frac{e_{k+1}}{(e_k)^2}
+    =\lim_{k\to\infty}\frac{x^*-x_{k+1}}{(x^*-x_k)^2}
+    =-\frac{f''(x^*)}{2f'(x^*)}=c,
+$$
+
+
+
+<p style="text-indent:2em;">即牛顿法在单根附近<strong>平方收敛</strong>。</p>
+
+<p style="text-indent:2em;">证明：牛顿法是一种特殊的不动点迭代法，可用迭代法收敛的一般理论来考查
+收敛性。其中 $\varphi(x)=x-\dfrac{f(x)}{f'(x)}$，则
+$|\varphi'(x)|=\left|\dfrac{f(x)f''(x)}{[f'(x)]^2}\right|=0<1$。所以，必有
+$x^*$ 的某个邻域 $B_\delta(x^*)$ 使 $\forall x\in B_\delta(x^*)$ 有
+$|\varphi'(x)|<1$，因而，对 $\forall x_0\in B_\delta(x^*)$ 有牛顿迭代格式
+收敛。另外，由 Taylor 展开 $f(x^*)=f(x_k)+f'(x_k)(x^*-x_k)
++\frac{f''(\xi)}{2}(x^*-x_k)^2=0$，得
+$x^*=x_k-\dfrac{f(x_k)}{f'(x_k)}-\dfrac{f''(\xi)}{2f'(x_k)}(x^*-x_k)^2
+\Rightarrow \dfrac{x^*-x_{k+1}}{(x^*-x_k)^2}=-\dfrac{f''(\xi)}{2f'(x_k)}$。
+只要 $f'(x^*)\neq0$，则令 $k\to\infty$ 可得结论。</p>
+
+<p style="text-indent:2em;">上述误差公式说明了 $x_{k+1}$ 的误差与 $x_k$ 误差的平方成比例，当初始误差
+$(x^*-x_0)$ 是充分小时，迭代的误差将很快的减少。即在单根
+$f'(x^*)\neq0$ 附近<strong>平方收敛</strong>。牛顿法还有以下收敛的充分条件。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（收敛的充分条件）</strong></p><p style="text-indent:2em;">设 $f\in C^2[a,b]$，若</p>
+
+
+
+<ol>
+<li>$f(a)f(b)<0$；</li>
+<li>在整个 $[a,b]$ 上 $f''$ 不变号且 $f'(x)\neq0$；</li>
+<li>选取 $x_0\in[a,b]$ 使得 $f(x_0)f''(x_0)>0$；</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">则牛顿法产生的序列 $\{x_k\}$ 收敛到 $f(x)$ 在 $[a,b]$ 的唯一根。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">事实上，由 (1) 有 $f(x)=0$ 在 $(a,b)$ 有根，由 (2) 有根唯一（$f''$ 不变号
+且 $f'(x)\neq0$，故 $f'$ 恒正或恒负 $f'$ 单调增或减），由 (3) 有
+$\ldots$ 或者直接由单调性保证收敛。几何上，取 $x_0$ 使 $f(x_0)$ 与 $f''$
+同号，切线始终从根的上方（或下方）单调逼近，容易验证牛顿法收敛。</p>
+
+<p style="text-indent:2em;"><strong>注</strong>：Newton 法的收敛性依赖于初始近似解 $x_0$ 的选取。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（充分条件的验证）</strong></p><p style="text-indent:2em;">对于 $f(x)=x^3-x^2-1=0$ 使用牛顿法计算 $[1,1.5]$ 内实根。</p>
+
+<p style="text-indent:2em;">解：(1) 牛顿迭代公式为</p>
+
+
+
+$$
+x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}
+    =x_k-\frac{x_k^3-x_k^2-1}{3x_k^2-2x_k}
+    =\frac{2x_k^3-x_k^2+1}{3x_k^2-2x_k};
+$$
+
+
+
+<p style="text-indent:2em;">(2) $f(1.4)\approx-0.2$，$f(1.5)\approx0.2$。当 $x\in[1.4,1.5]$ 时，有
+$f'(x)=3x^2-2x>0$，$f''(x)=6x>0$。因 $f(1.5)f''(1.5)>0$，故取 $x_0=1.5$，
+牛顿迭代法收敛。计算得 $x_6$ 具有 8 位有效数字，方程的真根为
+$x^*=1.134724138$。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">初值敏感性与发散</h3>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（初值决定收敛与发散）</strong></p><p style="text-indent:2em;">取不同初始近似解用牛顿法方程 $\mathrm{e}^{-\frac{x}{4}}(2-x)-1=0$ 的解。</p>
+
+<p style="text-indent:2em;">解：设 $f(x)=\mathrm{e}^{-\frac{x}{4}}(2-x)-1$，则 $f(0)=1$，$f(2)=-1$；
+$f'(x)=\left(\dfrac{x}{4}-6\right)\dfrac{\mathrm{e}^{-\frac{x}{4}}}{4}$，
+$f''(x)=\left(\dfrac{6}{4}-\dfrac{x}{4}\right)\dfrac{\mathrm{e}^{-\frac{x}{4}}}{4}$，
+在 $[0,2]$ 内，$f(x)<0$，$f'(x)>0$，$f(0)f''(0)>0$。所以牛顿迭代格式
+$x_{k+1}=x_k-\dfrac{\mathrm{e}^{-\frac{x_k}{4}}(2-x_k)-1}{f'(x_k)}$，
+$n=1,2,\ldots$ 收敛。</p>
+
+<p style="text-indent:2em;">取 $x_0=0$，通过编程计算，能得到较精确的解。若初值改为 $x_0=3$，会得到
+怎样的结果呢？如果取 $x_0=8$，又会怎样呢？</p>
+
+<p style="text-indent:2em;">牛顿法局部收敛性定理指出：$x_0$ 的选取会影响收敛性。选 $x_0=0$ 时，符合
+定理条件，可确保迭代格式收敛；选 $x_0=3$ 也收敛，但不满足局部收敛性定理
+条件；说明定理条件是充分条件；如果取初始近似解 $x_0=8$，计算结果如下：
+$x=8.0000,\ 34.7781,\ 869.1528,\ \ldots$，<strong>发散</strong>！</p>
+
+<p style="text-indent:2em;">取 $x_0=1$，迭代 6 次得近似解 $x\approx x_6=0.783596$，且有
+$|f(x_6)|\approx3.8\times10^{-8}$。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（开方公式 $\sqrt{C}$）</strong></p><p style="text-indent:2em;">设 $C$ 为正实数，导出用牛顿法求 $\sqrt{C}$ 的公式，并证明迭代序列的
+误差 $e_{k+1}=\sqrt{C}$ 满足 $e_{n+1}=e_n^2/2x_n$。</p>
+
+<p style="text-indent:2em;">解：$x=\sqrt{C}$，即解方程 $x^2-C=0$。于是有 $f(x)=x^2-C$，$f'(x)=2x$，
+$f''(x)=2$。含根区间为 $[0,\ C+1]$。又在该含根区间内 $f'(x)\neq0$，
+$f''(x)>0$，于是计算 $x=\sqrt{C}$ 或</p>
+
+
+
+$$
+\begin{cases}
+        x_0=C+1,\\
+        x_{n+1}=x_n-\dfrac{x_n^2-C}{2x_n}
+        =\dfrac{1}{2}\left(x_n+\dfrac{C}{x_n}\right),\quad n=0,1,2,\ldots
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">解得方程 $x^2-C=0$ 的牛顿迭代格式，且
+$e_{n+1}=x_{n+1}-\sqrt{C}=\dfrac{(x_n-\sqrt{C})^2}{2x_n}=\dfrac{e_n^2}{2x_n}$。
+由上式可得
+$\lim_{n\to\infty}\dfrac{|e_{n+1}|}{e_n^2}=\lim_{n\to\infty}\dfrac{1}{2x_n}
+=\dfrac{1}{2\sqrt{C}}$。易知，上述迭代过程，对于任意选取初值
+$x_0\in(0,C+1)$ 都收敛，且是 <strong>2 阶收敛</strong>的。如计算 $x=\sqrt{10}$，
+并要求 $|x_{n+1}-x_n|<10^{-6}$，取初值 $x_0=1$ 迭代 6 次可得
+$x_6=3.16227766$，满足 $|x_6-x_5|<10^{-6}$。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">重根情形：收敛性退化与改进</h3>
+
+<p style="text-indent:2em;">牛顿法在单根附近具有 2 阶收敛速度，而求二重根时收敛较慢。设 $x^*$ 为
+$f(x)=0$ 的 $m$ 重根，即 $f(x)=(x-x^*)^m h(x)$ 且 $h(x^*)\neq0$、
+$h'(x^*)\neq0$。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（单根与二重根的对比）</strong></p><p style="text-indent:2em;">用牛顿法求 $f(x)=0$ 的正实根：</p>
+
+
+
+$$
+f(x)=(x-4.3)^2(x^2-54)=x^4-8.6x^3-35.51x^2+464.4x-998.46=0 .
+$$
+
+
+
+<p style="text-indent:2em;">方程在 $[7,8]$ 内有一实根，在 $[4,5]$ 内有二重根。</p>
+
+<p style="text-indent:2em;">(1) 用牛顿法计算 $[7,8]$ 内单根，要求 $|x_{k+1}-x_k|<10^{-6}$，
+$x_0=7.0$，迭代结果：$7.0,\ 7.0485612,\ 7.36041,\ 7.34857,\ 7.34847$。
+$x_5=7.34847$ 即为所求的近似根，我们仅仅需要迭代 5 次就得到了理想的结果，
+收敛很快。由此可见，牛顿法在单根附近具有较快的收敛速度（达到一定的精度
+所需要的迭代次数较少）。</p>
+
+<p style="text-indent:2em;">(2) 用牛顿法求 $[4,5]$ 内 2 重根：牛顿法需迭代 19 次才有 $x_{19}=4.30000$，
+$|x_{19}-x_{18}|=0.612\times10^{-4}$，<strong>收敛速度降低</strong>。</p></blockquote>
+
+
+
+<p style="text-indent:2em;"><strong>为什么重根会变慢</strong>：设 $f(x)=0$ 有 $m$ 重根 $a(m\in\mathbb{Z}_+)$，
+试证明牛顿迭代法是线性收敛的。因 $f(x)=0$ 有 $m$ 重根 $a$，故有
+$f(x)=(x-a)^m h(x)$，且 $h(a)\neq0$。牛顿迭代
+$x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$，迭代函数
+$\varphi(x)=x-\dfrac{f(x)}{f'(x)}$。因 $f'(x)=m(x-a)^{m-1}h(x)
++(x-a)^m h'(x)$，代入迭代函数</p>
+
+
+
+$$
+\varphi(x)=x-\frac{(x-a)h(x)}{mh(x)+(x-a)h'(x)}
+    =1-\frac{h(x)}{mh(x)+(x-a)h'(x)},
+$$
+
+
+
+<p style="text-indent:2em;">而 $x=a$ 代入上式，有 $\varphi(a)=1-\dfrac{1}{m}\neq0$，于是</p>
+
+
+
+$$
+a-x_{k+1}=\varphi(a)-\varphi(x_k)
+    \approx-\varphi'(a)(x_k-a)+o(x_k-a),
+$$
+
+
+
+<p style="text-indent:2em;">得到 $\lim_{k\to\infty}\dfrac{|a-x_{k+1}|}{|a-x_k|}=C=\varphi'(a)
+=1-\dfrac{1}{m}\neq0$，所以求 $m$ 重根的牛顿迭代法只有<strong>线性收敛</strong>
+速度。</p>
+
+<p style="text-indent:2em;"><strong>改进办法</strong>：定义函数 $u(x)=\dfrac{f(x)}{f'(x)}$，显然 $x^*$ 为
+$u(x)=0$ 的单根，对 $u(x)=0$ 用牛顿法求解有平方收敛，计算公式为</p>
+
+
+
+$$
+\begin{cases}
+        x_{k+1}=x_k-\dfrac{u(x_k)}{u'(x_k)},\quad (k=0,1,\ldots)\\[6pt]
+        u'(x)=\dfrac{[f'(x)]^2-f(x)f''(x)}{[f'(x)]^2}
+        =1-\dfrac{f(x)f''(x)}{[f'(x)]^2}.
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">用改进后的上述公式计算 $[4,5]$ 内方程
+$f(x)=(x-4.3)^2(x^2-54)=x^4-8.6x^3-35.51x^2+464.4x-998.46=0$ 的二重根，
+只迭代 4 次就得到满足精度要求 $|x_{k+1}-x_k|<10^{-6}$ 的二重根
+（$4.0,\ 4.308129,\ 4.300001,\ 4.300000$），但该方法付出的代价是需要计算
+$f''(x)$。</p>
+
+<h3 style="text-indent:0;">误差估计与停机准则</h3>
+
+<p style="text-indent:2em;">对单根的情形，上述定理已给出了牛顿法具有二阶收敛的结果。那么在具体计算
+时，如何估计牛顿法所得到的近似根的误差呢？设 $x^*$ 为 $f(x)=0$ 的根，
+其中 $f(x)$ 在 $x^*$ 邻近具有连续的一阶导数，且 $f'(x^*)\neq0$，$x_k$ 为
+牛顿法得到的近似值，考虑 $x_k$ 的误差估计。利用中值公式有
+$f(x_k)=f(x^*)-f'(\xi)(x_k-x^*)$，其中 $\xi$ 在 $x_k$ 和 $x^*$ 之间。
+当 $x_k$ 充分接近 $x^*$ 时，则有 $x^*-x_k=-\dfrac{f(x_k)}{f'(\xi)}$，
+$f'(\xi)\approx f'(x_k)$。又由牛顿公式：$x_{k+1}=x_k-\dfrac{f(x_k)}{f'(x_k)}$，
+有 $x^*-x_{k+1}=-\dfrac{f(x_k)}{f'(x_k)}=x_{k+1}-x_k$。因此，在用牛顿法求
+$f(x)=0$ 单根 $x^*$ 时，一般可用 $|x_{k+1}-x_k|$ 来估计 $x_k$ 的误差：
+即当 $x_k$ 充分接近 $x^*$ 时，若 $|x_{k+1}-x_k|\leq\varepsilon$，则
+$|x^*-x_k|\leq\varepsilon$。意味着用牛顿迭代法计算方程的根时，可用
+$|x_{k+1}-x_k|\leq\varepsilon$ 作为迭代终止条件。</p>
+
+<h2 style="text-indent:0;">弦截法与单点弦法</h2>
+
+<p style="text-indent:2em;">\paragraph{方法学思考}
+应用在牛顿法求非线性方程的根时，需要计算函数的导数，这往往会付出计算代价
+或使我们的计算进行不下去。当函数 $y=f(x)$ 的导数不存在时，牛顿法将失效。
+又若函数导数计算复杂时，牛顿法的计算量将很大。在实际计算中，当然不能要求
+函数 $y=f(x)$ 满足导数存在的条件。为此，我们要寻求一种新的求非线性方程根
+的解法。还有什么办法，不需要计算导数又可以求非线性方程的根？</p>
+
+<p style="text-indent:2em;"><strong>解决办法</strong>：若函数 $f(x)$ 比较复杂，求导困难或导数不存在，此时可将
+牛顿公式 $x_{k+1}=x_k-f(x_k)/f'(x_k)$ 中的导数 $f'(x_k)$ 用差商来近似替代，
+即</p>
+
+
+
+$$
+f'(x_k)\approx\frac{f(x_k)-f(x_{k-1})}{x_k-x_{k-1}},
+$$
+
+
+
+<p style="text-indent:2em;">代入牛顿迭代格式</p>
+
+
+
+$$
+x_{k+1}=x_k-\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})}f(x_k),
+    \qquad (k=1,2,\ldots)
+    
+$$
+
+
+
+<p style="text-indent:2em;">初始需两个初值 $x_0,x_1$。上式就是<strong>弦截法迭代公式</strong>。</p>
+
+<p style="text-indent:2em;">\paragraph{几何意义}
+用割线代替曲线，用线性函数的零点作为 $f(x)$ 的零点的近似值。如果已经选择
+了方程的两个近似根，那么连接这两个根（$x$ 轴上的点）对应的函数 $y=f(x)$
+上的两点的线（割线）就会与 $x$ 轴相交，其交点的横坐标就可以作为方程
+$f(x)=0$ 的新近似根。上述割线法的迭代公式也可以通过确定割线方程，计算
+割线与横轴角点的横坐标作为新的原非线性方程的近似解来推导。过 $x_{k-1}$、
+$x_k$ 两点的割线方程为</p>
+
+
+
+$$
+P(x)=f(x_k)+((f(x_k)-f(x_{k-1}))/(x_k-x_{k-1}))(x-x_k),
+$$
+
+
+
+<p style="text-indent:2em;">令 $P(x)=0$，求得
+$x=x_k-\dfrac{f(x_k)}{f(x_k)-f(x_{k-1})}(x_k-x_{k-1})\Leftrightarrow x_{k+1}$。</p>
+
+<p style="text-indent:2em;">\paragraph{收敛阶}
+<strong>定理（弦截法收敛性）</strong>假设 $f(x)$ 在 $x^*$ 的邻域 $B_\delta(x^*)$ 内
+有 2 阶连续导数，且对任意 $x\in B_\delta(x^*)$ 有 $f'(x)\neq0$；如果初始
+近似解 $x_0$、$x_1\in B_\delta(x^*)$ 并充分接近 $x^*$，则弦截法按
+$\dfrac{1+\sqrt5}{2}\approx1.618$ 收敛到 $x^*$。</p>
+
+<p style="text-indent:2em;">与牛顿法相比，弦截法没有了导数计算，适用范围更大，虽计算公式看上去变
+复杂了，但计算量不仅没有增加，反而是减少了一半。虽然割线与牛顿法相比，
+其收敛速度相对慢一些，但牛顿法每步迭代需计算一次函数值、一次导数值；
+割线法除第一步外每步只需计算一次函数值。按上述定理，收敛阶为 1.618，
+<strong>超线性收敛</strong>，弦截法又称为<strong>拟牛顿法</strong>。但拟牛顿法的明显缺点
+是需要两个初始近似解才能启动迭代，需要与其他方法配合。</p>
+
+<p style="text-indent:2em;">除上述弦截法外，如果从简化方法的角度考虑，还有：单点弦法（固定一个端点，
+每步只需一次函数值，线性收敛）、平行弦法（导数取固定值，线性收敛）。</p>
+
+<h2 style="text-indent:0;">迭代加速技术</h2>
+
+<h3 style="text-indent:0;">加速公式</h3>
+
+<p style="text-indent:2em;">对于收敛较慢序列 $\{x_k\}$（例如 $x_k$ 由迭代过程 $x_{k+1}=g(x_k)$ 产生），
+一个补救的方法是采用<strong>加速公式</strong>。首先做个初步的分析：</p>
+
+<p style="text-indent:2em;">设 $\lim_{k\to\infty}x_k=x^*$，则
+$\lim_{k\to\infty}\dfrac{x_{k+1}-x^*}{x_k-x^*}=c\ (0<c<1)$，有
+$\dfrac{x_{k+1}-x^*}{x_k-x^*}\approx c$，则 $x^*$ 能由 $x_k,x_{k+1},x_{k+2}$
+用下述方程确定：</p>
+
+
+
+$$
+\frac{x_{k+2}-x^*}{x_{k+1}-x^*}=\frac{x_{k+1}-x^*}{x_k-x^*},
+$$
+
+
+
+<p style="text-indent:2em;">解出 $x^*$ 即得</p>
+
+
+
+$$
+x^*\approx\frac{x_kx_{k+2}-x_{k+1}^2}{x_{k+2}-2x_{k+1}+x_k}
+    \approx x_k-\frac{(x_{k+1}-x_k)^2}{x_{k+2}-2x_{k+1}+x_k}=\hat{x}_k .
+    
+$$
+
+
+
+<p style="text-indent:2em;">即为由原序列 $\{x_k\}$ 产生新序列 $\{\hat{x}_k\}$ 的计算公式。当
+$\dfrac{x_{k+1}-x^*}{x_{k}-x^*}\approx c$ 得到较好的满足时，则 $\hat{x}_k$
+是近似值 $x_k$ 的很好的改进。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（Steffensen 加速）</strong></p><p style="text-indent:2em;">由序列 $\{x_k\}$ 及迭代公式
+$\hat{x}_k=x_k-\dfrac{(x_{k+1}-x_k)^2}{x_{k+2}-2x_{k+1}+x_k}$ 计算得到新
+序列 $\{\hat{x}_k\}$，且序列 $\{\hat{x}_k\}$ 可能比 $\{x_k\}$ 更快的收敛于
+$x^*$。这种由给出的序列 $\{x_k\}$（收敛较慢）来计算新序列 $\{\hat{x}_k\}$
+（收敛较快）的方法称为 <strong>Steffensen 加速方法</strong>。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">当 $\{x_k\}$ 收敛较慢时，可用 Steffensen 方法加速 $\{x_k\}$ 使
+$\{\hat{x}_k\}$ 收敛更快，但有时 Steffensen 方法加速可能失败，如当
+$g'(x)$ 起伏很大、初值 $x_0$ 和根 $x^*$ 有较大的距离时，Steffensen 加速
+就可能失败。</p>
+
+<p style="text-indent:2em;">将 Steffensen 加速方法用于不动点迭代法：设有方程 $x=g(x)$，$x_0$ 为初值。</p>
+
+
+
+$$
+\begin{aligned}
+&\text{(1) 迭代}\quad x_{k+1}=g(x_k)\quad (k=0,1,2,\ldots);\\
+    &\text{(2) 加速}\quad \hat{x}_k=x_k-\frac{(x_{k+1}-x_k)^2}
+    {x_{k+2}-2x_{k+1}+x_k}\quad (k=0,1,2,\ldots).
+\end{aligned}
+$$
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（Steffensen 加速的效果）</strong></p><p style="text-indent:2em;">设有方程 $x=\mathrm{e}^{-x}$，试用 Steffensen 方法求 $[0.5,0.6]$ 内方程
+根的近似值。</p>
+
+<p style="text-indent:2em;">解：若只用不动点迭代
+$\begin{cases}x_0=0.5\\ x_{k+1}=\mathrm{e}^{-x_k}\end{cases}$，为达到
+$10^{-4}$ 的精度，需迭代 23 次得 $x_{23}=0.567143438$（方程的精确解为
+$x^*=0.56714329\ldots$）。</p>
+
+<p style="text-indent:2em;">若用 Steffensen 方法加速，即</p>
+
+
+
+$$
+\hat{x}_k=x_k-\frac{(x_{k+1}-x_k)^2}{x_{k+2}-2x_{k+1}+x_k},
+    \qquad (k=1,2,\ldots)
+$$
+
+
+
+<p style="text-indent:2em;">有 $|\hat{x}_2-x^*|\approx0.2\times10^{-7}$；而
+$|x_{23}-x^*|\approx0.15\times10^{-6}$。加速效果较好。只需用不动点迭代法
+迭代 3 次，Steffensen 加速 2 次（$k=1,2$），且 Steffensen 加速的代价非常小
+（2 次乘法、4 次加减法）。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">四种方法的比较</h3>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（不动点、加速、Newton、弦截法的对比）</strong></p><p style="text-indent:2em;">用不动点迭代法及加速、牛顿法与割线法求方程 $x-\ln x=2$ 于 $(2,+\infty)$
+内的根。</p>
+
+<p style="text-indent:2em;">解：由分析知，所求根在 $(2,4)$ 内，不动点迭代法、牛顿法取初值 $x_0=3$，
+割线法取初值 $x_0=4$、$x_1=2$，利用迭代计算公式</p>
+
+
+
+$$
+\begin{aligned}
+(a)\ &x_{k+1}=\ln x_k+2,\\
+    (b)\ &x_{k+1}=\ln x_k+2\ \text{结合}\
+    \hat{x}_k=x_k-\frac{(x_{k+1}-x_k)^2}{x_{k+2}-2x_{k+1}+x_k},\\
+    (c)\ &x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)},\qquad f(x)=x-\ln x-2,\\
+    (d)\ &x_{k+1}=x_k-\frac{x_k-x_{k-1}}{f(x_k)-f(x_{k-1})}f(x_k),
+    \qquad f(x)=x-\ln x-2 .
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">计算结果：精确解 $x^*=3.146193221$。不动点迭代 15 次得
+$x_{15}=3.146193216$；Steffensen 加速后 3 次即达同样精度；牛顿法 4 次；
+弦截法 5 次得 $3.146193221$。加速后收敛速度明显提升，牛顿法单根有平方
+收敛，割线法超线性收敛（1.618）。</p></blockquote>
+
+
+
+<h2 style="text-indent:0;">非线性方程求根的数值方法小结</h2>
+
+
+
+<p style="text-indent:2em;"><p style="text-align:center;font-size:0.9em;color:var(–text-muted);">单个非线性方程求根方法对比</p></p>
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>方法</th>
+<th>原理</th>
+<th>收敛性</th>
+<th>适用与代价</th>
+</tr></thead>
+<tbody>
+<tr><td>二分法</td><td>有根区间逐次半分，只判符号</td><td>必收敛，误差每步减半（线性，$R=1/2$）</td><td>简单稳定；只能求单实根，不能求复根、偶重根，不能推广到方程组；常用于提供初值</td></tr>
+<tr><td>不动点迭代</td><td>$x=g(x)$，逐次代入</td><td>$|g'(x^*)|\leq L<1$ 收敛，一般为线性</td><td>实现最简单；收敛性依赖 $g$ 的构造与初值</td></tr>
+<tr><td>Steffensen 加速</td><td>Aitken 型加速公式</td><td>把线性收敛提到近似平方</td><td>代价极小（2 乘 4 加减）；$g'$ 起伏大或初值远时可能失败</td></tr>
+<tr><td>Newton 法</td><td>切线代替曲线，线性化</td><td>单根平方收敛；重根退化为线性</td><td>收敛最快；需 $f'$，初值要足够靠近根，$f'$ 复杂或不存在时失效</td></tr>
+<tr><td>弦截法（拟 Newton）</td><td>差商代替导数，割线代替切线</td><td>超线性，$p=1.618$</td><td>不需导数，每步一次函数值；需两个较好初值</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">前面已学习了几个常用的求解非线性方程的数值方法。二分法可用来计算
+$f(x)=0$ 于 $[a,b]$ 的所有实根，且方法简单，对函数 $f(x)$ 只要连续即可，
+但二分法收敛较慢。解非线性方程的不动点迭代法是一种逐次逼近方法，一般具有
+线性收敛速度，可采用 Steffensen 加速方法，使其收敛得到加速。牛顿法也是一种
+迭代法，牛顿法的特点是在单根附近收敛快，具有 2 阶收敛速度，但牛顿法初值
+选取要求比较苛刻，即要求初值选取充分靠近方程的根，否则可不收敛，且牛顿法
+求重根时收敛慢。若计算函数 $f(x)$ 的一阶导数比较复杂，可采用割线法求根；
+割线法是利用差商近似牛顿迭代公式中的导数而得到的一种计算复杂性较低、超线性
+收敛（收敛阶为 1.618）的一种迭代方法。割线法不需要计算导数 $f'(x)$，但初值
+一般也要求充分靠近方程的根。</p>
+
+<h2 style="text-indent:0;">非线性方程组的简单迭代法</h2>
+
+<h3 style="text-indent:0;">一般形式与解的结构</h3>
+
+<p style="text-indent:2em;">非线性方程组的一般形式</p>
+
+
+
+$$
+\begin{cases}
+        f_1(x_1,x_2,\ldots,x_n)=0,\\
+        \cdots\cdots\cdots\cdots\\
+        f_m(x_1,x_2,\ldots,x_n)=0.
+    \end{cases}
+    
+$$
+
+
+
+<p style="text-indent:2em;">令 $\ve x=(x_1,x_2,\ldots,x_n)^T$，
+$\ve F(x)=(f_1(x),f_2(x),\ldots,f_m(x))^T$，$\ve F:D\subset R^n\to R^m$。
+则方程 （见相关公式） 可改写为</p>
+
+
+
+$$
+\ve F(\ve x)=\ve 0,
+    
+$$
+
+
+
+<p style="text-indent:2em;">其中 $f_i(x)(i=1,2,\ldots,m)$ 是定义在 $D\in R^n$ 上的 $n$ 元函数，且
+$f_i(x)$ 至少有一个是非线性的。若存在 $x^*\in D$，使方程组
+（见相关公式） 精确成立，则称 $x^*$ 为方程组
+$\ve F(\ve x)=\ve 0$ 的解。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（解的存在性依赖参数）</strong></p>
+
+$$
+\begin{cases}
+        f_1(x_1,x_2)=x_1^2-x_2+a=0,\\
+        f_2(x_1,x_2)=-x_1+x_2^2+a=0
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">是平面 $R^2$ 上的两条抛物线，其交点即为方程组的解。当参数 $a$ 分别取
+$1$、$\frac14$、$0$、$-1$ 时，方程组
+(1) $a=1$，无解；
+(2) $a=\frac14$，一个解，$x_1=x_2=\frac12$；
+(3) $a=0$，两个解，$x_1=x_2=0$；$x_1=x_2=1$；
+(4) $a=-1$，四个解，$x_1=-1,x_2=0$；$x_1=0,x_2=-1$；
+$x_1=x_2=\frac12(1\pm\sqrt5)$。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（两点边值问题离散化）</strong></p><p style="text-indent:2em;">典型的非线性问题，如两点边值问题</p>
+
+
+
+$$
+\begin{cases}
+        y''(t)=f(t,y)=t^2+\ln y,\qquad 0\leq t\leq 1,\\
+        y(0)=\alpha=1,\ y(1)=\beta=2.
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">将区间 $[0,1]$ 等分为 $n+1$ 等分，在内点 $t_i(i=1,2,\ldots,n)$ 用二阶中心
+差商逼近 $y''(t_i)$，得
+$y''(t_i)=\dfrac{y(t_{i+1})-2y(t_i)+y(t_{i-1})}{h^2}+O(h^2)$。略去
+$O(h^2)$，并令 $y_i\approx y(t_i)$，有</p>
+
+
+
+$$
+\begin{cases}
+        y_{i-1}-2y_i+y_{i+1}=h^2f(t_i,y_i)=h^2(t_i^2+\ln y_i),\\
+        y_0=\alpha=1,\quad y_{n+1}=\beta=2,\qquad i=1,2,\ldots,n,
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">为 $y_1,y_2,\ldots,y_n$ 的非线性方程组，写成矩阵向量形式是一个三对角非线性
+方程组。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">向量值函数的导数：Jacobi 矩阵与 Hessian</h3>
+
+<p style="text-indent:2em;">在非线性方程 $\ve F(\ve x)=\ve 0$ 或者 $x=g(x)$ 的迭代法构造和收敛性的
+讨论中，都涉及到了函数 $f(x)$ 或者 $g(x)$ 的导数。对非线性方程组，迭代法
+构造和收敛性的讨论自然也会需要与一元函数求导对应的工具，先给出非线性方程
+组 $\ve F(x)=0$ 中的多元向量值函数 $\ve F(x)$ 的导数。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（Jacobi 矩阵）</strong></p><p style="text-indent:2em;">令 $\ve x=(x_1,x_2,\ldots,x_n)^T$，
+$\ve F(x)=(f_1(x),f_2(x),\ldots,f_m(x))^T$。$\ve F(x)$ 在点 $x$ 的导数</p>
+
+
+
+$$
+\ve F'(x)=D\ve F(x)=
+    \begin{pmatrix}
+        \dfrac{\partial f_1(x)}{\partial x_1} & \cdots &
+        \dfrac{\partial f_1(x)}{\partial x_n}\\
+        \vdots & & \vdots\\
+        \dfrac{\partial f_m(x)}{\partial x_1} & \cdots &
+        \dfrac{\partial f_m(x)}{\partial x_n}
+    \end{pmatrix}_{m\times n}
+    \in R^{m\times n}
+    
+$$
+
+
+
+<p style="text-indent:2em;">是一个以其各分量函数（$n$ 元实值函数）的梯度向量为行向量的 $m\times n$
+矩阵，记为 $\ve F'(x)$ 或 $D\ve F(x)$，又常称为 $\ve F(x)$ 在点 $x$ 的
+<strong>Jacobi 矩阵</strong>。若 $x=(x_1,\ldots,x_n)^T$，$\ve F(x)=(f_1(x),\ldots,
+f_n(x))^T$，即函数与变元的个数相等，有 $m=n$，$D\ve F(x)$ 是一个 $n\times n$
+矩阵。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（求 Jacobi 矩阵）</strong></p><p style="text-indent:2em;">已知 $\ve F(x)=\begin{pmatrix}x_1^2+x_2^2-x_1x_2+2\\ x_1+5x_2-x_1x_2^2-1
+\end{pmatrix}$，求 $D\ve F(x)$。</p>
+
+<p style="text-indent:2em;">分析：$x=(x_1,x_2,x_3)^T$，$\ve F(x)=(f_1(x),f_2(x))^T$。解：</p>
+
+
+
+$$
+\ve F'(x)=D\ve F(x)=
+    \begin{pmatrix}
+        \dfrac{\partial f_1(x)}{\partial x_1} &
+        \dfrac{\partial f_1(x)}{\partial x_2} &
+        \dfrac{\partial f_1(x)}{\partial x_3}\\[6pt]
+        \dfrac{\partial f_2(x)}{\partial x_1} &
+        \dfrac{\partial f_2(x)}{\partial x_2} &
+        \dfrac{\partial f_2(x)}{\partial x_3}
+    \end{pmatrix}
+    =\begin{pmatrix}2x_1-x_2 & 2x_2-x_1 & 0\\ 1-x_2^2 & 5-2x_1x_2 & 0
+    \end{pmatrix}.
+$$
+
+</blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（Hessian 矩阵）</strong></p><p style="text-indent:2em;">对多元实值函数 $f(x)=f(x_1,x_2,\ldots,x_n)$，$f(x)$ 的一阶导数即为</p>
+
+
+
+$$
+\nabla f(x)=\left[\frac{\partial f(x)}{\partial x_1}\ \
+    \frac{\partial f(x)}{\partial x_2}\ \cdots\
+    \frac{\partial f(x)}{\partial x_n}\right]^T .
+$$
+
+
+
+<p style="text-indent:2em;">$\nabla f(x)$ 为多元向量值函数，其导数即为多元实函数 $f(x)$ 的二阶导数</p>
+
+
+
+$$
+D\nabla f(x)=
+    \begin{pmatrix}
+        \dfrac{\partial^2f(x)}{\partial x_1^2} &
+        \dfrac{\partial^2f(x)}{\partial x_2\partial x_1} & \cdots &
+        \dfrac{\partial^2f(x)}{\partial x_n\partial x_1}\\[4pt]
+        \dfrac{\partial^2f(x)}{\partial x_1\partial x_2} &
+        \dfrac{\partial^2f(x)}{\partial x_2^2} & \cdots &
+        \dfrac{\partial^2f(x)}{\partial x_n\partial x_2}\\[4pt]
+        \vdots & \vdots & & \vdots\\
+        \dfrac{\partial^2f(x)}{\partial x_1\partial x_n} &
+        \dfrac{\partial^2f(x)}{\partial x_2\partial x_n} & \cdots &
+        \dfrac{\partial^2f(x)}{\partial x_n^2}
+    \end{pmatrix}\in R^{n\times n}.
+$$
+
+
+
+<p style="text-indent:2em;">多元实函数 $f(x)$，$x\in R^n$ 的二阶导数是一个 $n\times n$ 矩阵，称为
+$f(x)$ 的 <strong>Hessian（海森）矩阵</strong>，记为 $H(x)=D\nabla f(x)$。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">压缩映射与不动点迭代</h3>
+
+<p style="text-indent:2em;">类似于从非线性方程 $f(x)=0$ 得到便于迭代的等价方程 $x=g(x)$，将方程组
+$\ve F(x)=0$ 写成便于迭代的形式 $\ve x=\Phi(\ve x)$，得到迭代格式</p>
+
+
+
+$$
+\ve x^{(k+1)}=\Phi(\ve x^{(k)}).
+$$
+
+
+
+<p style="text-indent:2em;">确定初始近似解 $\ve x^{(0)}$，产生迭代序列
+$\ve x^{(0)},\ve x^{(1)},\ve x^{(2)},\ldots,\ve x^{(k)},\ldots$。若
+$\lim_{k\to\infty}\ve x^{(k)}=\ve x^*$，则 $\ve x^*=\Phi(\ve x^*)$，即
+$\ve F(\ve x^*)=0$，称 $\ve x^*$ 为映射 $\Phi$ 的<strong>不动点</strong>。研究非线性
+方程组解的存在唯一性可转化为研究不动点的存在唯一性。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（构造不动点迭代）</strong></p>
+
+$$
+\begin{cases}
+        4x_1-x_2+0.1\mathrm{e}^{x_1}-1=0,\\
+        -x_1+4x_2+\frac18x_1^2=0,
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">将 $\ve F(x)=0$ 写成等价形式 $\ve x=\Phi(\ve x)$，即</p>
+
+
+
+$$
+\begin{cases}
+        x_1=\dfrac14\left(1+x_2-0.1\mathrm{e}^{x_1}\right),\\[6pt]
+        x_2=\dfrac14\left(x_1-\dfrac18x_1^2\right),
+    \end{cases}
+    \Rightarrow
+    \begin{cases}
+        x_1^{(k+1)}=\dfrac14\left(1+x_2^{(k)}-0.1\mathrm{e}^{x_1^{(k)}}\right),\\[6pt]
+        x_2^{(k+1)}=\dfrac14\left(x_1^{(k)}-\dfrac18\left(x_1^{(k)}\right)^2\right),
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">取初始近似解 $\ve x^{(0)}$，代入上述迭代格式计算得近似解序列
+$\ve x^{(0)},\ve x^{(1)},\ve x^{(2)},\ldots,\ve x^{(k)},\ldots$。也将这样
+构造得到的迭代法称为不动点迭代法或简单迭代法。</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（压缩映射原理）</strong></p><p style="text-indent:2em;">设映射 $\Phi:D\subset R^n\to R^n$，$D$ 是闭集，若有</p>
+
+
+
+<ol>
+<li>$\Phi(D)\subset D$，即对 $\forall x\in D$，有 $\Phi(x)\subset D$；</li>
+<li>$\Phi$ 是 $D$ 上的压缩映射，即存在正常数 $L<1$，使
+    $\forall x,y\in D$ 都有 $\|\Phi(x)-\Phi(y)\|\leq L\|x-y\|$；</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">则有</p>
+
+
+
+<ol>
+<li>$\Phi(x)$ 在 $D$ 上有唯一不动点 $x^*$ 满足 $x^*=\Phi(x^*)$；</li>
+<li>对 $\forall$ 初值 $x^{(0)}\in D$，由 $x^{(k+1)}=\Phi(x^{(k)})$
+    产生的 $\{x^{(k)}\}_{k=0}^\infty$ 收敛到 $x^*$，且
+    $\|x^{(k)}-x^*\|\leq\dfrac{L}{1-L}\|x^{(k)}-x^{(k-1)}\|$，
+    $\|x^{(k)}-x^*\|\leq\dfrac{L^k}{1-L}\|x^{(1)}-x^{(0)}\|$。</li>
+</ol>
+
+</blockquote>
+
+
+
+<p style="text-indent:2em;">[1] 条件 1 是保证由 $x^{(k+1)}=\Phi(x^{(k)})$ 产生的迭代序列
+$\{x^{(k)}\}_{k=0}^\infty$ 仍在 $D$ 中，这是证明在 $D$ 中存在不动点的不可少的
+条件；[2] 条件 2 是要求映射 $\Phi$ 是 $D$ 上的压缩映射，这个“压缩”与所取的
+闭集 $D$ 有关（也与范数有关），如 $\varphi(x)=\mathrm{e}^x$ 可以验算
+$|\mathrm{e}^x-\mathrm{e}^y|=|\mathrm{e}^\xi(x-y)|=\mathrm{e}^\xi|x-y|$，
+在 $D=[-1,-\frac12]$ 上，$\varphi(x)$ 是压缩的，而在 $D=[0,1]$ 上，
+$\varphi(x)$ 不是压缩映射。</p>
+
+<p style="text-indent:2em;">[3] 压缩映射原理只是一个充分性原理，不是充分必要的，即不满足压缩映射原理，
+也可能有不动点。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（有不动点但不是压缩映射）</strong></p><p style="text-indent:2em;">$\varphi(x)=x-\dfrac{x^2}{2}$ 在 $[0,1]$ 中存在不动点 $x^*=0$，但它不是
+压缩的。因为</p>
+
+
+
+$$
+\varphi(x)-\varphi(y)=(x-y)-\frac12(x^2-y^2)
+    =(x-y)\left(1-\frac{x+y}{2}\right),
+$$
+
+
+
+<p style="text-indent:2em;">对任意的正数 $\varepsilon>0$，取 $x=\varepsilon$，$y=3\varepsilon$，显然
+$x,y\in[0,1]$，则有
+$\left|\dfrac{\varphi(x)-\varphi(y)}{x-y}\right|=|1-2\varepsilon|$。这是一个
+等式，而 $|1-2\varepsilon|$ 可以无限接近于 1。因此，不存在 $L<1$ 能对
+$\forall x,y\in[0,1]$ 都有 $|\varphi(x)-\varphi(y)|\leq L|x-y|$。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">[4] 非线性方程组的迭代法是线性方程组迭代法的推广：线性方程组
+$\ve A\ve x=\ve b\Leftrightarrow\ve x=\ve B\ve x+\ve g
+\Rightarrow\ve x^{(k+1)}=\ve B\ve x^{(k)}+\ve g$，相当于令
+$\Phi(\ve x)=\ve B\ve x+\ve g$、$\ve A\ve x=\ve b\Leftrightarrow
+\ve x=\Phi(\ve x)=\ve B\ve x+\ve g$。用压缩映射原理的形式：
+$\forall x,y\in R^n$，$\|\Phi(x)-\Phi(y)\|\leq\|\ve B\|\,\|x-y\|$，当
+$\|\ve B\|<1$ 时，对任意初值 $x^{(0)}\in R^n$ 均收敛。</p>
+
+<p style="text-indent:2em;">线性问题与非线性问题有本质的区别：线性问题，解存在唯一，迭代收敛与初值
+无关；非线性问题，解不唯一，有多解性，迭代收敛与所取闭区域有关。</p>
+
+<p style="text-indent:2em;">[5] 将压缩映射原理用到单个非线性方程问题 $f(x)=0$，$x\in R$，$f:R\to R$。
+对 $f(x)=0\Leftrightarrow x=\varphi(x)$，$x\in R$，$\varphi:R\to R$，这时的
+压缩映射原理为：设 $\varphi:R\to R$，若有 1) $\forall x\in[a,b]$，有
+$\varphi(x)\in[a,b]$，即 $\varphi$ 是自映射的；2) $\forall x,y\in[a,b]$，
+存在正常数 $L<1$ 使 $|\varphi(x)-\varphi(y)|\leq L|x-y|$。$\varphi(x)$ 是
+压缩的，则 (1) $\varphi(x)$ 在 $[a,b]$ 中存在唯一不动点 $x^*$，使
+$x^*=\varphi(x^*)$；(2) 对 $\forall$ 初值 $x^{(0)}\in[a,b]$，由
+$x^{(k+1)}=\varphi(x^{(k)})$ 产生的 $\{x^{(k)}\}_{k=0}^\infty$ 收敛到 $x^*$，
+且有估计式 $\|x^{(k)}-x^*\|\leq\dfrac{L}{1-L}\|x^{(k)}-x^{(k-1)}\|$、
+$\|x^{(k)}-x^*\|\leq\dfrac{L^k}{1-L}\|x^{(1)}-x^{(0)}\|$；
+$\because|\varphi(x)-\varphi(y)|=|\varphi'(\xi)||x-y|$，$\xi\in(a,b)$，因此，
+在压缩映射原理中条件 2 常改成：$\forall x\in[a,b]$，存在正常数 $L<1$，使
+$|\varphi'(x)|\leq L$。</p>
+
+<p style="text-indent:2em;">[6] $R^n$ 中一般压缩映射原理中的条件 2 也可改成 $\|D\Phi(x)\|\leq L<1$，
+$\forall x\in D$。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（不动点迭代求非线性方程组）</strong></p><p style="text-indent:2em;">用不动点迭代求
+$\begin{cases}x_1+2x_2-3=0\\ 2x_1^2+x_2^2-5=0\end{cases}$ 在
+$(1.5,0.7)$ 附近的解。</p>
+
+<p style="text-indent:2em;">构造迭代函数 $\Phi(x)$，使 $\ve F(x)\Leftrightarrow\ve x=\Phi(x)$，即</p>
+
+
+
+$$
+\begin{cases}
+        x_1=\dfrac{5-x_2^2}{2},\\[6pt]
+        x_2=\dfrac{3-x_1}{2},
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">不动点迭代格式（Jacobi 迭代格式）：</p>
+
+
+
+$$
+\begin{cases}
+        x_1^{(k+1)}=\dfrac{5-\left(x_2^{(k)}\right)^2}{2},\\[6pt]
+        x_2^{(k+1)}=\dfrac{3-x_1^{(k)}}{2},
+    \end{cases}
+    \qquad k=0,1,2,\ldots
+$$
+
+
+
+<p style="text-indent:2em;">迭代函数的 Jacobi 矩阵</p>
+
+
+
+$$
+D\Phi(x)=
+    \begin{pmatrix}
+        0 & -x_2\\
+        -\dfrac12 & 0
+    \end{pmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">取一个包括点 $(1.5,0.75)$ 的邻域 $S={(x_1,x_2)\mid x_1\in[1.2,2],\
+x_2\in[0.5,1.5]}$，在 $S$ 上，都有 $\|D\Phi(x)\|_\infty\leq\frac32<1$。
+所以，所构造的迭代格式是收敛的。取初值 $x^{(0)}=(1.5,1.0)^T$ 迭代 6 次
+得到近似解 $x\approx x^{(6)}=(1.488,0.756)^T$。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">收敛性与收敛速度</h3>
+
+<p style="text-indent:2em;">与线性代数方程组由 Jacobi 格式得到 Gauss–Seidel 格式一样，按照充分利用
+新的信息的原则容易得到 <strong>Gauss–Seidel 迭代格式</strong>。将 Gauss 迭代格式
+写成 $\ve x^{(k+1)}=\Phi(\ve x^{(k)})$ 的形式，类似于迭代函数。</p>
+
+<p style="text-indent:2em;">与通过迭代矩阵研究线性代数方程组迭代法的收敛性一样，通过迭代函数研究
+非线性方程格式的收敛性，非线性方程组迭代法的收敛性与上述向量值函数形式的
+迭代函数相关。有定理：</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（局部收敛性原理）</strong></p><p style="text-indent:2em;">设 $\Phi:D\subset R^n\to R^n$，若在 $D$ 内有一个不动点 $x^*$，$\Phi(x)$ 在
+点 $x^*$ 可导，且 $\rho(\Phi'(x^*))<1$，则存在一个 $\delta$ 邻域：
+$S_\delta=\{x\in R^n\mid\|x-x^*\|<\delta\}$，对 $\forall x^{(0)}\in S_\delta$，
+迭代格式 $x^{(k+1)}=\Phi(x^{(k)})$ 产生的迭代序列 $\{x^{(k)}\}$ 收敛到
+$x^*$。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">与单个非线性方程的情况相比，方程组的收敛性分析更加困难。这里我们不深入
+讨论，仅给出上述局部收敛原理的局限性：(1) 收敛域 $S_\delta$ 很难找；
+(2) 对非线性问题这是一个充分性原理，不是充分必要的，只有对线性问题，才是
+充分必要条件。如 $\ve A\ve x=\ve b\Leftrightarrow\ve x=\ve B\ve x+\ve g
+=\Phi(\ve x)$，$D\Phi(x)=\ve B$，$x^{(k+1)}=\ve Bx^{(k)}+\ve g$ 收敛
+$\Leftrightarrow\rho(\ve B)<1$。非线性方程组的迭代函数、导数（雅可比矩阵）
+及其谱半径均依赖于解 $x^*$，而线性方程组的迭代矩阵是常矩阵的谱半径是常数。
+这说明，非线性问题与线性问题有本质区别。与单个非线性方程迭代法一样，仍然
+用收敛阶来衡量收敛速度。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（方程组的收敛阶）</strong></p><p style="text-indent:2em;">设迭代格式 $x^{(k+1)}=\Phi(x^{(k)})$ 产生的迭代序列 $\{x^{(k)}\}_{k=0}^\infty$
+收敛到 $x^*$。若存在正常数 $P\geq1$ 和 $C>0$，使
+$\lim_{k\to\infty}\|x^{(k+1)}-x^*\|/\|x^{(k)}-x^*\|^P=C$，或
+$\|x^{(k+1)}-x^*\|\leq C\|x^{(k)}-x^*\|^P$，则称迭代序列
+$\{x^{(k)}\}_{k=0}^\infty$ 是 $P$ 阶收敛的，或称迭代格式是 $P$ 阶收敛的。
+$P=1,\ C<1$ 为线性收敛，$P=2$ 为平方收敛。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">在实际计算中，由于精确解未知，常需修改上述定义中的
+$x^{(k)}-x^*\Rightarrow x^{(k+1)}-x^{(k)}$（合理吗？）。思考：若已得到
+向量序列 $\{x^{(k)}\}_{k=0}^\infty$，如何求收敛阶 $P$？（近似）用前后两个
+近似解的差代替近似解的误差，得到近似解序列的收敛阶</p>
+
+
+
+$$
+P_k=\frac{\ln\|x^{(k+1)}-x^{(k)}\|}{\ln\|x^{(k)}-x^{(k-1)}\|}\to P .
+$$
+
+
+
+<p style="text-indent:2em;">同样可以证明：收敛的简单迭代法线性收敛。</p>
+
+<h2 style="text-indent:0;">非线性方程组的 Newton 型方法</h2>
+
+<h3 style="text-indent:0;">Newton–Raphson 方法</h3>
+
+<p style="text-indent:2em;">以两个方程为例推导</p>
+
+
+
+$$
+\begin{cases}
+        f_1(x_1,x_2)=0\\
+        f_2(x_1,x_2)=0
+    \end{cases}
+    \Leftrightarrow \ve F(x)=0 .
+$$
+
+
+
+<p style="text-indent:2em;">已知第 $k$ 次近似值 $x^{(k)}=(x_1^{(k)},x_2^{(k)})^T$，在 $x^{(k)}$ 作
+Taylor 展开</p>
+
+
+
+$$
+\begin{cases}
+        f_1(x_1^{(k)},x_2^{(k)})+\dfrac{\partial f_1}{\partial x_1}
+        (x_1-x_1^{(k)})+\dfrac{\partial f_1}{\partial x_2}(x_2-x_2^{(k)})=0
+        =l_1(x_1,x_2),\\[6pt]
+        f_2(x_1^{(k)},x_2^{(k)})+\dfrac{\partial f_2}{\partial x_1}
+        (x_1-x_1^{(k)})+\dfrac{\partial f_2}{\partial x_2}(x_2-x_2^{(k)})=0
+        =l_2(x_1,x_2).
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">设 $L(x)=\begin{pmatrix}l_1(x_1,x_2)\\ l_2(x_1,x_2)\end{pmatrix}$，令
+$l_1(x_1,x_2)=0$、$l_2(x_1,x_2)=0$，解此线性代数方程组所得解
+$x=(x_1^*,x_2^*)^T$ 为新近似解 $x^{(k+1)}=(x_1^{(k+1)},x_2^{(k+1)})^T
+\approx x^*$。$L(x)=0$ 为近似代替原非线性方程组 $\ve F(x)=0$ 的线性方程组。
+所以，在实际求解时不直接解 $x$，而是求解 $x-x^{(k)}$，即解关于
+$x-x^{(k)}$ 的线性方程组。</p>
+
+<p style="text-indent:2em;">不直接解 $x$，而是解关于 $x-x^{(k)}$ 的线性方程组得到：
+$x^{(k+1)}-x^{(k)}=\Delta x^{(k)}$，记
+$\Delta x^{(k)}=\begin{pmatrix}\Delta x_1^{(k)}\\ \Delta x_2^{(k)}\end{pmatrix}$，
+写成矩阵形式</p>
+
+
+
+$$
+\begin{pmatrix}
+        \dfrac{\partial f_1}{\partial x_1} & \dfrac{\partial f_1}{\partial x_2}\\[6pt]
+        \dfrac{\partial f_2}{\partial x_1} & \dfrac{\partial f_2}{\partial x_2}
+    \end{pmatrix}
+    \begin{pmatrix}\Delta x_1^{(k)}\\ \Delta x_2^{(k)}\end{pmatrix}
+    =
+    -\begin{pmatrix}f_1(x_1^{(k)},x_2^{(k)})\\ f_2(x_1^{(k)},x_2^{(k)})\end{pmatrix},
+$$
+
+
+
+<p style="text-indent:2em;">$D\ve F(x^{(k)})=\begin{pmatrix}\partial f_1/\partial x_1 &
+\partial f_1/\partial x_2\\ \partial f_2/\partial x_1 &
+\partial f_2/\partial x_2\end{pmatrix}$，牛顿迭代格式</p>
+
+
+
+$$
+\begin{cases}
+        D\ve F(x^{(k)})\Delta x^{(k)}=-\ve F(x^{(k)})\\
+        x^{(k+1)}=x^{(k)}+\Delta x^{(k)}
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">迭代函数：$\Phi(x)=x-(D\ve F(x))^{-1}\ve F(x)$。迭代终止标准为
+$\max_i|\Delta x_i^{(k)}|<\varepsilon$ 或 $\|\ve F(x^{(k)})\|\leq\varepsilon$。</p>
+
+<p style="text-indent:2em;">对有 $n$ 个方程 $n$ 个变元的方程组，将 $\ve F(x)$ 的每一分量 $f_i(x)$ 在
+$x^{(k)}$ 点 Taylor 展开构造 $n$ 阶方程组得到</p>
+
+
+
+$$
+\begin{pmatrix}
+        \dfrac{\partial f_1}{\partial x_1} & \cdots &
+        \dfrac{\partial f_1}{\partial x_n}\\
+        \vdots & & \vdots\\
+        \dfrac{\partial f_n}{\partial x_1} & \cdots &
+        \dfrac{\partial f_n}{\partial x_n}
+    \end{pmatrix}
+    \begin{pmatrix}\Delta x_1^{(k)}\\ \vdots\\ \Delta x_n^{(k)}\end{pmatrix}
+    =-\begin{pmatrix}f_1(x_1^{(k)},\ldots,x_n^{(k)})\\ \vdots\\
+    f_n(x_1^{(k)},\ldots,x_n^{(k)})\end{pmatrix},
+$$
+
+
+
+<p style="text-indent:2em;">可以简写为</p>
+
+
+
+$$
+\begin{cases}
+        D\ve F(x^{(k)})\Delta x^{(k)}=-\ve F(x^{(k)})\\
+        x^{(k+1)}=x^{(k)}+\Delta x^{(k)}
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">或表为 $x^{(k+1)}=x^{(k)}-(DF(x^{(k)}))^{-1}F(x^{(k)})$，$DF(x^{(k)})
+=F'(x^{(k)})$ 即为 $F(x)$ 的 Jacobi 矩阵。所以，解上述 $n$ 个变元的非线性
+方程组 $F(x)=0$ 的关键是计算 Jacobi 矩阵。</p>
+
+<p style="text-indent:2em;">\paragraph{Jacobi 矩阵的计算} (1) 解析法：直接计算出 Jacobi 矩阵；
+(2) 数值法：</p>
+
+
+
+$$
+\frac{\partial f_i(x^{(k)})}{\partial x_j}\approx
+    \frac{f_i(x_1^{(k)},\ldots,x_j^{(k)}+\Delta x_j^{(k)},\ldots,x_n^{(k)})
+    -f_i(x_1^{(k)},\ldots,x_n^{(k)})}{\Delta x_j^{(k)}},
+$$
+
+
+
+<p style="text-indent:2em;">$(i,j=1,2,\ldots,n)$。$\Delta x_j^{(k)}$ 可按以下几种方案选取：
+(1) 一般取 $\Delta x_j^{(k)}=x_j^{(k)}-x_j^{(k-1)}$，$\Delta x_j^{(0)}=10^{-2}
+\sim10^{-4}$ $(j=1,2,\ldots,n)$；
+(2) $\Delta x_j^{(k)}=\begin{cases}cx_j^{(k)}, & x_j^{(k)}\neq0\\
+c, & x_j^{(k)}=0\end{cases}$，$c=10^{-4}\sim10^{-6}$；
+(3) $\Delta x_j^{(k)}=10^{-5}$，$\Delta x_j^{(k)}=\min\left\{\Delta x_j^{(0)},
+\frac{1}{10}\max|x_j^{(k)}-x_j^{(k-1)}|\right\}$。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（两方程组的牛顿迭代）</strong></p><p style="text-indent:2em;">用牛顿迭代法解方程组
+$\begin{cases}x_1+2x_2-3=0\\ 2x_1^2+x_2^2-5=0\end{cases}$，取初值
+$x^{(0)}=(1.5,1.0)^T$。</p>
+
+<p style="text-indent:2em;">解：$\ve F(x)=(f_1(x),f_2(x))^T=(x_1+2x_2-3,\ 2x_1^2+x_2^2-5)^T$，
+$D\ve F(x)=\ve F'(x)=\begin{pmatrix}1&2\\ 4x_1&2x_2\end{pmatrix}$。</p>
+
+<p style="text-indent:2em;">第 1 步迭代，$k=0$，即：
+$\begin{cases}D\ve F(x^{(0)})\Delta x^{(0)}=-\ve F(x^{(0)})\\
+x^{(1)}=x^{(0)}+\Delta x^{(0)}\end{cases}$，取初值 $x^{(0)}=(1.5,1.0)^T$ 代入
+得 $\begin{pmatrix}1&2\\ 6&2\end{pmatrix}\Delta x^{(0)}
+=-\begin{pmatrix}0.5\\ -0.5\end{pmatrix}$，解得
+$\Delta x^{(0)}=(0.0,-0.25)^T$。于是求出解
+$x^{(1)}=x^{(0)}+\Delta x^{(0)}=(1.5,0.75)^T$。</p>
+
+<p style="text-indent:2em;">继续这一过程，迭代计算出 $x^{(1)},x^{(2)},x^{(3)},\ldots$：
+$x^{(1)}=(1.5,0.75)^T$，$x^{(2)}=(1.488095,0.755952)^T$，
+$x^{(3)}=(1.488034,0.755983)^T$。</p>
+
+<p style="text-indent:2em;"><strong>注</strong>：计算中，我们不直接使用格式
+$x^{(k+1)}=x^{(k)}-F'(x^{(k)})^{-1}F(x^{(k)})$，而是解
+$DF(x^{(k)})\Delta x^{(k)}=-F(x^{(k)})$ 再计算新近似解
+$x^{(k+1)}=x^{(k)}+\Delta x^{(k)}$。格式收敛吗，收敛速度如何？</p></blockquote>
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（三方程组的牛顿迭代）</strong></p><p style="text-indent:2em;">用牛顿法解方程组
+$\begin{cases}xy=z^2+1\\ xyz+y^3-x^2=2\\ \mathrm{e}^x+z=\mathrm{e}^y+3
+\end{cases}$。</p>
+
+<p style="text-indent:2em;">解：
+$\ve F(x)=\begin{pmatrix}xy-z^2-1\\ xyz+y^3-x^2-2\\ \mathrm{e}^x+z-\mathrm{e}^y-3
+\end{pmatrix}$，
+$\ve F'(x)=\begin{pmatrix}y&x&-2z\\ yz-2x&xz+3y^2&xy\\ \mathrm{e}^x&-\mathrm{e}^y&1
+\end{pmatrix}$。
+牛顿迭代公式 $x^{(k+1)}=x^{(k)}-\ve F'(x^{(k)})^{-1}\ve F(x^{(k)})$。
+取初始近似为 $(1,1,1)$，计算结果：
+$(1,1,1)\to(1.1893260,1.5984751,1.3939006)\to
+(1.8505896,1.4442514,1.2782240)\to(1.7801611,1.4244359,1.2392924)\to
+(1.7776747,1.4239609,1.2374738)\to(1.7776719,1.4239605,1.2374711)$。
+可以验证本例满足牛顿法收敛的条件。牛顿法的优点是收敛快，一般都能达到
+平方收敛。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">Newton 法的局部收敛性</h3>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（局部收敛性）</strong></p><p style="text-indent:2em;">设 $x^*\in\operatorname{int}(D)$ 是 $F(x)=0$ 的解，$F:D\subset R^n\to R^n$
+在包含 $x^*$ 的某个开区域 $S\subset D$ 内连续可微，且 $F'(x^*)$ 非奇异，
+则存在闭球 $D_0=\{x\mid\|x-x^*\|\leq\delta,\delta>0\}\subset S$，使对任意的
+$x^{(0)}\in D_0$，牛顿法产生的迭代序列 $\{x^{(k)}\}\in D_0$ 且超线性收敛于
+$x^*$；若 $F(x)$ 开区域 $S$ 内二阶连续可微，则序列 $\{x^{(k)}\}$ 至少平方
+收敛。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">证明的思路：牛顿迭代式 $x^{(k+1)}=x^{(k)}-F'(x^{(k)})^{-1}F(x^{(k)})$，
+迭代函数 $\Phi(x)=x-(DF(x))^{-1}F(x)$。下面证明 $D\Phi(x^*)=\Phi'(x^*)=0$，
+从而证明牛顿迭代法有局部收敛性。对 $\Phi(x)=x-(DF(x))^{-1}F(x)$，
+记 $(DF(x))^{-1}=(a_{ij}(x))_{n\times n}$，
+$F(x)=(f_1(x),f_2(x),\ldots,f_n(x))^T$，$(DF(x))^{-1}DF(x)=I$，即
+$\sum_{k=1}^n a_{ik}(x)\dfrac{\partial f_k}{\partial x_j}=\delta_{ij}$，
+$i,j=1,2,\ldots,n$，$DF(x)=F'(x)=\begin{pmatrix}\partial f_i/\partial x_j
+\end{pmatrix}$。</p>
+
+<p style="text-indent:2em;">记 $\Phi(x)=x-B(x)$，其中 $B(x)=(DF(x))^{-1}F(x)$，记
+$B(x)=(b_1(x),b_2(x),\ldots,b_n(x))^T$，$D\Phi(x)=I-D(B(x))$，
+$DB(x)=\left(\dfrac{\partial b_i(x)}{\partial x_j}\right)_{n\times n}$，
+$i,j=1,2,\ldots,n$，
+$b_i(x)=\sum_{k=1}^n a_{ik}(x)f_k(x)$，而
+$\dfrac{\partial b_i(x)}{\partial x_j}=\sum_{k=1}^n
+\dfrac{\partial a_{ik}(x)}{\partial x_j}f_k(x)+a_{ik}(x)
+\dfrac{\partial f_k(x)}{\partial x_j}$。
+$\because f_i(x^*)=0$，$k=1,2,\ldots,n$，$\therefore\dfrac{\partial b_i(x^*)}
+{\partial x_j}=\sum_{k=1}^n a_{ik}(x^*)\dfrac{\partial f_k(x^*)}{\partial x_j}
+=\delta_{ij}$，$i,j=1,2,\ldots,n$。于是
+$DB(x^*)=\left(\dfrac{\partial b_i(x^*)}{\partial x_j}\right)_{n\times n}=I
+\Rightarrow D\Phi(x^*)=I-D(B(x^*))=I-I=0$，牛顿迭代法局部收敛。</p>
+
+<h3 style="text-indent:0;">Newton 法的收敛阶</h3>
+
+<p style="text-indent:2em;">牛顿迭代式 $x^{(k+1)}=x^{(k)}-F'(x^{(k)})^{-1}F(x^{(k)})$ 的迭代函数
+$\Phi(x)=x-(DF(x))^{-1}F(x)$，故 $\Phi'(x^*)=I-(DF(x^*))^{-1}DF(x^*)
+=I-I=0$。根据局部收敛性原理知牛顿法是局部收敛的。</p>
+
+<p style="text-indent:2em;">按方程组收敛阶的定义，若 $\Phi(x)$ 满足对一切 $x\in S_\delta$，有
+$\|\Phi(x)-\Phi(x^*)\|\leq C\|x-x^*\|^2$ $(c>0)$，利用此结论，令 $x=x^{(k)}$，
+则有 $\|x^{(k+1)}-x^*\|\leq C\|x^{(k)}-x^*\|^2$，由迭代收敛阶的定义，牛顿
+迭代法是<strong>平方收敛</strong>的。</p>
+
+<h3 style="text-indent:0;">简化 Newton 法与离散 Newton 法</h3>
+
+<p style="text-indent:2em;"><strong>简化牛顿法</strong>：目的是避免计算迭代公式中繁杂的导数。
+$x^{(k+1)}=x^{(k)}-F'(x^{(0)})^{-1}F(x^{(k)})$，解决方法与一元函数牛顿法
+类似，即将所有导数取为固定值，如迭代初值的导数值。故有</p>
+
+
+
+$$
+\begin{cases}
+        DF(x^{(0)})\Delta x^{(k)}=-F(x^{(k)})\\
+        x^{(k+1)}=x^{(k)}+\Delta x^{(k)}
+    \end{cases}
+    \qquad (i=1,2,\ldots,n)
+$$
+
+
+
+<p style="text-indent:2em;">整个迭代过程只计算一次导数值，即为简化牛顿法。整个迭代过程中线性方程组
+的系数矩阵不变。若只有一个非线性方程，就是前面讲的单点弦切法。</p>
+
+<p style="text-indent:2em;"><strong>离散牛顿法</strong>：与单个方程的情形类似，牛顿法迭代公式中 $F'(x^{(k)})$
+的其元素 $\partial f_i/\partial x_j$ 如果用差商代替，则可得到新的迭代公式。
+令 $h^{(k)}=(h_1^{(k)},h_2^{(k)},\ldots,h_n^{(k)})^T$，$h_j^{(k)}\neq0$
+$(j=1,2,\ldots,n)$，选取 $h^{(k)}$ 保证 $h_j^{(k)}\neq0(j=1,2,\ldots,n)$ 外，
+还应使 $x^{(k)}+h_j^{(k)}e_j\in D(j=1,2,\ldots,n)$。有时可取 $h^{(k)}$ 为
+与 $k$ 无关的非零常数 $h_j(j=1,2,\ldots,n)$。如果取
+$h_j^{(k)}=c_j\|F(x^{(k)})\|$（$c_j$ 为非零常数；$j=1,2,\ldots,n$），那么，
+此时的离散 Newton 法称为 <strong>Newton–Steffensen</strong>（牛顿–斯蒂芬森）方法。
+在定理 4.15 牛顿法至少平方收敛的条件下，只要 $c_j$ 选取恰当，
+Newton–Steffensen 方法也收敛而且也是至少平方收敛。其中 $e_j$ 是第 $j$ 个
+$n$ 维基本单位向量。迭代公式</p>
+
+
+
+$$
+x^{(k+1)}=x^{(k)}-J(x^{(k)},h^{(k)})^{-1}F(x^{(k)})
+    \qquad (k=0,1,\ldots)
+$$
+
+
+
+<p style="text-indent:2em;">称为求解方程组的<strong>离散 Newton 法</strong>。</p>
+
+<h3 style="text-indent:0;">阻尼 Newton 法与下山法</h3>
+
+<p style="text-indent:2em;">若在牛顿格式中引入下山因子 $\lambda_k$，即
+$x^{(k+1)}=x^{(k)}-\lambda_k(F'(x^{(k)}))^{-1}F(x^{(k)})$，其中下山因子
+$\lambda_k\in(0,1]$，合适地选取 $\lambda_k$ 使得
+$\|f(x^{(k+1)})\|\leq\|f(x^{(k)})\|$，就得到<strong>牛顿下山法</strong>。</p>
+
+<h3 style="text-indent:0;">拟 Newton 法（Broyden 算法）</h3>
+
+<p style="text-indent:2em;">牛顿格式的计算主要是每步迭代都需重新计算 Jacobi 矩阵。一种降低计算量的
+思想是认为当前步的 Jacobi 矩阵只是上一步的 Jacobi 矩阵的一种简单修改。
+若第 $k-1$ 步的 Jacobi 矩阵为 $A_{k-1}$，第 $k$ 步迭代采用格式
+$x^{(k+1)}=x^{(k)}-A_k^{-1}f(x^{(k)})$，其中 $A_k$ 是 $A_{k-1}$ 的简单修正，
+且满足 $A_k(x^{(k)}-x^{(k-1)})=f(x^{(k)})-f(x^{(k-1)})$，则得到
+<strong>Broyden（布洛依登）算法</strong>（这是一种方法）。特别取
+$A_k=A_{k-1}+uv^T$，其中 $u,v$ 是待定的列向量，使其满足上式，则得到
+<strong>秩 1–Broyden（布洛依登）算法</strong>。</p>
+
+
+
+$$
+\begin{cases}
+        B_k\Delta x^{(k)}=-F(x^{(k)})\\
+        x^{(k+1)}=x^{(k)}+\Delta x^{(k)}
+    \end{cases}
+    \qquad k=0,1,2,\ldots
+$$
+
+
+
+<p style="text-indent:2em;">$B_{k+1}=B_k+\dfrac{(y^{(k)}-B_kS^{(k)})(S^{(k)})^T}{(S^{(k)})^TS^{(k)}}$，
+$k=1,2,\ldots$，其中 $S^{(k)}=x^{(k+1)}-x^{(k)}=\Delta x^{(k)}$，
+$y^{(k)}=F(x^{(k+1)})-F(x^{(k)})$。</p>
+
+<p style="text-indent:2em;">拟牛顿法的基本思想：用一个矩阵 $B_k\in R^{n\times n}$ 来代替 $DF(x^{(k)})$，
+而且 $B_k$ 可以通过递推形式计算。一般地，将 $F(x^{(k)})$ 在点 $x^{(k+1)}$
+作 Taylor 展开 $F(x^{(k)})\approx F(x^{(k+1)})+DF(x^{(k+1)})(x^{(k)}-
+x^{(k+1)})$。若用一个矩阵 $B_{k+1}$ 代替 $DF(x^{(k+1)})$，则 $B_{k+1}$ 应满足
+条件 $B_{k+1}(x^{(k+1)}-x^{(k)})=F(x^{(k+1)})-F(x^{(k)})$。记
+$S=S^{(k)}=x^{(k+1)}-x^{(k)}$、$y=F(x^{(k+1)})-F(x^{(k)})$，则
+$B_{k+1}S=y$，$B_kS=y-B$，于是 $U^TS=y-B$，$B_k$。若取 $\Delta B_k$ 为一个
+秩为 1 的矩阵，并将它表示为两个 $n$ 维向量的乘积，记 $B_k\Delta x^{(k)}
+=-F(x^{(k)})$，$B_{k+1}\Delta x^{(k)}=-F(x^{(k)})$，则 $B_k\Delta x^{(k)}
+=-F(x^{(k)})$ 变形为 $B_k\Delta x^{(k)}=-F(x^{(k)})$。解出
+$U=\dfrac{y-B_kS}{S^TS}$，$\Delta B_k=\dfrac{(y-B_kS)S^T}{S^TS}$。</p>
+
+<p style="text-indent:2em;">给定初始值 $x^{(0)}$，取 $B_0=DF(x^{(0)})$，Broyden 方法的计算格式为：</p>
+
+
+
+$$
+\begin{cases}
+        B_k\Delta x^{(k)}=-F(x^{(k)}),\qquad x^{(k+1)}=x^{(k)}+\Delta x^{(k)},
+        \quad k=0,1,2,\ldots\\[4pt]
+        B_{k+1}=B_k+\dfrac{(y^{(k)}-B_kS^{(k)})(S^{(k)})^T}{(S^{(k)})^TS^{(k)}},
+        \quad k=1,2,\ldots\\[4pt]
+        S^{(k)}=x^{(k+1)}-x^{(k)}=\Delta x^{(k)},\qquad
+        y^{(k)}=F(x^{(k+1)})-F(x^{(k)}).
+    \end{cases}
+$$
+
+
+
+<h2 style="text-indent:0;">无约束优化算法（导引）</h2>
+
+<p style="text-indent:2em;">$n$ 元实函数无约束优化问题的一般形式：对于目标函数 $f(x)$，
+$f:D\subset R^n\to R$，求 $x^*$，使 $f(x^*)=\min f(x)$。求解方法有两条
+途径：</p>
+
+<p style="text-indent:2em;">(1) 求解非线性方程组 $f(x)=0\Leftrightarrow\dfrac{\partial f}{\partial x_i}
+=0$，$i=1,2,\ldots,n$；</p>
+
+<p style="text-indent:2em;">(2) 优化方法（搜索寻优、下降法）：格式 $x^{(k+1)}=x^{(k)}+\alpha_kp^{(k)}$，
+选择搜索方向，确定搜索步长 $\alpha_k$，使 $f(x^{(k+1)})\leq f(x^{(k)})$。</p>
+
+<p style="text-indent:2em;">设 $F(x)=(f_1(x),f_2(x),\ldots,f_n(x))^T$，$F:D\subset R^n\to R^n$，对
+非线性方程组 $F(x)=0$，可转化为一个目标函数的无约束优化问题：构造目标函数</p>
+
+
+
+$$
+\varphi(x)=\frac12(F(x))^TF(x)=\frac12\sum_{i=1}^n(f_i(x))^2,
+$$
+
+
+
+<p style="text-indent:2em;">求 $x^*$ 使 $F(x^*)=0\Leftrightarrow$ 求 $x^*$ 使
+$\varphi(x^*)=\min_{x\in D}\varphi(x)$。</p>
+
+<p style="text-indent:2em;">\paragraph{Gauss–Newton（高斯–牛顿）法}
+对于目标函数 $\varphi(x)=\frac12(F(x))^TF(x)$，根据取极值的必要条件，若
+$x^*$ 是 $\min_{x\in D}\varphi(x)$ 的解，必满足方程组 $\nabla\varphi(x)=0$，
+即</p>
+
+
+
+$$
+\begin{pmatrix}
+        \dfrac{\partial f_1(x)}{\partial x_1} & \cdots &
+        \dfrac{\partial f_1(x)}{\partial x_n}\\
+        \vdots & & \vdots\\
+        \dfrac{\partial f_m(x)}{\partial x_1} & \cdots &
+        \dfrac{\partial f_m(x)}{\partial x_n}
+    \end{pmatrix}^T
+    \begin{pmatrix}f_1(x)\\ \vdots\\ f_m(x)\end{pmatrix}
+    =(DF(x))^TF(x)=0 .
+$$
+
+
+
+<p style="text-indent:2em;">极小化问题 $\min_{x\in D}\varphi(x)$ 就可转化为求解方程组
+$\nabla\varphi(x)=(DF(x))^TF(x)=0$。用线性化思想构造求解上述方程组的迭代法：
+将 $F(x)$ 在点 $x^{(k)}$ 线性展开，$F(x)\approx DF(x^{(k)})(x-x^{(k)})
++F(x^{(k)})\operatorname{tr}iangleq L_k(x)$。用 $L_k(x)$ 代替 $F(x)$，$DF(x^{(k)})$ 代替
+$DF(x)$，得 $(DF(x^{(k)}))^TL_k(x)=0$，并将它的解记作 $x^{(k+1)}$，</p>
+
+
+
+$$
+\begin{cases}
+        (DF(x^{(k)}))^TDF(x^{(k)})\Delta x^{(k)}
+        =-(DF(x^{(k)}))^TF(x^{(k)}),\\
+        x^{(k+1)}=x^{(k)}+\Delta x^{(k)},
+    \end{cases}
+    \qquad k=0,1,2,\ldots
+$$
+
+
+
+<p style="text-indent:2em;">得 <strong>高斯–牛顿迭代法</strong>。</p>
+
+<p style="text-indent:2em;">\paragraph{搜索法}
+对非线性方程组 $F(x)=0$，构造目标函数
+$\varphi(x)=\frac12(F(x))^TF(x)=\frac12\sum_{i=1}^m(f_i(x))^2$，求 $x^*$ 使
+$F(x^*)=0\Leftrightarrow$ 求 $x^*$ 使 $\varphi(x^*)=\min\varphi(x)$。</p>
+
+<p style="text-indent:2em;">(1) <strong>最速下降法</strong>：计算格式 $x^{(k+1)}=x^{(k)}+\alpha_kp^{(k)}$，
+$p^{(k)}$ 为搜索方向，$\alpha_k$ 为搜索步长。取搜索方向 $p^{(k)}$ 为最速
+下降方向：</p>
+
+
+
+$$
+p^{(k)}=-\nabla\varphi(x^{(k)})
+    =-\left(\frac{\partial\varphi(x^{(k)})}{\partial x_1},\ldots,
+    \frac{\partial\varphi(x^{(k)})}{\partial x_n}\right)^T
+$$
+
+
+
+<p style="text-indent:2em;">（负梯度方向），其中
+$\dfrac{\partial\varphi(x^{(k)})}{\partial x_i}
+=f_1(x^{(k)})\dfrac{\partial f_1(x^{(k)})}{\partial x_i}
++\cdots+f_m(x^{(k)})\dfrac{\partial f_m(x^{(k)})}{\partial x_i}$，
+$(i=1,2,\ldots,n)$。确定最优搜索步长 $\alpha_i$：
+$\varphi(x^{(k+1)})=\varphi(x^{(k)}+\alpha_ip^{(k)})
+=\varphi(x^{(k)})+(x^{(k+1)}-x^{(k)})^T\nabla\varphi(x^{(k)})
+=\varphi(x^{(k)})+\alpha_k(p^{(k)})^T\nabla\varphi(x^{(k)})$，
+$\alpha_k$ 应使 $\varphi(x^{(k+1)})\to0$，故
+$\alpha_i=\dfrac{\varphi(x^{(k)})}{(p^{(i)})^Tp^{(i)}}$。最速下降法的计算
+格式：</p>
+
+
+
+$$
+x^{(k+1)}=x^{(k)}+\frac{\varphi(x^{(k)})}{(p^{(k)})^Tp^{(k)}}p^{(k)},
+    \qquad k=0,1,2,\ldots
+$$
+
+
+
+<p style="text-indent:2em;">(2) <strong>牛顿下山法</strong>：$x^{(k+1)}=x^{(k)}+\alpha_kp^{(k)}$，$k=0,1,2,\ldots$，
+取搜索方向 $p^{(k)}$ 为 $p^{(k)}=-H(x^{(k)})^{-1}\nabla\varphi(x^{(k)})$，
+其中 $H(x)$ 是 $\varphi(x)$ 的 Hessian 矩阵。</p>
+
+<p style="text-indent:2em;">(3) <strong>变尺度法</strong>：取搜索方向 $p^{(k)}$ 为
+$p^{(k)}=-B_k\nabla\varphi(x^{(k)})$，$B_k$ 可用递推形式计算。</p>
+
+<p style="text-indent:2em;">(4) <strong>共轭斜量法</strong>。</p>
+
+<p style="text-indent:2em;">这些方法将在最优化部分展开。</p>
+
+<h2 style="text-indent:0;">本章要点与选法建议</h2>
+
+
+
+<ol>
+<li>求根分三步：<strong>判存在</strong>（介值定理 $f(a)f(b)<0$）、
+    <strong>定区间</strong>（描图/搜索/分析法，代数方程可用 $\mu,\nu$ 界）、
+    <strong>精确化</strong>（二分、迭代、Newton、弦截）。</li>
+<li>二分法误差按 $|x_k-x^*|\leq(b-a)/2^k$ 减半，所需次数由
+    $k>(\ln(b-a)-\ln\varepsilon)/\ln 2$ 给出；受机器精度限制，最终
+    区间端点会退化为相邻浮点数，精度无法再提高。</li>
+<li>不动点迭代收敛的判据是 $|g'(x^*)|\leq L<1$，误差估计
+    $|x^*-x_k|\leq\frac{L^k}{1-L}|x_1-x_0|$；只需 $g'$ 连续、
+    $|g'|<1$ 即可保证。</li>
+<li>收敛阶由 $g^{(l)}(x^*)=0\ (l=1,\ldots,p-1)$、$g^{(p)}(x^*)\neq0$
+    判定，此时 $p$ 阶收敛、渐近常数 $g^{(p)}(x^*)/p!$；$g'(x^*)\neq0$ 必
+    线性收敛。</li>
+<li>Newton 法在单根附近平方收敛，误差关系
+    $x^*-x_{k+1}\approx-\frac{f''(x^*)}{2f'(x^*)}(x^*-x_k)^2$；重根时退化为
+    线性（比值 $1-1/m$），改用 $u(x)=f/f'$ 恢复平方收敛但需 $f''$。</li>
+<li>弦截法不需导数，$p=(1+\sqrt5)/2\approx1.618$ 超线性，需两个初值。</li>
+<li>非线性方程组：$D\Phi(x^*)$ 的谱半径 $<1$ 是局部收敛的判据；
+    牛顿法 $\Phi'(x^*)=I-(DF)^{-1}DF=0$ 故平方收敛；Broyden 用秩一更新
+    近似 Jacobi 矩阵，避免每步求导。</li>
+<li>工程实践的常见组合：先用二分法或搜索法定出隔根区间并给出初值，
+    再用 Newton 或弦截法迅速精确化；对敏感问题（$\mathrm{cond}=1/|f'(x^*)|$
+    很大）必须用双精度并注意判停准则。</li>
+</ol>
+
+
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000132.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 计算方法与优化学习笔记（三）：线性方程组迭代解法</a></div>
+      <div><a href="../articles/000134.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">计算方法与优化学习笔记（五）：矩阵特征值与特征向量计算 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功。本站原创内容适用 MITNC-1.1，转载及另署许可的内容请遵循原声明。');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

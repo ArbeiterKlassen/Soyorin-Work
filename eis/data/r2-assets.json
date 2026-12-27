@@ -334,12 +334,23 @@
       "courseId": "opt",
       "category": "notes_pdf",
       "slug": "opt-master",
-      "title": "计算方法与优化学习笔记（LaTeX 总册）",
+      "title": "计算方法与优化完整讲义（全 8 章 LaTeX 总册）",
       "tag": "讲义总册",
       "key": "eis/opt/opt-master.pdf",
-      "url": "https://img.soyorin.work/eis/opt/opt-master.pdf",
-      "sizeBytes": 490832,
-      "sizeText": "479 KB"
+      "url": "https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227",
+      "sizeBytes": 631946,
+      "sizeText": "617 KB"
+    },
+    {
+      "courseId": "opt",
+      "category": "cheatsheet",
+      "slug": "opt-sprint",
+      "title": "计算方法与优化 · 闭卷考前速查与 12 大手算母题",
+      "tag": "闭卷冲刺",
+      "key": "eis/opt/opt-sprint.pdf",
+      "url": "https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227",
+      "sizeBytes": 232784,
+      "sizeText": "227 KB"
     },
     {
       "courseId": "rf",
@@ -356,12 +367,23 @@
       "courseId": "dlrl",
       "category": "notes_pdf",
       "slug": "dlrl-master",
-      "title": "深度学习与强化学习笔记骨架（LaTeX 总册）",
-      "tag": "笔记骨架",
+      "title": "深度学习与强化学习完整讲义（全 13 讲 PPT 对齐版）",
+      "tag": "讲义总册",
       "key": "eis/dlrl/dlrl-master.pdf",
-      "url": "https://img.soyorin.work/eis/dlrl/dlrl-master.pdf",
-      "sizeBytes": 98891,
-      "sizeText": "97 KB"
+      "url": "https://img.soyorin.work/eis/dlrl/dlrl-master.pdf?v=20261227",
+      "sizeBytes": 486323,
+      "sizeText": "475 KB"
+    },
+    {
+      "courseId": "dlrl",
+      "category": "cheatsheet",
+      "slug": "dlrl-openbook",
+      "title": "深度学习与强化学习 · 开卷速查手册（含 GRPO/DPO/PPO）",
+      "tag": "开卷速查",
+      "key": "eis/dlrl/dlrl-openbook.pdf",
+      "url": "https://img.soyorin.work/eis/dlrl/dlrl-openbook.pdf?v=20261227",
+      "sizeBytes": 266754,
+      "sizeText": "261 KB"
     },
     {
       "courseId": "signals",

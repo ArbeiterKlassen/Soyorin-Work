@@ -1,0 +1,195 @@
+<div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（八）：最优化理论与算法</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 8 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">最优化标准型与凸优化基础</h2>
+
+<p style="text-indent:2em;">一般约束最优化问题的标准形式为</p>
+
+
+
+$$
+\min_{\mathbf{x}\in\mathbb{R}^n}\ f(\mathbf{x})
+    \quad\text{s.t.}\quad
+    g_i(\mathbf{x}) \le 0\ (i=1,\dots,m),\qquad
+    h_j(\mathbf{x}) = 0\ (j=1,\dots,p).
+$$
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（凸集与凸函数）</strong></p><p style="text-indent:2em;">集合 $C\subseteq\mathbb{R}^n$ 为<strong>凸集</strong>，若对任意 $\mathbf{x},\mathbf{y}\in C$ 及 $\theta\in[0,1]$ 有 $\theta\mathbf{x}+(1-\theta)\mathbf{y}\in C$。
+函数 $f:C\to\mathbb{R}$ 为<strong>凸函数</strong>，若定义域 $C$ 是凸集且满足 Jensen 不等式：</p>
+
+
+
+$$
+f\bigl(\theta\mathbf{x}+(1-\theta)\mathbf{y}\bigr) \le \theta f(\mathbf{x}) + (1-\theta) f(\mathbf{y}).
+$$
+
+</blockquote>
+
+
+
+<p style="text-indent:2em;">对于光滑函数，常用的凸性充要条件如下：</p>
+
+
+
+<ul>
+<li><strong>一阶条件</strong>：$f(\mathbf{y}) \ge f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y}-\mathbf{x})$；</li>
+<li><strong>二阶条件</strong>：Hessian 矩阵 $\nabla^2 f(\mathbf{x}) \succeq 0$（半正定；若恒正定则严格凸）。</li>
+</ul>
+
+
+
+<p style="text-indent:2em;">凸优化的黄金定理：<strong>凸优化问题的任何局部极小点必为全局极小点</strong>；若目标函数严格凸且最优解存在，则全局最优解唯一。</p>
+
+<h2 style="text-indent:0;">无约束最优性条件与线搜索</h2>
+
+<p style="text-indent:2em;">设 $f\in C^2(\mathbb{R}^n)$：</p>
+
+
+
+<ul>
+<li><strong>一阶必要条件（FONC）</strong>：若 $\mathbf{x}^*$ 为局部极小点，则 $\nabla f(\mathbf{x}^*) = \mathbf{0}$（驻点）。</li>
+<li><strong>二阶必要条件（SONC）</strong>：$\nabla f(\mathbf{x}^*)=\mathbf{0}$ 且 $\nabla^2 f(\mathbf{x}^*)\succeq 0$。</li>
+<li><strong>二阶充分条件（SOSC）</strong>：$\nabla f(\mathbf{x}^*)=\mathbf{0}$ 且 $\nabla^2 f(\mathbf{x}^*)\succ 0$，则 $\mathbf{x}^*$ 为严格局部极小点。</li>
+</ul>
+
+
+
+<p style="text-indent:2em;">迭代算法一般格式为 $\mathbf{x}_{k+1} = \mathbf{x}_k + \alpha_k \mathbf{d}_k$，其中 $\mathbf{d}_k$ 为下降方向（满足 $\nabla f(\mathbf{x}_k)^\top \mathbf{d}_k < 0$），$\alpha_k > 0$ 为步长：</p>
+
+
+
+<ul>
+<li><strong>精确线搜索</strong>：$\alpha_k = \arg\min_{\alpha>0} f(\mathbf{x}_k + \alpha \mathbf{d}_k)$（对二次型 $\frac12\mathbf{x}^\top\mathbf{Q}\mathbf{x}-\mathbf{b}^\top\mathbf{x}$ 有闭式解 $\alpha_k = -\frac{\mathbf{g}_k^\top\mathbf{d}_k}{\mathbf{d}_k^\top\mathbf{Q}\mathbf{d}_k}$）；</li>
+<li><strong>非精确线搜索（Armijo–Wolfe 条件）</strong>：保证充分下降与曲率条件（$0<c_1<c_2<1$）：
+
+
+$$
+\begin{aligned}
+f(\mathbf{x}_k+\alpha\mathbf{d}_k) &\le f(\mathbf{x}_k) + c_1\alpha\nabla f(\mathbf{x}_k)^\top\mathbf{d}_k,\\
+        \nabla f(\mathbf{x}_k+\alpha\mathbf{d}_k)^\top\mathbf{d}_k &\ge c_2 \nabla f(\mathbf{x}_k)^\top\mathbf{d}_k.
+\end{aligned}
+$$
+
+</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">经典无约束优化方法</h2>
+
+
+
+<ol>
+<li><strong>最速下降法（梯度下降）</strong>：取 $\mathbf{d}_k = -\nabla f(\mathbf{x}_k)$。优点是只需一阶梯度、每步代价低；缺点是在狭长谷底呈锯齿形震荡，线性收敛率为
+
+
+$$
+\frac{E(\mathbf{x}_{k+1})}{E(\mathbf{x}_k)} \le \left(\frac{\kappa(\mathbf{Q})-1}{\kappa(\mathbf{Q})+1}\right)^2,
+$$
+
+
+条件数 $\kappa(\mathbf{Q})$ 越大收敛越慢。</li>
+<li><strong>Newton 法</strong>：对二阶 Taylor 展开求极小，解方程 $\nabla^2 f(\mathbf{x}_k)\mathbf{d}_k = -\nabla f(\mathbf{x}_k)$。局部<strong>二阶收敛</strong>；但每步需计算与分解 Hessian，且非凸区 Hessian 非正定时 $\mathbf{d}_k$ 可能不是下降方向（需加 Levenberg–Marquardt 阻尼 $\nabla^2 f+\lambda\mathbf{I}$ 或修正 Cholesky）。</li>
+<li><strong>Gauss–Newton 法</strong>：针对非线性最小二乘 $\min \frac12\|\mathbf{r}(\mathbf{x})\|_2^2$（如实验 07 的水库泄流参数反演），忽略二阶残差项，以 $\mathbf{J}^\top\mathbf{J}$ 近似 Hessian：
+
+
+$$
+(\mathbf{J}_k^\top\mathbf{J}_k)\mathbf{d}_k = -\mathbf{J}_k^\top\mathbf{r}_k.
+$$
+
+
+阻尼形式 $(\mathbf{J}_k^\top\mathbf{J}_k + \lambda_k\mathbf{I})\mathbf{d}_k = -\mathbf{J}_k^\top\mathbf{r}_k$ 即为 <strong>Levenberg–Marquardt</strong> 法。</li>
+<li><strong>拟 Newton 法（DFP / BFGS）</strong>：仅利用梯度差 $\mathbf{y}_k = \mathbf{g}_{k+1}-\mathbf{g}_k$ 与步长差 $\mathbf{s}_k = \mathbf{x}_{k+1}-\mathbf{x}_k$ 维护满足拟 Newton 条件 $\mathbf{B}_{k+1}\mathbf{s}_k = \mathbf{y}_k$ 的对称正定近似阵，兼顾超线性收敛与 $O(n^2)$ 复杂度。最常用的 <strong>BFGS</strong> 更新公式为
+
+
+$$
+\mathbf{B}_{k+1} = \mathbf{B}_k - \frac{\mathbf{B}_k\mathbf{s}_k\mathbf{s}_k^\top\mathbf{B}_k}{\mathbf{s}_k^\top\mathbf{B}_k\mathbf{s}_k} + \frac{\mathbf{y}_k\mathbf{y}_k^\top}{\mathbf{y}_k^\top\mathbf{s}_k}.
+$$
+
+</li>
+<li><strong>非线性共轭梯度法</strong>：取 $\mathbf{d}_k = -\mathbf{g}_k + \beta_k\mathbf{d}_{k-1}$（Fletcher–Reeves $\beta_k = \frac{\|\mathbf{g}_k\|^2}{\|\mathbf{g}_{k-1}\|^2}$ 或 Polak–Ribière），无需存储矩阵，适合超大规模问题。</li>
+</ol>
+
+
+
+<h2 style="text-indent:0;">约束最优化与 KKT 条件</h2>
+
+<p style="text-indent:2em;">构造拉格朗日函数</p>
+
+
+
+$$
+\mathcal{L}(\mathbf{x},\bm{\lambda},\bm{\mu}) = f(\mathbf{x}) + \sum_{i=1}^{m}\lambda_i g_i(\mathbf{x}) + \sum_{j=1}^{p}\mu_j h_j(\mathbf{x}).
+$$
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（KKT 一阶必要条件）</strong></p><p style="text-indent:2em;">设 $\mathbf{x}^*$ 是满足约束规范（如 LICQ 或凸问题 Slater 条件）的局部极小点，则必存在乘子 $\bm{\lambda}^*\in\mathbb{R}^m,\ \bm{\mu}^*\in\mathbb{R}^p$ 使得以下四组条件同时成立：</p>
+
+
+
+$$
+\begin{aligned}
+\text{（1）平稳性：}\quad & \nabla f(\mathbf{x}^*) + \sum_{i=1}^m \lambda_i^*\nabla g_i(\mathbf{x}^*) + \sum_{j=1}^p \mu_j^*\nabla h_j(\mathbf{x}^*) = \mathbf{0},\\
+    \text{（2）原始可行：}\quad & g_i(\mathbf{x}^*)\le 0,\quad h_j(\mathbf{x}^*)=0,\\
+    \text{（3）对偶可行：}\quad & \lambda_i^* \ge 0,\\
+    \text{（4）互补松弛：}\quad & \lambda_i^* g_i(\mathbf{x}^*) = 0 \qquad(i=1,\dots,m).
+\end{aligned}
+$$
+
+</blockquote>
+
+
+
+<p style="text-indent:2em;">若原问题为<strong>凸优化问题</strong>，则 KKT 条件同时也是全局最优解的<strong>充分条件</strong>！
+注意：等式乘子 $\mu_j$ <strong>无符号限制</strong>，不等式乘子 $\lambda_i$ 必须满足 <strong>$\lambda_i \ge 0$</strong>。</p>
+
+<h2 style="text-indent:0;">拉格朗日对偶与 Slater 条件</h2>
+
+<p style="text-indent:2em;">定义拉格朗日对偶函数 $q(\bm{\lambda},\bm{\mu}) = \inf_{\mathbf{x}}\mathcal{L}(\mathbf{x},\bm{\lambda},\bm{\mu})$，它是关于 $(\bm{\lambda},\bm{\mu})$ 的<strong>凹函数</strong>。对偶问题为</p>
+
+
+
+$$
+\max_{\bm{\lambda}\ge 0,\,\bm{\mu}}\ q(\bm{\lambda},\bm{\mu}).
+$$
+
+
+
+
+
+<ul>
+<li><strong>弱对偶性</strong>（对任意问题恒成立）：$d^* \le p^*$；差值 $p^*-d^*$ 称为对偶间隙。</li>
+<li><strong>强对偶性</strong>（<strong>Slater 条件</strong>）：若原问题是凸优化，且存在<strong>严格可行点</strong> $\tilde{\ve x}$ 满足 $g_i(\tilde{\ve x})<0$ 及 $h_j(\tilde{\ve x})=0$，则 $d^* = p^*$，对偶间隙为零。</li>
+</ul>
+
+
+
+<h2 style="text-indent:0;">罚函数、内点障碍法与线性规划</h2>
+
+<p style="text-indent:2em;">将约束问题转化为一系列无约束子问题求解是两大经典数值路线：</p>
+
+
+
+<ul>
+<li><strong>外点罚函数法</strong>：对违反约束之处加罚项 $\Phi_k(\mathbf{x}) = f(\mathbf{x}) + \sigmama_k\left[\sum \max(0,g_i(\mathbf{x}))^2 + \sum h_j(\mathbf{x})^2\right]$，$\sigmama_k\to+\infty$。缺点是 $\sigmama_k$ 很大时子问题 Hessian 极度病态。</li>
+<li><strong>内点障碍法（Barrier Method）</strong>：从严格可行内点出发，加对数障碍 $-\frac{1}{t}\sum_{i=1}^m \ln(-g_i(\mathbf{x}))$（$t\to+\infty$），迭代轨迹始终留在可行域内部，是现代凸优化求解器（如 CVX）的核心。</li>
+</ul>
+
+
+
+<p style="text-indent:2em;"><strong>线性规划（LP）与单纯形法</strong>：标准型为 $\min \mathbf{c}^\top\mathbf{x}$ s.t. $\mathbf{A}\mathbf{x}=\mathbf{b},\ \mathbf{x}\ge\mathbf{0}$。LP 的最优解若存在，必可在可行多面体的某个<strong>顶点（基可行解）</strong>处取得。单纯形法从一顶点出发，每次检查检验数并沿目标函数严格下降的棱边转轴换基，直到所有非基检验数均满足最优准则（最小化时 $\bar c_j \ge 0$）。内点法则从多面体内部沿中心路径直抵最优面，多项式时间复杂度。</p>
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="description" content="Jacobi、Gauss–Seidel 与 SOR 松弛迭代、谱半径充要条件、严格对角占优与最优松弛因子">
+  <meta name="keywords" content="Soyorin.Work, Blog">
+  <meta property="og:title" content="计算方法与优化学习笔记（三）：线性方程组迭代解法">
+  <meta property="og:site_name" content="Soyorin.Work - AKlassen's Blogs">
+  <title>计算方法与优化学习笔记（三）：线性方程组迭代解法</title>
+  <link rel="shortcut icon" href="../img/user.jpeg">
+  <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+  <link rel="dns-prefetch" href="https://giscus.app">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/font.css">
+  
+  <link rel="stylesheet" href="../css/article-detail.css">
+  
+  <link rel="stylesheet" href="../css/code.css">
+  
+  <link rel="stylesheet" href="../css/github-markdown.css">
+  
+  
+  <style>
+    .lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }
+    .markdown-body { box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 10px; }
+    @media (max-width: 767px) { .markdown-body { padding: 15px; } .markdown-body h1 { font-size: 1.35em; } }
+    .codehilite { border-radius: 10px; }
+    .article-content img { max-width: 100%; }
+    #outerdiv { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: rgba(0, 0, 0, 0.3); display: none; z-index: 200; }
+  </style>
+  
+  <!-- 初始主题检测 + 全局变量 (需在页面内容及 extraHead 前定义) -->
+  <script>
+    var mode = 1;
+    (function() {
+      var saved = localStorage.getItem('soyorin-mode');
+      if (saved) mode = parseInt(saved);
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? saved === '2' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+    function getParams(key) {
+      var reg = new RegExp("(^|&)" + key + "=([^&]*)(&|$)");
+      var r = window.location.search.substr(1).match(reg);
+      if (r != null) return decodeURIComponent(r[2]);
+      return null;
+    }
+    function hasadmission() {
+      return localStorage.getItem('soyorin-admission') !== null;
+    }
+    function getGiscusTheme(isDark) {
+      return 'https://soyorin.work/css/giscus-' + (isDark ? 'dark' : 'light') + '.css';
+    }
+    function syncGiscusTheme(isDark) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: getGiscusTheme(isDark) } } },
+        'https://giscus.app'
+      );
+    }
+    function pagereload(colormode) {
+      var isDark = colormode === 2;
+      localStorage.setItem('soyorin-mode', colormode);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      syncGiscusTheme(isDark);
+    }
+  </script>
+  
+</head>
+<body>
+  <div id="reading-progress"></div>
+
+  <!-- PC导航 -->
+  <nav class="nav-bar-holder">
+    <div class="nav-bar" id="nav-bar">
+      <div class="nb-a-holder" id="home"><a class="nb-a ta-c" href="../templates/index.html">首页</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/about.html">关于</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/web.sign.html">公告</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/category.html">文章分类</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../eis/index.html">EIS 课程</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/manifest.html">清单</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/issue.html">讨论</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../templates/link.html">友情链接</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></div>
+      <div class="nb-a-holder"><a class="nb-a ta-c" href="../index.html">导航页</a></div>
+    </div>
+  </nav>
+
+  <!-- mobile导航 -->
+  <nav class="mobile-nav">
+  </nav>
+  <button id="mobile_cate" style="border:none;outline:none;">☰</button>
+  <div id="nav-m-list">
+    <button id="cancel" style="position:absolute;top:15px;right:15px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-primary);">✕</button>
+    <li id="m-img-li"><img id="m-img" alt="头像" src="../img/user.jpeg"></li>
+    <li><a class="w-h-100 fl" href="../templates/index.html">首页</a></li>
+    <li><a class="w-h-100 fl" href="../templates/about.html">关于</a></li>
+    <li><a class="w-h-100 fl" href="../templates/web.sign.html">公告</a></li>
+    <li><a class="w-h-100 fl" href="../templates/category.html">文章分类</a></li>
+    <li><a class="w-h-100 fl" href="../eis/index.html">EIS 课程</a></li>
+    <li><a class="w-h-100 fl" href="../templates/manifest.html">清单</a></li>
+    <li><a class="w-h-100 fl" href="../templates/issue.html">讨论</a></li>
+    <li><a class="w-h-100 fl" href="../templates/link.html">友情链接</a></li>
+    <li><a class="w-h-100 fl" href="https://agenthub.soyorin.work" target="_blank" rel="noopener">协作</a></li>
+    <li><a class="w-h-100 fl" href="../index.html">导航页</a></li>
+  </div>
+
+  
+
+  <div class="headpage"><div class="headpage-cover"></div></div>
+<section class="main">
+  <div class="left-box" style="max-width:830px;width:100%;margin:0 auto;float:none;">
+    <div class="article-container">
+      <div class="article-content markdown-body">
+        <div>
+
+<h1 style="text-indent:0;">计算方法与优化学习笔记（三）：线性方程组迭代解法</h1>
+
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 3 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<h2 style="text-indent:0;">迭代格式与矩阵分裂</h2>
+
+<p style="text-indent:2em;">直接法适合中小规模稠密方程组。大型稀疏问题若直接做 LU 分解，系数矩阵
+中的零元素会被大量填充，存储量和运算量都会增加。迭代法保留原矩阵，
+每次只做矩阵与向量乘法，适合稀疏矩阵。</p>
+
+<p style="text-indent:2em;">把方程组改写为等价的不动点形式</p>
+
+
+
+$$
+\ve x=\ve B\ve x+\ve f.
+    
+$$
+
+
+
+<p style="text-indent:2em;">从初值 $\ve x^{(0)}$ 出发，构造一级定常迭代</p>
+
+
+
+$$
+\ve x^{(k+1)}=\ve B\ve x^{(k)}+\ve f,
+    \qquad k=0,1,2,\ldots.
+    
+$$
+
+
+
+<p style="text-indent:2em;">一级迭代表示第 $k+1$ 步只使用第 $k$ 步的向量。定常迭代表示 $\ve B$ 和
+$\ve f$ 不随迭代次数改变。</p>
+
+<p style="text-indent:2em;">设 $\ve A=\ve M-\ve N$，其中 $\ve M$ 非奇异且形如
+$\ve M\ve z=\ve d$ 的方程容易求解。由</p>
+
+
+
+$$
+\ve A\ve x=\ve b
+    \iff
+    \ve M\ve x=\ve N\ve x+\ve b
+$$
+
+
+
+<p style="text-indent:2em;">得到迭代矩阵</p>
+
+
+
+$$
+\ve B=\ve M^{-1}\ve N
+    =\ve I-\ve M^{-1}\ve A,
+    \qquad
+    \ve f=\ve M^{-1}\ve b.
+    
+$$
+
+
+
+<p style="text-indent:2em;">不同迭代法的区别，本质上是对 $\ve M$ 的选择不同。</p>
+
+<h2 style="text-indent:0;">收敛性、误差与收敛速度</h2>
+
+<p style="text-indent:2em;">设 $\ve x^*$ 是方程组的精确解，误差向量为
+$\ve e^{(k)}=\ve x^{(k)}-\ve x^*$。由迭代格式和
+$\ve x^*=\ve B\ve x^*+\ve f$ 得</p>
+
+
+
+$$
+\ve e^{(k+1)}=\ve B\ve e^{(k)},
+    \qquad
+    \ve e^{(k)}=\ve B^k\ve e^{(0)}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">对任意初值都收敛的充要条件是</p>
+
+
+
+$$
+\rho(\ve B)<1.
+    
+$$
+
+
+
+<p style="text-indent:2em;">其中</p>
+
+
+
+$$
+\rho(\ve B)=\max_i|\lambda_i(\ve B)|
+$$
+
+
+
+<p style="text-indent:2em;">是迭代矩阵的谱半径。谱半径既决定是否收敛，也决定渐近收敛速度。</p>
+
+<p style="text-indent:2em;">若在某种相容矩阵范数下 $\|\ve B\|<1$，则迭代法收敛，并有误差估计</p>
+
+
+
+$$
+\begin{aligned}
+\left\|\ve e^{(k)}\right\|
+    &\le
+    \frac{\|\ve B\|}{1-\|\ve B\|}
+    \left\|\ve x^{(k)}-\ve x^{(k-1)}\right\|,
+    \\
+    \left\|\ve e^{(k)}\right\|
+    &\le
+    \frac{\|\ve B\|^k}{1-\|\ve B\|}
+    \left\|\ve x^{(1)}-\ve x^{(0)}\right\|.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">实际程序常用后验误差
+\(\|\ve x^{(k)}-\ve x^{(k-1)}\|<\varepsilon\) 或
+\(\|\ve b-\ve A\ve x^{(k)}\|<\varepsilon\) 作为停止条件。</p>
+
+<p style="text-indent:2em;">渐近收敛速度定义为</p>
+
+
+
+$$
+R=-\ln\rho(\ve B).
+$$
+
+
+
+<p style="text-indent:2em;">$\rho(\ve B)$ 越小，$R$ 越大。若要使误差缩小为初值的 $10^{-s}$ 倍，
+至少需要约</p>
+
+
+
+$$
+k\ge\frac{s\ln 10}{R}
+$$
+
+
+
+<p style="text-indent:2em;">步。</p>
+
+<h2 style="text-indent:0;">Jacobi 迭代</h2>
+
+<p style="text-indent:2em;">把系数矩阵分裂为</p>
+
+
+
+$$
+\ve A=\ve D-\ve L-\ve U,
+$$
+
+
+
+<p style="text-indent:2em;">其中 $\ve D$ 为对角部分，$\ve L$ 和 $\ve U$ 分别为严格下三角和严格上三角
+部分。Jacobi 法取</p>
+
+
+
+$$
+\ve M_J=\ve D,
+    \qquad
+    \ve N_J=\ve L+\ve U.
+$$
+
+
+
+<p style="text-indent:2em;">迭代矩阵为</p>
+
+
+
+$$
+\ve B_J=\ve D^{-1}(\ve L+\ve U)
+    =\ve I-\ve D^{-1}\ve A.
+    
+$$
+
+
+
+<p style="text-indent:2em;">分量形式为</p>
+
+
+
+$$
+x_i^{(k+1)}
+    =
+    \frac{1}{a_{ii}}
+    \left(
+    b_i-\sum_{\substack{j=1\\j\ne i}}^n a_{ij}x_j^{(k)}
+    \right),
+    \qquad i=1,2,\ldots,n.
+    
+$$
+
+
+
+<p style="text-indent:2em;">每一步中所有分量只使用上一轮的值，因此各分量可以并行计算。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+对</p>
+
+
+
+$$
+\begin{pmatrix}
+        8&-3&2\\
+        4&11&-1\\
+        6&3&12
+    \end{pmatrix}
+    \begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+    =
+    \begin{pmatrix}20\\33\\36\end{pmatrix},
+$$
+
+
+
+<p style="text-indent:2em;">Jacobi 迭代为</p>
+
+
+
+$$
+\begin{cases}
+        x_1^{(k+1)}=(3x_2^{(k)}-2x_3^{(k)}+20)/8,\\
+        x_2^{(k+1)}=(-4x_1^{(k)}+x_3^{(k)}+33)/11,\\
+        x_3^{(k+1)}=(-6x_1^{(k)}-3x_2^{(k)}+36)/12.
+    \end{cases}
+$$
+
+
+
+<p style="text-indent:2em;">取 $\ve x^{(0)}=(0,0,0)^{\mathrm T}$，第十次迭代得到</p>
+
+
+
+$$
+\ve x^{(10)}
+    \approx(3.000032,1.999838,0.9998813)^{\mathrm T},
+$$
+
+
+
+<p style="text-indent:2em;">而精确解为 $(3,2,1)^{\mathrm T}$。</p>
+
+<h2 style="text-indent:0;">Gauss–Seidel 迭代</h2>
+
+<p style="text-indent:2em;">Gauss–Seidel 法立即使用本次迭代已经更新的分量。取</p>
+
+
+
+$$
+\ve M_{GS}=\ve D-\ve L,
+    \qquad
+    \ve N_{GS}=\ve U,
+$$
+
+
+
+<p style="text-indent:2em;">则迭代矩阵为</p>
+
+
+
+$$
+\ve B_{GS}=(\ve D-\ve L)^{-1}\ve U.
+    
+$$
+
+
+
+<p style="text-indent:2em;">分量形式为</p>
+
+
+
+$$
+x_i^{(k+1)}
+    =
+    \frac{1}{a_{ii}}
+    \left(
+    b_i
+    -\sum_{j=1}^{i-1}a_{ij}x_j^{(k+1)}
+    -\sum_{j=i+1}^{n}a_{ij}x_j^{(k)}
+    \right).
+    
+$$
+
+
+
+<p style="text-indent:2em;">它通常比 Jacobi 法收敛快，但不便于按分量并行计算，而且收敛性不能由
+Jacobi 法直接推出。</p>
+
+<h2 style="text-indent:0;">逐次松弛与 SSOR</h2>
+
+<p style="text-indent:2em;">在 Gauss–Seidel 新分量上加入松弛，得到逐次超松弛法</p>
+
+
+
+$$
+x_i^{(k+1)}
+    =
+    (1-\omega)x_i^{(k)}
+    +
+    \frac{\omega}{a_{ii}}
+    \left(
+    b_i
+    -\sum_{j=1}^{i-1}a_{ij}x_j^{(k+1)}
+    -\sum_{j=i+1}^{n}a_{ij}x_j^{(k)}
+    \right).
+    
+$$
+
+
+
+<p style="text-indent:2em;">矩阵形式为</p>
+
+
+
+$$
+(\ve D-\omega\ve L)\ve x^{(k+1)}
+    =
+    \left[(1-\omega)\ve D+\omega\ve U\right]\ve x^{(k)}
+    +\omega\ve b,
+$$
+
+
+
+<p style="text-indent:2em;">迭代矩阵为</p>
+
+
+
+$$
+\ve B_\omega
+    =
+    (\ve D-\omega\ve L)^{-1}
+    \left[(1-\omega)\ve D+\omega\ve U\right].
+    
+$$
+
+
+
+<p style="text-indent:2em;">$\omega=1$ 时退化为 Gauss–Seidel 法，$0<\omega<1$ 为低松弛，
+$1<\omega<2$ 为超松弛。松弛法调换向前和向后两个半迭代可以得到
+对称逐次超松弛法（SSOR）。</p>
+
+<p style="text-indent:2em;">Jacobi 松弛的迭代矩阵为</p>
+
+
+
+$$
+\ve B_{J,\omega}
+    =(1-\omega)\ve I+\omega\ve B_J.
+$$
+
+
+
+<p style="text-indent:2em;">若 $\ve B_J$ 的特征值都是实数，并记其最小、最大特征值为
+$\lambda_{\min}$、$\lambda_{\max}$，则</p>
+
+
+
+$$
+\omega_{\mathrm{opt}}
+    =
+    \frac{2}{2-\lambda_{\max}-\lambda_{\min}}.
+    
+$$
+
+
+
+<h2 style="text-indent:0;">经典迭代法的收敛判定</h2>
+
+
+
+<ol>
+<li>若 $\ve A$ 严格按行对角占优，即
+
+
+$$
+|a_{ii}|>\sum_{\substack{j=1\\j\ne i}}^n|a_{ij}|,
+        \qquad i=1,2,\ldots,n,
+$$
+
+
+则 Jacobi 法和 Gauss–Seidel 法都收敛。</li>
+<li>若 $\ve A$ 弱对角占优且不可约，则 Jacobi 法和
+    Gauss–Seidel 法仍都收敛。</li>
+<li>若 $\ve A$ 对称正定，则 Gauss–Seidel 法必收敛。Jacobi 法
+    不一定收敛，其收敛的充要条件是 $\ve D-2\ve A$ 对称正定。</li>
+<li>对任意系数矩阵，SOR 法收敛的必要条件是
+    \(0<\omega<2\)。若 $\ve A$ 对称正定，则 SOR 法收敛的充要条件也是
+    \(0<\omega<2\)。</li>
+<li>若 $\ve A$ 严格对角占优，则 SOR 法在
+    \(0<\omega\le1\) 时收敛。</li>
+<li>在对称正定且满足相容次序等附加条件的矩阵族中，最优松弛因子为
+
+
+$$
+\omega_{\mathrm{opt}}
+        =
+        \frac{2}{1+\sqrt{1-\rho(\ve B_J)^2}}.
+        
+$$
+
+
+一般矩阵没有简单的通用公式。</li>
+</ol>
+
+
+
+<p style="text-indent:2em;">对于非负 Jacobi 迭代矩阵，Jacobi 法和 Gauss–Seidel 法的谱半径满足以下
+四种关系之一。</p>
+
+
+
+$$
+\begin{aligned}
+    &\rho(\ve B_J)=\rho(\ve B_{GS})=0,\\
+    &0<\rho(\ve B_{GS})<\rho(\ve B_J)<1,\\
+    &\rho(\ve B_J)=\rho(\ve B_{GS})=1,\\
+    &1<\rho(\ve B_J)<\rho(\ve B_{GS}).
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">因此，两者要么同时收敛，要么同时发散；收敛时 Gauss–Seidel 通常更快。
+交换方程顺序会改变 Jacobi 和 Gauss–Seidel 的迭代矩阵及收敛性。</p>
+
+<h2 style="text-indent:0;">共轭梯度法</h2>
+
+<h3 style="text-indent:0;">变分形式</h3>
+
+<p style="text-indent:2em;">设 $\ve A$ 对称正定。二次泛函</p>
+
+
+
+$$
+\varphi(\ve x)
+    =
+    \frac12\ve x^{\mathrm T}\ve A\ve x
+    -\ve b^{\mathrm T}\ve x
+    
+$$
+
+
+
+<p style="text-indent:2em;">满足</p>
+
+
+
+$$
+\nabla\varphi(\ve x)=\ve A\ve x-\ve b=-\ve r.
+$$
+
+
+
+<p style="text-indent:2em;">因此，求 $\ve A\ve x=\ve b$ 的唯一解等价于求
+$\varphi$ 的唯一极小点。</p>
+
+<h3 style="text-indent:0;">最速下降法</h3>
+
+<p style="text-indent:2em;">给定当前点 $\ve x^{(k)}$ 和搜索方向
+$\ve p^{(k)}$，令</p>
+
+
+
+$$
+\ve x^{(k+1)}
+    =
+    \ve x^{(k)}+\alpha_k\ve p^{(k)}.
+$$
+
+
+
+<p style="text-indent:2em;">最速下降法取负梯度方向</p>
+
+
+
+$$
+\ve p^{(k)}=\ve r^{(k)}
+    =\ve b-\ve A\ve x^{(k)}.
+$$
+
+
+
+<p style="text-indent:2em;">沿该方向作一维精确搜索，令
+\(\frac{\mathrm d}{\mathrm d\alpha}\varphi(\ve x^{(k)}+\alpha\ve p^{(k)})=0\)，
+得到</p>
+
+
+
+$$
+\alpha_k
+    =
+    \frac{(\ve r^{(k)},\ve p^{(k)})}
+    {(\ve A\ve p^{(k)},\ve p^{(k)})}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">最速下降法实现简单，但相邻搜索方向正交，病态问题中容易呈锯齿形，
+收敛可能很慢。</p>
+
+<h3 style="text-indent:0;">共轭梯度算法</h3>
+
+<p style="text-indent:2em;">共轭梯度法选择 $\ve A$-共轭方向</p>
+
+
+
+$$
+(\ve A\ve p^{(i)},\ve p^{(j)})=0,
+    \qquad i\ne j.
+$$
+
+
+
+<p style="text-indent:2em;">标准计算格式为</p>
+
+
+
+$$
+\begin{aligned}
+\ve r^{(0)}&=\ve b-\ve A\ve x^{(0)},
+    \qquad \ve p^{(0)}=\ve r^{(0)},\\
+    \alpha_k&=
+    \frac{(\ve r^{(k)},\ve r^{(k)})}
+    {(\ve A\ve p^{(k)},\ve p^{(k)})},\\
+    \ve x^{(k+1)}&=\ve x^{(k)}+\alpha_k\ve p^{(k)},\\
+    \ve r^{(k+1)}&=\ve r^{(k)}-\alpha_k\ve A\ve p^{(k)},\\
+    \beta_k&=
+    \frac{(\ve r^{(k+1)},\ve r^{(k+1)})}
+    {(\ve r^{(k)},\ve r^{(k)})},\\
+    \ve p^{(k+1)}&=\ve r^{(k+1)}+\beta_k\ve p^{(k)}.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">每步的主要开销是一次矩阵与向量乘法。精确算术下最多迭代 $n$ 步得到
+精确解。实际计算受舍入误差影响，通常以残差范数作为停止条件。</p>
+
+<p style="text-indent:2em;">共轭梯度法在每一步都使误差的 $\ve A$-范数
+\(\|\ve x^{(k)}-\ve x^*\|_{\ve A}\) 在相应的 Krylov 子空间内最小。
+对对称正定矩阵，经典误差界为</p>
+
+
+
+$$
+\left\|\ve x^{(k)}-\ve x^*\right\|_{\ve A}
+    \le
+    2
+    \left(
+    \frac{\sqrt{\kappa_2(\ve A)}-1}
+    {\sqrt{\kappa_2(\ve A)}+1}
+    \right)^k
+    \left\|\ve x^{(0)}-\ve x^*\right\|_{\ve A}.
+    
+$$
+
+
+
+<p style="text-indent:2em;">条件数越大，收敛越慢。</p>
+
+<p style="text-indent:2em;">\paragraph{例}
+用共轭梯度法求解</p>
+
+
+
+$$
+\begin{pmatrix}3&2\\2&6\end{pmatrix}\ve x
+    =
+    \begin{pmatrix}2\\-8\end{pmatrix},
+    \qquad
+    \ve x^{(0)}=(-2,-2)^{\mathrm T}.
+$$
+
+
+
+<p style="text-indent:2em;">有</p>
+
+
+
+$$
+\ve r^{(0)}=\ve p^{(0)}=(12,8)^{\mathrm T},
+    \qquad
+    \ve A\ve p^{(0)}=(52,72)^{\mathrm T}.
+$$
+
+
+
+<p style="text-indent:2em;">第一步得到</p>
+
+
+
+$$
+\alpha_0=0.173333,\qquad
+    \ve x^{(1)}
+    =
+    (0.08,-0.613333)^{\mathrm T}.
+$$
+
+
+
+<p style="text-indent:2em;">继续一次迭代即得到精确解
+\(\ve x=(2,-2)^{\mathrm T}\)。</p>
+
+<h2 style="text-indent:0;">预条件共轭梯度法</h2>
+
+<p style="text-indent:2em;">病态矩阵会使共轭梯度法收敛很慢。预条件技术选择对称正定的
+$\ve M\approx\ve A$，把方程组变为条件数更小的等价系统。
+预条件共轭梯度法（PCG）的常用计算格式为</p>
+
+
+
+$$
+\begin{aligned}
+\ve r^{(0)}&=\ve b-\ve A\ve x^{(0)},\\
+    \ve M\ve z^{(0)}&=\ve r^{(0)},
+    \qquad \ve p^{(0)}=\ve z^{(0)},\\
+    \alpha_k&=
+    \frac{(\ve z^{(k)},\ve r^{(k)})}
+    {(\ve A\ve p^{(k)},\ve p^{(k)})},\\
+    \ve x^{(k+1)}&=\ve x^{(k)}+\alpha_k\ve p^{(k)},\\
+    \ve r^{(k+1)}&=\ve r^{(k)}-\alpha_k\ve A\ve p^{(k)},\\
+    \ve M\ve z^{(k+1)}&=\ve r^{(k+1)},\\
+    \beta_k&=
+    \frac{(\ve z^{(k+1)},\ve r^{(k+1)})}
+    {(\ve z^{(k)},\ve r^{(k)})},\\
+    \ve p^{(k+1)}&=\ve z^{(k+1)}+\beta_k\ve p^{(k)}.
+    
+\end{aligned}
+$$
+
+
+
+<p style="text-indent:2em;">常用预优矩阵如下。</p>
+
+
+
+<ul>
+<li>Jacobi 预条件取
+    $\ve M=\operatorname{diag}(a_{11},\ldots,a_{nn})$；</li>
+<li>三对角预条件只保留 $\ve A$ 的主对角线和两条相邻对角线；</li>
+<li>块 Jacobi 预条件保留块对角矩阵；</li>
+<li>SSOR 预条件利用前向和后向半迭代；</li>
+<li>不完全 Cholesky 分解写成
+    $\ve A=\ve L\ve L^{\mathrm T}+\ve R$，取
+    $\ve M=\ve L\ve L^{\mathrm T}$。</li>
+</ul>
+
+
+
+<p style="text-indent:2em;">$\ve M$ 越接近 $\ve A$，条件数越接近 $1$，但求解
+$\ve M\ve z=\ve r$ 的成本也会增加。预条件子的选择需要在收敛速度和
+单步成本之间平衡。</p>
+
+<h2 style="text-indent:0;">方法选择</h2>
+
+
+
+<p style="text-indent:2em;"><p style="text-align:center;font-size:0.9em;color:var(–text-muted);">线性方程组求解方法的选择</p></p>
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>方法</th>
+<th>适用条件</th>
+<th>主要特点</th>
+</tr></thead>
+<tbody>
+<tr><td>\raggedright Gauss / LU</td><td>\raggedright 中小规模稠密矩阵</td><td>$O(n^3)$，结果稳定，LU 可复用多个右端项</td></tr>
+<tr><td>\raggedright 追赶法</td><td>\raggedright 三对角或固定带宽矩阵</td><td>时间和存储量均为 $O(n)$</td></tr>
+<tr><td>\raggedright Jacobi</td><td>对角占优、适合并行</td><td>每步只需上一轮向量，收敛可能较慢</td></tr>
+<tr><td>\raggedright Gauss–Seidel</td><td>对角占优或对称正定</td><td>通常比 Jacobi 快，分量更新有数据依赖</td></tr>
+<tr><td>\raggedright SOR</td><td>\raggedright 对称正定或特殊结构矩阵</td><td>\(0<\omega<2\)，合适松弛因子可显著加速</td></tr>
+<tr><td>\raggedright CG / PCG</td><td>\raggedright 大型稀疏对称正定矩阵</td><td>只需矩阵向量乘法，PCG 改善病态问题</td></tr>
+<tr><td>\raggedright GMRES / BiCGSTAB</td><td>\raggedright 非对称矩阵</td><td>CG 条件不足时采用</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">选择方法时先判断矩阵规模、稀疏性、对称性、正定性和条件数。中小规模
+稠密问题优先用带列主元的 LU；大型稀疏对称正定问题优先考虑
+PCG；非对称稀疏问题可考虑 GMRES 或 BiCGSTAB。</p>
+
+<hr>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+</div>
+
+      </div>
+    </div>
+    
+    <div class="article-nav" style="max-width:830px;width:100%;margin:20px auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 10px;font-family:var(--font-serif);">
+      <div><a href="../articles/000131.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">← 计算方法与优化学习笔记（二）：线性方程组直接解法</a></div>
+      <div><a href="../articles/000133.html" style="color:var(--text-link);text-decoration:none;font-size:14px;">计算方法与优化学习笔记（四）：非线性方程与方程组求解 →</a></div>
+    </div>
+    
+    <div id="outerdiv">
+      <div id="innerdiv" style="position:fixed;">
+        <img alt="" id="bigimg" style="box-shadow: 0 0 16px rgba(0, 0, 0, 0.35); border-radius: 6px; cursor: zoom-out;" src=""/>
+      </div>
+    </div>
+    <div class="article-container" id="comment-box" style="margin-top:10px;">
+      <div class="article-content markdown-body">
+        <h2 style="margin:10px 0">评论</h2>
+        <div id="giscus-container" class="giscus">
+          <p id="giscus-loading-tip" style="color:var(--text-muted);font-size:13px;">滚动至评论区时自动加载 GitHub 评论...</p>
+          <script type="text/javascript">
+            (function(d) {
+              var loaded = false;
+              function loadGiscus() {
+                if (loaded) return;
+                loaded = true;
+                var container = d.getElementById('giscus-container');
+                var tip = d.getElementById('giscus-loading-tip');
+                if (tip) tip.textContent = '正在加载 GitHub Discussions 评论...';
+                var isDark = d.documentElement.getAttribute('data-theme') === 'dark';
+                var s = d.createElement('script');
+                s.src = 'https://giscus.app/client.js';
+                s.setAttribute('data-repo', 'ArbeiterKlassen/Soyorin-Work');
+                s.setAttribute('data-repo-id', 'R_kgDONCtfaw');
+                s.setAttribute('data-category', 'General');
+                s.setAttribute('data-category-id', 'DIC_kwDONCtfa84DMwdJ');
+                s.setAttribute('data-mapping', 'pathname');
+                s.setAttribute('data-strict', '0');
+                s.setAttribute('data-reactions-enabled', '1');
+                s.setAttribute('data-emit-metadata', '0');
+                s.setAttribute('data-input-position', 'bottom');
+                s.setAttribute('data-theme', typeof getGiscusTheme === 'function' ? getGiscusTheme(isDark) : (isDark ? 'dark_dimmed' : 'light'));
+                s.setAttribute('data-lang', 'zh-CN');
+                s.setAttribute('data-loading', 'lazy');
+                s.crossOrigin = 'anonymous';
+                s.async = true;
+                s.onload = function() { if (tip && tip.parentNode) tip.parentNode.removeChild(tip); };
+                if (container) container.appendChild(s);
+              }
+              var target = d.getElementById('comment-box') || d.getElementById('giscus-container');
+              if ('IntersectionObserver' in window && target) {
+                var io = new IntersectionObserver(function(entries) {
+                  for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].isIntersecting) {
+                      io.disconnect();
+                      loadGiscus();
+                      break;
+                    }
+                  }
+                }, { rootMargin: '400px 0px' });
+                io.observe(target);
+              } else {
+                window.addEventListener('load', loadGiscus);
+              }
+            })(document);
+          </script>
+          <noscript>请启用 JavaScript 以使用基于 GitHub Discussions 的评论功能。</noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <aside id="toc-sidebar" class="toc" style="visibility:hidden;">
+    <div class="toc-header">目录</div>
+    <ul id="toc-list">
+      <li><a href="#" id="toc-a-on">目录</a></li>
+    </ul>
+  </aside>
+  
+</section>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc-sidebar');
+  var article = document.querySelector('.article-container');
+  if (toc && article) {
+    function updateToc(){
+      var artTop = article.getBoundingClientRect().top;
+      toc.style.top = (artTop > 60 ? artTop : 60) + 'px';
+    }
+    updateToc();
+    toc.style.visibility = 'visible';
+    window.addEventListener('scroll', updateToc);
+    window.addEventListener('resize', updateToc);
+  }
+  var headings = document.querySelectorAll('.article-content h1, .article-content h2, .article-content h3');
+  var tocList = document.getElementById('toc-list');
+  if(!tocList || headings.length === 0) return;
+  tocList.innerHTML = '';
+  headings.forEach(function(h, i){
+    var id = 'heading-' + i;
+    h.id = id;
+    var level = parseInt(h.tagName.charAt(1), 10);
+    var li = document.createElement('li');
+    li.style.paddingLeft = ((level - 1) * 12) + 'px';
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.textContent = h.textContent;
+    a.title = h.textContent;
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+})();
+</script>
+
+
+
+  <div class="floating-dock">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </div>
+  <script>
+    (function(){
+      var icon = document.getElementById('theme-icon');
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      icon.textContent = isDark ? '☀️' : '🌙';
+      var orig = window.pagereload;
+      window.pagereload = function(m){
+        orig(m);
+        icon.textContent = (m === 2) ? '☀️' : '🌙';
+      };
+      var topBtn = document.getElementById('back-to-top');
+      var bar = document.getElementById('reading-progress');
+      function updateScrollUI() {
+        var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (topBtn) {
+          if (y > 300) topBtn.classList.add('visible');
+          else topBtn.classList.remove('visible');
+        }
+        if (bar) {
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.min(100, Math.max(0, (y / docH) * 100)) : 0;
+          bar.style.width = pct.toFixed(1) + '%';
+        }
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+    })();
+  </script>
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© 2021 – <span class="year"></span> Soyorin.Work</span>
+      <span class="footer-sep">·</span>
+      <a href="https://github.com/arbeiterklassen/Soyorin-Work" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+
+  <script src="../js/jquery-3.4.1.min.js" defer></script>
+  <script src="../js/base.js" defer></script>
+  
+  <script src="../js/article-detail.js" defer></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      showProcessingMessages: false,
+      messageStyle: "none",
+      extensions: ["tex2jax.js"],
+      jax: ["input/TeX", "output/HTML-CSS"],
+      tex2jax: {
+        inlineMath:  [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        processEscapes: true,
+        skipTags: ["script", "noscript", "style", "textarea", "pre","code","a"],
+        ignoreClass:"comment-content"
+      },
+      "HTML-CSS": {
+        availableFonts: ["STIX","TeX"],
+        preferredFont: "STIX",
+        webFont: "STIX-Web",
+        scale: 102,
+        linebreaks: { automatic: true, width: "container" },
+        showMathMenu: false
+      }
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML" defer></script>
+  
+  <div id="copy-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function() {
+      var toastTimer = null;
+      function showToast(html) {
+        var el = document.getElementById('copy-toast');
+        if (!el) return;
+        el.innerHTML = html;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+      }
+      document.body.addEventListener('copy', function() {
+        showToast('复制成功。本站原创内容适用 MITNC-1.1，转载及另署许可的内容请遵循原声明。');
+      });
+      document.querySelectorAll('.year').forEach(function(el) { el.textContent = new Date().getFullYear(); });
+
+      // 悬停/触碰站内页面链接时后台静默预加载 (Prefetch)
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
+        var prefetched = new Set();
+        function triggerPrefetch(e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          var href = a.getAttribute('href');
+          if (!href || href.charAt(0) === '#' || /^(mailto:|tencent:|javascript:)/i.test(href)) return;
+          try {
+            var u = new URL(href, window.location.href);
+            if (u.origin !== window.location.origin || u.href === window.location.href) return;
+            if (!/\.(html?)($|\?)/i.test(u.pathname)) return;
+            if (prefetched.has(u.href)) return;
+            prefetched.add(u.href);
+            var link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = u.href;
+            document.head.appendChild(link);
+          } catch (err) {}
+        }
+        document.addEventListener('pointerenter', triggerPrefetch, { capture: true, passive: true });
+        document.addEventListener('touchstart', triggerPrefetch, { capture: true, passive: true });
+      }
+
+      // 注册离线与静态资源缓存 Service Worker
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('../sw.js').catch(function() {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
