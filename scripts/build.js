@@ -290,7 +290,7 @@ for (const jsFile of ['base.js', 'article-detail.js', 'comcode/com_artmenu.js'])
   const full = join(root, 'js', jsFile);
   if (existsSync(full)) hash.update(readFileSync(full));
 }
-for (const eisFile of ['src/styles/eis.css', 'src/templates/pages/eis.ejs', 'eis/index.html', 'eis/eis.js', 'eis/data/catalog.json', 'eis/data/specs.json']) {
+for (const eisFile of ['src/styles/eis.css', 'src/templates/pages/eis.ejs', 'eis/index.html', 'eis/eis.js', 'eis/data/catalog.json', 'eis/data/specs.json', 'eis/data/r2-assets.json', 'src/data/articles.json']) {
   const full = join(root, eisFile);
   if (existsSync(full)) hash.update(readFileSync(full));
 }
@@ -329,10 +329,16 @@ function isImmutableAsset(url) {
   return false;
 }
 
-function isSameOriginAppShell(url) {
+function isDynamicDocumentOrData(req, url) {
   if (url.origin !== self.location.origin) return false;
-  if (/^\\/eis\\/.*\\.json$/i.test(url.pathname)) return true;
-  return /\\.(html?|css|js)$/i.test(url.pathname);
+  if (req.mode === 'navigate') return true;
+  if (url.pathname === '/' || /\\/$/i.test(url.pathname)) return true;
+  return /\\.(html?|json)$/i.test(url.pathname);
+}
+
+function isSameOriginStaticCode(url) {
+  if (url.origin !== self.location.origin) return false;
+  return /\\.(css|js)$/i.test(url.pathname);
 }
 
 self.addEventListener('fetch', function (event) {
@@ -342,6 +348,7 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
+  // 1. Immutable assets (fonts, images, R2 images, MathJax): Cache-First
   if (isImmutableAsset(url)) {
     event.respondWith(
       caches.open(IMMUTABLE_CACHE).then(function (cache) {
@@ -359,7 +366,23 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  if (isSameOriginAppShell(url)) {
+  // 2. HTML pages & JSON data (articles, EIS catalog): Network-First for instant freshness
+  if (isDynamicDocumentOrData(req, url)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(function (cache) {
+        return fetch(req, { cache: 'no-cache' }).then(function (res) {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(function () {
+          return cache.match(req);
+        });
+      })
+    );
+    return;
+  }
+
+  // 3. Same-origin CSS/JS: Stale-While-Revalidate (instant paint, refreshed on buildVer bump)
+  if (isSameOriginStaticCode(url)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(function (cache) {
         return cache.match(req).then(function (cached) {

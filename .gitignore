@@ -10,3 +10,7 @@ cfr2.txt
 # Downloaded reference site
 /temp-mds/chaofengc-page/
 /temp-mds/chaofengc.github.io-master.zip
+
+# Python cache
+scripts/__pycache__/
+__pycache__/
