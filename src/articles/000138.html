@@ -66,11 +66,11 @@ $$
 
 
 $$
-p_k = \operatorname{softmax}(\ve z)_k = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}.
+p_k = \operatorname{softmax}(\mathbf{z})_k = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}.
 $$
 
 
-<strong>三分类算例</strong>：$\ve z = [2,1,0]$ $\implies$ $[e^2, e^1, e^0] \approx [7.389, 2.718, 1.000]$，总和 $11.107$，得概率 $[0.665, 0.245, 0.090]$。</li>
+<strong>三分类算例</strong>：$\mathbf{z} = [2,1,0]$ $\implies$ $[e^2, e^1, e^0] \approx [7.389, 2.718, 1.000]$，总和 $11.107$，得概率 $[0.665, 0.245, 0.090]$。</li>
 <li><strong>单样本与批平均交叉熵</strong>：记真实类别概率为 $p_y$，单张交叉熵损失为 $\ell = -\ln p_y$，整批平均损失为 $\mathcal L = \frac{1}{B}\sum_{i=1}^B \ell_i$。若两次预测均判对（如 $p_3=0.55$ vs $p_3=0.95$），准确率无法区分，而损失分别约为 $0.598$ 与 $0.051$，能提供连续优化信号。</li>
 </ul>
 
@@ -93,7 +93,7 @@ $$
 
 <h3 style="text-indent:0;">为何必须引入非线性激活</h3>
 
-<p style="text-indent:2em;">若隐藏层无非线性激活，三层线性网络复合为 $\ve W_3\ve W_2\ve W_1 \ve x = \ve W_{\mathrm{eff}}\ve x$，表达能力仍等价于单层线性变换。</p>
+<p style="text-indent:2em;">若隐藏层无非线性激活，三层线性网络复合为 $\mathbf{W}_3\mathbf{W}_2\mathbf{W}_1 \mathbf{x} = \mathbf{W}_{\mathrm{eff}}\mathbf{x}$，表达能力仍等价于单层线性变换。</p>
 
 
 
@@ -137,14 +137,14 @@ $$
 <ul>
 <li><strong>回归任务</strong>：MSE $\frac{1}{2}(y-\hat y)^2$（处处可微，对离群点敏感）、MAE $|y-\hat y|$（鲁棒，原点不可微）、Huber 损失（小误差二次、大误差线性，兼顾两者）。</li>
 <li><strong>分类任务</strong>：二分类用 BCE $-[y\ln\hat p+(1-y)\ln(1-\hat p)]$；多分类用交叉熵 $\ell=-\sum_{k=1}^K y_k\ln\hat y_k$。</li>
-<li><strong>经典梯度化简（必考）</strong>：当 $\hat{\ve y}=\operatorname{softmax}(\ve z)$ 且 $\ve y$ 为 one-hot 标签时，
+<li><strong>经典梯度化简（必考）</strong>：当 $\hat{\mathbf{y}}=\operatorname{softmax}(\mathbf{z})$ 且 $\mathbf{y}$ 为 one-hot 标签时，
 
 
 $$
 \frac{\partial \ell}{\partial z_j}
         = -\sum_{k=1}^K \frac{y_k}{\hat y_k}\frac{\partial \hat y_k}{\partial z_j}
         = -\sum_{k=1}^K y_k(\delta_{kj}-\hat y_j)
-        = \hat y_j - y_j \implies \nabla_{\ve z}\ell = \hat{\ve y} - \ve y.
+        = \hat y_j - y_j \implies \nabla_{\mathbf{z}}\ell = \hat{\mathbf{y}} - \mathbf{y}.
 $$
 
 
@@ -155,16 +155,16 @@ $$
 
 <h3 style="text-indent:0;">反向传播、梯度检验与显存估算</h3>
 
-<p style="text-indent:2em;">对第 $l$ 层 $\ve z^{(l)}=\ve W^{(l)}\ve a^{(l-1)}+\ve b^{(l)}$、$\ve a^{(l)}=\phi(\ve z^{(l)})$，定义局部误差项 $\bm\delta^{(l)}=\frac{\partial \ell}{\partial \ve z^{(l)}}$：</p>
+<p style="text-indent:2em;">对第 $l$ 层 $\mathbf{z}^{(l)}=\mathbf{W}^{(l)}\mathbf{a}^{(l-1)}+\mathbf{b}^{(l)}$、$\mathbf{a}^{(l)}=\phi(\mathbf{z}^{(l)})$，定义局部误差项 $\bm\delta^{(l)}=\frac{\partial \ell}{\partial \mathbf{z}^{(l)}}$：</p>
 
 
 
 $$
 \begin{aligned}
-\bm\delta^{(L)} &= \hat{\ve y} - \ve y \quad (\text{Softmax + CE}),\\
-    \bm\delta^{(l)} &= \bigl((\ve W^{(l+1)})^\top\bm\delta^{(l+1)}\bigr)\odot \phi'(\ve z^{(l)}),\\
-    \frac{\partial \ell}{\partial \ve W^{(l)}} &= \bm\delta^{(l)}(\ve a^{(l-1)})^\top,\qquad
-    \frac{\partial \ell}{\partial \ve b^{(l)}} = \bm\delta^{(l)}.
+\bm\delta^{(L)} &= \hat{\mathbf{y}} - \mathbf{y} \quad (\text{Softmax + CE}),\\
+    \bm\delta^{(l)} &= \bigl((\mathbf{W}^{(l+1)})^\top\bm\delta^{(l+1)}\bigr)\odot \phi'(\mathbf{z}^{(l)}),\\
+    \frac{\partial \ell}{\partial \mathbf{W}^{(l)}} &= \bm\delta^{(l)}(\mathbf{a}^{(l-1)})^\top,\qquad
+    \frac{\partial \ell}{\partial \mathbf{b}^{(l)}} = \bm\delta^{(l)}.
 \end{aligned}
 $$
 
@@ -173,7 +173,7 @@ $$
 
 
 <ul>
-<li><strong>数值梯度检验</strong>：用中心差分 $\hat g_i = \frac{\mathcal L(\theta+\varepsilon \ve e_i)-\mathcal L(\theta-\varepsilon \ve e_i)}{2\varepsilon}$（常用 FP64、$\varepsilon=10^{-5}\!\sim\!10^{-7}$），核对相对误差 $\frac{\|\ve g_{\mathrm{bp}}-\ve g_{\mathrm{num}}\|}{\|\ve g_{\mathrm{bp}}\|+\|\ve g_{\mathrm{num}}\|}<10^{-7}$。</li>
+<li><strong>数值梯度检验</strong>：用中心差分 $\hat g_i = \frac{\mathcal L(\theta+\varepsilon \mathbf{e}_i)-\mathcal L(\theta-\varepsilon \mathbf{e}_i)}{2\varepsilon}$（常用 FP64、$\varepsilon=10^{-5}\!\sim\!10^{-7}$），核对相对误差 $\frac{\|\mathbf{g}_{\mathrm{bp}}-\mathbf{g}_{\mathrm{num}}\|}{\|\mathbf{g}_{\mathrm{bp}}\|+\|\mathbf{g}_{\mathrm{num}}\|}<10^{-7}$。</li>
 <li><strong>参数量与计算量</strong>：线性层 $(d_{\mathrm{in}}\to d_{\mathrm{out}})$ 参数量为 $d_{\mathrm{in}}d_{\mathrm{out}}+d_{\mathrm{out}}$；单样本前向乘加次数约 $d_{\mathrm{in}}d_{\mathrm{out}}$（FLOPs 约 $2d_{\mathrm{in}}d_{\mathrm{out}}$）；反向传播计算量约前向的 $2$ 倍，故一次完整前+反向约前向的 $3$ 倍。</li>
 </ul>
 

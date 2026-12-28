@@ -1693,14 +1693,14 @@ $$
 
 
 
-<p style="text-indent:2em;">令 $\ve x=(x_1,x_2,\ldots,x_n)^T$，
-$\ve F(x)=(f_1(x),f_2(x),\ldots,f_m(x))^T$，$\ve F:D\subset R^n\to R^m$。
+<p style="text-indent:2em;">令 $\mathbf{x}=(x_1,x_2,\ldots,x_n)^T$，
+$\mathbf{F}(x)=(f_1(x),f_2(x),\ldots,f_m(x))^T$，$\mathbf{F}:D\subset R^n\to R^m$。
 则方程 （见相关公式） 可改写为</p>
 
 
 
 $$
-\ve F(\ve x)=\ve 0,
+\mathbf{F}(\mathbf{x})=\mathbf{0},
     
 $$
 
@@ -1709,7 +1709,7 @@ $$
 <p style="text-indent:2em;">其中 $f_i(x)(i=1,2,\ldots,m)$ 是定义在 $D\in R^n$ 上的 $n$ 元函数，且
 $f_i(x)$ 至少有一个是非线性的。若存在 $x^*\in D$，使方程组
 （见相关公式） 精确成立，则称 $x^*$ 为方程组
-$\ve F(\ve x)=\ve 0$ 的解。</p>
+$\mathbf{F}(\mathbf{x})=\mathbf{0}$ 的解。</p>
 
 
 
@@ -1772,20 +1772,20 @@ $$
 
 <h3 style="text-indent:0;">向量值函数的导数：Jacobi 矩阵与 Hessian</h3>
 
-<p style="text-indent:2em;">在非线性方程 $\ve F(\ve x)=\ve 0$ 或者 $x=g(x)$ 的迭代法构造和收敛性的
+<p style="text-indent:2em;">在非线性方程 $\mathbf{F}(\mathbf{x})=\mathbf{0}$ 或者 $x=g(x)$ 的迭代法构造和收敛性的
 讨论中，都涉及到了函数 $f(x)$ 或者 $g(x)$ 的导数。对非线性方程组，迭代法
 构造和收敛性的讨论自然也会需要与一元函数求导对应的工具，先给出非线性方程
-组 $\ve F(x)=0$ 中的多元向量值函数 $\ve F(x)$ 的导数。</p>
+组 $\mathbf{F}(x)=0$ 中的多元向量值函数 $\mathbf{F}(x)$ 的导数。</p>
 
 
 
-<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（Jacobi 矩阵）</strong></p><p style="text-indent:2em;">令 $\ve x=(x_1,x_2,\ldots,x_n)^T$，
-$\ve F(x)=(f_1(x),f_2(x),\ldots,f_m(x))^T$。$\ve F(x)$ 在点 $x$ 的导数</p>
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定义（Jacobi 矩阵）</strong></p><p style="text-indent:2em;">令 $\mathbf{x}=(x_1,x_2,\ldots,x_n)^T$，
+$\mathbf{F}(x)=(f_1(x),f_2(x),\ldots,f_m(x))^T$。$\mathbf{F}(x)$ 在点 $x$ 的导数</p>
 
 
 
 $$
-\ve F'(x)=D\ve F(x)=
+\mathbf{F}'(x)=D\mathbf{F}(x)=
     \begin{pmatrix}
         \dfrac{\partial f_1(x)}{\partial x_1} & \cdots &
         \dfrac{\partial f_1(x)}{\partial x_n}\\
@@ -1800,24 +1800,24 @@ $$
 
 
 <p style="text-indent:2em;">是一个以其各分量函数（$n$ 元实值函数）的梯度向量为行向量的 $m\times n$
-矩阵，记为 $\ve F'(x)$ 或 $D\ve F(x)$，又常称为 $\ve F(x)$ 在点 $x$ 的
-<strong>Jacobi 矩阵</strong>。若 $x=(x_1,\ldots,x_n)^T$，$\ve F(x)=(f_1(x),\ldots,
-f_n(x))^T$，即函数与变元的个数相等，有 $m=n$，$D\ve F(x)$ 是一个 $n\times n$
+矩阵，记为 $\mathbf{F}'(x)$ 或 $D\mathbf{F}(x)$，又常称为 $\mathbf{F}(x)$ 在点 $x$ 的
+<strong>Jacobi 矩阵</strong>。若 $x=(x_1,\ldots,x_n)^T$，$\mathbf{F}(x)=(f_1(x),\ldots,
+f_n(x))^T$，即函数与变元的个数相等，有 $m=n$，$D\mathbf{F}(x)$ 是一个 $n\times n$
 矩阵。</p></blockquote>
 
 
 
 
 
-<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（求 Jacobi 矩阵）</strong></p><p style="text-indent:2em;">已知 $\ve F(x)=\begin{pmatrix}x_1^2+x_2^2-x_1x_2+2\\ x_1+5x_2-x_1x_2^2-1
-\end{pmatrix}$，求 $D\ve F(x)$。</p>
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（求 Jacobi 矩阵）</strong></p><p style="text-indent:2em;">已知 $\mathbf{F}(x)=\begin{pmatrix}x_1^2+x_2^2-x_1x_2+2\\ x_1+5x_2-x_1x_2^2-1
+\end{pmatrix}$，求 $D\mathbf{F}(x)$。</p>
 
-<p style="text-indent:2em;">分析：$x=(x_1,x_2,x_3)^T$，$\ve F(x)=(f_1(x),f_2(x))^T$。解：</p>
+<p style="text-indent:2em;">分析：$x=(x_1,x_2,x_3)^T$，$\mathbf{F}(x)=(f_1(x),f_2(x))^T$。解：</p>
 
 
 
 $$
-\ve F'(x)=D\ve F(x)=
+\mathbf{F}'(x)=D\mathbf{F}(x)=
     \begin{pmatrix}
         \dfrac{\partial f_1(x)}{\partial x_1} &
         \dfrac{\partial f_1(x)}{\partial x_2} &
@@ -1878,20 +1878,20 @@ $f(x)$ 的 <strong>Hessian（海森）矩阵</strong>，记为 $H(x)=D\nabla f(x
 <h3 style="text-indent:0;">压缩映射与不动点迭代</h3>
 
 <p style="text-indent:2em;">类似于从非线性方程 $f(x)=0$ 得到便于迭代的等价方程 $x=g(x)$，将方程组
-$\ve F(x)=0$ 写成便于迭代的形式 $\ve x=\Phi(\ve x)$，得到迭代格式</p>
+$\mathbf{F}(x)=0$ 写成便于迭代的形式 $\mathbf{x}=\Phi(\mathbf{x})$，得到迭代格式</p>
 
 
 
 $$
-\ve x^{(k+1)}=\Phi(\ve x^{(k)}).
+\mathbf{x}^{(k+1)}=\Phi(\mathbf{x}^{(k)}).
 $$
 
 
 
-<p style="text-indent:2em;">确定初始近似解 $\ve x^{(0)}$，产生迭代序列
-$\ve x^{(0)},\ve x^{(1)},\ve x^{(2)},\ldots,\ve x^{(k)},\ldots$。若
-$\lim_{k\to\infty}\ve x^{(k)}=\ve x^*$，则 $\ve x^*=\Phi(\ve x^*)$，即
-$\ve F(\ve x^*)=0$，称 $\ve x^*$ 为映射 $\Phi$ 的<strong>不动点</strong>。研究非线性
+<p style="text-indent:2em;">确定初始近似解 $\mathbf{x}^{(0)}$，产生迭代序列
+$\mathbf{x}^{(0)},\mathbf{x}^{(1)},\mathbf{x}^{(2)},\ldots,\mathbf{x}^{(k)},\ldots$。若
+$\lim_{k\to\infty}\mathbf{x}^{(k)}=\mathbf{x}^*$，则 $\mathbf{x}^*=\Phi(\mathbf{x}^*)$，即
+$\mathbf{F}(\mathbf{x}^*)=0$，称 $\mathbf{x}^*$ 为映射 $\Phi$ 的<strong>不动点</strong>。研究非线性
 方程组解的存在唯一性可转化为研究不动点的存在唯一性。</p>
 
 
@@ -1907,7 +1907,7 @@ $$
 
 
 
-<p style="text-indent:2em;">将 $\ve F(x)=0$ 写成等价形式 $\ve x=\Phi(\ve x)$，即</p>
+<p style="text-indent:2em;">将 $\mathbf{F}(x)=0$ 写成等价形式 $\mathbf{x}=\Phi(\mathbf{x})$，即</p>
 
 
 
@@ -1925,8 +1925,8 @@ $$
 
 
 
-<p style="text-indent:2em;">取初始近似解 $\ve x^{(0)}$，代入上述迭代格式计算得近似解序列
-$\ve x^{(0)},\ve x^{(1)},\ve x^{(2)},\ldots,\ve x^{(k)},\ldots$。也将这样
+<p style="text-indent:2em;">取初始近似解 $\mathbf{x}^{(0)}$，代入上述迭代格式计算得近似解序列
+$\mathbf{x}^{(0)},\mathbf{x}^{(1)},\mathbf{x}^{(2)},\ldots,\mathbf{x}^{(k)},\ldots$。也将这样
 构造得到的迭代法称为不动点迭代法或简单迭代法。</p></blockquote>
 
 
@@ -1995,12 +1995,12 @@ $\forall x,y\in[0,1]$ 都有 $|\varphi(x)-\varphi(y)|\leq L|x-y|$。</p></blockq
 
 
 <p style="text-indent:2em;">[4] 非线性方程组的迭代法是线性方程组迭代法的推广：线性方程组
-$\ve A\ve x=\ve b\Leftrightarrow\ve x=\ve B\ve x+\ve g
-\Rightarrow\ve x^{(k+1)}=\ve B\ve x^{(k)}+\ve g$，相当于令
-$\Phi(\ve x)=\ve B\ve x+\ve g$、$\ve A\ve x=\ve b\Leftrightarrow
-\ve x=\Phi(\ve x)=\ve B\ve x+\ve g$。用压缩映射原理的形式：
-$\forall x,y\in R^n$，$\|\Phi(x)-\Phi(y)\|\leq\|\ve B\|\,\|x-y\|$，当
-$\|\ve B\|<1$ 时，对任意初值 $x^{(0)}\in R^n$ 均收敛。</p>
+$\mathbf{A}\mathbf{x}=\mathbf{b}\Leftrightarrow\mathbf{x}=\mathbf{B}\mathbf{x}+\mathbf{g}
+\Rightarrow\mathbf{x}^{(k+1)}=\mathbf{B}\mathbf{x}^{(k)}+\mathbf{g}$，相当于令
+$\Phi(\mathbf{x})=\mathbf{B}\mathbf{x}+\mathbf{g}$、$\mathbf{A}\mathbf{x}=\mathbf{b}\Leftrightarrow
+\mathbf{x}=\Phi(\mathbf{x})=\mathbf{B}\mathbf{x}+\mathbf{g}$。用压缩映射原理的形式：
+$\forall x,y\in R^n$，$\|\Phi(x)-\Phi(y)\|\leq\|\mathbf{B}\|\,\|x-y\|$，当
+$\|\mathbf{B}\|<1$ 时，对任意初值 $x^{(0)}\in R^n$ 均收敛。</p>
 
 <p style="text-indent:2em;">线性问题与非线性问题有本质的区别：线性问题，解存在唯一，迭代收敛与初值
 无关；非线性问题，解不唯一，有多解性，迭代收敛与所取闭区域有关。</p>
@@ -2028,7 +2028,7 @@ $\forall x\in D$。</p>
 $\begin{cases}x_1+2x_2-3=0\\ 2x_1^2+x_2^2-5=0\end{cases}$ 在
 $(1.5,0.7)$ 附近的解。</p>
 
-<p style="text-indent:2em;">构造迭代函数 $\Phi(x)$，使 $\ve F(x)\Leftrightarrow\ve x=\Phi(x)$，即</p>
+<p style="text-indent:2em;">构造迭代函数 $\Phi(x)$，使 $\mathbf{F}(x)\Leftrightarrow\mathbf{x}=\Phi(x)$，即</p>
 
 
 
@@ -2080,7 +2080,7 @@ x_2\in[0.5,1.5]}$，在 $S$ 上，都有 $\|D\Phi(x)\|_\infty\leq\frac32<1$。
 
 <p style="text-indent:2em;">与线性代数方程组由 Jacobi 格式得到 Gauss–Seidel 格式一样，按照充分利用
 新的信息的原则容易得到 <strong>Gauss–Seidel 迭代格式</strong>。将 Gauss 迭代格式
-写成 $\ve x^{(k+1)}=\Phi(\ve x^{(k)})$ 的形式，类似于迭代函数。</p>
+写成 $\mathbf{x}^{(k+1)}=\Phi(\mathbf{x}^{(k)})$ 的形式，类似于迭代函数。</p>
 
 <p style="text-indent:2em;">与通过迭代矩阵研究线性代数方程组迭代法的收敛性一样，通过迭代函数研究
 非线性方程格式的收敛性，非线性方程组迭代法的收敛性与上述向量值函数形式的
@@ -2099,9 +2099,9 @@ $x^*$。</p></blockquote>
 <p style="text-indent:2em;">与单个非线性方程的情况相比，方程组的收敛性分析更加困难。这里我们不深入
 讨论，仅给出上述局部收敛原理的局限性：(1) 收敛域 $S_\delta$ 很难找；
 (2) 对非线性问题这是一个充分性原理，不是充分必要的，只有对线性问题，才是
-充分必要条件。如 $\ve A\ve x=\ve b\Leftrightarrow\ve x=\ve B\ve x+\ve g
-=\Phi(\ve x)$，$D\Phi(x)=\ve B$，$x^{(k+1)}=\ve Bx^{(k)}+\ve g$ 收敛
-$\Leftrightarrow\rho(\ve B)<1$。非线性方程组的迭代函数、导数（雅可比矩阵）
+充分必要条件。如 $\mathbf{A}\mathbf{x}=\mathbf{b}\Leftrightarrow\mathbf{x}=\mathbf{B}\mathbf{x}+\mathbf{g}
+=\Phi(\mathbf{x})$，$D\Phi(x)=\mathbf{B}$，$x^{(k+1)}=\mathbf{B}x^{(k)}+\mathbf{g}$ 收敛
+$\Leftrightarrow\rho(\mathbf{B})<1$。非线性方程组的迭代函数、导数（雅可比矩阵）
 及其谱半径均依赖于解 $x^*$，而线性方程组的迭代矩阵是常矩阵的谱半径是常数。
 这说明，非线性问题与线性问题有本质区别。与单个非线性方程迭代法一样，仍然
 用收敛阶来衡量收敛速度。</p>
@@ -2145,7 +2145,7 @@ $$
         f_1(x_1,x_2)=0\\
         f_2(x_1,x_2)=0
     \end{cases}
-    \Leftrightarrow \ve F(x)=0 .
+    \Leftrightarrow \mathbf{F}(x)=0 .
 $$
 
 
@@ -2171,7 +2171,7 @@ $$
 <p style="text-indent:2em;">设 $L(x)=\begin{pmatrix}l_1(x_1,x_2)\\ l_2(x_1,x_2)\end{pmatrix}$，令
 $l_1(x_1,x_2)=0$、$l_2(x_1,x_2)=0$，解此线性代数方程组所得解
 $x=(x_1^*,x_2^*)^T$ 为新近似解 $x^{(k+1)}=(x_1^{(k+1)},x_2^{(k+1)})^T
-\approx x^*$。$L(x)=0$ 为近似代替原非线性方程组 $\ve F(x)=0$ 的线性方程组。
+\approx x^*$。$L(x)=0$ 为近似代替原非线性方程组 $\mathbf{F}(x)=0$ 的线性方程组。
 所以，在实际求解时不直接解 $x$，而是求解 $x-x^{(k)}$，即解关于
 $x-x^{(k)}$ 的线性方程组。</p>
 
@@ -2194,7 +2194,7 @@ $$
 
 
 
-<p style="text-indent:2em;">$D\ve F(x^{(k)})=\begin{pmatrix}\partial f_1/\partial x_1 &
+<p style="text-indent:2em;">$D\mathbf{F}(x^{(k)})=\begin{pmatrix}\partial f_1/\partial x_1 &
 \partial f_1/\partial x_2\\ \partial f_2/\partial x_1 &
 \partial f_2/\partial x_2\end{pmatrix}$，牛顿迭代格式</p>
 
@@ -2202,17 +2202,17 @@ $$
 
 $$
 \begin{cases}
-        D\ve F(x^{(k)})\Delta x^{(k)}=-\ve F(x^{(k)})\\
+        D\mathbf{F}(x^{(k)})\Delta x^{(k)}=-\mathbf{F}(x^{(k)})\\
         x^{(k+1)}=x^{(k)}+\Delta x^{(k)}
     \end{cases}
 $$
 
 
 
-<p style="text-indent:2em;">迭代函数：$\Phi(x)=x-(D\ve F(x))^{-1}\ve F(x)$。迭代终止标准为
-$\max_i|\Delta x_i^{(k)}|<\varepsilon$ 或 $\|\ve F(x^{(k)})\|\leq\varepsilon$。</p>
+<p style="text-indent:2em;">迭代函数：$\Phi(x)=x-(D\mathbf{F}(x))^{-1}\mathbf{F}(x)$。迭代终止标准为
+$\max_i|\Delta x_i^{(k)}|<\varepsilon$ 或 $\|\mathbf{F}(x^{(k)})\|\leq\varepsilon$。</p>
 
-<p style="text-indent:2em;">对有 $n$ 个方程 $n$ 个变元的方程组，将 $\ve F(x)$ 的每一分量 $f_i(x)$ 在
+<p style="text-indent:2em;">对有 $n$ 个方程 $n$ 个变元的方程组，将 $\mathbf{F}(x)$ 的每一分量 $f_i(x)$ 在
 $x^{(k)}$ 点 Taylor 展开构造 $n$ 阶方程组得到</p>
 
 
@@ -2238,7 +2238,7 @@ $$
 
 $$
 \begin{cases}
-        D\ve F(x^{(k)})\Delta x^{(k)}=-\ve F(x^{(k)})\\
+        D\mathbf{F}(x^{(k)})\Delta x^{(k)}=-\mathbf{F}(x^{(k)})\\
         x^{(k+1)}=x^{(k)}+\Delta x^{(k)}
     \end{cases}
 $$
@@ -2278,11 +2278,11 @@ c, & x_j^{(k)}=0\end{cases}$，$c=10^{-4}\sim10^{-6}$；
 $\begin{cases}x_1+2x_2-3=0\\ 2x_1^2+x_2^2-5=0\end{cases}$，取初值
 $x^{(0)}=(1.5,1.0)^T$。</p>
 
-<p style="text-indent:2em;">解：$\ve F(x)=(f_1(x),f_2(x))^T=(x_1+2x_2-3,\ 2x_1^2+x_2^2-5)^T$，
-$D\ve F(x)=\ve F'(x)=\begin{pmatrix}1&2\\ 4x_1&2x_2\end{pmatrix}$。</p>
+<p style="text-indent:2em;">解：$\mathbf{F}(x)=(f_1(x),f_2(x))^T=(x_1+2x_2-3,\ 2x_1^2+x_2^2-5)^T$，
+$D\mathbf{F}(x)=\mathbf{F}'(x)=\begin{pmatrix}1&2\\ 4x_1&2x_2\end{pmatrix}$。</p>
 
 <p style="text-indent:2em;">第 1 步迭代，$k=0$，即：
-$\begin{cases}D\ve F(x^{(0)})\Delta x^{(0)}=-\ve F(x^{(0)})\\
+$\begin{cases}D\mathbf{F}(x^{(0)})\Delta x^{(0)}=-\mathbf{F}(x^{(0)})\\
 x^{(1)}=x^{(0)}+\Delta x^{(0)}\end{cases}$，取初值 $x^{(0)}=(1.5,1.0)^T$ 代入
 得 $\begin{pmatrix}1&2\\ 6&2\end{pmatrix}\Delta x^{(0)}
 =-\begin{pmatrix}0.5\\ -0.5\end{pmatrix}$，解得
@@ -2307,11 +2307,11 @@ $\begin{cases}xy=z^2+1\\ xyz+y^3-x^2=2\\ \mathrm{e}^x+z=\mathrm{e}^y+3
 \end{cases}$。</p>
 
 <p style="text-indent:2em;">解：
-$\ve F(x)=\begin{pmatrix}xy-z^2-1\\ xyz+y^3-x^2-2\\ \mathrm{e}^x+z-\mathrm{e}^y-3
+$\mathbf{F}(x)=\begin{pmatrix}xy-z^2-1\\ xyz+y^3-x^2-2\\ \mathrm{e}^x+z-\mathrm{e}^y-3
 \end{pmatrix}$，
-$\ve F'(x)=\begin{pmatrix}y&x&-2z\\ yz-2x&xz+3y^2&xy\\ \mathrm{e}^x&-\mathrm{e}^y&1
+$\mathbf{F}'(x)=\begin{pmatrix}y&x&-2z\\ yz-2x&xz+3y^2&xy\\ \mathrm{e}^x&-\mathrm{e}^y&1
 \end{pmatrix}$。
-牛顿迭代公式 $x^{(k+1)}=x^{(k)}-\ve F'(x^{(k)})^{-1}\ve F(x^{(k)})$。
+牛顿迭代公式 $x^{(k+1)}=x^{(k)}-\mathbf{F}'(x^{(k)})^{-1}\mathbf{F}(x^{(k)})$。
 取初始近似为 $(1,1,1)$，计算结果：
 $(1,1,1)\to(1.1893260,1.5984751,1.3939006)\to
 (1.8505896,1.4442514,1.2782240)\to(1.7801611,1.4244359,1.2392924)\to

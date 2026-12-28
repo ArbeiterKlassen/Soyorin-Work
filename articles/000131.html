@@ -127,7 +127,7 @@
 
 <p style="text-indent:2em;">设系数矩阵为 $m\times n$。当 $m>n$ 时方程组通常超定，只能求最小二乘解；
 当 $m<n$ 时通常有无穷多解，需要和附加约束一起处理；本章讨论 $m=n$ 且
-$\det\ve A\ne0$ 的唯一解情形。</p>
+$\det\mathbf{A}\ne0$ 的唯一解情形。</p>
 
 <p style="text-indent:2em;">线性方程组的一般形式为</p>
 
@@ -287,7 +287,7 @@ $$
 
 
 $$
-\ve r_i\leftarrow \ve r_i-c_{ik}\ve r_k.
+\mathbf{r}_i\leftarrow \mathbf{r}_i-c_{ik}\mathbf{r}_k.
 $$
 
 
@@ -390,8 +390,8 @@ $$
 
 <h2 style="text-indent:0;">LU 分解</h2>
 
-<p style="text-indent:2em;">设 $D_k$ 为 $\ve A$ 的 $k$ 阶顺序主子式。$\ve A$ 存在唯一的 Doolittle
-分解 $\ve A=\ve L\ve U$ 的充要条件是</p>
+<p style="text-indent:2em;">设 $D_k$ 为 $\mathbf{A}$ 的 $k$ 阶顺序主子式。$\mathbf{A}$ 存在唯一的 Doolittle
+分解 $\mathbf{A}=\mathbf{L}\mathbf{U}$ 的充要条件是</p>
 
 
 
@@ -402,9 +402,9 @@ $$
 
 
 
-<p style="text-indent:2em;">对非奇异矩阵，$D_n=\det\ve A\ne0$。这个条件也等价于顺序 Gauss 消元
+<p style="text-indent:2em;">对非奇异矩阵，$D_n=\det\mathbf{A}\ne0$。这个条件也等价于顺序 Gauss 消元
 过程中不出现零主元。条件不满足时，可以交换行并使用带置换的分解
-$\ve P\ve A=\ve L\ve U$。</p>
+$\mathbf{P}\mathbf{A}=\mathbf{L}\mathbf{U}$。</p>
 
 <p style="text-indent:2em;">如果 $\mathbf{A}$ 的各阶顺序主子式都不为零，则存在唯一的单位下三角矩阵 $\mathbf{L}$ 和上三角矩阵 $\mathbf{U}$，使</p>
 
@@ -778,19 +778,19 @@ $$
 
 <h2 style="text-indent:0;">向量范数与矩阵范数</h2>
 
-<p style="text-indent:2em;">设 $\ve x=(x_1,\ldots,x_n)^{\mathrm T}$。常用的向量范数为</p>
+<p style="text-indent:2em;">设 $\mathbf{x}=(x_1,\ldots,x_n)^{\mathrm T}$。常用的向量范数为</p>
 
 
 
 $$
 \begin{aligned}
-\|\ve x\|_1&=\sum_{i=1}^{n}|x_i|,
+\|\mathbf{x}\|_1&=\sum_{i=1}^{n}|x_i|,
     \\
-    \|\ve x\|_2&=
+    \|\mathbf{x}\|_2&=
     \left(\sum_{i=1}^{n}|x_i|^2\right)^{1/2}
-    =(\ve x^{\mathrm T}\ve x)^{1/2},
+    =(\mathbf{x}^{\mathrm T}\mathbf{x})^{1/2},
     \\
-    \|\ve x\|_\infty&=\max_{1\le i\le n}|x_i|.
+    \|\mathbf{x}\|_\infty&=\max_{1\le i\le n}|x_i|.
     
 \end{aligned}
 $$
@@ -802,8 +802,8 @@ $$
 
 
 $$
-\|\ve x\|_\infty\le\|\ve x\|_2\le\|\ve x\|_1
-    \le n\|\ve x\|_\infty.
+\|\mathbf{x}\|_\infty\le\|\mathbf{x}\|_2\le\|\mathbf{x}\|_1
+    \le n\|\mathbf{x}\|_\infty.
 $$
 
 
@@ -813,9 +813,9 @@ $$
 
 
 $$
-\|\ve A\|=\max_{\ve x\ne\ve0}
-    \frac{\|\ve A\ve x\|}{\|\ve x\|}
-    =\max_{\|\ve x\|=1}\|\ve A\ve x\|.
+\|\mathbf{A}\|=\max_{\mathbf{x}\ne\ve0}
+    \frac{\|\mathbf{A}\mathbf{x}\|}{\|\mathbf{x}\|}
+    =\max_{\|\mathbf{x}\|=1}\|\mathbf{A}\mathbf{x}\|.
 $$
 
 
@@ -826,30 +826,30 @@ $$
 
 $$
 \begin{aligned}
-\|\ve A\|_1&=\max_{1\le j\le n}
+\|\mathbf{A}\|_1&=\max_{1\le j\le n}
     \sum_{i=1}^{n}|a_{ij}|,\\
-    \|\ve A\|_\infty&=\max_{1\le i\le n}
+    \|\mathbf{A}\|_\infty&=\max_{1\le i\le n}
     \sum_{j=1}^{n}|a_{ij}|,\\
-    \|\ve A\|_2&=
-    \sqrt{\lambda_{\max}(\ve A^{\mathrm T}\ve A)}.
+    \|\mathbf{A}\|_2&=
+    \sqrt{\lambda_{\max}(\mathbf{A}^{\mathrm T}\mathbf{A})}.
 \end{aligned}
 $$
 
 
 
 <p style="text-indent:2em;">矩阵范数满足相容性
-$\|\ve A\ve x\|\le\|\ve A\|\|\ve x\|$。谱半径满足</p>
+$\|\mathbf{A}\mathbf{x}\|\le\|\mathbf{A}\|\|\mathbf{x}\|$。谱半径满足</p>
 
 
 
 $$
-\rho(\ve A)\le\|\ve A\|.
+\rho(\mathbf{A})\le\|\mathbf{A}\|.
     
 $$
 
 
 
-<p style="text-indent:2em;">当 $\ve A$ 对称时，$\rho(\ve A)=\|\ve A\|_2$。</p>
+<p style="text-indent:2em;">当 $\mathbf{A}$ 对称时，$\rho(\mathbf{A})=\|\mathbf{A}\|_2$。</p>
 
 <h2 style="text-indent:0;">误差、条件数与稳定性</h2>
 
@@ -950,12 +950,12 @@ $$
 <p style="text-indent:2em;">小主元本身不一定意味着矩阵病态，它可能只说明当前消元顺序不好。列主元消元正是为了避免这种由算法引起的元素增长。</p>
 
 <p style="text-indent:2em;">若计算解仍有较大误差，可以进行残差校正。先求
-$\ve A\ve x_m=\ve b$ 的近似解 $\ve x_m$，再计算残差</p>
+$\mathbf{A}\mathbf{x}_m=\mathbf{b}$ 的近似解 $\mathbf{x}_m$，再计算残差</p>
 
 
 
 $$
-\ve r_m=\ve b-\ve A\ve x_m,
+\mathbf{r}_m=\mathbf{b}-\mathbf{A}\mathbf{x}_m,
 $$
 
 
@@ -965,7 +965,7 @@ $$
 
 
 $$
-\ve A\Delta\ve x_m=\ve r_m
+\mathbf{A}\Delta\mathbf{x}_m=\mathbf{r}_m
 $$
 
 
@@ -975,7 +975,7 @@ $$
 
 
 $$
-\ve x_{m+1}=\ve x_m+\Delta\ve x_m.
+\mathbf{x}_{m+1}=\mathbf{x}_m+\Delta\mathbf{x}_m.
     
 $$
 

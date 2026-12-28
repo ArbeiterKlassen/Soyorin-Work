@@ -146,7 +146,7 @@ $$
 
 <p style="text-indent:2em;"><strong>一般区间搬移</strong>：计算 $\int_a^b f(x)\,\,\mathrm{d} x$ 时，务必先作仿射变换 $x=\frac{a+b}{2}+\frac{b-a}{2}t$，$\,\mathrm{d} x=\frac{b-a}{2}\,\mathrm{d} t$，再对 $t\in[-1,1]$ 套用 Gauss–Legendre 公式。<strong>课件 $\int_0^1 \frac{\sin x}{x}\,\mathrm{d} x$ 对比结论</strong>（精确值 $0.9460831$）：复化梯形二分 11 次（2049 点）才得 7 位精度，Romberg 二分 3 次（9 点）达到同精度，而 <strong>3 点 Gauss–Legendre 仅用 3 个函数值</strong>即得 $0.9460831$！</p>
 
-<p style="text-indent:2em;"><strong>有限元与工程计算启示</strong>（实验 06）：二维等参有限元计算单元刚度矩阵 $\ve K_e=\int_{\Omega_e}\ve B^\top\ve D\ve B\,\,\mathrm{d}\Omega$ 常采用 $2\times 2$ 或 $3\times 3$ Gauss–Legendre；实测在中等规模线弹性计算中，<strong>单元数值积分占总耗时 60%–70%</strong>。</p>
+<p style="text-indent:2em;"><strong>有限元与工程计算启示</strong>（实验 06）：二维等参有限元计算单元刚度矩阵 $\mathbf{K}_e=\int_{\Omega_e}\mathbf{B}^\top\mathbf{D}\mathbf{B}\,\,\mathrm{d}\Omega$ 常采用 $2\times 2$ 或 $3\times 3$ Gauss–Legendre；实测在中等规模线弹性计算中，<strong>单元数值积分占总耗时 60%–70%</strong>。</p>
 
 <h2 style="text-indent:0;">常微分方程初值问题与单步法构造（对齐 chap 8.pdf）</h2>
 

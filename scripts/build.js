@@ -280,6 +280,68 @@ document.body.oncopy = function() {
 `;
 writeFileSync(join(root, 'js/main.js'), mainJs);
 
+// 5b. 自动从 src/data/articles.json 同步 js/comcode/com_artmenu.js（保留历史 type/subtype 与非文章 arc 条目）
+console.log('Syncing js/comcode/com_artmenu.js...');
+const artmenuPath = join(root, 'js/comcode/com_artmenu.js');
+if (existsSync(artmenuPath)) {
+  const artmenuSrc = readFileSync(artmenuPath, 'utf-8');
+  const startMarker = 'var artmenu = [';
+  const startIdx = artmenuSrc.indexOf(startMarker);
+  const specialIdx = artmenuSrc.indexOf('\nvar specialartmenu = [', startIdx);
+  if (startIdx === -1 || specialIdx === -1) {
+    throw new Error('Could not locate var artmenu = [...] block in js/comcode/com_artmenu.js');
+  }
+  const endBracketIdx = artmenuSrc.lastIndexOf(']', specialIdx);
+  if (endBracketIdx === -1 || endBracketIdx <= startIdx) {
+    throw new Error('Could not locate closing ] for artmenu in js/comcode/com_artmenu.js');
+  }
+  const existingArrSrc = artmenuSrc.slice(startIdx + 'var artmenu = '.length, endBracketIdx + 1);
+  const existingEntries = new Function('return ' + existingArrSrc)();
+  const legacyMeta = new Map();
+  const nonArtEntries = [];
+  for (const item of existingEntries) {
+    if (item && item.type === 'art' && typeof item.number === 'number') {
+      legacyMeta.set(item.number, {
+        type: item.type,
+        subtype: item.subtype || 'normal',
+      });
+    } else if (item && item.type !== 'art') {
+      nonArtEntries.push(item);
+    }
+  }
+  const serializeEntry = (obj) => {
+    const keys = Object.keys(obj);
+    const parts = keys.map((k) => {
+      const v = obj[k];
+      return `${k}:${typeof v === 'string' ? JSON.stringify(v) : String(v)}`;
+    });
+    return `    {${parts.join(',')}},`;
+  };
+  const syncedLines = sortedArticles.map((art) => {
+    const meta = legacyMeta.get(art.number) || { type: 'art', subtype: 'normal' };
+    return serializeEntry({
+      number: art.number,
+      type: meta.type,
+      class: art.class || 'oth',
+      subtype: meta.subtype,
+      links: art.links || `../articles/${art.number.toString().padStart(6, '0')}.html`,
+      time: art.time || '',
+      author: art.author || 'AKlassen',
+      name: art.name || art.title || '',
+      headpic: art.headpic || '',
+      detail: art.detail || '',
+    });
+  });
+  for (const arc of nonArtEntries) {
+    syncedLines.push(serializeEntry(arc));
+  }
+  const eol = artmenuSrc.includes('\r\n') ? '\r\n' : '\n';
+  const rebuiltBlock = `${startMarker}${eol}${syncedLines.join(eol)}${eol}]`;
+  const nextArtmenuSrc = artmenuSrc.slice(0, startIdx) + rebuiltBlock + artmenuSrc.slice(endBracketIdx + 1);
+  writeFileSync(artmenuPath, nextArtmenuSrc, 'utf-8');
+  console.log(`  -> Synced ${sortedArticles.length} articles + ${nonArtEntries.length} non-art entries`);
+}
+
 // 6. 生成带内容哈希版本的 Service Worker (sw.js)
 const hash = createHash('md5');
 for (const cssFile of readdirSync(cssDest)) {
@@ -333,6 +395,7 @@ function isDynamicDocumentOrData(req, url) {
   if (url.origin !== self.location.origin) return false;
   if (req.mode === 'navigate') return true;
   if (url.pathname === '/' || /\\/$/i.test(url.pathname)) return true;
+  if (/\\/js\\/comcode\\/com_artmenu\\.js$/i.test(url.pathname)) return true;
   return /\\.(html?|json)$/i.test(url.pathname);
 }
 

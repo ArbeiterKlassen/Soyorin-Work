@@ -134,35 +134,35 @@
 
 
 <ul>
-<li><strong>动量法与两种写法换算</strong>：累加形式 $\ve v' = \beta\ve v + \ve g$ 与指数平均形式 $\ve m' = \beta\ve m + (1-\beta)\ve g$ 在零初值下满足 $\ve m'=(1-\beta)\ve v'$。<strong>换算关系</strong>：取 $\beta=0.9$ 时，要得到相同的参数位移，平均形式的学习率应取累加形式的 $1/(1-\beta)=10$ 倍。<strong>Nesterov 动量</strong>在预估位置 $\theta-\eta\beta\ve v$ 计算梯度，能提前减速减少越过极小值。</li>
+<li><strong>动量法与两种写法换算</strong>：累加形式 $\mathbf{v}' = \beta\mathbf{v} + \mathbf{g}$ 与指数平均形式 $\mathbf{m}' = \beta\mathbf{m} + (1-\beta)\mathbf{g}$ 在零初值下满足 $\mathbf{m}'=(1-\beta)\mathbf{v}'$。<strong>换算关系</strong>：取 $\beta=0.9$ 时，要得到相同的参数位移，平均形式的学习率应取累加形式的 $1/(1-\beta)=10$ 倍。<strong>Nesterov 动量</strong>在预估位置 $\theta-\eta\beta\mathbf{v}$ 计算梯度，能提前减速减少越过极小值。</li>
 <li><strong>自适应学习率演进</strong>：AdaGrad 累加 $s'=s+g^2$ 导致高频特征后期步长趋零；RMSProp 改用指数移动平均 $s'=\rho s+(1-\rho)g^2$ 遗忘陈旧大梯度；<strong>Adam</strong> 结合一阶矩（方向）与二阶原点矩（尺度）并做零初值偏差修正：
 
 
 $$
-\ve m_t=\beta_1\ve m_{t-1}+(1-\beta_1)\ve g_t,\qquad
-        \ve v_t=\beta_2\ve v_{t-1}+(1-\beta_2)\ve g_t^2,
+\mathbf{m}_t=\beta_1\mathbf{m}_{t-1}+(1-\beta_1)\mathbf{g}_t,\qquad
+        \mathbf{v}_t=\beta_2\mathbf{v}_{t-1}+(1-\beta_2)\mathbf{g}_t^2,
 $$
 
 
 
 
 $$
-\hat{\ve m}_t = \frac{\ve m_t}{1-\beta_1^t},\qquad
-        \hat{\ve v}_t = \frac{\ve v_t}{1-\beta_2^t},\qquad
-        \theta_t = \theta_{t-1} - \eta\frac{\hat{\ve m}_t}{\sqrt{\hat{\ve v}_t}+\varepsilon}.
+\hat{\mathbf{m}}_t = \frac{\mathbf{m}_t}{1-\beta_1^t},\qquad
+        \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1-\beta_2^t},\qquad
+        \theta_t = \theta_{t-1} - \eta\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t}+\varepsilon}.
 $$
 
 
 <strong>偏差修正量化（课程原例）</strong>：设 $\beta_1=0.9,\beta_2=0.999$ 且梯度恒为非零常数（忽略 $\varepsilon$），则第 1 步未修正步长是修正后的 $\frac{0.1}{\sqrt{0.001}}\approx\mathbf{3.16}$ 倍，第 12 步附近达到约 $\mathbf{6.57}$ 倍。AMSGrad 记录历史最大二阶矩防分母下降造成不收敛。</li>
-<li><strong>AdamW 解耦权重衰减</strong>：在无动量普通 SGD 中，加 L2 正则 $\frac{\lambda}{2}\theta^2$ 与权重衰减完全等价；但在 Adam 中，若把 $\lambda\theta$ 混入梯度 $\ve g$，会被二阶矩 $\sqrt{\hat{\ve v}_t}$ 缩放，导致梯度大的坐标衰减反而变弱。<strong>AdamW</strong> 仅用数据梯度更新矩估计，将衰减直接作用于参数：
+<li><strong>AdamW 解耦权重衰减</strong>：在无动量普通 SGD 中，加 L2 正则 $\frac{\lambda}{2}\theta^2$ 与权重衰减完全等价；但在 Adam 中，若把 $\lambda\theta$ 混入梯度 $\mathbf{g}$，会被二阶矩 $\sqrt{\hat{\mathbf{v}}_t}$ 缩放，导致梯度大的坐标衰减反而变弱。<strong>AdamW</strong> 仅用数据梯度更新矩估计，将衰减直接作用于参数：
 
 
 $$
-\theta_t = (1-\eta\lambda)\theta_{t-1} - \eta\frac{\hat{\ve m}_t}{\sqrt{\hat{\ve v}_t}+\varepsilon}.
+\theta_t = (1-\eta\lambda)\theta_{t-1} - \eta\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t}+\varepsilon}.
 $$
 
 </li>
-<li><strong>优化器状态显存估算（FP32，每数 4 字节）</strong>：普通 SGD 需保存权重+梯度 $=8\text{ B/param}$；动量 SGD $=12\text{ B/param}$；<strong>Adam / AdamW 需保存权重+梯度+$\ve m$+$\ve v$ $=16\text{ B/param}$</strong>。例如 $6.7\times 10^9$（67 亿）参数模型仅此四项就占 $107.2\text{ GB}$（超过单张 80GB 显卡，不含激活值）。</li>
+<li><strong>优化器状态显存估算（FP32，每数 4 字节）</strong>：普通 SGD 需保存权重+梯度 $=8\text{ B/param}$；动量 SGD $=12\text{ B/param}$；<strong>Adam / AdamW 需保存权重+梯度+$\mathbf{m}$+$\mathbf{v}$ $=16\text{ B/param}$</strong>。例如 $6.7\times 10^9$（67 亿）参数模型仅此四项就占 $107.2\text{ GB}$（超过单张 80GB 显卡，不含激活值）。</li>
 </ul>
 
 
@@ -197,19 +197,19 @@ $$
 
 <h3 style="text-indent:0;">概率建模范式与贯穿基准</h3>
 
-<p style="text-indent:2em;">判别模型学习 $p(y|\ve x)$；无条件生成模型学习数据分布 $p(\ve x)$；条件生成模型学习 $p(\ve x|\ve c)$。课程以<strong>圆周八高斯簇</strong>为统一实验基准，用总变差距离 $\mathrm{TVD}(P,Q)=\frac{1}{2}\sum_i |P_i-Q_i|$ 衡量生成分布与真实网格频率的差异。</p>
+<p style="text-indent:2em;">判别模型学习 $p(y|\mathbf{x})$；无条件生成模型学习数据分布 $p(\mathbf{x})$；条件生成模型学习 $p(\mathbf{x}|\mathbf{c})$。课程以<strong>圆周八高斯簇</strong>为统一实验基准，用总变差距离 $\mathrm{TVD}(P,Q)=\frac{1}{2}\sum_i |P_i-Q_i|$ 衡量生成分布与真实网格频率的差异。</p>
 
 <h3 style="text-indent:0;">自编码器（AE）与变分自编码器（VAE）</h3>
 
 
 
 <ul>
-<li><strong>AE 的局限</strong>：最小化重构误差 $\|\ve x-\hat{\ve x}\|^2$ 可学到压缩表示（去噪 AE 从加噪输入恢复原图），但隐空间缺乏先验约束、存在大量“空洞”，从 $\mathcal N(\ve 0,\ve I)$ 随机采样解码往往得到低质量样本。</li>
-<li><strong>VAE、重参数化与 ELBO</strong>：引入先验 $p(\ve z)=\mathcal N(\ve 0,\ve I)$ 与近似后验<br>$q_\phi(\ve z|\ve x)=\mathcal N(\bm\mu_\phi(\ve x),\mathrm{diag}(\bm\sigmama_\phi^2(\ve x)))$。直接采样不可微，通过<strong>重参数化技巧（Reparameterization Trick）</strong>把随机性外移至无参噪声：
+<li><strong>AE 的局限</strong>：最小化重构误差 $\|\mathbf{x}-\hat{\mathbf{x}}\|^2$ 可学到压缩表示（去噪 AE 从加噪输入恢复原图），但隐空间缺乏先验约束、存在大量“空洞”，从 $\mathcal N(\mathbf{0},\mathbf{I})$ 随机采样解码往往得到低质量样本。</li>
+<li><strong>VAE、重参数化与 ELBO</strong>：引入先验 $p(\mathbf{z})=\mathcal N(\mathbf{0},\mathbf{I})$ 与近似后验<br>$q_\phi(\mathbf{z}|\mathbf{x})=\mathcal N(\bm\mu_\phi(\mathbf{x}),\mathrm{diag}(\bm\sigmama_\phi^2(\mathbf{x})))$。直接采样不可微，通过<strong>重参数化技巧（Reparameterization Trick）</strong>把随机性外移至无参噪声：
 
 
 $$
-\ve z = \bm\mu_\phi(\ve x) + \bm\sigmama_\phi(\ve x)\odot \bm\epsilon,\qquad \bm\epsilon\sim\mathcal N(\ve 0,\ve I).
+\mathbf{z} = \bm\mu_\phi(\mathbf{x}) + \bm\sigmama_\phi(\mathbf{x})\odot \bm\epsilon,\qquad \bm\epsilon\sim\mathcal N(\mathbf{0},\mathbf{I}).
 $$
 
 
@@ -217,13 +217,13 @@ $$
 
 
 $$
-\log p_\theta(\ve x) \ge \mathcal L_{\mathrm{ELBO}}
-        = \underbrace{\mathbb E_{q_\phi(\ve z|\ve x)}[\log p_\theta(\ve x|\ve z)]}_{\text{重构项}}
-        - \underbrace{D_{\mathrm{KL}}\bigl(q_\phi(\ve z|\ve x)\,\|\,p(\ve z)\bigr)}_{\text{正则项（拉向先验）}},
+\log p_\theta(\mathbf{x}) \ge \mathcal L_{\mathrm{ELBO}}
+        = \underbrace{\mathbb E_{q_\phi(\mathbf{z}|\mathbf{x})}[\log p_\theta(\mathbf{x}|\mathbf{z})]}_{\text{重构项}}
+        - \underbrace{D_{\mathrm{KL}}\bigl(q_\phi(\mathbf{z}|\mathbf{x})\,\|\,p(\mathbf{z})\bigr)}_{\text{正则项（拉向先验）}},
 $$
 
 
-且差值恰为 $D_{\mathrm{KL}}\bigl(q_\phi(\ve z|\ve x)\,\|\,p_\theta(\ve z|\ve x)\bigr)\ge 0$。标准高斯情形下 KL 散度有闭式解：$\frac{1}{2}\sum_j(\mu_j^2+\sigmama_j^2-\ln\sigmama_j^2-1)$。VAE 训练稳定，但高斯似然/MSE 重构常导致生成图像略模糊。</li>
+且差值恰为 $D_{\mathrm{KL}}\bigl(q_\phi(\mathbf{z}|\mathbf{x})\,\|\,p_\theta(\mathbf{z}|\mathbf{x})\bigr)\ge 0$。标准高斯情形下 KL 散度有闭式解：$\frac{1}{2}\sum_j(\mu_j^2+\sigmama_j^2-\ln\sigmama_j^2-1)$。VAE 训练稳定，但高斯似然/MSE 重构常导致生成图像略模糊。</li>
 </ul>
 
 
@@ -236,13 +236,13 @@ $$
 
 $$
 \min_G \max_D\; V(D,G)
-    = \mathbb E_{\ve x\sim p_{\mathrm{data}}}[\log D(\ve x)]
-    + \mathbb E_{\ve z\sim p(\ve z)}[\log(1-D(G(\ve z)))].
+    = \mathbb E_{\mathbf{x}\sim p_{\mathrm{data}}}[\log D(\mathbf{x})]
+    + \mathbb E_{\mathbf{z}\sim p(\mathbf{z})}[\log(1-D(G(\mathbf{z})))].
 $$
 
 
 
-<p style="text-indent:2em;">固定 $G$ 时，最优判别器为 $D^*(\ve x)=\frac{p_{\mathrm{data}}(\ve x)}{p_{\mathrm{data}}(\ve x)+p_g(\ve x)}$，代回得 $V(D^*,G)=2\,D_{\mathrm{JS}}(p_{\mathrm{data}}\|p_g)-\log 4$。实践上 $G$ 常改用最大化 $\log D(G(\ve z))$ 缓解早期梯度消失。GAN 采样极快且图像锐利，但训练不稳定，极易发生<strong>模式坍塌（Mode Collapse）</strong>（只生成少数几种模式而丢弃其他簇）。</p>
+<p style="text-indent:2em;">固定 $G$ 时，最优判别器为 $D^*(\mathbf{x})=\frac{p_{\mathrm{data}}(\mathbf{x})}{p_{\mathrm{data}}(\mathbf{x})+p_g(\mathbf{x})}$，代回得 $V(D^*,G)=2\,D_{\mathrm{JS}}(p_{\mathrm{data}}\|p_g)-\log 4$。实践上 $G$ 常改用最大化 $\log D(G(\mathbf{z}))$ 缓解早期梯度消失。GAN 采样极快且图像锐利，但训练不稳定，极易发生<strong>模式坍塌（Mode Collapse）</strong>（只生成少数几种模式而丢弃其他簇）。</p>
 
 <h3 style="text-indent:0;">扩散模型（DDPM/DDIM）、CFG 与整流流</h3>
 
@@ -253,24 +253,24 @@ $$
 
 
 $$
-\ve x_t = \sqrt{\bar\alpha_t}\,\ve x_0 + \sqrt{1-\bar\alpha_t}\,\bm\epsilon,\qquad \bm\epsilon\sim\mathcal N(\ve 0,\ve I).
+\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\bm\epsilon,\qquad \bm\epsilon\sim\mathcal N(\mathbf{0},\mathbf{I}).
 $$
 
 </li>
-<li><strong>训练目标与干净样本估计</strong>：网络 $\bm\epsilon_\theta(\ve x_t,t)$ 预测注入的高斯噪声，损失为简洁的 MSE：$\mathcal L = \mathbb{E}\left[\|\bm\epsilon - \bm\epsilon_\theta(\ve x_t,t)\|^2\right]$（输入必须提供时间步 $t$）。给定预测噪声，可反推干净样本估计 $\hat{\ve x}_0 = \frac{\ve x_t - \sqrt{1-\bar\alpha_t}\bm\epsilon_\theta(\ve x_t,t)}{\sqrt{\bar\alpha_t}}$。</li>
+<li><strong>训练目标与干净样本估计</strong>：网络 $\bm\epsilon_\theta(\mathbf{x}_t,t)$ 预测注入的高斯噪声，损失为简洁的 MSE：$\mathcal L = \mathbb{E}\left[\|\bm\epsilon - \bm\epsilon_\theta(\mathbf{x}_t,t)\|^2\right]$（输入必须提供时间步 $t$）。给定预测噪声，可反推干净样本估计 $\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sqrt{1-\bar\alpha_t}\bm\epsilon_\theta(\mathbf{x}_t,t)}{\sqrt{\bar\alpha_t}}$。</li>
 <li><strong>DDPM vs DDIM 采样</strong>：DDPM 逐步随机反向去噪（质量极高但需数百上千步）；<strong>DDIM</strong> 构造确定性非马尔可夫跳步更新，显著减少网络调用次数。</li>
 <li><strong>潜空间扩散（LDM）与 DiT</strong>：先用预训练 VAE 将图像压缩到低维潜空间再做扩散，大幅降低算力开销；<strong>DiT</strong> 用 Transformer 替代 UNet 作去噪骨干。</li>
-<li><strong>无分类器引导（CFG）</strong>：训练时按一定概率丢弃条件 $\ve c$ 得到无条件分支 $\varnothing$，推理时线性外推放大条件影响：
+<li><strong>无分类器引导（CFG）</strong>：训练时按一定概率丢弃条件 $\mathbf{c}$ 得到无条件分支 $\varnothing$，推理时线性外推放大条件影响：
 
 
 $$
-\tilde{\bm\epsilon}_\theta(\ve x_t,t,\ve c)
-        = \bm\epsilon_\theta(\ve x_t,t,\varnothing)
-        + s\,\bigl(\bm\epsilon_\theta(\ve x_t,t,\ve c) - \bm\epsilon_\theta(\ve x_t,t,\varnothing)\bigr).
+\tilde{\bm\epsilon}_\theta(\mathbf{x}_t,t,\mathbf{c})
+        = \bm\epsilon_\theta(\mathbf{x}_t,t,\varnothing)
+        + s\,\bigl(\bm\epsilon_\theta(\mathbf{x}_t,t,\mathbf{c}) - \bm\epsilon_\theta(\mathbf{x}_t,t,\varnothing)\bigr).
 $$
 
 </li>
-<li><strong>整流流（Rectified Flow）</strong>：直接在噪声与数据之间构造近似直线插值路径 $\ve x_t=(1-t)\ve x_0+t\bm\epsilon$，学习常速度场，适合少步快速生成与蒸馏。</li>
+<li><strong>整流流（Rectified Flow）</strong>：直接在噪声与数据之间构造近似直线插值路径 $\mathbf{x}_t=(1-t)\mathbf{x}_0+t\bm\epsilon$，学习常速度场，适合少步快速生成与蒸馏。</li>
 </ul>
 
 

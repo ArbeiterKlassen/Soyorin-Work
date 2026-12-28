@@ -16,7 +16,7 @@
 <li><strong>核心元信息</strong>：<code>shape</code>（各维长度）、<code>stride</code>（沿某维前进 1 格在底层数组中跳过的元素数）、<code>storage_offset</code>（起始偏移）。连续行主序矩阵 $(M,N)$ 的步长为 $(N,1)$。</li>
 <li><strong>转置与视图/复制</strong>：<code>t()</code> 或 <code>permute()</code> 仅交换 <code>shape</code> 与 <code>stride</code>，<strong>共享底层存储</strong>，但结果不再连续（non-contiguous）；<code>view()</code> 要求连续且零拷贝，<code>reshape()</code> 优先零拷贝、必要时才复制。</li>
 <li><strong>广播（Broadcasting）与 <code>expand</code>/<code>repeat</code></strong>：从最右维对齐，两维相等或其中之一为 $1$ 时可广播。<code>expand()</code> 通过将对应维 <code>stride</code> 设为 $0$ 实现零拷贝虚拟扩展；<code>repeat()</code> 会真正分配内存并复制数据。</li>
-<li><strong>广播的反向传播</strong>：前向把某向量复制加到 $B$ 个样本上（如偏置 $\ve b$），反向传播时必须沿被广播的维度<strong>求和</strong>：$\frac{\partial \mathcal L}{\partial b_j}=\sum_{i=1}^B \frac{\partial \mathcal L}{\partial z_{ij}}$。</li>
+<li><strong>广播的反向传播</strong>：前向把某向量复制加到 $B$ 个样本上（如偏置 $\mathbf{b}$），反向传播时必须沿被广播的维度<strong>求和</strong>：$\frac{\partial \mathcal L}{\partial b_j}=\sum_{i=1}^B \frac{\partial \mathcal L}{\partial z_{ij}}$。</li>
 <li><strong>通道布局与设备</strong>：视觉张量常见 <code>NCHW</code>（PyTorch 默认）与 <code>NHWC</code>（Tensor Core 友好，访存局部性更优）；所有参与运算的张量必须在同一 <code>device</code> 且兼容 <code>dtype</code>。</li>
 </ul>
 
@@ -58,7 +58,7 @@
 
 
 <ul>
-<li><strong>复杂度决定胜负</strong>：设函数 $f:\mathbb R^n\to\mathbb R^m$，一次前向 AD 计算雅可比矩阵的一列（$\ve J\ve v$），需 $n$ 次得到全雅可比；一次反向 AD 计算一行（$\ve v^\top\ve J$），只需 $m$ 次。深度学习中参数量 $n\sim 10^8$ 而标量损失 $m=1$，故<strong>反向模式 AD 绝对主导</strong>（单次前+反向耗时仅前向的常数倍）。</li>
+<li><strong>复杂度决定胜负</strong>：设函数 $f:\mathbb R^n\to\mathbb R^m$，一次前向 AD 计算雅可比矩阵的一列（$\mathbf{J}\mathbf{v}$），需 $n$ 次得到全雅可比；一次反向 AD 计算一行（$\mathbf{v}^\top\mathbf{J}$），只需 $m$ 次。深度学习中参数量 $n\sim 10^8$ 而标量损失 $m=1$，故<strong>反向模式 AD 绝对主导</strong>（单次前+反向耗时仅前向的常数倍）。</li>
 <li><strong>分支汇合与共享变量</strong>：若同一变量 $x$ 被多个分支使用（$y=f(u(x),v(x))$），反向梯度按链式法则<strong>相加</strong>：$\frac{\partial y}{\partial x}=\frac{\partial y}{\partial u}\frac{\partial u}{\partial x}+\frac{\partial y}{\partial v}\frac{\partial v}{\partial x}$。</li>
 <li><strong>梯度控制三种方式</strong>：<code>requires_grad_(False)</code>（冻结某参数，优化器不再更新它）、<code>torch.no_grad()</code>（关闭整个上下文内的构图记录，用于验证/推理省显存）、<code>detach()</code>（从计算图中截断某个张量的梯度回传路径，如 DQN/RLHF 固定目标）。</li>
 <li><strong>易错工程坑</strong>：(1) PyTorch 默认<strong>累加梯度</strong>，每步必须 <code>zero_grad()</code>；(2) <strong>原地修改（in-place）</strong>可能覆盖反向传播所需的中间激活而报错；(3) 默认一次 <code>backward()</code> 后释放计算图；(4) <strong>激活检查点（Gradient Checkpointing）</strong>舍弃部分前向中间激活，在反向时重算，以时间换显存。</li>
@@ -139,17 +139,17 @@ $$
 
 <ul>
 <li><strong>LeNet $\to$ AlexNet $\to$ VGG</strong>：逐步加深并引入 ReLU、Dropout、数据增强与小核堆叠；但普通网络过深时会出现<strong>退化问题</strong>（连训练集误差也升高，非过拟合所致）。</li>
-<li><strong>ResNet 残差块与梯度高速公路</strong>：令块学习残差映射 $\mathcal F(\ve x)=\mathcal H(\ve x)-\ve x$，输出 $\ve x_{l+1}=\ve x_l+\mathcal F(\ve x_l)$（PyTorch <code>BasicBlock</code> 为两个 $3\times 3$ <code>Conv+BN</code>，末端相加后再 ReLU；下采样时短接路径用 $1\times 1$ 卷积对齐通道与尺寸）。连乘展开得
+<li><strong>ResNet 残差块与梯度高速公路</strong>：令块学习残差映射 $\mathcal F(\mathbf{x})=\mathcal H(\mathbf{x})-\mathbf{x}$，输出 $\mathbf{x}_{l+1}=\mathbf{x}_l+\mathcal F(\mathbf{x}_l)$（PyTorch <code>BasicBlock</code> 为两个 $3\times 3$ <code>Conv+BN</code>，末端相加后再 ReLU；下采样时短接路径用 $1\times 1$ 卷积对齐通道与尺寸）。连乘展开得
 
 
 $$
-\frac{\partial \mathcal L}{\partial \ve x_l}
-        = \frac{\partial \mathcal L}{\partial \ve x_L}
-        \left(\ve I + \frac{\partial}{\partial \ve x_l}\sum_{i=l}^{L-1}\mathcal F(\ve x_i)\right).
+\frac{\partial \mathcal L}{\partial \mathbf{x}_l}
+        = \frac{\partial \mathcal L}{\partial \mathbf{x}_L}
+        \left(\mathbf{I} + \frac{\partial}{\partial \mathbf{x}_l}\sum_{i=l}^{L-1}\mathcal F(\mathbf{x}_i)\right).
 $$
 
 
-常数项 $\ve I$ 构成无损梯度回传通路，使极深网络可稳定优化。</li>
+常数项 $\mathbf{I}$ 构成无损梯度回传通路，使极深网络可稳定优化。</li>
 <li><strong>ResNet-18（ImageNet $224\times 224\times 3$）形状追踪</strong>：输入端 $7\times 7$ 卷积 + MaxPool $\to 64\times 56\times 56$；Stage 1（两基本块）$\to 64\times 56\times 56$；Stage 2 $\to 128\times 28\times 28$；Stage 3 $\to 256\times 14\times 14$；Stage 4 $\to 512\times 7\times 7$；全局平均池化后接 FC（$512\to 1000$）。</li>
 </ul>
 

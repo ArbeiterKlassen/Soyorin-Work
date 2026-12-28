@@ -132,20 +132,20 @@
 
 
 $$
-\ve h_t = \tanh\bigl(\ve W \ve x_t + \ve U \ve h_{t-1} + \ve b\bigr),\qquad
-    \hat{\ve y}_t = \phi(\ve V \ve h_t + \ve c).
+\mathbf{h}_t = \tanh\bigl(\mathbf{W} \mathbf{x}_t + \mathbf{U} \mathbf{h}_{t-1} + \mathbf{b}\bigr),\qquad
+    \hat{\mathbf{y}}_t = \phi(\mathbf{V} \mathbf{h}_t + \mathbf{c}).
 $$
 
 
 
-<p style="text-indent:2em;"><strong>二维循环单元三步手算（课程原例）</strong>：取 $\ve W=\ve I$、$\ve U=0.5\ve I$、$\ve b=\ve 0$、$\ve h_0=[0,0]$：</p>
+<p style="text-indent:2em;"><strong>二维循环单元三步手算（课程原例）</strong>：取 $\mathbf{W}=\mathbf{I}$、$\mathbf{U}=0.5\mathbf{I}$、$\mathbf{b}=\mathbf{0}$、$\mathbf{h}_0=[0,0]$：</p>
 
 
 
 <ul>
-<li>$t=1,\ \ve x_1=[1,0]$：$\ve a_1=[1,0]\implies \ve h_1=[\tanh 1,0]\approx[0.7616,0]$；</li>
-<li>$t=2,\ \ve x_2=[0,1]$：$\ve a_2=[0.3808,1]\implies \ve h_2\approx[0.3634,0.7616]$；</li>
-<li>$t=3,\ \ve x_3=[1,1]$：$\ve a_3\approx[1.1817,1.3808]\implies \ve h_3\approx[0.8280,0.8811]$。</li>
+<li>$t=1,\ \mathbf{x}_1=[1,0]$：$\mathbf{a}_1=[1,0]\implies \mathbf{h}_1=[\tanh 1,0]\approx[0.7616,0]$；</li>
+<li>$t=2,\ \mathbf{x}_2=[0,1]$：$\mathbf{a}_2=[0.3808,1]\implies \mathbf{h}_2\approx[0.3634,0.7616]$；</li>
+<li>$t=3,\ \mathbf{x}_3=[1,1]$：$\mathbf{a}_3\approx[1.1817,1.3808]\implies \mathbf{h}_3\approx[0.8280,0.8811]$。</li>
 </ul>
 
 
@@ -154,14 +154,14 @@ $$
 
 <h3 style="text-indent:0;">沿时间反向传播（BPTT）与梯度消失/爆炸</h3>
 
-<p style="text-indent:2em;">损失 $\mathcal L_t$ 对早期隐藏状态 $\ve h_k$（$k<t$）的导数包含雅可比矩阵连乘：</p>
+<p style="text-indent:2em;">损失 $\mathcal L_t$ 对早期隐藏状态 $\mathbf{h}_k$（$k<t$）的导数包含雅可比矩阵连乘：</p>
 
 
 
 $$
-\frac{\partial \ve h_t}{\partial \ve h_k}
-    = \prod_{j=k+1}^{t}\frac{\partial \ve h_j}{\partial \ve h_{j-1}}
-    = \prod_{j=k+1}^{t} \mathrm{diag}\bigl(1-\ve h_j^2\bigr)\,\ve U.
+\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_k}
+    = \prod_{j=k+1}^{t}\frac{\partial \mathbf{h}_j}{\partial \mathbf{h}_{j-1}}
+    = \prod_{j=k+1}^{t} \mathrm{diag}\bigl(1-\mathbf{h}_j^2\bigr)\,\mathbf{U}.
 $$
 
 
@@ -169,41 +169,41 @@ $$
 
 
 <ul>
-<li>若 $\ve U$ 的最大奇异值小于 $1$（且 $1-h_j^2\le 1$），长距离乘积呈指数衰减 $\to$ <strong>梯度消失</strong>（学不到长程依赖）；</li>
-<li>若最大奇异值大于 $1$，乘积指数放大 $\to$ <strong>梯度爆炸</strong>，工程上常用<strong>梯度范数裁剪</strong>：若 $\|\ve g\|_2>\theta$，令 $\ve g\leftarrow \frac{\theta}{\|\ve g\|_2}\ve g$（保持方向、限制步长）。</li>
+<li>若 $\mathbf{U}$ 的最大奇异值小于 $1$（且 $1-h_j^2\le 1$），长距离乘积呈指数衰减 $\to$ <strong>梯度消失</strong>（学不到长程依赖）；</li>
+<li>若最大奇异值大于 $1$，乘积指数放大 $\to$ <strong>梯度爆炸</strong>，工程上常用<strong>梯度范数裁剪</strong>：若 $\|\mathbf{g}\|_2>\theta$，令 $\mathbf{g}\leftarrow \frac{\theta}{\|\mathbf{g}\|_2}\mathbf{g}$（保持方向、限制步长）。</li>
 </ul>
 
 
 
 <h3 style="text-indent:0;">LSTM 与 GRU 门控机制及参数量对比</h3>
 
-<p style="text-indent:2em;">LSTM 引入与隐藏态 $\ve h_t$ 分离的<strong>细胞状态 $\ve c_t$</strong> 作为加性信息高速公路，用三个 Sigmoid 门精确控制“遗忘多少旧记忆、写入多少新候选、输出多少状态”：</p>
+<p style="text-indent:2em;">LSTM 引入与隐藏态 $\mathbf{h}_t$ 分离的<strong>细胞状态 $\mathbf{c}_t$</strong> 作为加性信息高速公路，用三个 Sigmoid 门精确控制“遗忘多少旧记忆、写入多少新候选、输出多少状态”：</p>
 
 
 
 $$
 \begin{aligned}
-\ve f_t &= \sigma(\ve W_f[\ve h_{t-1},\ve x_t]+\ve b_f), &
-    \ve i_t &= \sigma(\ve W_i[\ve h_{t-1},\ve x_t]+\ve b_i),\\
-    \tilde{\ve c}_t &= \tanh(\ve W_c[\ve h_{t-1},\ve x_t]+\ve b_c), &
-    \ve o_t &= \sigma(\ve W_o[\ve h_{t-1},\ve x_t]+\ve b_o),\\
-    \ve c_t &= \ve f_t\odot \ve c_{t-1} + \ve i_t\odot \tilde{\ve c}_t, &
-    \ve h_t &= \ve o_t\odot \tanh(\ve c_t).
+\mathbf{f}_t &= \sigma(\mathbf{W}_f[\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_f), &
+    \mathbf{i}_t &= \sigma(\mathbf{W}_i[\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_i),\\
+    \tilde{\mathbf{c}}_t &= \tanh(\mathbf{W}_c[\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_c), &
+    \mathbf{o}_t &= \sigma(\mathbf{W}_o[\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_o),\\
+    \mathbf{c}_t &= \mathbf{f}_t\odot \mathbf{c}_{t-1} + \mathbf{i}_t\odot \tilde{\mathbf{c}}_t, &
+    \mathbf{h}_t &= \mathbf{o}_t\odot \tanh(\mathbf{c}_t).
 \end{aligned}
 $$
 
 
 
-<p style="text-indent:2em;">因为 $\frac{\partial \ve c_t}{\partial \ve c_{t-1}}=\ve f_t+\cdots$，当遗忘门 $\ve f_t\approx 1$ 时梯度几乎无损回传，大幅缓解梯度消失。GRU 将 $\ve c_t,\ve h_t$ 合并为单一隐态，仅保留重置门 $\ve r_t$ 与更新门 $\ve z_t$：</p>
+<p style="text-indent:2em;">因为 $\frac{\partial \mathbf{c}_t}{\partial \mathbf{c}_{t-1}}=\mathbf{f}_t+\cdots$，当遗忘门 $\mathbf{f}_t\approx 1$ 时梯度几乎无损回传，大幅缓解梯度消失。GRU 将 $\mathbf{c}_t,\mathbf{h}_t$ 合并为单一隐态，仅保留重置门 $\mathbf{r}_t$ 与更新门 $\mathbf{z}_t$：</p>
 
 
 
 $$
 \begin{aligned}
-\ve r_t &= \sigma(\ve W_r[\ve h_{t-1},\ve x_t]+\ve b_r), &
-    \ve z_t &= \sigma(\ve W_z[\ve h_{t-1},\ve x_t]+\ve b_z),\\
-    \tilde{\ve h}_t &= \tanh(\ve W_h[\ve r_t\odot\ve h_{t-1},\ve x_t]+\ve b_h), &
-    \ve h_t &= (1-\ve z_t)\odot \ve h_{t-1} + \ve z_t\odot \tilde{\ve h}_t.
+\mathbf{r}_t &= \sigma(\mathbf{W}_r[\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_r), &
+    \mathbf{z}_t &= \sigma(\mathbf{W}_z[\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_z),\\
+    \tilde{\mathbf{h}}_t &= \tanh(\mathbf{W}_h[\mathbf{r}_t\odot\mathbf{h}_{t-1},\mathbf{x}_t]+\mathbf{b}_h), &
+    \mathbf{h}_t &= (1-\mathbf{z}_t)\odot \mathbf{h}_{t-1} + \mathbf{z}_t\odot \tilde{\mathbf{h}}_t.
 \end{aligned}
 $$
 
@@ -220,9 +220,9 @@ $$
 
 
 $$
-\mathrm{Attention}(\ve Q,\ve K,\ve V) = \operatorname{softmax}\!\left(\frac{\ve Q\ve K^\top}{\sqrt{d_k}}\right)\ve V,
+\mathrm{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V},
     \qquad
-    \ve Q=\ve X\ve W_Q,\ \ve K=\ve X\ve W_K,\ \ve V=\ve X\ve W_V.
+    \mathbf{Q}=\mathbf{X}\mathbf{W}_Q,\ \mathbf{K}=\mathbf{X}\mathbf{W}_K,\ \mathbf{V}=\mathbf{X}\mathbf{W}_V.
 $$
 
 
@@ -234,8 +234,8 @@ $$
 
 
 $$
-\mathbb{E}\left[\ve q^\top\ve k\right]=0,\qquad
-        \mathrm{Var}(\ve q^\top\ve k)=\sum_{i=1}^{d_k}\mathbb{E}\left[q_i^2\right]\mathbb{E}\left[k_i^2\right]=d_k.
+\mathbb{E}\left[\mathbf{q}^\top\mathbf{k}\right]=0,\qquad
+        \mathrm{Var}(\mathbf{q}^\top\mathbf{k})=\sum_{i=1}^{d_k}\mathbb{E}\left[q_i^2\right]\mathbb{E}\left[k_i^2\right]=d_k.
 $$
 
 
@@ -245,15 +245,15 @@ $d_k$ 较大时点积方差线性膨胀，导致 softmax 权重极端接近 one-
 
 
 $$
-\ve Q=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},\quad
-        \ve K=\begin{bmatrix}1&0\\0&1\\1&-1\end{bmatrix},\quad
-        \ve V=\begin{bmatrix}1&0\\0&2\\1&1\end{bmatrix}
+\mathbf{Q}=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},\quad
+        \mathbf{K}=\begin{bmatrix}1&0\\0&1\\1&-1\end{bmatrix},\quad
+        \mathbf{V}=\begin{bmatrix}1&0\\0&2\\1&1\end{bmatrix}
         \implies
-        \ve S=\ve Q\ve K^\top=\begin{bmatrix}1&0&1\\0&1&-1\\1&1&0\end{bmatrix}.
+        \mathbf{S}=\mathbf{Q}\mathbf{K}^\top=\begin{bmatrix}1&0&1\\0&1&-1\\1&1&0\end{bmatrix}.
 $$
 
 
-第 1 行除以 $\sqrt{2}$ 得 $[0.7071,0,0.7071]$，指数 $[2.0281,1,2.0281]$，分母 $5.0562$，权重 $[0.4011,0.1978,0.4011]$，输出 $\ve o_1=[0.8022,0.7967]$；其余两行输出 $\ve o_2\approx[0.4240,1.2920]$、$\ve o_3\approx[0.5989,1.0000]$。所有输出均落在 $\ve v_1,\ve v_2,\ve v_3$ 的凸包内（凸组合性质）。</li>
+第 1 行除以 $\sqrt{2}$ 得 $[0.7071,0,0.7071]$，指数 $[2.0281,1,2.0281]$，分母 $5.0562$，权重 $[0.4011,0.1978,0.4011]$，输出 $\mathbf{o}_1=[0.8022,0.7967]$；其余两行输出 $\mathbf{o}_2\approx[0.4240,1.2920]$、$\mathbf{o}_3\approx[0.5989,1.0000]$。所有输出均落在 $\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3$ 的凸包内（凸组合性质）。</li>
 </ul>
 
 
@@ -265,14 +265,14 @@ $$
 
 
 $$
-\mathrm{MHA}(\ve Q,\ve K,\ve V) = \mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\ve W^O,
+\mathrm{MHA}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\mathbf{W}^O,
     \qquad
     \text{总参数量}=4d_{\mathrm{model}}^2\;(\text{不含偏置}).
 $$
 
 
 
-<p style="text-indent:2em;">批计算形状追踪：$(B,n,d)\xrightarrow{\text{投影+分头}}(B,h,n,d_k)\xrightarrow{\ve Q\ve K^\top}(B,h,n,n)\xrightarrow{\times\ve V}(B,h,n,d_k)\xrightarrow{\text{合并+投影}}(B,n,d)$。</p>
+<p style="text-indent:2em;">批计算形状追踪：$(B,n,d)\xrightarrow{\text{投影+分头}}(B,h,n,d_k)\xrightarrow{\mathbf{Q}\mathbf{K}^\top}(B,h,n,n)\xrightarrow{\times\mathbf{V}}(B,h,n,d_k)\xrightarrow{\text{合并+投影}}(B,n,d)$。</p>
 
 <p style="text-indent:2em;"><strong>单层前向乘加次数（MACs）与临界长度 $n^*$（第一次作业核心）</strong>：
 忽略逐元素运算与 softmax，对序列长度 $n$、输入维度 $d_{\mathrm{in}}=d$（若 $d_{\mathrm{in}}\ne d$ 须分开写）：</p>
@@ -303,7 +303,7 @@ $$
 
 <h3 style="text-indent:0;">位置编码与置换等变性</h3>
 
-<p style="text-indent:2em;">无位置编码的自注意力对任意置换矩阵 $\ve P$ 满足 $\mathrm{Attn}(\ve P\ve X)=\ve P\,\mathrm{Attn}(\ve X)$（置换等变），故“狗咬人”和“人咬狗”的词向量集合无法区分语序。</p>
+<p style="text-indent:2em;">无位置编码的自注意力对任意置换矩阵 $\mathbf{P}$ 满足 $\mathrm{Attn}(\mathbf{P}\mathbf{X})=\mathbf{P}\,\mathrm{Attn}(\mathbf{X})$（置换等变），故“狗咬人”和“人咬狗”的词向量集合无法区分语序。</p>
 
 
 
@@ -318,7 +318,7 @@ $$
 
 
 由三角和角公式，$\mathrm{PE}(pos+k)$ 可表示为 $\mathrm{PE}(pos)$ 的线性旋转变换，便于表示固定相对偏移。</li>
-<li><strong>现代相对位置方案</strong>：<strong>RoPE（旋转位置编码）</strong>直接在 $\ve Q,\ve K$ 向量成对维度施加与位置成正比的二维旋转，使内积仅依赖相对距离 $m-n$；<strong>ALiBi</strong> 直接在注意力分数矩阵加上与距离成正比的负线性偏置，具备良好长度外推性。</li>
+<li><strong>现代相对位置方案</strong>：<strong>RoPE（旋转位置编码）</strong>直接在 $\mathbf{Q},\mathbf{K}$ 向量成对维度施加与位置成正比的二维旋转，使内积仅依赖相对距离 $m-n$；<strong>ALiBi</strong> 直接在注意力分数矩阵加上与距离成正比的负线性偏置，具备良好长度外推性。</li>
 </ul>
 
 
@@ -330,7 +330,7 @@ $$
 <ul>
 <li><strong>Post-LN vs Pre-LN 与 RMSNorm</strong>：原始 Transformer 用 Post-LN<br>（$\mathrm{LN}(x+\mathrm{Sublayer}(x))$），初始化期深层易梯度不稳定、依赖 Warmup；现代 LLM 普遍用 Pre-LN（$x+\mathrm{Sublayer}(\mathrm{LN}(x))$）保持恒等残差通路，并常以 <strong>RMSNorm</strong>（去均值中心化、只除均方根）和 <strong>SwiGLU 门控 FFN</strong> 替代传统 LN 与 ReLU-FFN。</li>
 <li><strong>三大架构族</strong>：Encoder-only（<strong>BERT</strong>，双向掩码语言模型 MLM）、Decoder-only（<strong>GPT</strong>，因果上三角掩码自回归 LM）、Encoder-Decoder（<strong>T5</strong>，双向编码 + 交叉注意力 + 因果解码，span corruption）。</li>
-<li><strong>长序列瓶颈与工程优化</strong>：标准注意力需显式保存 $(B,h,n,n)$ 权重矩阵，显存与计算均随 $n^2$ 增长。<strong>FlashAttention</strong> 利用分块（tiling）和反向重计算，在 SRAM 内完成 softmax，将 HBM 读写从 $O(n^2)$ 降至 $O(n)$ 且数学等价；<strong>KV Cache</strong> 在自回归解码时缓存历史 token 的 $\ve K,\ve V$，使每步新增 token 只需计算当前 $\ve q$ 对历史缓存的注意力，避免 $O(n^2)$ 重复投影；<strong>束搜索（Beam Search）</strong>每步保留总对数概率最高的 $k$ 条候选序列，优于贪心解码。</li>
+<li><strong>长序列瓶颈与工程优化</strong>：标准注意力需显式保存 $(B,h,n,n)$ 权重矩阵，显存与计算均随 $n^2$ 增长。<strong>FlashAttention</strong> 利用分块（tiling）和反向重计算，在 SRAM 内完成 softmax，将 HBM 读写从 $O(n^2)$ 降至 $O(n)$ 且数学等价；<strong>KV Cache</strong> 在自回归解码时缓存历史 token 的 $\mathbf{K},\mathbf{V}$，使每步新增 token 只需计算当前 $\mathbf{q}$ 对历史缓存的注意力，避免 $O(n^2)$ 重复投影；<strong>束搜索（Beam Search）</strong>每步保留总对数概率最高的 $k$ 条候选序列，优于贪心解码。</li>
 <li><strong>跨模态推广（ViT）</strong>：将图像切分为固定大小 patch（如 $16\times 16$）线性映射为 token 序列，加位置编码与 <code>[CLS]</code> token 即可复用标准 Transformer 编码器完成视觉分类。</li>
 </ul>
 

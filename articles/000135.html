@@ -335,7 +335,7 @@ $$
 
 <h2 style="text-indent:0;">离散数据的最小二乘拟合与法方程</h2>
 
-<p style="text-indent:2em;">面对带噪或超定数据 $(x_i,y_i)$（$i=0,\dots,m$），选取基函数组 $\{\varphi_0,\dots,\varphi_n\}$（$n<m$），求 $S^*(x)=\sum_{k=0}^n c_k\varphi_k(x)$ 使带权残差平方和 $\sum_{i=0}^m \omega_i[S^*(x_i)-y_i]^2$ 最小，得<strong>法方程</strong> $\ve G\ve c = \ve F$（即 $\ve A^\top\ve A\ve c=\ve A^\top\ve y$，无权时）：</p>
+<p style="text-indent:2em;">面对带噪或超定数据 $(x_i,y_i)$（$i=0,\dots,m$），选取基函数组 $\{\varphi_0,\dots,\varphi_n\}$（$n<m$），求 $S^*(x)=\sum_{k=0}^n c_k\varphi_k(x)$ 使带权残差平方和 $\sum_{i=0}^m \omega_i[S^*(x_i)-y_i]^2$ 最小，得<strong>法方程</strong> $\mathbf{G}\mathbf{c} = \mathbf{F}$（即 $\mathbf{A}^\top\mathbf{A}\mathbf{c}=\mathbf{A}^\top\mathbf{y}$，无权时）：</p>
 
 
 
@@ -348,7 +348,7 @@ $$
 
 
 <ul>
-<li><strong>唯一解充要条件</strong>：$\ve A^\top\ve A$ 可逆 $\iff \mathrm{Rank}(\ve A^\top\ve A)=n+1 \iff$ 基函数组<strong>关于给定点集 $\{x_i\}$ 线性无关</strong>。<strong>PPT 反例</strong>：$\sin x,\sin 2x$ 在 $[0,2\pi]$ 上连续线性无关，但在点集 $\{0,\pi,2\pi\}$ 上全取零向量，故关于该点集线性相关！</li>
+<li><strong>唯一解充要条件</strong>：$\mathbf{A}^\top\mathbf{A}$ 可逆 $\iff \mathrm{Rank}(\mathbf{A}^\top\mathbf{A})=n+1 \iff$ 基函数组<strong>关于给定点集 $\{x_i\}$ 线性无关</strong>。<strong>PPT 反例</strong>：$\sin x,\sin 2x$ 在 $[0,2\pi]$ 上连续线性无关，但在点集 $\{0,\pi,2\pi\}$ 上全取零向量，故关于该点集线性相关！</li>
 <li><strong>非线性转线性常用变换</strong>：指数型 $y=ae^{bx}\xrightarrow{\ln}\ln y=\ln a+bx$；幂函数 $y=ax^b\xrightarrow{\ln}\ln y=\ln a+b\ln x$；双曲型 $y=\frac{1}{a+bx}\to \frac{1}{y}=a+bx$。</li>
 <li><strong>病态缓解</strong>：单项式基 $\{1,x,\dots,x^n\}$ 高次法方程接近 Hilbert 阵，工程中改用正交多项式或直接作 <strong>QR 分解</strong>。</li>
 </ul>
