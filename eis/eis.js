@@ -9,7 +9,6 @@
     filterSemester: '全部',
     filterType: '全部',
     filterFeature: '全部',
-    activeTab: null,
     promptTab: 'prompt',
     searchSelected: 0,
     readSet: loadReadSet(),
@@ -37,13 +36,6 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
-  }
-
-  function typePillClass(type) {
-    if (type === '专必') return 'pill-req';
-    if (type === '专选') return 'pill-elec';
-    if (type === '竞赛') return 'pill-comp';
-    return 'pill-pub';
   }
 
   function getGiscusTheme(isDark) {
@@ -120,7 +112,6 @@
     for (const c of catalog.courses) {
       idx.push({
         kind: '课程',
-        kindClass: typePillClass(c.type),
         title: c.name,
         sub: `${c.semester} · ${c.type} · ${c.enName}`,
         hay: `${c.name} ${c.enName} ${c.semester} ${c.type} ${c.summary}`.toLowerCase(),
@@ -129,7 +120,6 @@
       for (const a of c.articles) {
         idx.push({
           kind: '讲义',
-          kindClass: 'pill-req',
           title: a.title,
           sub: `${c.name} · 站内直读`,
           hay: `${a.title} ${a.summary} ${c.name} ${c.enName}`.toLowerCase(),
@@ -138,8 +128,7 @@
       }
       for (const cs of c.cheatsheets) {
         idx.push({
-          kind: '急救',
-          kindClass: 'pill-comp',
+          kind: '速查',
           title: cs.title,
           sub: `${c.name} · ${cs.tag} · ${cs.sizeText}`,
           hay: `${cs.title} ${cs.tag} ${c.name} ${c.enName} cheat 考点 速查`.toLowerCase(),
@@ -149,7 +138,6 @@
       for (const np of c.notesPdf) {
         idx.push({
           kind: 'PDF',
-          kindClass: 'pill-req',
           title: np.title,
           sub: `${c.name} · ${np.tag} · ${np.sizeText}`,
           hay: `${np.title} ${np.tag} ${c.name} ${c.enName}`.toLowerCase(),
@@ -159,7 +147,6 @@
       for (const ex of c.pastExams) {
         idx.push({
           kind: '真题',
-          kindClass: 'pill-pub',
           title: ex.title,
           sub: `${c.name} · ${ex.tag} · ${ex.sizeText}`,
           hay: `${ex.title} ${ex.tag} ${c.name} ${c.enName} 试卷 答案 真题`.toLowerCase(),
@@ -169,7 +156,6 @@
       for (const lab of c.labs) {
         idx.push({
           kind: '实验',
-          kindClass: 'pill-elec',
           title: lab.title,
           sub: `${c.name} · ${lab.kind}`,
           hay: `${lab.title} ${lab.desc} ${lab.kind} ${c.name}`.toLowerCase(),
@@ -182,7 +168,6 @@
       for (const sp of catalog.specs.items) {
         idx.push({
           kind: '规范',
-          kindClass: 'pill-req',
           title: sp.title,
           sub: `WHU-EIS 排版规范 · ${sp.tag} · ${sp.sizeText}`,
           hay: `${sp.title} ${sp.fileName} ${sp.tag} ${sp.desc} whueis latex 样卷 排版 提示词 agent 规范`.toLowerCase(),
@@ -193,7 +178,6 @@
       }
       idx.push({
         kind: '提示词',
-        kindClass: 'pill-elec',
         title: 'WHU-EIS 试卷照片 AI 排版提示词（一键复制）',
         sub: '排版提示词.md & AGENTS.md',
         hay: '排版提示词 agents.md 卷子 whueis latex xelatex 样卷 试卷整理'.toLowerCase(),
@@ -211,7 +195,7 @@
     if (!q) {
       currentHits = [];
       const s = state.catalog.stats;
-      box.innerHTML = `<div class="eis-search-empty">键入关键词实时检索全部 ${s.courses} 门课、${s.articles} 篇讲义、${s.pdfs} 份 PDF、${s.labs} 个实验与 ${s.specs || 0} 份规范套件。</div>`;
+      box.innerHTML = `<div class="eis-search-empty">试试「留数」「DSP」或「期末」。这里能查到 ${s.courses} 门课的笔记、试卷和实验。</div>`;
       return;
     }
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -231,7 +215,7 @@
           <div class="eis-search-hit-title">${esc(h.title)}</div>
           <div class="eis-search-hit-sub">${esc(h.sub)}</div>
         </div>
-        <span class="eis-pill ${h.kindClass}">${esc(h.kind)}</span>
+        <span class="eis-pill">${esc(h.kind)}</span>
       </div>`).join('');
 
     box.querySelectorAll('.eis-search-hit').forEach(el => {
@@ -256,48 +240,56 @@
   }
 
   function renderSidebar() {
-    const { stats, semesters, courses } = state.catalog;
-    document.getElementById('stat-courses').textContent = stats.courses;
-    document.getElementById('stat-articles').textContent = stats.articles;
-    document.getElementById('stat-pdfs').textContent = stats.pdfs;
-    document.getElementById('stat-labs').textContent = stats.labs;
-    document.getElementById('stat-specs').textContent = stats.specs || 0;
+    const { semesters, courses } = state.catalog;
+    const filters = document.getElementById('home-filters');
+    const select = (label, key, choices) => `
+      <label>${label}
+        <select data-filter="${key}">
+          ${['全部', ...choices].map(s => `<option>${esc(s)}</option>`).join('')}
+        </select>
+      </label>`;
+    filters.innerHTML = `
+      <h3>按学期</h3>
+      <div class="eis-terms">
+        ${['全部', ...semesters].map(sem => `
+          <button type="button" data-fsem="${esc(sem)}">
+            ${esc(sem)}<small>${courses.filter(c => sem === '全部' || c.semester === sem).length}</small>
+          </button>`).join('')}
+      </div>
+      ${select('课程性质', 'filterType', new Set(courses.map(c => c.type)))}
+      ${select('资料类型', 'filterFeature', ['在线讲义', '考前速查', '交互实验', '历年真题'])}`;
+    filters.querySelectorAll('[data-fsem]').forEach(button => {
+      button.addEventListener('click', () => {
+        state.filterSemester = button.dataset.fsem;
+        renderHome();
+        scrollToContentIfNeeded();
+      });
+    });
+    filters.querySelectorAll('select').forEach(input => {
+      input.addEventListener('change', () => {
+        state[input.dataset.filter] = input.value;
+        renderHome();
+        scrollToContentIfNeeded();
+      });
+    });
 
-    document.getElementById('nav-count-courses').textContent = stats.courses;
-    document.getElementById('nav-count-cheat').textContent = stats.cheatsheets;
-    document.getElementById('nav-count-labs').textContent = stats.labs;
-    document.getElementById('nav-count-specs').textContent = stats.specs || 0;
-
-    const wrap = document.getElementById('sidebar-semesters');
-    wrap.innerHTML = semesters.map(sem => {
-      const list = courses.filter(c => c.semester === sem);
-      if (!list.length) return '';
-      const links = list.map(c => {
-        const total = c.articles.length + c.cheatsheets.length + c.notesPdf.length + c.pastExams.length + c.labs.length;
-        return `
-          <li><a class="eis-side-link" href="#/course/${esc(c.id)}" data-route="course:${esc(c.id)}">
-            <span class="eis-side-name">${esc(c.name)}</span>
-            <span class="eis-side-cnt">${total}</span>
-          </a></li>`;
-      }).join('');
-      return `
-        <ul class="column_box eis-col-box">
-          <li>
-            <details class="eis-side-details" open>
-              <summary>${esc(sem)}</summary>
-              <ul>${links}</ul>
-            </details>
-          </li>
-        </ul>`;
-    }).join('');
+    document.getElementById('sidebar-semesters').innerHTML = semesters.map(sem => `
+      <details class="eis-side-details" open>
+        <summary>${esc(sem)}</summary>
+        ${courses.filter(c => c.semester === sem).map(c => `
+          <a class="eis-side-link" href="#/course/${esc(c.id)}" data-route="course:${esc(c.id)}">${esc(c.name)}</a>`).join('')}
+      </details>`).join('');
   }
 
   function updateActiveNav(routeKey) {
-    document.querySelectorAll('.eis-side-link').forEach(a => {
-      a.classList.toggle('active', a.dataset.route === routeKey);
-    });
-    document.querySelectorAll('.eis-view-pill[data-nav]').forEach(a => {
-      a.classList.toggle('active', a.dataset.nav === routeKey);
+    const home = routeKey === 'home';
+    document.getElementById('home-filters').hidden = !home;
+    document.getElementById('sidebar-semesters').hidden = home;
+    document.getElementById('eis-mobile-nav-label').textContent = home ? '按学期和资料筛选' : '切换课程';
+    document.querySelectorAll('.eis-side-link, .eis-sections a').forEach(a => {
+      const current = a.dataset.route === routeKey || a.dataset.nav === routeKey;
+      if (current) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
   }
 
@@ -318,102 +310,79 @@
   /* ---- Views ---- */
   function renderHome() {
     updateActiveNav('home');
-    const { semesters, courses, specs } = state.catalog;
-    const filtered = courses.filter(c => {
-      if (state.filterSemester !== '全部' && c.semester !== state.filterSemester) return false;
-      if (state.filterType !== '全部' && c.type !== state.filterType) return false;
-      if (state.filterFeature === '含在线讲义' && c.articles.length === 0) return false;
-      if (state.filterFeature === '含考前急救' && c.cheatsheets.length === 0) return false;
-      if (state.filterFeature === '含交互实验' && c.labs.length === 0) return false;
-      if (state.filterFeature === '含历年真题' && c.pastExams.length === 0) return false;
-      return true;
+    const { semesters, courses } = state.catalog;
+    const feature = { '在线讲义': 'articles', '考前速查': 'cheatsheets', '交互实验': 'labs', '历年真题': 'pastExams' }[state.filterFeature];
+    const filtered = courses.filter(c =>
+      (state.filterSemester === '全部' || c.semester === state.filterSemester) &&
+      (state.filterType === '全部' || c.type === state.filterType) &&
+      (!feature || c[feature].length)
+    );
+    document.querySelectorAll('[data-fsem]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.fsem === state.filterSemester));
+    });
+    document.querySelectorAll('[data-filter]').forEach(select => {
+      select.value = state[select.dataset.filter];
     });
 
-    const semOptions = ['全部', ...semesters];
-    const typeOptions = ['全部', '专必', '专选', '公必', '竞赛'];
-    const featOptions = ['全部', '含在线讲义', '含考前急救', '含交互实验', '含历年真题'];
+    function entry(c) {
+      const href = '#/course/' + esc(c.id);
+      const resources = [
+        ['articles', '讲义', c.articles.length],
+        ['pdfs', '复习资料', c.cheatsheets.length + c.notesPdf.length],
+        ['exams', '真题', c.pastExams.length],
+        ['exams', '教材', c.openTextbooks.length],
+        ['labs', '实验与自测', c.labs.length],
+      ];
+      return `<li class="eis-entry">
+        <div>
+          <h3><a href="${href}">${esc(c.name)}</a></h3>
+          <p>${esc(c.type)}${c.credits > 0 ? ' · ' + esc(c.credits) + ' 学分' : ''}</p>
+        </div>
+        <div class="eis-sources">
+          ${resources.filter(([, , n]) => n).map(([key, title, n]) =>
+            `<a href="${href}/${key}" aria-label="${esc(c.name)}，${title} ${n}">${title} <small>${n}</small></a>`
+          ).join('')}
+        </div>
+      </li>`;
+    }
 
-    const groupedHtml = semesters.map(sem => {
+    const active = [state.filterSemester, state.filterType, state.filterFeature].filter(s => s !== '全部');
+    const main = document.getElementById('eis-main');
+    main.innerHTML = (active.length ? `
+      <div class="eis-filter-summary">${esc(active.join(' · '))}，共 ${filtered.length} 门
+        <button type="button" id="clear-filters">清除筛选</button>
+      </div>` : '') + semesters.map(sem => {
       const list = filtered.filter(c => c.semester === sem);
       if (!list.length) return '';
-      const gridCls = list.length === 1 ? 'grid-1' : (list.length === 2 ? 'grid-2' : '');
-      const cards = list.map(c => `
-        <a class="eis-course-card" href="#/course/${esc(c.id)}">
-          <div class="eis-card-top">
-            <span class="eis-pill ${typePillClass(c.type)}">${esc(c.type)}</span>
-            <span class="eis-card-credits">${c.credits > 0 ? `${c.credits} 学分` : '竞赛 / 工具'}</span>
-          </div>
-          <h3>${esc(c.name)}</h3>
-          <div class="eis-card-en">${esc(c.enName)}</div>
-          <p class="eis-card-desc">${esc(c.summary)}</p>
-          <div class="eis-card-tags">
-            ${c.articles.length ? `<span class="eis-mini-tag art">${c.articles.length} 篇讲义</span>` : ''}
-            ${c.cheatsheets.length ? `<span class="eis-mini-tag cheat">${c.cheatsheets.length} 份急救</span>` : ''}
-            ${c.notesPdf.length ? `<span class="eis-mini-tag">${c.notesPdf.length} 份 PDF</span>` : ''}
-            ${c.pastExams.length ? `<span class="eis-mini-tag">${c.pastExams.length} 份真题</span>` : ''}
-            ${c.labs.length ? `<span class="eis-mini-tag lab">${c.labs.length} 个实验/刷题</span>` : ''}
-            ${!c.articles.length && !c.cheatsheets.length && !c.notesPdf.length && !c.pastExams.length && c.openTextbooks.length ? `<span class="eis-mini-tag">${c.openTextbooks.length} 本开源书</span>` : ''}
-          </div>
-        </a>`).join('');
-      return `
-        <section>
-          <div class="eis-sec-head">
-            <h2>${esc(sem)}</h2>
-            <span>${list.length} 门课程</span>
-          </div>
-          <div class="eis-course-grid ${gridCls}">${cards}</div>
-        </section>`;
+      return `<section class="eis-term">
+        <h2>${esc(sem)}</h2>
+        <ul>${list.map(entry).join('')}</ul>
+      </section>`;
     }).join('');
-
-    const spotlight = specs ? `
-      <div class="eis-spotlight">
-        <div class="eis-spotlight-body">
-          <strong>新增：WHU-EIS 试卷 LaTeX 排版规范与 AI 整理套件（4 份）</strong>
-          <span>含黑白珞珈歇山纹样卷 PDF、参考解答 PDF、Pure LaTeX 源码包与可一键复制的 Agent 排版提示词。</span>
-        </div>
-        <a class="eis-btn eis-btn-primary eis-btn-sm" href="#/specs">查看规范与下载 →</a>
-      </div>` : '';
-
-    const main = document.getElementById('eis-main');
-    main.innerHTML = `
-      ${spotlight}
-      <div class="eis-filter-bar">
-        <div class="eis-filter-group" aria-label="按学期筛选">
-          ${semOptions.map(s => `<button class="eis-filter-chip ${state.filterSemester === s ? 'active' : ''}" data-fsem="${esc(s)}">${esc(s)}</button>`).join('')}
-        </div>
-        <div class="eis-filter-group" aria-label="按性质筛选">
-          ${typeOptions.map(t => `<button class="eis-filter-chip ${state.filterType === t ? 'active' : ''}" data-ftype="${esc(t)}">${esc(t)}</button>`).join('')}
-        </div>
-        <div class="eis-filter-group" aria-label="按资源筛选">
-          ${featOptions.map(f => `<button class="eis-filter-chip ${state.filterFeature === f ? 'active' : ''}" data-ffeat="${esc(f)}">${esc(f)}</button>`).join('')}
-        </div>
-      </div>
-      ${groupedHtml || '<div class="eis-panel-card"><p>当前筛选条件下暂无课程，试试切回「全部」。</p></div>'}
-    `;
-
-    main.querySelectorAll('[data-fsem]').forEach(b => b.addEventListener('click', () => { state.filterSemester = b.dataset.fsem; renderHome(); }));
-    main.querySelectorAll('[data-ftype]').forEach(b => b.addEventListener('click', () => { state.filterType = b.dataset.ftype; renderHome(); }));
-    main.querySelectorAll('[data-ffeat]').forEach(b => b.addEventListener('click', () => { state.filterFeature = b.dataset.ffeat; renderHome(); }));
+    document.getElementById('clear-filters')?.addEventListener('click', () => {
+      state.filterSemester = state.filterType = state.filterFeature = '全部';
+      renderHome();
+    });
   }
 
   function renderCourse(courseId, preferredTab) {
     const c = state.catalog.courses.find(x => x.id === courseId);
     if (!c) {
-      document.getElementById('eis-main').innerHTML = `<div class="eis-panel-card"><h2>未找到课程</h2><p>请从左侧导航选择课程或 <a href="#/">返回总览</a>。</p></div>`;
+      updateActiveNav('');
+      document.getElementById('eis-main').innerHTML = `<div class="eis-panel-card"><h2>未找到课程</h2><p>请从目录选择课程，或<a href="#/">返回全部课程</a>。</p></div>`;
       return;
     }
     updateActiveNav('course:' + c.id);
 
     const tabs = [];
     if (c.articles.length) tabs.push({ key: 'articles', label: '在线讲义', count: c.articles.length });
-    if (c.cheatsheets.length || c.notesPdf.length) tabs.push({ key: 'pdfs', label: '急救与 PDF', count: c.cheatsheets.length + c.notesPdf.length });
+    if (c.cheatsheets.length || c.notesPdf.length) tabs.push({ key: 'pdfs', label: '复习资料', count: c.cheatsheets.length + c.notesPdf.length });
     if (c.labs.length) tabs.push({ key: 'labs', label: '实验与刷题', count: c.labs.length });
     if (c.pastExams.length || c.openTextbooks.length) tabs.push({ key: 'exams', label: '真题与开源书', count: c.pastExams.length + c.openTextbooks.length });
-    tabs.push({ key: 'discuss', label: '避坑讨论', count: null });
+    tabs.push({ key: 'discuss', label: '讨论与勘误', count: null });
 
     const validKeys = new Set(tabs.map(t => t.key));
     const activeTab = (preferredTab && validKeys.has(preferredTab)) ? preferredTab : tabs[0].key;
-    state.activeTab = activeTab;
 
     const readCount = c.articles.filter(a => state.readSet.has(a.id)).length;
     const pct = c.articles.length ? Math.round((readCount / c.articles.length) * 100) : 0;
@@ -507,7 +476,7 @@
     } else if (activeTab === 'discuss') {
       tabBody = `
         <div class="eis-giscus-wrap">
-          <p class="eis-giscus-tip">基于 GitHub Discussions 的课程避坑与勘误区（登录 GitHub 即可留言，深浅色主题自动同步）。</p>
+          <p class="eis-giscus-tip">看见笔误，或有别的解法？登录 GitHub 后可以在这里留言。</p>
           <div id="eis-giscus-mount"></div>
         </div>`;
     }
@@ -520,14 +489,13 @@
 
       <section class="eis-panel-card">
         <div class="eis-meta-row">
-          <span class="eis-pill ${typePillClass(c.type)}">${esc(c.type)}</span>
-          <span class="eis-pill pill-neutral">${esc(c.semester)}</span>
-          ${c.credits > 0 ? `<span class="eis-pill pill-neutral">${c.credits} 学分</span>` : ''}
+          <span class="eis-pill">${esc(c.type)}</span>
+          ${c.credits > 0 ? `<span class="eis-pill">${c.credits} 学分</span>` : ''}
         </div>
         <h1>${esc(c.name)}</h1>
         <div class="eis-en-lg">${esc(c.enName)}</div>
         <p>${esc(c.summary)}</p>
-        ${c.tips ? `<div class="eis-tips-box"><strong>前辈避坑与复习建议</strong>${esc(c.tips)}</div>` : ''}
+        ${c.tips ? `<div class="eis-tips-box"><strong>复习时留意</strong>${esc(c.tips)}</div>` : ''}
         ${c.articles.length ? `
           <div class="eis-progress-strip">
             <span>讲义已读 ${readCount} / ${c.articles.length}（${pct}%）</span>
@@ -535,24 +503,25 @@
           </div>` : ''}
       </section>
 
-      <div class="eis-tabs" role="tablist">
+      <nav class="eis-tabs" aria-label="本课资料">
         ${tabs.map(t => `
-          <button class="eis-tab ${t.key === activeTab ? 'active' : ''}" type="button" role="tab" data-tab="${t.key}">
+          <a class="eis-tab ${t.key === activeTab ? 'active' : ''}" href="#/course/${esc(c.id)}/${t.key}" ${t.key === activeTab ? 'aria-current="page"' : ''} data-tab="${t.key}">
             ${esc(t.label)}${t.count !== null ? ` <span class="eis-tab-cnt">${t.count}</span>` : ''}
-          </button>`).join('')}
-      </div>
+          </a>`).join('')}
+      </nav>
 
       <div>${tabBody}</div>`;
 
-    main.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => renderCourse(c.id, btn.dataset.tab));
-    });
     main.querySelectorAll('[data-read-id]').forEach(cb => {
       cb.addEventListener('change', () => {
         if (cb.checked) state.readSet.add(cb.dataset.readId);
         else state.readSet.delete(cb.dataset.readId);
         saveReadSet();
-        renderCourse(c.id, 'articles');
+        cb.closest('.eis-chapter-row').classList.toggle('done', cb.checked);
+        const done = c.articles.filter(a => state.readSet.has(a.id)).length;
+        const percent = Math.round(done / c.articles.length * 100);
+        main.querySelector('.eis-progress-strip span').textContent = `讲义已读 ${done} / ${c.articles.length}（${percent}%）`;
+        main.querySelector('.eis-progress-fill').style.width = percent + '%';
       });
     });
     bindPdfButtons(main);
@@ -573,23 +542,17 @@
     const main = document.getElementById('eis-main');
     main.innerHTML = `
       <div class="eis-breadcrumb">
-        <a href="#/">全部课程</a><span>/</span><span>试卷排版规范与 AI 整理套件</span>
+        <a href="#/">全部课程</a><span>/</span><span>试卷排版</span>
       </div>
 
       <section class="eis-panel-card">
-        <div class="eis-meta-row">
-          <span class="eis-pill pill-req">民间整理标准</span>
-          <span class="eis-pill pill-neutral">XeLaTeX + whueis.cls</span>
-          <span class="eis-pill pill-neutral">4 份资源</span>
-        </div>
-        <h1>${esc(sp.title)}</h1>
-        <div class="eis-en-lg">${esc(sp.subtitle)}</div>
-        <p>把试卷照片、扫描件或 PDF 整理为<strong>可编辑、可打印、可重新编译</strong>的中文 LaTeX 试卷规范。四角细条纹取意武大珞珈展翼歇山纹（TikZ 重绘，非校方标准标识）。<a href="${esc(sp.referenceUrl)}" target="_blank" rel="noopener">参考武大标识 ↗</a></p>
+        <h1>用 LaTeX 整理试卷</h1>
+        <p>这套模板用 XeLaTeX 编译。想看看排出来的样子，可以先翻样卷和参考解答。卷角的细线取自<a href="${esc(sp.referenceUrl)}" target="_blank" rel="noopener">武大标识</a>里的歇山顶，用 TikZ 重画。模板为个人整理，非校方标准。</p>
       </section>
 
       <div class="eis-sec-head">
         <h2>下载与样卷预览</h2>
-        <span>Cloudflare R2 直出</span>
+        <span>${sp.items.length} 份文件</span>
       </div>
       <div class="eis-asset-grid" style="margin-bottom:18px;">
         ${sp.items.map(it => `
@@ -613,8 +576,7 @@
       </div>
 
       <div class="eis-sec-head">
-        <h2>快速上手流程</h2>
-        <span>3 步出卷</span>
+        <h2>怎么用这套模板</h2>
       </div>
       <div class="eis-spec-steps">
         <div class="eis-step-card">
@@ -660,8 +622,8 @@
       <div class="eis-prompt-box">
         <div class="eis-prompt-head">
           <div class="eis-prompt-tabs">
-            <button type="button" class="eis-filter-chip ${state.promptTab === 'prompt' ? 'active' : ''}" data-ptab="prompt">排版提示词.md</button>
-            <button type="button" class="eis-filter-chip ${state.promptTab === 'agents' ? 'active' : ''}" data-ptab="agents">AGENTS.md</button>
+            <button type="button" aria-pressed="${state.promptTab === 'prompt'}" data-ptab="prompt">排版提示词.md</button>
+            <button type="button" aria-pressed="${state.promptTab === 'agents'}" data-ptab="agents">AGENTS.md</button>
           </div>
           <button type="button" class="eis-btn eis-btn-sm eis-btn-primary" id="copy-prompt-btn">一键复制 ${esc(activePromptName)}</button>
         </div>
@@ -674,6 +636,7 @@
       btn.addEventListener('click', () => {
         state.promptTab = btn.dataset.ptab;
         renderSpecs();
+        main.querySelector('[data-ptab][aria-pressed=true]').focus({ preventScroll: true });
       });
     });
     const copyBtn = main.querySelector('#copy-prompt-btn');
@@ -734,9 +697,8 @@
     const main = document.getElementById('eis-main');
     main.innerHTML = `
       <section class="eis-panel-card">
-        <div class="eis-meta-row"><span class="eis-pill pill-comp">Pre-Exam Survival</span></div>
-        <h1>考前核武器总览</h1>
-        <p>集中收纳全站 ${items.length} 份考前速查表、浓缩讲义、考前默写、复习串讲与典型题解，期末冲刺一站直达。</p>
+        <h1>考前速查</h1>
+        <p>明早就考的话，先试着默写一遍公式，再对照下面的笔记补漏。</p>
       </section>
       <div class="eis-asset-grid">
         ${items.map(({ course, item }) => `
@@ -767,9 +729,8 @@
     const main = document.getElementById('eis-main');
     main.innerHTML = `
       <section class="eis-panel-card">
-        <div class="eis-meta-row"><span class="eis-pill pill-elec">Interactive Labs</span></div>
-        <h1>交互实验与自测馆</h1>
-        <p>拖动参数感受复导数旋转、热杆耗散、圆膜驻波与博伊西河水库群 RK4 洪水演算，配合带 MathJax 解析的章节自测题。</p>
+        <h1>实验与自测</h1>
+        <p>复数乘法为什么会让向量转起来？圆膜振动时，哪些地方一直不动？拖动图里的参数试试。</p>
       </section>
       <div class="eis-asset-grid">
         ${items.map(({ course, lab }) => `
@@ -794,23 +755,21 @@
     const main = document.getElementById('eis-main');
     main.innerHTML = `
       <section class="eis-panel-card">
-        <div class="eis-meta-row"><span class="eis-pill pill-req">Colophon & Ecosystem</span></div>
-        <h1>关于本中枢与合规说明</h1>
-        <p>这里是 Soyorin.Work 为武汉大学电子信息学院学弟学妹沉淀的一处轻量学习角落——不追求做大而全的网盘，只把真正花过时间梳理过的讲义、速查表、交互实验、试卷排版规范和公开试卷收拾体面。</p>
+        <h1>关于这些笔记</h1>
+        <p>给同样在武大电信上课的同学。各届的课程安排和考试范围会变，学期按我读书时的顺序排。讲义旁边的勾可以随手打，只记在你现在用的浏览器里。</p>
       </section>
 
       <div class="eis-panel-card">
-        <h2>隐私脱敏与版权边界</h2>
+        <h2>资料来源与使用</h2>
         <ul>
-          <li><strong>严格去个人信息</strong>：所有上架 PDF、规范套件与实验页均在发布前经文本与字节级扫描，已自动拦截含学号/姓名的 7 份 PDF（待后续清理重编再补）。</li>
-          <li><strong>尊重课件与教材版权</strong>：不托管教师授课 PPT、扫描版商业教材或盗版电子书；免费开源权威教材（Boyd、邱锡鹏、Goodfellow、Sutton 等）一律直连官方地址。</li>
-          <li><strong>原创许可</strong>：站内自撰网页讲义与原创总结适用 MITNC-1.1；历年公开试卷版权归原出题单位所有，仅作复习交流索引。如有勘误或侵权，欢迎在对应课程「避坑讨论」或主站讨论页留言。</li>
+          <li>另有 7 份 PDF 含姓名或学号，暂未放出。</li>
+          <li>这里不放老师的课件和商业教材扫描件。可以免费阅读的教材，链接指向作者或出版社的网站。</li>
+          <li>我写的讲义和总结采用 MITNC-1.1 许可。公开试卷的版权归出题单位所有，仅供复习交流。发现错误或有版权问题，请在对应课程的「讨论与勘误」或主站讨论页留言。</li>
         </ul>
       </div>
 
       <div class="eis-sec-head">
-        <h2>武大电信学习生态友链</h2>
-        <span>互补互链</span>
+        <h2>还可以去这些地方看看</h2>
       </div>
       <div class="eis-eco-grid">
         ${state.catalog.ecosystem.map(e => `
@@ -859,9 +818,11 @@
     if (!state.catalog) return;
     setMobileNav(false);
     const hash = location.hash || '#/';
-    const mCourse = hash.match(/^#\/course\/([^/?#]+)/);
+    const mCourse = hash.match(/^#\/course\/([^/?#]+)(?:\/([a-z]+))?/);
     if (mCourse) {
-      renderCourse(decodeURIComponent(mCourse[1]), null);
+      let id = mCourse[1];
+      try { id = decodeURIComponent(id); } catch { /* Treat malformed links as unknown courses. */ }
+      renderCourse(id, mCourse[2]);
     } else if (hash.startsWith('#/specs')) {
       renderSpecs();
     } else if (hash.startsWith('#/survival')) {
@@ -873,7 +834,13 @@
     } else {
       renderHome();
     }
-    scrollToContentIfNeeded();
+    const tabs = mCourse && mCourse[2] && document.querySelector('#eis-main .eis-tabs');
+    if (tabs) {
+      state.hasRoutedOnce = true;
+      tabs.scrollIntoView({ block: 'start' });
+    } else {
+      scrollToContentIfNeeded();
+    }
   }
 
   function bindGlobalEvents() {

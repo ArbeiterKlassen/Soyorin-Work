@@ -23,6 +23,9 @@ $(function () {
     var $tocLinks = $(".toc a");
     var $commentBox = $("#comment-box, .comment-container").first();
     var top_list = [];
+    var activeIdx = -1;
+    var tocFrame = 0;
+    var layoutChanged = true;
 
     function computeHeadingOffsets() {
         top_list = [];
@@ -37,10 +40,64 @@ $(function () {
         });
     }
 
-    computeHeadingOffsets();
-    $(window).on("load resize", computeHeadingOffsets);
+    // Only move the outline itself. scrollIntoView would also move the article.
+    function revealHeading(link) {
+        var panel = $toc[0];
+        var box = panel.getBoundingClientRect();
+        var item = link.getBoundingClientRect();
+        var header = panel.querySelector(".toc-header");
+        var top = header ? header.getBoundingClientRect().bottom : box.top;
+        var bottom = Math.min(box.bottom, window.innerHeight);
+        var room = bottom - top - item.height;
+        if (room < 0 || (item.top >= top + 6 && item.bottom <= bottom - 6)) return;
+        // Leave a few neighbouring headings in view when we reach either edge.
+        panel.scrollTop += item.top - top - room * 0.4;
+    }
+
+    function updateOutline() {
+        tocFrame = 0;
+        if (!$tocLinks.length || window.innerWidth <= 1380) return;
+        var refresh = layoutChanged;
+        if (refresh) computeHeadingOffsets();
+        layoutChanged = false;
+        var scrollTop = window.scrollY;
+        if ($commentBox.length && scrollTop + 80 >= $commentBox.offset().top) {
+            $toc.css("visibility", "hidden");
+            return;
+        }
+        $toc.css("visibility", "visible");
+        var next = -1;
+        for (var i = 0; i < top_list.length; i++) {
+            if (scrollTop + 90 >= top_list[i]) next = i;
+        }
+        // Let readers scroll the outline independently until the section changes.
+        if (!refresh && next === activeIdx) return;
+        if (activeIdx >= 0) $tocLinks.eq(activeIdx).removeAttr("id aria-current");
+        activeIdx = next;
+        if (activeIdx >= 0) {
+            var link = $tocLinks.eq(activeIdx).attr({id: "toc-a-on", "aria-current": "location"});
+            revealHeading(link[0]);
+        } else {
+            $toc[0].scrollTop = 0;
+        }
+    }
+
+    function scheduleOutline() {
+        if (!tocFrame) tocFrame = requestAnimationFrame(updateOutline);
+    }
+
+    function refreshOutline() {
+        layoutChanged = true;
+        scheduleOutline();
+    }
+
+    if (!$tocLinks.length) return;
+    $(window).on("load resize pageshow", refreshOutline).on("scroll", scheduleOutline);
+    var content = document.querySelector(".article-content");
+    if (content && window.ResizeObserver) new ResizeObserver(refreshOutline).observe(content);
+    refreshOutline();
     if (typeof MathJax !== "undefined" && MathJax.Hub && MathJax.Hub.Queue) {
-        MathJax.Hub.Queue(computeHeadingOffsets);
+        MathJax.Hub.Queue(refreshOutline);
     }
 
     $tocLinks.on("click", function (e) {
@@ -49,35 +106,12 @@ $(function () {
         var idx = $tocLinks.index($(this));
         var targetTop = top_list[idx];
         if (typeof targetTop === "number" && isFinite(targetTop)) {
-            $tocLinks.removeAttr("id");
-            $(this).attr("id", "toc-a-on");
             $("body, html").stop(true).animate({
                 scrollTop: Math.max(0, targetTop - 70)
-            }, 350);
+            }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350);
         }
     });
 
-    $(window).on("scroll resize", function () {
-        if (!$toc.length || !IsPC() || window.innerWidth <= 1380) {
-            return;
-        }
-        var scrollTop = $(this).scrollTop();
-        if ($commentBox.length && (scrollTop + 80) >= $commentBox.offset().top) {
-            $toc.css("visibility", "hidden");
-            return;
-        }
-        $toc.css("visibility", "visible");
-        var activeIdx = -1;
-        for (var i = 0; i < top_list.length; i++) {
-            if (scrollTop >= top_list[i] - 90) {
-                activeIdx = i;
-            }
-        }
-        if (activeIdx >= 0) {
-            $tocLinks.removeAttr("id");
-            $tocLinks.eq(activeIdx).attr("id", "toc-a-on");
-        }
-    });
 });
 
 // 点击图片显示弹窗（放大图片）

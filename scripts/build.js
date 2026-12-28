@@ -219,19 +219,24 @@ for (const cfg of pageConfigs) {
 // 4b. 从 EJS 生成独立的 eis/index.html（复用主站统一外壳与主题体系）
 const eisTplPath = join(root, 'src/templates/pages/eis.ejs');
 if (existsSync(eisTplPath)) {
-  const eisBody = ejs.render(readFileSync(eisTplPath, 'utf-8'), {});
+  // Keep the new HTML paired with the right assets even under an older service worker.
+  const eisVersion = createHash('sha256')
+    .update(readFileSync(join(cssDest, 'eis.css')))
+    .update(readFileSync(join(root, 'eis/eis.js')))
+    .digest('hex').slice(0, 10);
+  const eisBody = ejs.render(readFileSync(eisTplPath, 'utf-8'), { eisVersion });
   const eisHtml = ejs.render(baseTpl, {
-    title: 'SOYORIN__WHU EIS 课程中枢',
-    description: 'Soyorin.Work · 武汉大学电子信息学院课程讲义、考前急救、交互实验与 LaTeX 试卷排版规范中枢',
+    title: 'SOYORIN__武大电信课笔记',
+    description: '我在武汉大学电子信息学院读通信工程时整理的课程笔记、历年试卷、交互实验与 LaTeX 排版模板。',
     keywords: 'Soyorin.Work, WHU, EIS, 电子信息, 课程笔记, 试卷排版, LaTeX',
     theme: 'light',
     basePath: '../',
-    cssFiles: ['index.css', 'sign.css', 'eis.css'],
+    cssFiles: ['index.css', 'sign.css', 'eis.css?v=' + eisVersion],
     hasToc: false,
     isArticle: false,
     hasHeadpic: true,
     headpicTitle: '<div style="color:rgb(0,102,255);display: inline;">W</div>HU · EIS',
-    headpicSubtitle: '<div style="color:rgb(0,102,255);display: inline;">E</div>lektronik &amp; Information · 学术与资料中枢',
+    headpicSubtitle: '<div style="color:rgb(0,102,255);display: inline;">N</div>otizen aus dem Studium · 武汉大学电子信息学院',
     extraHead: '',
     body: eisBody
   });

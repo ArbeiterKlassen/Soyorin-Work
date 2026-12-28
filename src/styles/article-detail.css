@@ -44,7 +44,7 @@ list-style: disc;
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-light);
     border-radius: 12px;
-    padding: 14px 14px;
+    padding: 0 14px 14px;
     box-shadow: var(--shadow-card);
     z-index: 40;
     max-height: calc(100vh - 120px);
@@ -64,11 +64,15 @@ list-style: disc;
 }
 
 .toc-header {
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    z-index: 1;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     color: var(--text-muted);
-    padding: 0 8px 8px 8px;
+    padding: 14px 8px 8px;
     margin-bottom: 6px;
     border-bottom: 1px solid var(--border-light);
 }
