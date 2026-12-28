@@ -318,7 +318,6 @@ main .content {
     background: rgba(255, 255, 255, .7);
     text-align: center;
     border-radius: 5px;
-    animation: content .5s 2.2s both;
     box-shadow: 0 0 20px rgba(0, 0, 0, .2);
     overflow: hidden;
     width: 50em;
@@ -376,9 +375,7 @@ main .content {
 }
 
 section {
-    -webkit-animation: fadenum .5s;
-    -moz-animation: fadenum .5s;
-    animation: fadenum .5s;
+    animation: fadenum .18s ease-out;
 }
 
 /* Footer */

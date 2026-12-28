@@ -32,15 +32,6 @@
   justify-content: space-between;
   gap: 20px;
 }
-.eis-intro { margin: 0 0 20px; }
-.eis-intro h2 {
-  font-size: clamp(26px, 2.4vw, 34px);
-  letter-spacing: .06em;
-  font-weight: 600;
-  color: var(--markdown-heading);
-  margin: 0 0 10px;
-}
-.eis-intro p { margin: 0; color: var(--text-tertiary); font-size: 15px; line-height: 1.9; }
 .eis-intro p a { color: var(--text-link); text-decoration: underline; text-underline-offset: .25em; }
 .eis-signal { width: 28%; max-width: 320px; flex: none; color: var(--text-tertiary); }
 .eis-signal text { fill: currentColor; font: italic 14px Georgia, serif; }
@@ -783,11 +774,9 @@
 }
 @media (max-width: 760px) {
   .eis-big-container { width: 100%; padding: 22px 5% 38px; }
-  .eis-intro { position: relative; margin-bottom: 8px; }
+  .eis-intro { position: relative; }
   .eis-signal { position: absolute; top: -3px; right: 0; width: min(36vw, 145px); }
   .eis-signal text { display: none; }
-  .eis-intro h2 { font-size: min(7vw, 26px); }
-  .eis-intro p { font-size: 14px; }
   .eis-tools { display: block; position: relative; }
   .eis-sections { justify-content: space-between; gap: 4px; }
   .eis-sections a { font-size: clamp(12px, 3.6vw, 15px); }

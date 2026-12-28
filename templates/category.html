@@ -13,16 +13,13 @@
   <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="dns-prefetch" href="https://giscus.app">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/global.css">
-  <link rel="stylesheet" href="../css/font.css">
-  
-  <link rel="stylesheet" href="../css/index.css">
-  
-  <link rel="stylesheet" href="../css/sign.css">
-  
-  <link rel="stylesheet" href="../css/archive.css">
-  
+  <link rel="stylesheet" href="../css/variables.css?v=eb4f99d4e1">
+  <link rel="stylesheet" href="../css/global.css?v=7dfe7b46ae">
+  <link rel="stylesheet" href="../css/font.css?v=d6dfacb3e6">
+  <link rel="stylesheet" href="../css/index.css?v=1a412f2866">
+  <link rel="stylesheet" href="../css/sign.css?v=fa10b575b4">
+  <link rel="stylesheet" href="../css/archive.css?v=9d52e545f0">
+  <link rel="stylesheet" href="../css/motion.css?v=cc9e5c78a9">
   
   <style>.lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   
@@ -63,7 +60,7 @@
       syncGiscusTheme(isDark);
     }
   </script>
-  <style>.search {width: 100%;position: relative;display: flex;}.searchTerm {width: 100%;border: 1px solid var(--border-light);border-right: none;padding: 8px 12px;height: 36px;border-radius: 5px 0 0 5px;outline: none;color: var(--text-primary);background: var(--bg-secondary);}.searchTerm:focus{color: var(--text-primary);border-color: var(--text-link);}.searchButton {width: 40px;height: 36px;border: 1px solid var(--text-link);background: var(--text-link);text-align: center;color: #fff;border-radius: 0 5px 5px 0;cursor: pointer;font-size: 20px;}details {transition: height 0.5s ease;overflow: hidden;}summary {cursor: pointer;color: var(--text-primary);}details:not([open]) > div {height: 0;}</style>
+<style>.search {width: 100%;position: relative;display: flex;}.searchTerm {width: 100%;border: 1px solid var(--border-light);border-right: none;padding: 8px 12px;height: 36px;border-radius: 5px 0 0 5px;outline: none;color: var(--text-primary);background: var(--bg-secondary);}.searchTerm:focus{color: var(--text-primary);border-color: var(--text-link);}.searchButton {width: 40px;height: 36px;border: 1px solid var(--text-link);background: var(--text-link);text-align: center;color: #fff;border-radius: 0 5px 5px 0;cursor: pointer;font-size: 20px;}details {transition: height 0.5s ease;overflow: hidden;}summary {cursor: pointer;color: var(--text-primary);}details:not([open]) > div {height: 0;}</style>
 </head>
 <body>
   
@@ -173,18 +170,6 @@
         .category-layout { flex-direction:column; }
         .category-sidebar { width:100%; }
       }
-      #article-list li { animation: fadeIn 0.3s ease both; }
-      #article-list li:nth-child(1) { animation-delay: 0.02s; }
-      #article-list li:nth-child(2) { animation-delay: 0.04s; }
-      #article-list li:nth-child(3) { animation-delay: 0.06s; }
-      #article-list li:nth-child(4) { animation-delay: 0.08s; }
-      #article-list li:nth-child(5) { animation-delay: 0.10s; }
-      #article-list li:nth-child(6) { animation-delay: 0.12s; }
-      #article-list li:nth-child(7) { animation-delay: 0.14s; }
-      #article-list li:nth-child(8) { animation-delay: 0.16s; }
-      #article-list li:nth-child(9) { animation-delay: 0.18s; }
-      #article-list li:nth-child(10) { animation-delay: 0.20s; }
-      @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
     </style>
 
     <div class="category-layout">
@@ -352,7 +337,9 @@
       container = document.getElementById('article-list');
     }
     if (!container) return;
+    const replacing = container.childElementCount > 0;
     container.innerHTML = buildListHTML(sorted);
+    if (replacing) window.siteMotion?.reveal(container);
   }
 
   function reSortSearchResults() {
@@ -381,6 +368,7 @@
     h += buildListHTML(results);
     if (results.length === 0) h += '<li class=\"person-intro-detail\"><h3>无结果</h3></li>';
     container.innerHTML = h;
+    window.siteMotion?.reveal(container);
   }
 
   renderList();
@@ -388,8 +376,8 @@
 
 
   <div class="floating-dock">
-    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:siteMotion.scrollBehavior()})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="siteMotion.toggleTheme()" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
       <span id="theme-icon">☀️</span>
     </button>
   </div>
@@ -430,7 +418,7 @@
   </footer>
 
   <script src="../js/jquery-3.4.1.min.js" defer></script>
-  <script src="../js/base.js" defer></script>
+  <script src="../js/base.js?v=f275684276" defer></script>
   
   <div id="copy-toast" role="status" aria-live="polite"></div>
   <script>

@@ -1,3 +1,33 @@
+// Keep in-page effects local. Normal links, history and anchors stay browser-managed.
+window.siteMotion = (function () {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const fades = new Map();
+    function syncMotion() {
+        if (window.jQuery?.fx) jQuery.fx.off = reduced.matches;
+        if (reduced.matches) for (const fade of fades.values()) fade.cancel();
+    }
+    reduced.addEventListener?.('change', syncMotion);
+    syncMotion();
+
+    function reveal(node) {
+        if (!node?.animate || reduced.matches) return;
+        fades.get(node)?.cancel();
+        const fade = node.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+        fades.set(node, fade);
+        fade.oncancel = fade.onfinish = () => {
+            if (fades.get(node) === fade) fades.delete(node);
+        };
+    }
+
+    function toggleTheme() {
+        const toggle = () => window.pagereload(document.documentElement.dataset.theme === 'dark' ? 1 : 2);
+        if (reduced.matches || !document.startViewTransition) return toggle();
+        document.startViewTransition(toggle);
+    }
+
+    return { reveal, toggleTheme, scrollBehavior: () => reduced.matches ? 'instant' : 'smooth' };
+})();
+
 $(function () {
     border_change($(".at-sort-comment-a"), 10);
 

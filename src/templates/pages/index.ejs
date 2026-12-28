@@ -191,11 +191,25 @@
             if(isNaN(page) || page < 1) page = 1;
             if(page > pages) page = pages;
             print_page(page);
+            function showPage(next) {
+              if (next === page) return;
+              page = next;
+              const url = new URL(location.href);
+              if (page === 1) url.searchParams.delete('page');
+              else url.searchParams.set('page', page);
+              history.replaceState(history.state, '', url);
+              print_page(page);
+              page_chooser();
+              const list = document.getElementById('pages-container');
+              document.querySelector('#chooser-container .active')?.focus({preventScroll: true});
+              list.scrollIntoView({block:'start', behavior:siteMotion.scrollBehavior()});
+              siteMotion.reveal(list);
+            }
             function page_chooser(){
               var h = '<div class=\"pagination\">';
               h += '<span class=\"pagination-info\">'+count+' 篇 / '+pages+' 页</span>';
               for(var i = 1; i <= pages; i++){
-                h += '<a class=\"pagination-btn'+(i==page?' active':'')+'\" href=\"javascript:void(0)\" onclick=\"page='+i+';print_page(page);page_chooser();window.scrollTo({top:document.querySelector(\'#pages-container\').offsetTop-80,behavior:\'smooth\'});\">'+i+'</a>';
+                h += '<button type="button" class="pagination-btn'+(i===page?' active':'')+'"'+(i===page?' aria-current="page"':'')+' onclick="showPage('+i+')">'+i+'</button>';
               }
               h += '</div>';
               document.getElementById('chooser-container').innerHTML = h;

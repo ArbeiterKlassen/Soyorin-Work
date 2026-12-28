@@ -13,18 +13,14 @@
   <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="dns-prefetch" href="https://giscus.app">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/global.css">
-  <link rel="stylesheet" href="../css/font.css">
-  
-  <link rel="stylesheet" href="../css/link.css">
-  
-  <link rel="stylesheet" href="../css/about.css">
-  
-  <link rel="stylesheet" href="../css/index.css">
-  
-  <link rel="stylesheet" href="../css/sign.css">
-  
+  <link rel="stylesheet" href="../css/variables.css?v=eb4f99d4e1">
+  <link rel="stylesheet" href="../css/global.css?v=7dfe7b46ae">
+  <link rel="stylesheet" href="../css/font.css?v=d6dfacb3e6">
+  <link rel="stylesheet" href="../css/link.css?v=90b72fc496">
+  <link rel="stylesheet" href="../css/about.css?v=310df0f2e8">
+  <link rel="stylesheet" href="../css/index.css?v=1a412f2866">
+  <link rel="stylesheet" href="../css/sign.css?v=fa10b575b4">
+  <link rel="stylesheet" href="../css/motion.css?v=cc9e5c78a9">
   
   <style>.lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   
@@ -65,7 +61,7 @@
       syncGiscusTheme(isDark);
     }
   </script>
-  
+
 </head>
 <body>
   
@@ -296,8 +292,8 @@
 
 
   <div class="floating-dock">
-    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:siteMotion.scrollBehavior()})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="siteMotion.toggleTheme()" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
       <span id="theme-icon">☀️</span>
     </button>
   </div>
@@ -338,7 +334,7 @@
   </footer>
 
   <script src="../js/jquery-3.4.1.min.js" defer></script>
-  <script src="../js/base.js" defer></script>
+  <script src="../js/base.js?v=f275684276" defer></script>
   
   <div id="copy-toast" role="status" aria-live="polite"></div>
   <script>

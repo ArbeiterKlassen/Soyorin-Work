@@ -49,6 +49,17 @@ for (const f of readdirSync(cssSrc)) {
 const vars = readFileSync(join(root, 'src/styles/variables.css'), 'utf-8');
 writeFileSync(join(cssDest, 'variables.css'), vars);
 
+// Old service workers may serve an unversioned stylesheet alongside fresh HTML.
+const versioned = new Map();
+function assetUrl(path) {
+  if (!versioned.has(path)) {
+    const source = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
+    const version = createHash('sha256').update(source).digest('hex').slice(0, 10);
+    versioned.set(path, path + '?v=' + version);
+  }
+  return versioned.get(path);
+}
+
 // 2. 生成文章页
 console.log('Generating articles...');
 // Sort articles by number descending (newest first) for prev/next navigation
@@ -77,6 +88,7 @@ for (let idx = 0; idx < sortedArticles.length; idx++) {
   });
   
   const html = ejs.render(baseTpl, {
+    assetUrl,
     title: art.name || art.title || 'Soyorin.Work',
     description: art.detail || 'Soyorin.Work - AKlassen\'s Blogs',
     keywords: 'Soyorin.Work, Blog',
@@ -128,7 +140,7 @@ const pageConfigs = [
     headpicTitle: '<div style="color:rgb(0,102,255);display: inline;">关</div>于Soyorin.Work和我',
     headpicSubtitle: '<div style="color:rgb(0,102,255);display: inline;">&Uuml;</div>ber diese Website und mir',
     cssFiles: ['about.css', 'calendar.css', 'link.css', 'index.css', 'sign.css'],
-    extraHead: '<style>@import url("../css/calendar.css");</style>'
+    extraHead: ''
   },
   {
     file: 'category.html',
@@ -196,6 +208,7 @@ for (const cfg of pageConfigs) {
   const bodyHtml = ejs.render(pageTpl, {});
   
   const html = ejs.render(baseTpl, {
+    assetUrl,
     title: cfg.title,
     description: 'Soyorin.Work - AKlassen\'s Blogs',
     keywords: 'Soyorin.Work, Blog',
@@ -226,12 +239,13 @@ if (existsSync(eisTplPath)) {
     .digest('hex').slice(0, 10);
   const eisBody = ejs.render(readFileSync(eisTplPath, 'utf-8'), { eisVersion });
   const eisHtml = ejs.render(baseTpl, {
+    assetUrl,
     title: 'SOYORIN__武大电信课笔记',
     description: '我在武汉大学电子信息学院读通信工程时整理的课程笔记、历年试卷、交互实验与 LaTeX 排版模板。',
     keywords: 'Soyorin.Work, WHU, EIS, 电子信息, 课程笔记, 试卷排版, LaTeX',
     theme: 'light',
     basePath: '../',
-    cssFiles: ['index.css', 'sign.css', 'eis.css?v=' + eisVersion],
+    cssFiles: ['index.css', 'sign.css', 'eis.css'],
     hasToc: false,
     isArticle: false,
     hasHeadpic: true,
@@ -378,7 +392,7 @@ self.addEventListener('activate', function (event) {
     caches.keys().then(function (keys) {
       return Promise.all(
         keys
-          .filter(function (k) { return k !== CACHE_NAME && k !== IMMUTABLE_CACHE; })
+          .filter(function (k) { return k.startsWith('soyorin-cache-') && k !== CACHE_NAME; })
           .map(function (k) { return caches.delete(k); })
       );
     }).then(function () { return self.clients.claim(); })

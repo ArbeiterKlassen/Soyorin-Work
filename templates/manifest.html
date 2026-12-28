@@ -13,16 +13,13 @@
   <link rel="preconnect" href="https://img.soyorin.work" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="dns-prefetch" href="https://giscus.app">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/global.css">
-  <link rel="stylesheet" href="../css/font.css">
-  
-  <link rel="stylesheet" href="../css/manifest.css">
-  
-  <link rel="stylesheet" href="../css/index.css">
-  
-  <link rel="stylesheet" href="../css/sign.css">
-  
+  <link rel="stylesheet" href="../css/variables.css?v=eb4f99d4e1">
+  <link rel="stylesheet" href="../css/global.css?v=7dfe7b46ae">
+  <link rel="stylesheet" href="../css/font.css?v=d6dfacb3e6">
+  <link rel="stylesheet" href="../css/manifest.css?v=7b47f81578">
+  <link rel="stylesheet" href="../css/index.css?v=1a412f2866">
+  <link rel="stylesheet" href="../css/sign.css?v=fa10b575b4">
+  <link rel="stylesheet" href="../css/motion.css?v=cc9e5c78a9">
   
   <style>.lazy-image { background: url('../img/loading.gif') no-repeat center; background-size: 26% 35%; height: 100%; width: 100%; }</style>
   
@@ -63,7 +60,7 @@
       syncGiscusTheme(isDark);
     }
   </script>
-  
+
 </head>
 <body>
   
@@ -164,13 +161,13 @@
     </header>
 
     <style>
-      .tab-section { opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.4s ease, max-height 0.5s ease; }
-      .tab-section.active { opacity: 1; max-height: 5000px; }
-      .tab-btn { cursor:pointer;padding:6px 20px;border:none;border-radius:20px;font-size:14px;transition:all 0.35s cubic-bezier(0.4,0,0.2,1); }
-      .tab-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+      .tab-section { display: none; }
+      .tab-section.active { display: flow-root; }
+      .tab-btn { cursor:pointer;padding:6px 20px;border:none;border-radius:20px;font-size:14px;transition:color .16s,background-color .16s; }
     </style>
     <script>
       function selectTab(id){
+        if (document.getElementById(id).classList.contains('active')) return;
         ['book','play','game'].forEach(function(t){
           var el = document.getElementById(t);
           var btn = document.getElementById('tab-'+t);
@@ -178,12 +175,11 @@
             el.classList.add('active');
             btn.style.background = 'var(--text-link)';
             btn.style.color = '#fff';
-            btn.style.transform = 'scale(1.05)';
+            siteMotion.reveal(el);
           } else {
             el.classList.remove('active');
             btn.style.background = 'var(--bg-secondary)';
             btn.style.color = 'var(--text-primary)';
-            btn.style.transform = 'scale(1)';
           }
         });
       }
@@ -254,8 +250,8 @@
 
 
   <div class="floating-dock">
-    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-    <button id="theme-toggle" class="floating-btn" type="button" onclick="var d=document.documentElement.getAttribute('data-theme')==='dark';pagereload(d?1:2)" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
+    <button id="back-to-top" class="floating-btn" type="button" title="回到顶部" aria-label="回到顶部" onclick="window.scrollTo({top:0,behavior:siteMotion.scrollBehavior()})">↑</button>
+    <button id="theme-toggle" class="floating-btn" type="button" onclick="siteMotion.toggleTheme()" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">
       <span id="theme-icon">☀️</span>
     </button>
   </div>
@@ -296,7 +292,7 @@
   </footer>
 
   <script src="../js/jquery-3.4.1.min.js" defer></script>
-  <script src="../js/base.js" defer></script>
+  <script src="../js/base.js?v=f275684276" defer></script>
   
   <div id="copy-toast" role="status" aria-live="polite"></div>
   <script>

@@ -1,0 +1,26 @@
+/* Same-origin document navigation keeps browser history and scroll restoration native. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+
+    ::view-transition-group(root) {
+        animation-duration: 180ms;
+        animation-timing-function: ease-out;
+    }
+
+    /* A theme snapshot already blends the colors. Avoid a second CSS color fade. */
+    :root:active-view-transition * { transition-duration: 0s !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-delay: 0s !important;
+        transition-duration: 0s !important;
+        animation-delay: 0s !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+    ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+        animation: none !important;
+    }
+}
