@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
 Generate eis/data/catalog.json from:
-  - src/data/articles.json (79 existing blog lecture articles)
-  - eis/data/r2-assets.json (67 PII-verified PDFs on Cloudflare R2)
+  - src/data/articles.json
+  - eis/data/r2-assets.json
   - Curated course metadata, study tips, interactive labs, open textbooks, and ecosystem links
 """
 
 import json
 from pathlib import Path
 
-REPO_ROOT = Path(r"C:\Users\deepd\Documents\GitHub\Soyorin-Work")
+REPO_ROOT = Path(__file__).resolve().parents[1]
 ARTICLES_PATH = REPO_ROOT / "src" / "data" / "articles.json"
 R2_ASSETS_PATH = REPO_ROOT / "eis" / "data" / "r2-assets.json"
 SPECS_PATH = REPO_ROOT / "eis" / "data" / "specs.json"
@@ -364,18 +364,57 @@ COURSE_DEFS = [
     # ---- 进阶与竞赛 ----
     {
         "id": "mcm",
-        "name": "数学建模竞赛专区",
-        "enName": "CUMCM / LaTeX Survival Kit",
+        "name": "数学建模竞赛",
+        "enName": "CUMCM / Mathematical Modeling",
         "semester": "进阶与竞赛",
         "type": "竞赛",
         "credits": 0,
-        "summary": "高教社杯国赛论文 LaTeX 模板预览、排版示范与常见建模公式速查。",
-        "tips": "数模竞赛拼的是「清晰的建模逻辑 + 可复现的数值验证 + 克制好看的矢量图与排版」。提前把 LaTeX 编译环境、bib 文献和绘图脚本练熟，比赛三天能省出一整夜睡眠。",
+        "summary": "从校赛的旅行路线，到华中杯的单车调度和国赛的微网调控。这里收了队伍论文、练习稿和排版样例。",
+        "tips": "读调度类论文，可以先盖住算法那一节，试着把题目的限制一条条写下来。再翻回去看看，哪些约束最难处理。队伍的解法只供对照。",
         "articleRanges": [],
         "labs": [],
         "openTextbooks": ["boyd"],
     },
 ]
+
+def collection(cid, name, en, group, kind, summary, tips, articles=()):
+    return dict(id=cid, name=name, enName=en, semester=group, type=kind, credits=0,
+                summary=summary, tips=tips, articleRanges=list(articles), labs=[], openTextbooks=[])
+
+
+COURSE_DEFS.extend([
+    collection("b1", "高等数学 B1", "Calculus B1", "大一", "基础",
+               "从 2018 到 2023 学年，按年份排的期末题和参考解答。",
+               "想完整做一遍，可以先拿 2022–2023 那张单页卷，再打开同年的解答。"),
+    collection("linear", "线性代数 A", "Linear Algebra", "大一", "基础",
+               "线代 A 的期末卷、答题卡和参考答案。", "答题卡是横版，手机上横过来读会舒服些。", [(34, 34)]),
+    collection("stochastic", "工程随机数学", "Stochastic Processes", "跨专选读", "选读",
+               "平稳过程、延迟相加和带通滤波。学通信原理时碰到噪声的题，可以回来翻这两页。",
+               "试着分别从自相关函数和功率谱出发，算一遍输出功率。"),
+    collection("programming", "程序设计与数据结构", "Programming & Data Structures", "跨专选读", "选读",
+               "C 语言样卷和测验解答，另附两篇关于查找树和素数筛的旧笔记。",
+               "样卷和测验解答来自不同材料，题号对不上。", [(21, 21), (25, 25)]),
+    collection("introai", "人工智能导论", "Introduction to AI", "跨专选读", "选读",
+               "三次作业都带了参考解答，从机器人规划一直做到语言模型。",
+               "先读一遍题干，再往下翻。另附一篇 PyTorch 内存布局的笔记。", [(26, 26)]),
+    collection("imaging", "数字图像处理与计算机视觉", "Image Processing & Computer Vision", "跨专选读", "选读",
+               "测绘学院的两份复习提纲。图像增强、滤波这几节可以和机器视觉的笔记对照读。",
+               "两份提纲的章节次序有别，按知识点找更快。"),
+    collection("ic", "集成电路设计", "Integrated Circuit Design", "跨专选读", "选读",
+               "四套集成电路设计旧卷，保留了原来的英文题干和电路图。",
+               "早年的卷子是拍照留存的，图小的话下载后放大看。"),
+    collection("nuedc", "电子设计竞赛 · 电赛", "NUEDC / TI Cup", "进阶与竞赛", "竞赛",
+               "电源组的训练路线、代码模块说明、验收表和设计报告。赛题另放一栏，收了 2020 至 2022 年的各题和其他年份的电源题。",
+               "想知道一份电赛报告怎么写，可以把 2026 年 A 题和 AC-AC 变换电路报告并排读，逐项对照测试结果。"),
+    collection("lanqiao", "蓝桥杯", "Lanqiao Cup", "进阶与竞赛", "竞赛",
+               "第十六届软件赛的两份大纲，分编程类和 Web 应用开发。", "先核对组别。往届的难度标注只适合拿来安排练习。"),
+])
+
+ids = [c["id"] for c in COURSE_DEFS]
+if len(set(ids)) != len(ids) or set(assets_by_course) - set(ids):
+    raise ValueError("Duplicate or unknown EIS course ID")
+if len({(a["courseId"], a["slug"]) for a in r2_assets}) != len(r2_assets):
+    raise ValueError("Duplicate PDF identifier")
 
 courses = []
 for cdef in COURSE_DEFS:
@@ -411,15 +450,17 @@ for cdef in COURSE_DEFS:
 
 total_articles = sum(len(c["articles"]) for c in courses)
 total_pdfs = sum(len(c["cheatsheets"]) + len(c["notesPdf"]) + len(c["pastExams"]) for c in courses)
+if total_pdfs != len(r2_assets):
+    raise ValueError("Unhandled EIS asset category")
 total_cheatsheets = sum(len(c["cheatsheets"]) for c in courses)
 total_labs = sum(len(c["labs"]) for c in courses)
 specs_count = len(specs_data["items"]) if specs_data and specs_data.get("items") else 0
 
 catalog = {
-    "title": "Soyorin · WHU EIS 学术与资料中枢",
-    "subtitle": "在线直读讲义 · 交互物理/数值实验 · 考前核武器 · LaTeX 试卷排版规范",
-    "updatedAt": "2026-12-27",
-    "semesters": ["大一", "大二·上", "大二·下", "大三·上", "进阶与竞赛"],
+    "title": "电信课笔记",
+    "subtitle": "课程笔记、历年试卷和竞赛资料",
+    "updatedAt": "2026-12-28",
+    "semesters": ["大一", "大二·上", "大二·下", "大三·上", "跨专选读", "进阶与竞赛"],
     "stats": {
         "courses": len(courses),
         "articles": total_articles,

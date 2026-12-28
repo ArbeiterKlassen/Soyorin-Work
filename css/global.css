@@ -237,21 +237,54 @@ color: var(--text-link);
 border-bottom: solid 1px var(--border-light);
 }
 
-.topsign-title {
-    box-sizing: border-box;
-padding: 15px;
-    width: 100%;
-    height:auto;
-    background-color: var(--bg-primary);
-    border-radius: 10px;
-    transition:ease-in-out 0.3s;
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
+/* 栏目题头与电信课笔记对齐，下面的搜索、卡片和双栏各自布局。 */
+.big-container.section-page {
+    max-width: 1180px;
+    padding-top: 30px;
 }
 
-.topsign-text {
-text-align: left;
-    color: var(--text-primary);
+.section-page > .article {
+    width: 100%;
+    max-width: none;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.section-intro {
+    padding-inline: clamp(22px, 4vw, 58px);
+    margin-bottom: 20px;
+    font-family: var(--font-serif);
+    overflow-wrap: anywhere;
+}
+
+.section-intro h2 {
+    margin: 0 0 10px;
+    color: var(--markdown-heading);
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+.section-intro p {
+    color: var(--text-tertiary);
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+.section-intro a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+
+.section-intro a:hover { color: var(--text-link); }
+
+@media (max-width: 760px) {
+    .big-container.section-page { padding-top: 22px; }
+    .section-intro { padding-inline: 5%; margin-bottom: 8px; }
+    .section-intro h2 { font-size: min(7vw, 26px); }
+    .section-intro p { font-size: 14px; }
 }
 
 .search-s {
@@ -630,24 +663,6 @@ width:20px;
     display: inline-block;
 }
 
-[data-theme="dark"] .topsign-title {
-    box-sizing: border-box;
-padding: 15px;
-    width: 100%;
-    height:auto;
-    background-color: var(--bg-card);
-    border-radius: 10px;
-    transition:ease-in-out 0.3s;
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-    font-family: var(--font-serif);
-}
-
-[data-theme="dark"] .topsign-text {
-text-align: left;
-    color: var(--text-secondary);
-}
-
 [data-theme="dark"] .c-666 {
 color: var(--text-secondary);
 }
@@ -684,10 +699,6 @@ font-size: 16px;
 [data-theme="dark"] .li-hover {
     color: var(--text-link);
     background-color: var(--bg-secondary);
-}
-
-[data-theme="dark"] .topsign-title p {
-    color: var(--text-secondary);
 }
 
 /* === 顶部阅读进度条与右下角悬浮控件 === */

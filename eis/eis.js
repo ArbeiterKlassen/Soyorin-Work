@@ -128,7 +128,7 @@
       }
       for (const cs of c.cheatsheets) {
         idx.push({
-          kind: '速查',
+          kind: c.type === '竞赛' ? '备赛' : '速查',
           title: cs.title,
           sub: `${c.name} · ${cs.tag} · ${cs.sizeText}`,
           hay: `${cs.title} ${cs.tag} ${c.name} ${c.enName} cheat 考点 速查`.toLowerCase(),
@@ -146,10 +146,10 @@
       }
       for (const ex of c.pastExams) {
         idx.push({
-          kind: '真题',
+          kind: c.type === '竞赛' ? '赛题' : '试卷',
           title: ex.title,
           sub: `${c.name} · ${ex.tag} · ${ex.sizeText}`,
-          hay: `${ex.title} ${ex.tag} ${c.name} ${c.enName} 试卷 答案 真题`.toLowerCase(),
+          hay: `${ex.title} ${ex.tag} ${c.name} ${c.enName} ${c.type === '竞赛' ? '赛题' : '试卷 答案 真题'}`.toLowerCase(),
           action: () => openPdfModal(ex.title, ex.url, ex.sizeText),
         });
       }
@@ -199,9 +199,7 @@
       return;
     }
     const tokens = q.split(/\s+/).filter(Boolean);
-    currentHits = state.searchIndex
-      .filter(it => tokens.every(t => it.hay.includes(t)))
-      .slice(0, 40);
+    currentHits = state.searchIndex.filter(it => tokens.every(t => it.hay.includes(t)));
     state.searchSelected = 0;
 
     if (!currentHits.length) {
@@ -239,6 +237,15 @@
     }
   }
 
+  const groups = new Map([['#/cross', '跨专选读'], ['#/contests', '进阶与竞赛']]);
+  function chooseSemester(semester) {
+    state.filterSemester = semester;
+    const hash = [...groups].find(([, label]) => label === semester)?.[0] || '#/';
+    history.replaceState(history.state, '', hash);
+    renderHome();
+    scrollToContentIfNeeded();
+  }
+
   function renderSidebar() {
     const { semesters, courses } = state.catalog;
     const filters = document.getElementById('home-filters');
@@ -249,7 +256,7 @@
         </select>
       </label>`;
     filters.innerHTML = `
-      <h3>按学期</h3>
+      <h3>学期与专题</h3>
       <div class="eis-terms">
         ${['全部', ...semesters].map(sem => `
           <button type="button" data-fsem="${esc(sem)}">
@@ -257,12 +264,10 @@
           </button>`).join('')}
       </div>
       ${select('课程性质', 'filterType', new Set(courses.map(c => c.type)))}
-      ${select('资料类型', 'filterFeature', ['在线讲义', '考前速查', '交互实验', '历年真题'])}`;
+      ${select('资料类型', 'filterFeature', ['在线讲义', '笔记与报告', '考前速查', '交互实验', '试卷与赛题'])}`;
     filters.querySelectorAll('[data-fsem]').forEach(button => {
       button.addEventListener('click', () => {
-        state.filterSemester = button.dataset.fsem;
-        renderHome();
-        scrollToContentIfNeeded();
+        chooseSemester(button.dataset.fsem);
       });
     });
     filters.querySelectorAll('select').forEach(input => {
@@ -291,6 +296,16 @@
       if (current) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    const current = document.querySelector('.eis-side-link[aria-current="page"]');
+    const side = document.getElementById('eis-sidebar');
+    if (current && side.clientHeight) {
+      current.closest('details').open = true;
+      const item = current.getBoundingClientRect();
+      const box = side.getBoundingClientRect();
+      if (item.top < box.top || item.bottom > box.bottom) {
+        side.scrollTop += item.top - box.top - (box.height - item.height) / 2;
+      }
+    } else if (home) side.scrollTop = 0;
   }
 
   function scrollToContentIfNeeded() {
@@ -303,7 +318,7 @@
     const rect = box.getBoundingClientRect();
     if (rect.top < 0 || rect.top > 180) {
       const targetY = Math.max(0, window.scrollY + rect.top - 58);
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      window.scrollTo({ top: targetY, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
     }
   }
 
@@ -311,7 +326,7 @@
   function renderHome() {
     updateActiveNav('home');
     const { semesters, courses } = state.catalog;
-    const feature = { '在线讲义': 'articles', '考前速查': 'cheatsheets', '交互实验': 'labs', '历年真题': 'pastExams' }[state.filterFeature];
+    const feature = { '在线讲义': 'articles', '笔记与报告': 'notesPdf', '考前速查': 'cheatsheets', '交互实验': 'labs', '试卷与赛题': 'pastExams' }[state.filterFeature];
     const filtered = courses.filter(c =>
       (state.filterSemester === '全部' || c.semester === state.filterSemester) &&
       (state.filterType === '全部' || c.type === state.filterType) &&
@@ -328,8 +343,8 @@
       const href = '#/course/' + esc(c.id);
       const resources = [
         ['articles', '讲义', c.articles.length],
-        ['pdfs', '复习资料', c.cheatsheets.length + c.notesPdf.length],
-        ['exams', '真题', c.pastExams.length],
+        ['pdfs', c.type === '竞赛' ? '备赛资料' : '复习资料', c.cheatsheets.length + c.notesPdf.length],
+        ['exams', c.type === '竞赛' ? '赛题' : '试卷', c.pastExams.length],
         ['exams', '教材', c.openTextbooks.length],
         ['labs', '实验与自测', c.labs.length],
       ];
@@ -356,12 +371,13 @@
       if (!list.length) return '';
       return `<section class="eis-term">
         <h2>${esc(sem)}</h2>
+        ${sem === '跨专选读' ? '<p>按兴趣挑的几门课。能否计入跨专业学分，请以自己年级的培养方案为准。</p>' : ''}
         <ul>${list.map(entry).join('')}</ul>
       </section>`;
     }).join('');
     document.getElementById('clear-filters')?.addEventListener('click', () => {
-      state.filterSemester = state.filterType = state.filterFeature = '全部';
-      renderHome();
+      state.filterType = state.filterFeature = '全部';
+      chooseSemester('全部');
     });
   }
 
@@ -376,9 +392,11 @@
 
     const tabs = [];
     if (c.articles.length) tabs.push({ key: 'articles', label: '在线讲义', count: c.articles.length });
-    if (c.cheatsheets.length || c.notesPdf.length) tabs.push({ key: 'pdfs', label: '复习资料', count: c.cheatsheets.length + c.notesPdf.length });
+    const contest = c.type === '竞赛';
+    if (c.cheatsheets.length || c.notesPdf.length) tabs.push({ key: 'pdfs', label: contest ? '备赛资料' : '复习资料', count: c.cheatsheets.length + c.notesPdf.length });
     if (c.labs.length) tabs.push({ key: 'labs', label: '实验与刷题', count: c.labs.length });
-    if (c.pastExams.length || c.openTextbooks.length) tabs.push({ key: 'exams', label: '真题与开源书', count: c.pastExams.length + c.openTextbooks.length });
+    const examLabel = [c.pastExams.length && (contest ? '赛题' : '试卷'), c.openTextbooks.length && '开放教材'].filter(Boolean).join('与');
+    if (examLabel) tabs.push({ key: 'exams', label: examLabel, count: c.pastExams.length + c.openTextbooks.length });
     tabs.push({ key: 'discuss', label: '讨论与勘误', count: null });
 
     const validKeys = new Set(tabs.map(t => t.key));
@@ -413,18 +431,18 @@
               <div>
                 <div class="eis-asset-head">
                   <span class="eis-asset-tag ${tagCls}">${esc(it.tag)}</span>
-                  <span class="eis-asset-size">${esc(it.sizeText)}</span>
+                  <span class="eis-asset-size">${it.pages ? esc(it.pages) + ' 页 · ' : ''}${esc(it.sizeText)}</span>
                 </div>
                 <h3>${esc(it.title)}</h3>
               </div>
               <div class="eis-asset-actions">
                 <button class="eis-btn eis-btn-sm eis-btn-primary" type="button" data-pdf-url="${esc(it.url)}" data-pdf-title="${esc(it.title)}" data-pdf-size="${esc(it.sizeText)}">在线阅览</button>
-                <a class="eis-btn eis-btn-sm" href="${esc(it.url)}" download>下载原件</a>
+                <a class="eis-btn eis-btn-sm" href="${esc(it.url)}" download>下载 PDF</a>
               </div>
             </div>`).join('')}
         </div>`;
-      if (c.cheatsheets.length) tabBody += `<div class="eis-subhead">考前急救与题解（${c.cheatsheets.length}）</div>${renderPdfCards(c.cheatsheets, '')}`;
-      if (c.notesPdf.length) tabBody += `<div class="eis-subhead">LaTeX 讲义与参考册（${c.notesPdf.length}）</div>${renderPdfCards(c.notesPdf, 'notes')}`;
+      if (c.cheatsheets.length) tabBody += `<div class="eis-subhead">${contest ? '备赛速查' : '复习提纲与题解'}（${c.cheatsheets.length}）</div>${renderPdfCards(c.cheatsheets, '')}`;
+      if (c.notesPdf.length) tabBody += `<div class="eis-subhead">${contest ? '竞赛资料' : '笔记与练习'}（${c.notesPdf.length}）</div>${renderPdfCards(c.notesPdf, 'notes')}`;
     } else if (activeTab === 'labs') {
       tabBody = `
         <div class="eis-asset-grid">
@@ -443,7 +461,7 @@
     } else if (activeTab === 'exams') {
       if (c.pastExams.length) {
         tabBody += `
-          <div class="eis-subhead">历年试卷与参考答案（${c.pastExams.length}）</div>
+          <div class="eis-subhead">${contest ? '赛题与附件' : '历年试卷与参考答案'}（${c.pastExams.length}）</div>
           <div class="eis-file-list">
             ${c.pastExams.map(ex => `
               <div class="eis-file-row">
@@ -452,7 +470,7 @@
                     <span>${esc(ex.title)}</span>
                     <span class="eis-asset-tag exam">${esc(ex.tag)}</span>
                   </div>
-                  <div class="eis-file-meta">PDF · ${esc(ex.sizeText)}</div>
+                  <div class="eis-file-meta">PDF · ${ex.pages ? esc(ex.pages) + ' 页 · ' : ''}${esc(ex.sizeText)}</div>
                 </div>
                 <div class="eis-asset-actions">
                   <button class="eis-btn eis-btn-sm eis-btn-primary" type="button" data-pdf-url="${esc(ex.url)}" data-pdf-title="${esc(ex.title)}" data-pdf-size="${esc(ex.sizeText)}">在线阅览</button>
@@ -495,7 +513,7 @@
         <h1>${esc(c.name)}</h1>
         <div class="eis-en-lg">${esc(c.enName)}</div>
         <p>${esc(c.summary)}</p>
-        ${c.tips ? `<div class="eis-tips-box"><strong>复习时留意</strong>${esc(c.tips)}</div>` : ''}
+        ${c.tips ? `<div class="eis-tips-box"><strong>${contest ? '备赛时' : '复习时留意'}</strong>${esc(c.tips)}</div>` : ''}
         ${c.articles.length ? `
           <div class="eis-progress-strip">
             <span>讲义已读 ${readCount} / ${c.articles.length}（${pct}%）</span>
@@ -692,6 +710,7 @@
     updateActiveNav('survival');
     const items = [];
     for (const c of state.catalog.courses) {
+      if (c.type === '竞赛') continue;
       for (const cs of c.cheatsheets) items.push({ course: c, item: cs });
     }
     const main = document.getElementById('eis-main');
@@ -713,7 +732,7 @@
             </div>
             <div class="eis-asset-actions">
               <button class="eis-btn eis-btn-sm eis-btn-primary" type="button" data-pdf-url="${esc(item.url)}" data-pdf-title="${esc(item.title)}" data-pdf-size="${esc(item.sizeText)}">在线阅览</button>
-              <a class="eis-btn eis-btn-sm" href="${esc(item.url)}" download>下载原件</a>
+              <a class="eis-btn eis-btn-sm" href="${esc(item.url)}" download>下载 PDF</a>
             </div>
           </div>`).join('')}
       </div>`;
@@ -762,9 +781,8 @@
       <div class="eis-panel-card">
         <h2>资料来源与使用</h2>
         <ul>
-          <li>另有 7 份 PDF 含姓名或学号，暂未放出。</li>
-          <li>这里不放老师的课件和商业教材扫描件。可以免费阅读的教材，链接指向作者或出版社的网站。</li>
-          <li>我写的讲义和总结采用 MITNC-1.1 许可。公开试卷的版权归出题单位所有，仅供复习交流。发现错误或有版权问题，请在对应课程的「讨论与勘误」或主站讨论页留言。</li>
+          <li>笔记、试卷和队伍作品按课程或竞赛归档。回忆题和重建题供练习用，可能与原卷有出入。</li>
+          <li>我写的讲义和总结采用 MITNC-1.1 许可。团队作品、试卷、赛题和其他资料的权利归各自作者或单位所有。勘误和下架请求可在对应课程的「讨论与勘误」或主站讨论页留言。</li>
         </ul>
       </div>
 
@@ -814,7 +832,31 @@
   }
 
   /* ---- Router ---- */
-  function route() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let pageFade;
+  let routeVersion = 0;
+  async function route() {
+    if (!state.catalog) return;
+    const main = document.getElementById('eis-main');
+    const version = ++routeVersion;
+    const opacity = getComputedStyle(main).opacity;
+    pageFade?.cancel();
+    const animate = state.hasRoutedOnce && !reducedMotion.matches && main.animate;
+    if (animate) {
+      pageFade = main.animate([{ opacity }, { opacity: 0 }], { duration: 80, easing: 'ease-in', fill: 'forwards' });
+      await pageFade.finished.catch(() => {});
+      if (version !== routeVersion) return;
+      pageFade.cancel();
+    }
+    const focusTab = document.activeElement?.matches('.eis-tab');
+    renderRoute();
+    if (focusTab) main.querySelector('.eis-tab.active')?.focus({ preventScroll: true });
+    if (animate && !reducedMotion.matches) {
+      pageFade = main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 145, easing: 'ease-out' });
+    }
+  }
+
+  function renderRoute() {
     if (!state.catalog) return;
     setMobileNav(false);
     const hash = location.hash || '#/';
@@ -832,12 +874,19 @@
     } else if (hash.startsWith('#/about')) {
       renderAbout();
     } else {
+      state.filterSemester = groups.get(hash) || '全部';
+      state.filterType = state.filterFeature = '全部';
       renderHome();
     }
     const tabs = mCourse && mCourse[2] && document.querySelector('#eis-main .eis-tabs');
     if (tabs) {
       state.hasRoutedOnce = true;
-      tabs.scrollIntoView({ block: 'start' });
+      tabs.scrollIntoView({ block: 'start', behavior: 'instant' });
+      const active = tabs.querySelector('.active');
+      if (active && tabs.scrollWidth > tabs.clientWidth) {
+        tabs.scrollLeft += active.getBoundingClientRect().left - tabs.getBoundingClientRect().left
+          - (tabs.clientWidth - active.offsetWidth) / 2;
+      }
     } else {
       scrollToContentIfNeeded();
     }
@@ -911,7 +960,7 @@
       state.catalog = data;
       state.searchIndex = buildSearchIndex(data);
       renderSidebar();
-      route();
+      return route();
     })
     .catch(err => {
       document.getElementById('eis-main').innerHTML = `

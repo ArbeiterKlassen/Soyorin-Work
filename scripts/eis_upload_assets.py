@@ -219,6 +219,18 @@ def scan_pdf_pii(path: Path) -> str | None:
     return None
 
 
+def merge_assets(existing, uploaded):
+    """Only replace successfully uploaded identifiers, including on a full run.
+
+    Reviewed editions may not have a source in the legacy whitelist.
+    Never substitute a blocked original for a published, redacted edition.
+    """
+    merged = {(a["courseId"], a["slug"]): a for a in existing}
+    for asset in uploaded:
+        merged[asset["courseId"], asset["slug"]] = asset
+    return list(merged.values())
+
+
 def main():
     only_courses = None
     if "--only" in sys.argv:
@@ -306,29 +318,16 @@ def main():
 
     out_path = REPO_ROOT / "eis" / "data" / "r2-assets.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    if only_courses is not None and out_path.exists():
-        existing = json.loads(out_path.read_text(encoding="utf-8"))
-        kept = [r for r in existing.get("assets", []) if r["courseId"] not in only_courses]
-        merged = kept + uploaded
-        merged.sort(key=lambda r: order.get((r["courseId"], r["slug"]), 9999))
-        final_assets = merged
-        final_skipped = [
-            s for s in existing.get("skippedPii", []) if s["courseId"] not in only_courses
-        ] + [{"courseId": c, "slug": s, "file": fn, "reason": rs} for c, s, fn, rs in skipped]
-        final_missing = [
-            m for m in existing.get("missing", []) if m["courseId"] not in only_courses
-        ] + [{"courseId": c, "rel": r} for c, r in missing]
-    else:
-        final_assets = uploaded
-        final_skipped = [{"courseId": c, "slug": s, "file": fn, "reason": rs} for c, s, fn, rs in skipped]
-        final_missing = [{"courseId": c, "rel": r} for c, r in missing]
+    existing = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
+    final_assets = merge_assets(existing.get("assets", []), uploaded)
+    # Keep paths, rejected filenames and scan findings in the local log only.
 
     out_path.write_text(
         json.dumps(
             {
                 "assets": final_assets,
-                "skippedPii": final_skipped,
-                "missing": final_missing,
+                "skippedPii": [],
+                "missing": [],
             },
             ensure_ascii=False,
             indent=2,

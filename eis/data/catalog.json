@@ -1,19 +1,20 @@
 {
-  "title": "Soyorin · WHU EIS 学术与资料中枢",
-  "subtitle": "在线直读讲义 · 交互物理/数值实验 · 考前核武器 · LaTeX 试卷排版规范",
-  "updatedAt": "2026-12-27",
+  "title": "电信课笔记",
+  "subtitle": "课程笔记、历年试卷和竞赛资料",
+  "updatedAt": "2026-12-28",
   "semesters": [
     "大一",
     "大二·上",
     "大二·下",
     "大三·上",
+    "跨专选读",
     "进阶与竞赛"
   ],
   "stats": {
-    "courses": 18,
-    "articles": 93,
-    "pdfs": 69,
-    "cheatsheets": 21,
+    "courses": 27,
+    "articles": 97,
+    "pdfs": 186,
+    "cheatsheets": 32,
     "labs": 7,
     "specs": 4
   },
@@ -577,7 +578,116 @@
           "sizeText": "632 KB"
         }
       ],
-      "pastExams": [],
+      "pastExams": [
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-final19-ans",
+          "title": "2019–2020 数学物理方法 A 卷解答",
+          "tag": "期末解答",
+          "sizeBytes": 211003,
+          "pages": 6,
+          "key": "eis/mmp/mmp-final19-ans-26c367e67cd2.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-final19-ans-26c367e67cd2.pdf",
+          "sizeText": "206 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-final19",
+          "title": "2019–2020 数学物理方法 A 卷",
+          "tag": "期末试卷",
+          "sizeBytes": 157810,
+          "pages": 2,
+          "key": "eis/mmp/mmp-final19-3fc14027f9f8.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-final19-3fc14027f9f8.pdf",
+          "sizeText": "154 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-final20-ans",
+          "title": "2020–2021 数学物理方法 A 卷解答",
+          "tag": "期末解答",
+          "sizeBytes": 186004,
+          "pages": 7,
+          "key": "eis/mmp/mmp-final20-ans-83069745875b.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-final20-ans-83069745875b.pdf",
+          "sizeText": "182 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-final20",
+          "title": "2020–2021 数学物理方法 A 卷",
+          "tag": "期末试卷",
+          "sizeBytes": 150850,
+          "pages": 2,
+          "key": "eis/mmp/mmp-final20-419ff20f2219.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-final20-419ff20f2219.pdf",
+          "sizeText": "147 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-final22",
+          "title": "2022–2023 数学物理方法 A 卷",
+          "tag": "期末试卷",
+          "sizeBytes": 493750,
+          "pages": 2,
+          "key": "eis/mmp/mmp-final22-4ca621306184.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-final22-4ca621306184.pdf",
+          "sizeText": "482 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-mid19",
+          "title": "2019–2020 数学物理方法期中评分参考",
+          "tag": "期中",
+          "sizeBytes": 577641,
+          "pages": 7,
+          "key": "eis/mmp/mmp-mid19-e1eb4f9a5b7e.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-mid19-e1eb4f9a5b7e.pdf",
+          "sizeText": "564 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-mid20",
+          "title": "2020–2021 数学物理方法期中评分参考",
+          "tag": "期中",
+          "sizeBytes": 259646,
+          "pages": 4,
+          "key": "eis/mmp/mmp-mid20-b52c541417d3.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-mid20-b52c541417d3.pdf",
+          "sizeText": "254 KB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-mid21",
+          "title": "2021–2022 数学物理方法期中试题",
+          "tag": "期中",
+          "sizeBytes": 1213200,
+          "pages": 6,
+          "key": "eis/mmp/mmp-mid21-13bc447b15de.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-mid21-13bc447b15de.pdf",
+          "sizeText": "1.16 MB"
+        },
+        {
+          "courseId": "mmp",
+          "category": "past_exam",
+          "slug": "mmp-mid22",
+          "title": "2022–2023 数学物理方法期中试题",
+          "tag": "期中",
+          "sizeBytes": 176711,
+          "pages": 1,
+          "key": "eis/mmp/mmp-mid22-87f8c03b6c8e.pdf",
+          "url": "https://img.soyorin.work/eis/mmp/mmp-mid22-87f8c03b6c8e.pdf",
+          "sizeText": "173 KB"
+        }
+      ],
       "labs": [
         {
           "id": "mmp-complex",
@@ -905,9 +1015,46 @@
           "url": "https://img.soyorin.work/eis/emf/emf-expand-2.pdf",
           "sizeBytes": 302218,
           "sizeText": "295 KB"
+        },
+        {
+          "courseId": "emf",
+          "category": "notes_pdf",
+          "slug": "emf-revision",
+          "title": "电磁场复习题",
+          "tag": "复习题",
+          "sizeBytes": 163965,
+          "pages": 5,
+          "key": "eis/emf/emf-revision-0118379ca28d.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-revision-0118379ca28d.pdf",
+          "sizeText": "160 KB"
         }
       ],
-      "pastExams": [],
+      "pastExams": [
+        {
+          "courseId": "emf",
+          "category": "past_exam",
+          "slug": "emf-final23",
+          "title": "2023–2024 电磁场 A 卷及答案",
+          "tag": "试题与答案",
+          "sizeBytes": 718406,
+          "pages": 9,
+          "key": "eis/emf/emf-final23-f7f591af0ec0.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-final23-f7f591af0ec0.pdf",
+          "sizeText": "702 KB"
+        },
+        {
+          "courseId": "emf",
+          "category": "past_exam",
+          "slug": "emf-final24",
+          "title": "2024–2025 电磁场 A 卷及答案",
+          "tag": "试题与答案",
+          "sizeBytes": 735146,
+          "pages": 9,
+          "key": "eis/emf/emf-final24-ffe59b86fc6a.pdf",
+          "url": "https://img.soyorin.work/eis/emf/emf-final24-ffe59b86fc6a.pdf",
+          "sizeText": "718 KB"
+        }
+      ],
       "labs": [],
       "openTextbooks": []
     },
@@ -1104,6 +1251,18 @@
           "url": "https://img.soyorin.work/eis/ml/ml-note-bayes.pdf",
           "sizeBytes": 234138,
           "sizeText": "229 KB"
+        },
+        {
+          "courseId": "ml",
+          "category": "notes_pdf",
+          "slug": "ml-full",
+          "title": "机器学习完整复习讲义（全册）",
+          "tag": "讲义总册",
+          "sizeBytes": 831976,
+          "pages": 89,
+          "key": "eis/ml/ml-full-03bb4bd3d580.pdf",
+          "url": "https://img.soyorin.work/eis/ml/ml-full-03bb4bd3d580.pdf",
+          "sizeText": "812 KB"
         }
       ],
       "pastExams": [],
@@ -1236,6 +1395,42 @@
           "url": "https://img.soyorin.work/eis/comm/comm-memorize-10.pdf",
           "sizeBytes": 76631,
           "sizeText": "75 KB"
+        },
+        {
+          "courseId": "comm",
+          "category": "cheatsheet",
+          "slug": "comm-addendum-7",
+          "title": "通信原理 · 关键补遗 7 条",
+          "tag": "重点补遗",
+          "sizeBytes": 134783,
+          "pages": 2,
+          "key": "eis/comm/comm-addendum-7-81fe2e67f003.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-addendum-7-81fe2e67f003.pdf",
+          "sizeText": "132 KB"
+        },
+        {
+          "courseId": "comm",
+          "category": "cheatsheet",
+          "slug": "comm-solutions",
+          "title": "通信原理题目解答汇编",
+          "tag": "题解汇编",
+          "sizeBytes": 417756,
+          "pages": 22,
+          "key": "eis/comm/comm-solutions-7d88244a23d4.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-solutions-7d88244a23d4.pdf",
+          "sizeText": "408 KB"
+        },
+        {
+          "courseId": "comm",
+          "category": "cheatsheet",
+          "slug": "comm-formula",
+          "title": "通信原理公式速记卡",
+          "tag": "速查",
+          "sizeBytes": 231862,
+          "pages": 2,
+          "key": "eis/comm/comm-formula-f7d46ff2ff1c.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-formula-f7d46ff2ff1c.pdf",
+          "sizeText": "226 KB"
         }
       ],
       "notesPdf": [
@@ -1249,9 +1444,46 @@
           "url": "https://img.soyorin.work/eis/comm/comm-master.pdf",
           "sizeBytes": 578678,
           "sizeText": "565 KB"
+        },
+        {
+          "courseId": "comm",
+          "category": "notes_pdf",
+          "slug": "comm-midterm-review",
+          "title": "通信原理期中复习",
+          "tag": "期中复习",
+          "sizeBytes": 1775610,
+          "pages": 40,
+          "key": "eis/comm/comm-midterm-review-b8f35f4d2139.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-midterm-review-b8f35f4d2139.pdf",
+          "sizeText": "1.69 MB"
         }
       ],
-      "pastExams": [],
+      "pastExams": [
+        {
+          "courseId": "comm",
+          "category": "past_exam",
+          "slug": "comm-midterm-answers",
+          "title": "通信原理期中卷参考作答",
+          "tag": "期中参考",
+          "sizeBytes": 121880,
+          "pages": 3,
+          "key": "eis/comm/comm-midterm-answers-93c5aab63a80.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-midterm-answers-93c5aab63a80.pdf",
+          "sizeText": "119 KB"
+        },
+        {
+          "courseId": "comm",
+          "category": "past_exam",
+          "slug": "comm-final23-recall",
+          "title": "2023 年通信原理期末回忆题",
+          "tag": "回忆整理",
+          "sizeBytes": 605167,
+          "pages": 2,
+          "key": "eis/comm/comm-final23-recall-0c4f9f9025cc.pdf",
+          "url": "https://img.soyorin.work/eis/comm/comm-final23-recall-0c4f9f9025cc.pdf",
+          "sizeText": "591 KB"
+        }
+      ],
       "labs": [
         {
           "id": "quiz-comm",
@@ -1366,6 +1598,18 @@
           "url": "https://img.soyorin.work/eis/dsp/dsp-qbank-solutions.pdf",
           "sizeBytes": 629571,
           "sizeText": "615 KB"
+        },
+        {
+          "courseId": "dsp",
+          "category": "cheatsheet",
+          "slug": "dsp-exam-map",
+          "title": "DSP 期末考点地图",
+          "tag": "考点地图",
+          "sizeBytes": 196269,
+          "pages": 5,
+          "key": "eis/dsp/dsp-exam-map-1a97d30fbc7c.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-exam-map-1a97d30fbc7c.pdf",
+          "sizeText": "192 KB"
         }
       ],
       "notesPdf": [
@@ -1379,9 +1623,58 @@
           "url": "https://img.soyorin.work/eis/dsp/dsp-master.pdf",
           "sizeBytes": 1009636,
           "sizeText": "986 KB"
+        },
+        {
+          "courseId": "dsp",
+          "category": "notes_pdf",
+          "slug": "dsp-iir",
+          "title": "第十章 · IIR 滤波器设计",
+          "tag": "习题详解",
+          "sizeBytes": 259394,
+          "pages": 11,
+          "key": "eis/dsp/dsp-iir-16f4c71016b1.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-iir-16f4c71016b1.pdf",
+          "sizeText": "253 KB"
+        },
+        {
+          "courseId": "dsp",
+          "category": "notes_pdf",
+          "slug": "dsp-midterm-practice",
+          "title": "DSP 期中复习 · 原题与解答对照",
+          "tag": "例题与解答",
+          "sizeBytes": 374076,
+          "pages": 20,
+          "key": "eis/dsp/dsp-midterm-practice-ebaf07371a96.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-midterm-practice-ebaf07371a96.pdf",
+          "sizeText": "365 KB"
         }
       ],
-      "pastExams": [],
+      "pastExams": [
+        {
+          "courseId": "dsp",
+          "category": "past_exam",
+          "slug": "dsp-mid20",
+          "title": "2020 年 DSP 期中测试",
+          "tag": "期中",
+          "sizeBytes": 160660,
+          "pages": 1,
+          "key": "eis/dsp/dsp-mid20-a1da1d490136.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-mid20-a1da1d490136.pdf",
+          "sizeText": "157 KB"
+        },
+        {
+          "courseId": "dsp",
+          "category": "past_exam",
+          "slug": "dsp-mid19",
+          "title": "2019 年 DSP 期中测试",
+          "tag": "期中",
+          "sizeBytes": 604204,
+          "pages": 2,
+          "key": "eis/dsp/dsp-mid19-956fe9a02cd9.pdf",
+          "url": "https://img.soyorin.work/eis/dsp/dsp-mid19-956fe9a02cd9.pdf",
+          "sizeText": "590 KB"
+        }
+      ],
       "labs": [
         {
           "id": "quiz-dsp",
@@ -1460,7 +1753,20 @@
           "url": "../articles/000100.html"
         }
       ],
-      "cheatsheets": [],
+      "cheatsheets": [
+        {
+          "courseId": "info",
+          "category": "cheatsheet",
+          "slug": "info-midterm-summary",
+          "title": "信息论基础期中整理",
+          "tag": "期中整理",
+          "sizeBytes": 433957,
+          "pages": 36,
+          "key": "eis/info/info-midterm-summary-a7a67725c21e.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-midterm-summary-a7a67725c21e.pdf",
+          "sizeText": "424 KB"
+        }
+      ],
       "notesPdf": [
         {
           "courseId": "info",
@@ -1472,9 +1778,70 @@
           "url": "https://img.soyorin.work/eis/info/info-master.pdf",
           "sizeBytes": 913832,
           "sizeText": "892 KB"
+        },
+        {
+          "courseId": "info",
+          "category": "notes_pdf",
+          "slug": "info-exercises",
+          "title": "信息论基础 · 练习题册",
+          "tag": "分章练习",
+          "sizeBytes": 285624,
+          "pages": 33,
+          "key": "eis/info/info-exercises-a5add99a74ef.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-exercises-a5add99a74ef.pdf",
+          "sizeText": "279 KB"
+        },
+        {
+          "courseId": "info",
+          "category": "notes_pdf",
+          "slug": "info-exercises-solutions",
+          "title": "信息论基础 · 练习题册参考解答",
+          "tag": "分章练习",
+          "sizeBytes": 345012,
+          "pages": 33,
+          "key": "eis/info/info-exercises-solutions-9c90ed016ca0.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-exercises-solutions-9c90ed016ca0.pdf",
+          "sizeText": "337 KB"
+        },
+        {
+          "courseId": "info",
+          "category": "notes_pdf",
+          "slug": "info-practice",
+          "title": "往年卷精练 · 题册（非原卷）",
+          "tag": "含重建与回忆题",
+          "sizeBytes": 168517,
+          "pages": 10,
+          "key": "eis/info/info-practice-ed8dfb8555e9.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-practice-ed8dfb8555e9.pdf",
+          "sizeText": "165 KB"
+        },
+        {
+          "courseId": "info",
+          "category": "notes_pdf",
+          "slug": "info-practice-solutions",
+          "title": "往年卷精练 · 参考解答（非原卷）",
+          "tag": "含重建与回忆题",
+          "sizeBytes": 240668,
+          "pages": 10,
+          "key": "eis/info/info-practice-solutions-b8e6e6d544a0.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-practice-solutions-b8e6e6d544a0.pdf",
+          "sizeText": "235 KB"
         }
       ],
-      "pastExams": [],
+      "pastExams": [
+        {
+          "courseId": "info",
+          "category": "past_exam",
+          "slug": "info-paper1",
+          "title": "信息论 1 · 试卷与答案",
+          "tag": "试题与答案",
+          "sizeBytes": 393432,
+          "pages": 16,
+          "key": "eis/info/info-paper1-7aacc6fa2659.pdf",
+          "url": "https://img.soyorin.work/eis/info/info-paper1-7aacc6fa2659.pdf",
+          "sizeText": "384 KB"
+        }
+      ],
       "labs": [],
       "openTextbooks": []
     },
@@ -1574,6 +1941,18 @@
           "url": "https://img.soyorin.work/eis/mcu/mcu-quick-memorize.pdf",
           "sizeBytes": 103802,
           "sizeText": "101 KB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "cheatsheet",
+          "slug": "mcu-final-review",
+          "title": "微处理器期末复习提纲",
+          "tag": "期末复习",
+          "sizeBytes": 490688,
+          "pages": 52,
+          "key": "eis/mcu/mcu-final-review-9db4db77a4a4.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-final-review-9db4db77a4a4.pdf",
+          "sizeText": "479 KB"
         }
       ],
       "notesPdf": [
@@ -1587,6 +1966,42 @@
           "url": "https://img.soyorin.work/eis/mcu/mcu-master.pdf",
           "sizeBytes": 1153934,
           "sizeText": "1.10 MB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "notes_pdf",
+          "slug": "mcu-answers",
+          "title": "微机原理历年卷解答（含 2020 年回忆题）",
+          "tag": "试题详解",
+          "sizeBytes": 521323,
+          "pages": 48,
+          "key": "eis/mcu/mcu-answers-7cfc190aa159.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-answers-7cfc190aa159.pdf",
+          "sizeText": "509 KB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "notes_pdf",
+          "slug": "mcu-review",
+          "title": "微处理器期末复习报告",
+          "tag": "期末复习",
+          "sizeBytes": 419084,
+          "pages": 30,
+          "key": "eis/mcu/mcu-review-8530fb5af7ce.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-review-8530fb5af7ce.pdf",
+          "sizeText": "409 KB"
+        },
+        {
+          "courseId": "mcu",
+          "category": "notes_pdf",
+          "slug": "mcu-x86",
+          "title": "8086 / 8088 微机原理复习笔记",
+          "tag": "参考笔记",
+          "sizeBytes": 278873,
+          "pages": 27,
+          "key": "eis/mcu/mcu-x86-c747b269f792.pdf",
+          "url": "https://img.soyorin.work/eis/mcu/mcu-x86-c747b269f792.pdf",
+          "sizeText": "272 KB"
         }
       ],
       "pastExams": [
@@ -1770,6 +2185,54 @@
           "url": "https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228",
           "sizeBytes": 659838,
           "sizeText": "644 KB"
+        },
+        {
+          "courseId": "opt",
+          "category": "notes_pdf",
+          "slug": "opt-direct",
+          "title": "线性方程组的直接解法",
+          "tag": "习题详解",
+          "sizeBytes": 185265,
+          "pages": 10,
+          "key": "eis/opt/opt-direct-8c1da587f249.pdf",
+          "url": "https://img.soyorin.work/eis/opt/opt-direct-8c1da587f249.pdf",
+          "sizeText": "181 KB"
+        },
+        {
+          "courseId": "opt",
+          "category": "notes_pdf",
+          "slug": "opt-floating",
+          "title": "浮点加法与乘法的相对耗时",
+          "tag": "计算实验",
+          "sizeBytes": 165034,
+          "pages": 7,
+          "key": "eis/opt/opt-floating-9f9b99ff6848.pdf",
+          "url": "https://img.soyorin.work/eis/opt/opt-floating-9f9b99ff6848.pdf",
+          "sizeText": "161 KB"
+        },
+        {
+          "courseId": "opt",
+          "category": "notes_pdf",
+          "slug": "opt-ode",
+          "title": "常微分方程解的爆破与数值方法失效",
+          "tag": "计算实验",
+          "sizeBytes": 637079,
+          "pages": 7,
+          "key": "eis/opt/opt-ode-43db814000d7.pdf",
+          "url": "https://img.soyorin.work/eis/opt/opt-ode-43db814000d7.pdf",
+          "sizeText": "622 KB"
+        },
+        {
+          "courseId": "opt",
+          "category": "notes_pdf",
+          "slug": "opt-nonlinear",
+          "title": "非线性方程组的求解",
+          "tag": "习题详解",
+          "sizeBytes": 217684,
+          "pages": 12,
+          "key": "eis/opt/opt-nonlinear-c896984f2141.pdf",
+          "url": "https://img.soyorin.work/eis/opt/opt-nonlinear-c896984f2141.pdf",
+          "sizeText": "213 KB"
         }
       ],
       "pastExams": [],
@@ -1930,13 +2393,13 @@
     },
     {
       "id": "mcm",
-      "name": "数学建模竞赛专区",
-      "enName": "CUMCM / LaTeX Survival Kit",
+      "name": "数学建模竞赛",
+      "enName": "CUMCM / Mathematical Modeling",
       "semester": "进阶与竞赛",
       "type": "竞赛",
       "credits": 0,
-      "summary": "高教社杯国赛论文 LaTeX 模板预览、排版示范与常见建模公式速查。",
-      "tips": "数模竞赛拼的是「清晰的建模逻辑 + 可复现的数值验证 + 克制好看的矢量图与排版」。提前把 LaTeX 编译环境、bib 文献和绘图脚本练熟，比赛三天能省出一整夜睡眠。",
+      "summary": "从校赛的旅行路线，到华中杯的单车调度和国赛的微网调控。这里收了队伍论文、练习稿和排版样例。",
+      "tips": "读调度类论文，可以先盖住算法那一节，试着把题目的限制一条条写下来。再翻回去看看，哪些约束最难处理。队伍的解法只供对照。",
       "articles": [],
       "cheatsheets": [
         {
@@ -1973,6 +2436,126 @@
           "url": "https://img.soyorin.work/eis/mcm/mcm-latex-temp.pdf",
           "sizeBytes": 299617,
           "sizeText": "293 KB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-route",
+          "title": "校赛 · 旅行路线规划",
+          "tag": "队伍论文",
+          "sizeBytes": 4480533,
+          "pages": 56,
+          "key": "eis/mcm/mcm-route-bf7469f5160e.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-route-bf7469f5160e.pdf",
+          "sizeText": "4.27 MB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-seabed",
+          "title": "2023 B · 多波束测深测线规划",
+          "tag": "研习稿",
+          "sizeBytes": 736432,
+          "pages": 17,
+          "key": "eis/mcm/mcm-seabed-1a1b88297695.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-seabed-1a1b88297695.pdf",
+          "sizeText": "719 KB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-bicycles",
+          "title": "华中杯 · 校园共享单车调度与维护",
+          "tag": "队伍论文",
+          "sizeBytes": 8275382,
+          "pages": 52,
+          "key": "eis/mcm/mcm-bicycles-b2ed1305668c.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-bicycles-b2ed1305668c.pdf",
+          "sizeText": "7.89 MB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-smoke",
+          "title": "2025 A · 烟幕干扰弹的投放策略",
+          "tag": "队伍论文",
+          "sizeBytes": 1962749,
+          "pages": 67,
+          "key": "eis/mcm/mcm-smoke-3c25d3ad03da.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-smoke-3c25d3ad03da.pdf",
+          "sizeText": "1.87 MB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-logistics",
+          "title": "华中杯 · 城市绿色物流配送调度",
+          "tag": "队伍论文",
+          "sizeBytes": 8936180,
+          "pages": 56,
+          "key": "eis/mcm/mcm-logistics-b36599f279b4.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-logistics-b36599f279b4.pdf",
+          "sizeText": "8.52 MB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-heliostat",
+          "title": "2023 A · 定日镜场的优化设计",
+          "tag": "研习稿",
+          "sizeBytes": 1544723,
+          "pages": 48,
+          "key": "eis/mcm/mcm-heliostat-18b1fec91c62.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-heliostat-18b1fec91c62.pdf",
+          "sizeText": "1.47 MB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-drying",
+          "title": "2026 A · 药材热风烘干过程建模",
+          "tag": "队伍论文",
+          "sizeBytes": 914107,
+          "pages": 55,
+          "key": "eis/mcm/mcm-drying-4e1a067dacfd.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-drying-4e1a067dacfd.pdf",
+          "sizeText": "893 KB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-radio",
+          "title": "2026 B · 无线电干扰源定位与清除策略",
+          "tag": "队伍论文",
+          "sizeBytes": 1865504,
+          "pages": 52,
+          "key": "eis/mcm/mcm-radio-55657801ca77.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-radio-55657801ca77.pdf",
+          "sizeText": "1.78 MB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-microgrid",
+          "title": "2026 C · 微网与外部电网的电力调控策略",
+          "tag": "队伍论文",
+          "sizeBytes": 830274,
+          "pages": 54,
+          "key": "eis/mcm/mcm-microgrid-5cc89f5ce1d1.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-microgrid-5cc89f5ce1d1.pdf",
+          "sizeText": "811 KB"
+        },
+        {
+          "courseId": "mcm",
+          "category": "notes_pdf",
+          "slug": "mcm-film",
+          "title": "2025 B · 红外干涉光谱与外延层厚度",
+          "tag": "研习稿",
+          "sizeBytes": 228823,
+          "pages": 9,
+          "key": "eis/mcm/mcm-film-eae1831fbe84.pdf",
+          "url": "https://img.soyorin.work/eis/mcm/mcm-film-eae1831fbe84.pdf",
+          "sizeText": "223 KB"
         }
       ],
       "pastExams": [],
@@ -1985,6 +2568,1021 @@
           "note": "斯坦福官方免费 PDF（优化理论圣经）"
         }
       ]
+    },
+    {
+      "id": "b1",
+      "name": "高等数学 B1",
+      "enName": "Calculus B1",
+      "semester": "大一",
+      "type": "基础",
+      "credits": 0,
+      "summary": "从 2018 到 2023 学年，按年份排的期末题和参考解答。",
+      "tips": "想完整做一遍，可以先拿 2022–2023 那张单页卷，再打开同年的解答。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2018",
+          "title": "2018–2019 高等数学 B1 · 试题及答案",
+          "tag": "期末",
+          "sizeBytes": 165419,
+          "pages": 4,
+          "key": "eis/b1/calc-b1-2018-3610c157d666.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2018-3610c157d666.pdf",
+          "sizeText": "162 KB"
+        },
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2019",
+          "title": "2019–2020 高等数学 B1 · 试题及解答",
+          "tag": "期末",
+          "sizeBytes": 148005,
+          "pages": 5,
+          "key": "eis/b1/calc-b1-2019-34b5662144a5.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2019-34b5662144a5.pdf",
+          "sizeText": "145 KB"
+        },
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2020",
+          "title": "2020–2021 高等数学 B1 · A 卷参考解答",
+          "tag": "期末",
+          "sizeBytes": 187179,
+          "pages": 5,
+          "key": "eis/b1/calc-b1-2020-3e4dd7a5612d.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2020-3e4dd7a5612d.pdf",
+          "sizeText": "183 KB"
+        },
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2021",
+          "title": "2021–2022 高等数学 B1 · A 卷参考解答",
+          "tag": "期末",
+          "sizeBytes": 171507,
+          "pages": 6,
+          "key": "eis/b1/calc-b1-2021-db58eecfd18c.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2021-db58eecfd18c.pdf",
+          "sizeText": "167 KB"
+        },
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2022-paper",
+          "title": "2022–2023 高等数学 B1 · 试题",
+          "tag": "期末",
+          "sizeBytes": 165682,
+          "pages": 1,
+          "key": "eis/b1/calc-b1-2022-paper-5d68e2fc4b04.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2022-paper-5d68e2fc4b04.pdf",
+          "sizeText": "162 KB"
+        },
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2022",
+          "title": "2022–2023 高等数学 B1 · 试题及答案",
+          "tag": "期末",
+          "sizeBytes": 193588,
+          "pages": 6,
+          "key": "eis/b1/calc-b1-2022-e50374cc6841.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2022-e50374cc6841.pdf",
+          "sizeText": "189 KB"
+        },
+        {
+          "courseId": "b1",
+          "category": "past_exam",
+          "slug": "calc-b1-2023",
+          "title": "2023–2024 高等数学 B1 · A 卷参考解答",
+          "tag": "期末",
+          "sizeBytes": 299950,
+          "pages": 5,
+          "key": "eis/b1/calc-b1-2023-bc58601fc47b.pdf",
+          "url": "https://img.soyorin.work/eis/b1/calc-b1-2023-bc58601fc47b.pdf",
+          "sizeText": "293 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "linear",
+      "name": "线性代数 A",
+      "enName": "Linear Algebra",
+      "semester": "大一",
+      "type": "基础",
+      "credits": 0,
+      "summary": "线代 A 的期末卷、答题卡和参考答案。",
+      "tips": "答题卡是横版，手机上横过来读会舒服些。",
+      "articles": [
+        {
+          "id": "000034",
+          "title": "PCA与SVD关系的证明",
+          "summary": "从最小化重构误差出发，严格证明PCA优化问题等价于最大化投影方差，通过对X^T X特征值分解和trace展开得到最优投影矩阵，并建立与SVD的等价关系：右奇异向量张成的子空间即为PCA投影方向。",
+          "date": "2026-06-01",
+          "url": "../articles/000034.html"
+        }
+      ],
+      "cheatsheets": [],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "linear",
+          "category": "past_exam",
+          "slug": "linear-final20",
+          "title": "2020–2021 下学期线性代数 A 期末卷（答题卡）",
+          "tag": "期末试卷",
+          "sizeBytes": 530569,
+          "pages": 4,
+          "key": "eis/linear/linear-final20-8ff39f2ef643.pdf",
+          "url": "https://img.soyorin.work/eis/linear/linear-final20-8ff39f2ef643.pdf",
+          "sizeText": "518 KB"
+        },
+        {
+          "courseId": "linear",
+          "category": "past_exam",
+          "slug": "linear-final20-ans",
+          "title": "2020–2021 下学期线性代数 A 期末解答",
+          "tag": "期末解答",
+          "sizeBytes": 186496,
+          "pages": 4,
+          "key": "eis/linear/linear-final20-ans-2161c433ab5d.pdf",
+          "url": "https://img.soyorin.work/eis/linear/linear-final20-ans-2161c433ab5d.pdf",
+          "sizeText": "182 KB"
+        },
+        {
+          "courseId": "linear",
+          "category": "past_exam",
+          "slug": "linear-final23-ans",
+          "title": "2023–2024 下学期线性代数 A 卷参考答案",
+          "tag": "期末解答",
+          "sizeBytes": 334092,
+          "pages": 5,
+          "key": "eis/linear/linear-final23-ans-d1f5b31b48bc.pdf",
+          "url": "https://img.soyorin.work/eis/linear/linear-final23-ans-d1f5b31b48bc.pdf",
+          "sizeText": "326 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "stochastic",
+      "name": "工程随机数学",
+      "enName": "Stochastic Processes",
+      "semester": "跨专选读",
+      "type": "选读",
+      "credits": 0,
+      "summary": "平稳过程、延迟相加和带通滤波。学通信原理时碰到噪声的题，可以回来翻这两页。",
+      "tips": "试着分别从自相关函数和功率谱出发，算一遍输出功率。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "stochastic",
+          "category": "notes_pdf",
+          "slug": "stochastic-delay",
+          "title": "平稳过程通过延迟相加系统",
+          "tag": "例题",
+          "sizeBytes": 46717,
+          "pages": 1,
+          "key": "eis/stochastic/stochastic-delay-bfae11ab27cc.pdf",
+          "url": "https://img.soyorin.work/eis/stochastic/stochastic-delay-bfae11ab27cc.pdf",
+          "sizeText": "46 KB"
+        },
+        {
+          "courseId": "stochastic",
+          "category": "notes_pdf",
+          "slug": "stochastic-bandpass",
+          "title": "高斯白噪声通过带通滤波器",
+          "tag": "例题",
+          "sizeBytes": 56643,
+          "pages": 1,
+          "key": "eis/stochastic/stochastic-bandpass-2c1556daff8f.pdf",
+          "url": "https://img.soyorin.work/eis/stochastic/stochastic-bandpass-2c1556daff8f.pdf",
+          "sizeText": "55 KB"
+        }
+      ],
+      "pastExams": [
+        {
+          "courseId": "stochastic",
+          "category": "past_exam",
+          "slug": "stochastic-exam13",
+          "title": "2013–2014 工程随机数学 A 卷参考答案",
+          "tag": "参考答案",
+          "sizeBytes": 528755,
+          "pages": 4,
+          "key": "eis/stochastic/stochastic-exam13-a59b85042b37.pdf",
+          "url": "https://img.soyorin.work/eis/stochastic/stochastic-exam13-a59b85042b37.pdf",
+          "sizeText": "516 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "programming",
+      "name": "程序设计与数据结构",
+      "enName": "Programming & Data Structures",
+      "semester": "跨专选读",
+      "type": "选读",
+      "credits": 0,
+      "summary": "C 语言样卷和测验解答，另附两篇关于查找树和素数筛的旧笔记。",
+      "tips": "样卷和测验解答来自不同材料，题号对不上。",
+      "articles": [
+        {
+          "id": "000021",
+          "title": "数据结构Note-Binary Seeking Tree",
+          "summary": "",
+          "date": "2024-10-27",
+          "url": "../articles/000021.html"
+        },
+        {
+          "id": "000025",
+          "title": "数据结构Note-Prime Sieves",
+          "summary": "",
+          "date": "2024-11-6",
+          "url": "../articles/000025.html"
+        }
+      ],
+      "cheatsheets": [],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "programming",
+          "category": "past_exam",
+          "slug": "programming-test19",
+          "title": "2019–2020 程序设计基础测验参考答案",
+          "tag": "测验解答",
+          "sizeBytes": 128949,
+          "pages": 3,
+          "key": "eis/programming/programming-test19-25e997457ed0.pdf",
+          "url": "https://img.soyorin.work/eis/programming/programming-test19-25e997457ed0.pdf",
+          "sizeText": "126 KB"
+        },
+        {
+          "courseId": "programming",
+          "category": "past_exam",
+          "slug": "programming-sample",
+          "title": "程序设计基础样卷",
+          "tag": "样卷",
+          "sizeBytes": 524777,
+          "pages": 6,
+          "key": "eis/programming/programming-sample-4b5692a193c2.pdf",
+          "url": "https://img.soyorin.work/eis/programming/programming-sample-4b5692a193c2.pdf",
+          "sizeText": "512 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "introai",
+      "name": "人工智能导论",
+      "enName": "Introduction to AI",
+      "semester": "跨专选读",
+      "type": "选读",
+      "credits": 0,
+      "summary": "三次作业都带了参考解答，从机器人规划一直做到语言模型。",
+      "tips": "先读一遍题干，再往下翻。另附一篇 PyTorch 内存布局的笔记。",
+      "articles": [
+        {
+          "id": "000026",
+          "title": "关于pytorch中contiguous（内存连续性）的一些理解",
+          "summary": "",
+          "date": "2025-5-19",
+          "url": "../articles/000026.html"
+        }
+      ],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "introai",
+          "category": "notes_pdf",
+          "slug": "introai-hw1",
+          "title": "人工智能导论 · 第一次作业",
+          "tag": "作业与解答",
+          "sizeBytes": 653531,
+          "pages": 4,
+          "key": "eis/introai/introai-hw1-37b16299c164.pdf",
+          "url": "https://img.soyorin.work/eis/introai/introai-hw1-37b16299c164.pdf",
+          "sizeText": "638 KB"
+        },
+        {
+          "courseId": "introai",
+          "category": "notes_pdf",
+          "slug": "introai-hw2",
+          "title": "人工智能导论 · 第二次作业",
+          "tag": "作业与解答",
+          "sizeBytes": 326123,
+          "pages": 3,
+          "key": "eis/introai/introai-hw2-b4bf0b17dd92.pdf",
+          "url": "https://img.soyorin.work/eis/introai/introai-hw2-b4bf0b17dd92.pdf",
+          "sizeText": "318 KB"
+        },
+        {
+          "courseId": "introai",
+          "category": "notes_pdf",
+          "slug": "introai-hw3",
+          "title": "人工智能导论 · 第三次作业",
+          "tag": "作业与解答",
+          "sizeBytes": 475008,
+          "pages": 4,
+          "key": "eis/introai/introai-hw3-e9d31a960577.pdf",
+          "url": "https://img.soyorin.work/eis/introai/introai-hw3-e9d31a960577.pdf",
+          "sizeText": "464 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "imaging",
+      "name": "数字图像处理与计算机视觉",
+      "enName": "Image Processing & Computer Vision",
+      "semester": "跨专选读",
+      "type": "选读",
+      "credits": 0,
+      "summary": "测绘学院的两份复习提纲。图像增强、滤波这几节可以和机器视觉的笔记对照读。",
+      "tips": "两份提纲的章节次序有别，按知识点找更快。",
+      "articles": [],
+      "cheatsheets": [
+        {
+          "courseId": "imaging",
+          "category": "cheatsheet",
+          "slug": "imaging-dip",
+          "title": "数字图像处理 · 复习提纲",
+          "tag": "复习提纲",
+          "sizeBytes": 3296372,
+          "pages": 8,
+          "key": "eis/imaging/imaging-dip-b518c53d4936.pdf",
+          "url": "https://img.soyorin.work/eis/imaging/imaging-dip-b518c53d4936.pdf",
+          "sizeText": "3.14 MB"
+        },
+        {
+          "courseId": "imaging",
+          "category": "cheatsheet",
+          "slug": "imaging-vision",
+          "title": "计算机视觉基础 · 复习提纲",
+          "tag": "复习提纲",
+          "sizeBytes": 3058230,
+          "pages": 8,
+          "key": "eis/imaging/imaging-vision-8279ec440cf6.pdf",
+          "url": "https://img.soyorin.work/eis/imaging/imaging-vision-8279ec440cf6.pdf",
+          "sizeText": "2.92 MB"
+        }
+      ],
+      "notesPdf": [],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "ic",
+      "name": "集成电路设计",
+      "enName": "Integrated Circuit Design",
+      "semester": "跨专选读",
+      "type": "选读",
+      "credits": 0,
+      "summary": "四套集成电路设计旧卷，保留了原来的英文题干和电路图。",
+      "tips": "早年的卷子是拍照留存的，图小的话下载后放大看。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [],
+      "pastExams": [
+        {
+          "courseId": "ic",
+          "category": "past_exam",
+          "slug": "ic-final17",
+          "title": "2017–2018 集成电路设计",
+          "tag": "试卷",
+          "sizeBytes": 659247,
+          "pages": 2,
+          "key": "eis/ic/ic-final17-21084470c729.pdf",
+          "url": "https://img.soyorin.work/eis/ic/ic-final17-21084470c729.pdf",
+          "sizeText": "644 KB"
+        },
+        {
+          "courseId": "ic",
+          "category": "past_exam",
+          "slug": "ic-final15",
+          "title": "2015–2016 集成电路设计",
+          "tag": "试卷",
+          "sizeBytes": 3521711,
+          "pages": 2,
+          "key": "eis/ic/ic-final15-6c4a5b0ebe58.pdf",
+          "url": "https://img.soyorin.work/eis/ic/ic-final15-6c4a5b0ebe58.pdf",
+          "sizeText": "3.36 MB"
+        },
+        {
+          "courseId": "ic",
+          "category": "past_exam",
+          "slug": "ic-final19",
+          "title": "2019–2020 集成电路设计 A 卷",
+          "tag": "试卷",
+          "sizeBytes": 258503,
+          "pages": 2,
+          "key": "eis/ic/ic-final19-1e30c238144e.pdf",
+          "url": "https://img.soyorin.work/eis/ic/ic-final19-1e30c238144e.pdf",
+          "sizeText": "252 KB"
+        },
+        {
+          "courseId": "ic",
+          "category": "past_exam",
+          "slug": "ic-final16",
+          "title": "2016–2017 集成电路设计",
+          "tag": "试卷",
+          "sizeBytes": 2139332,
+          "pages": 2,
+          "key": "eis/ic/ic-final16-487f01093865.pdf",
+          "url": "https://img.soyorin.work/eis/ic/ic-final16-487f01093865.pdf",
+          "sizeText": "2.04 MB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "nuedc",
+      "name": "电子设计竞赛 · 电赛",
+      "enName": "NUEDC / TI Cup",
+      "semester": "进阶与竞赛",
+      "type": "竞赛",
+      "credits": 0,
+      "summary": "电源组的训练路线、代码模块说明、验收表和设计报告。赛题另放一栏，收了 2020 至 2022 年的各题和其他年份的电源题。",
+      "tips": "想知道一份电赛报告怎么写，可以把 2026 年 A 题和 AC-AC 变换电路报告并排读，逐项对照测试结果。",
+      "articles": [],
+      "cheatsheets": [
+        {
+          "courseId": "nuedc",
+          "category": "cheatsheet",
+          "slug": "nuedc-roadmap",
+          "title": "电源组 · 训练路线与题型",
+          "tag": "备赛",
+          "sizeBytes": 161632,
+          "pages": 1,
+          "key": "eis/nuedc/nuedc-roadmap-e9cfe97bd91c.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-roadmap-e9cfe97bd91c.pdf",
+          "sizeText": "158 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "cheatsheet",
+          "slug": "nuedc-feedback",
+          "title": "能量回馈装置 · 验收记录表",
+          "tag": "验收表",
+          "sizeBytes": 168352,
+          "pages": 1,
+          "key": "eis/nuedc/nuedc-feedback-17e7d1eca580.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-feedback-17e7d1eca580.pdf",
+          "sizeText": "164 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "cheatsheet",
+          "slug": "nuedc-harvester",
+          "title": "电能收集充电器 · 验收记录表",
+          "tag": "验收表",
+          "sizeBytes": 10922815,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-harvester-4040c0a94fe1.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-harvester-4040c0a94fe1.pdf",
+          "sizeText": "10.42 MB"
+        }
+      ],
+      "notesPdf": [
+        {
+          "courseId": "nuedc",
+          "category": "notes_pdf",
+          "slug": "nuedc-training",
+          "title": "电源组训练笔记 · Buck、PWM 与 ADC 采样",
+          "tag": "课件整理",
+          "sizeBytes": 167070,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-training-fe2043f28398.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-training-fe2043f28398.pdf",
+          "sizeText": "163 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "notes_pdf",
+          "slug": "nuedc-keyboard",
+          "title": "矩阵键盘",
+          "tag": "模块说明",
+          "sizeBytes": 113012,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-keyboard-0734fe57f07e.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-keyboard-0734fe57f07e.pdf",
+          "sizeText": "110 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "notes_pdf",
+          "slug": "nuedc-modules",
+          "title": "2021 电源组代码模块 · MSP430",
+          "tag": "模块说明",
+          "sizeBytes": 825441,
+          "pages": 11,
+          "key": "eis/nuedc/nuedc-modules-226867711bc3.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-modules-226867711bc3.pdf",
+          "sizeText": "806 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "notes_pdf",
+          "slug": "nuedc-acac-report",
+          "title": "AC-AC 变换电路 · 设计报告",
+          "tag": "设计报告",
+          "sizeBytes": 2010164,
+          "pages": 12,
+          "key": "eis/nuedc/nuedc-acac-report-22925250515e.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-acac-report-22925250515e.pdf",
+          "sizeText": "1.92 MB"
+        }
+      ],
+      "pastExams": [
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020a",
+          "title": "2020 A · 无线运动传感器节点设计",
+          "tag": "TI 杯",
+          "sizeBytes": 269743,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2020a-0dafe1f8587f.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020a-0dafe1f8587f.pdf",
+          "sizeText": "263 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020b",
+          "title": "2020 B · 单相在线式不间断电源",
+          "tag": "TI 杯",
+          "sizeBytes": 401304,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2020b-d0403684fbc8.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020b-d0403684fbc8.pdf",
+          "sizeText": "392 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020c",
+          "title": "2020 C · 坡道行驶电动小车",
+          "tag": "TI 杯",
+          "sizeBytes": 713646,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2020c-4155f7022206.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020c-4155f7022206.pdf",
+          "sizeText": "697 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020d",
+          "title": "2020 D · 绕障飞行器",
+          "tag": "TI 杯",
+          "sizeBytes": 378009,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2020d-7f50f88790df.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020d-7f50f88790df.pdf",
+          "sizeText": "369 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020e",
+          "title": "2020 E · 放大器非线性失真研究装置",
+          "tag": "TI 杯",
+          "sizeBytes": 438998,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2020e-4ddfda743d13.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020e-4ddfda743d13.pdf",
+          "sizeText": "429 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020f",
+          "title": "2020 F · 简易无接触温度测量与身份识别装置",
+          "tag": "TI 杯",
+          "sizeBytes": 366482,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2020f-d75363c0cb6d.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020f-d75363c0cb6d.pdf",
+          "sizeText": "358 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2020g",
+          "title": "2020 G · 非接触物体尺寸形态测量",
+          "tag": "TI 杯",
+          "sizeBytes": 353190,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2020g-d79fc43e89c8.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2020g-d79fc43e89c8.pdf",
+          "sizeText": "345 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021b",
+          "title": "2021 B · 三相AC-DC变换电路",
+          "tag": "全国赛",
+          "sizeBytes": 851132,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2021b-1d5e3d9d348f.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021b-1d5e3d9d348f.pdf",
+          "sizeText": "831 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021c",
+          "title": "2021 C · 三端口DC-DC变换器",
+          "tag": "全国赛",
+          "sizeBytes": 496099,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2021c-fe6b9e23f044.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021c-fe6b9e23f044.pdf",
+          "sizeText": "484 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021a",
+          "title": "2021 A · 信号失真度测量装置",
+          "tag": "全国赛",
+          "sizeBytes": 903123,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2021a-8de68648c017.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021a-8de68648c017.pdf",
+          "sizeText": "882 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021d",
+          "title": "2021 D · 基于互联网的摄像测量系统",
+          "tag": "全国赛",
+          "sizeBytes": 832196,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2021d-e1bcda26a7c1.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021d-e1bcda26a7c1.pdf",
+          "sizeText": "813 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021e",
+          "title": "2021 E · 数字-模拟信号混合传输收发机",
+          "tag": "全国赛",
+          "sizeBytes": 595686,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2021e-5e2285b0ad6c.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021e-5e2285b0ad6c.pdf",
+          "sizeText": "582 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021f",
+          "title": "2021 F · 智能送药小车",
+          "tag": "全国赛",
+          "sizeBytes": 601435,
+          "pages": 4,
+          "key": "eis/nuedc/nuedc-2021f-b4a0e3aaa24a.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021f-b4a0e3aaa24a.pdf",
+          "sizeText": "587 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021f-font",
+          "title": "2021 F · 智能送药小车数字字模",
+          "tag": "全国赛",
+          "sizeBytes": 4134,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2021f-font-1e574e1fca32.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021f-font-1e574e1fca32.pdf",
+          "sizeText": "4 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021g",
+          "title": "2021 G · 植保飞行器",
+          "tag": "全国赛",
+          "sizeBytes": 779360,
+          "pages": 4,
+          "key": "eis/nuedc/nuedc-2021g-060d184e4ac9.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021g-060d184e4ac9.pdf",
+          "sizeText": "761 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2021h",
+          "title": "2021 H · 用电器分析识别装置",
+          "tag": "全国赛",
+          "sizeBytes": 317847,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2021h-99a769e78be2.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2021h-99a769e78be2.pdf",
+          "sizeText": "310 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2022a",
+          "title": "2022 A · 单相交流电子负载",
+          "tag": "TI 杯",
+          "sizeBytes": 201533,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2022a-88a684bdfdd0.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2022a-88a684bdfdd0.pdf",
+          "sizeText": "197 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2022b",
+          "title": "2022 B · 送货无人机",
+          "tag": "TI 杯",
+          "sizeBytes": 363090,
+          "pages": 4,
+          "key": "eis/nuedc/nuedc-2022b-1f8bd2182c84.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2022b-1f8bd2182c84.pdf",
+          "sizeText": "355 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2022c",
+          "title": "2022 C · 小车跟随行驶系统",
+          "tag": "TI 杯",
+          "sizeBytes": 251073,
+          "pages": 4,
+          "key": "eis/nuedc/nuedc-2022c-894c264f3aea.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2022c-894c264f3aea.pdf",
+          "sizeText": "245 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2022d",
+          "title": "2022 D · 混沌信号发生器",
+          "tag": "TI 杯",
+          "sizeBytes": 191294,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-2022d-09c69886321a.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2022d-09c69886321a.pdf",
+          "sizeText": "187 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2022e",
+          "title": "2022 E · 声源定位跟踪系统",
+          "tag": "TI 杯",
+          "sizeBytes": 346660,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2022e-368ea3d36999.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2022e-368ea3d36999.pdf",
+          "sizeText": "339 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-2022f",
+          "title": "2022 F · 信号调制度测量装置",
+          "tag": "TI 杯",
+          "sizeBytes": 156487,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-2022f-b2a949bf82c3.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-2022f-b2a949bf82c3.pdf",
+          "sizeText": "153 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-26a",
+          "title": "2026 赛区赛 A · AC-AC 变换电路",
+          "tag": "TI 杯",
+          "sizeBytes": 210403,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-26a-2b6badeee522.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-26a-2b6badeee522.pdf",
+          "sizeText": "205 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-23a",
+          "title": "2023 A · 单相逆变器并联运行系统",
+          "tag": "电源专题",
+          "sizeBytes": 248611,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-23a-5d6a36f8b1fd.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-23a-5d6a36f8b1fd.pdf",
+          "sizeText": "243 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-20c",
+          "title": "2020 邀请赛 C · 包络跟踪电源供电的功率放大器",
+          "tag": "电源专题",
+          "sizeBytes": 623815,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-20c-7ad4c580cad1.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-20c-7ad4c580cad1.pdf",
+          "sizeText": "609 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-19a",
+          "title": "2019 A · 电动小车动态无线充电系统",
+          "tag": "电源专题",
+          "sizeBytes": 223950,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-19a-94b158fc43af.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-19a-94b158fc43af.pdf",
+          "sizeText": "219 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-18e",
+          "title": "2018 TI 杯 E · 变流器负载试验中的能量回馈装置",
+          "tag": "电源专题",
+          "sizeBytes": 314950,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-18e-13fd3a8eecdf.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-18e-13fd3a8eecdf.pdf",
+          "sizeText": "308 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-18b",
+          "title": "2018 武大校赛 B · 单相正弦波逆变电源",
+          "tag": "电源专题",
+          "sizeBytes": 443667,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-18b-00da3bb9e238.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-18b-00da3bb9e238.pdf",
+          "sizeText": "433 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-17k",
+          "title": "2017 K · 单相用电器分析监测装置",
+          "tag": "电源专题",
+          "sizeBytes": 187833,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-17k-597d83a83733.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-17k-597d83a83733.pdf",
+          "sizeText": "183 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-15a",
+          "title": "2015 A · 双向 DC-DC 变换器",
+          "tag": "电源专题",
+          "sizeBytes": 215240,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-15a-baea4e375a9a.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-15a-baea4e375a9a.pdf",
+          "sizeText": "210 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-15f",
+          "title": "2015 F · 数字频率计",
+          "tag": "训练题",
+          "sizeBytes": 131048,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-15f-c0d11393361d.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-15f-c0d11393361d.pdf",
+          "sizeText": "128 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-14f",
+          "title": "2014 TI 杯 F · 无线电能传输装置",
+          "tag": "电源专题",
+          "sizeBytes": 369051,
+          "pages": 1,
+          "key": "eis/nuedc/nuedc-14f-f0488e2da626.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-14f-f0488e2da626.pdf",
+          "sizeText": "360 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-13a",
+          "title": "2013 A · 单相 AC-DC 变换电路",
+          "tag": "电源专题",
+          "sizeBytes": 195051,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-13a-7932a40a13e1.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-13a-7932a40a13e1.pdf",
+          "sizeText": "190 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-09e",
+          "title": "2009 E · 电能收集充电器",
+          "tag": "电源专题",
+          "sizeBytes": 327947,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-09e-117c3bf5731f.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-09e-117c3bf5731f.pdf",
+          "sizeText": "320 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-pv",
+          "title": "光伏并网发电模拟装置",
+          "tag": "电源专题",
+          "sizeBytes": 378036,
+          "pages": 3,
+          "key": "eis/nuedc/nuedc-pv-d6bab9ac2ec5.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-pv-d6bab9ac2ec5.pdf",
+          "sizeText": "369 KB"
+        },
+        {
+          "courseId": "nuedc",
+          "category": "past_exam",
+          "slug": "nuedc-pfc",
+          "title": "微芯杯 G · 高功率因数电源设计",
+          "tag": "电源专题",
+          "sizeBytes": 118157,
+          "pages": 2,
+          "key": "eis/nuedc/nuedc-pfc-f6e94132fbe6.pdf",
+          "url": "https://img.soyorin.work/eis/nuedc/nuedc-pfc-f6e94132fbe6.pdf",
+          "sizeText": "115 KB"
+        }
+      ],
+      "labs": [],
+      "openTextbooks": []
+    },
+    {
+      "id": "lanqiao",
+      "name": "蓝桥杯",
+      "enName": "Lanqiao Cup",
+      "semester": "进阶与竞赛",
+      "type": "竞赛",
+      "credits": 0,
+      "summary": "第十六届软件赛的两份大纲，分编程类和 Web 应用开发。",
+      "tips": "先核对组别。往届的难度标注只适合拿来安排练习。",
+      "articles": [],
+      "cheatsheets": [],
+      "notesPdf": [
+        {
+          "courseId": "lanqiao",
+          "category": "notes_pdf",
+          "slug": "lanqiao-web",
+          "title": "第十六届软件赛 · Web 应用开发",
+          "tag": "大纲",
+          "sizeBytes": 101401,
+          "pages": 5,
+          "key": "eis/lanqiao/lanqiao-web-e5a42c53c995.pdf",
+          "url": "https://img.soyorin.work/eis/lanqiao/lanqiao-web-e5a42c53c995.pdf",
+          "sizeText": "99 KB"
+        },
+        {
+          "courseId": "lanqiao",
+          "category": "notes_pdf",
+          "slug": "lanqiao-coding",
+          "title": "第十六届软件赛 · 编程类",
+          "tag": "大纲",
+          "sizeBytes": 114993,
+          "pages": 5,
+          "key": "eis/lanqiao/lanqiao-coding-6c476c9e1cb1.pdf",
+          "url": "https://img.soyorin.work/eis/lanqiao/lanqiao-coding-6c476c9e1cb1.pdf",
+          "sizeText": "112 KB"
+        }
+      ],
+      "pastExams": [],
+      "labs": [],
+      "openTextbooks": []
     }
   ]
 }

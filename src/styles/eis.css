@@ -41,6 +41,7 @@
   margin: 0 0 10px;
 }
 .eis-intro p { margin: 0; color: var(--text-tertiary); font-size: 15px; line-height: 1.9; }
+.eis-intro p a { color: var(--text-link); text-decoration: underline; text-underline-offset: .25em; }
 .eis-signal { width: 28%; max-width: 320px; flex: none; color: var(--text-tertiary); }
 .eis-signal text { fill: currentColor; font: italic 14px Georgia, serif; }
 .eis-tools { border-bottom: 1px solid var(--border-color); }
@@ -87,8 +88,12 @@
   max-height: calc(100dvh - 92px);
   overflow-y: auto;
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
   padding-right: 10px;
 }
+.eis-sidebar-col:is(:hover, :focus-within) { scrollbar-color: var(--text-muted) transparent; }
+@media (hover: none) { .eis-sidebar-col { scrollbar-color: var(--text-muted) transparent; } }
+@media (forced-colors: active) { .eis-sidebar-col { scrollbar-color: auto; } }
 .eis-sidebar-col h3, .eis-side-details summary {
   font-size: 16px;
   font-weight: 600;
