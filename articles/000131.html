@@ -121,7 +121,7 @@
 
 <h1 style="text-indent:0;">计算方法与优化学习笔记（二）：线性方程组直接解法</h1>
 
-<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 2 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 2 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
 
 <h2 style="text-indent:0;">问题与直接法概述</h2>
 
@@ -225,8 +225,9 @@ $$
 
 <p style="text-indent:2em;">消元过程占主要计算量，回代过程只占 $O(n^2)$。</p>
 
-<p style="text-indent:2em;">\paragraph{例}
-解线性方程组</p>
+<h3 style="text-indent:0;">例</h3>
+
+<p style="text-indent:2em;">解线性方程组</p>
 
 
 
@@ -346,8 +347,9 @@ $$
 
 <p style="text-indent:2em;">其中 $\mathbf{P}$ 为置换矩阵，$\mathbf{L}$ 为单位下三角矩阵，$\mathbf{U}$ 为上三角矩阵。$\mathbf{P}$ 的行列式为 $\pm1$，因此行交换只改变 $\det\mathbf{A}$ 的符号。</p>
 
-<p style="text-indent:2em;">\paragraph{小主元示例}
-考虑</p>
+<h3 style="text-indent:0;">小主元示例</h3>
+
+<p style="text-indent:2em;">考虑</p>
 
 
 
@@ -501,8 +503,9 @@ $$
 
 <p style="text-indent:2em;">LU 分解的计算量约为 $2n^3/3$。分解完成后，每增加一个右端向量，只需再花 $O(n^2)$ 次运算。因此，当右端向量较多时，LU 分解比重复 Gauss 消元更省计算。</p>
 
-<p style="text-indent:2em;">\paragraph{例}
-设</p>
+<h3 style="text-indent:0;">例</h3>
+
+<p style="text-indent:2em;">设</p>
 
 
 
@@ -589,8 +592,9 @@ $$
 
 <p style="text-indent:2em;">Cholesky 分解不需要选主元，计算量约为 $n^3/3$，是 LU 分解的一半。它只适用于对称正定矩阵。</p>
 
-<p style="text-indent:2em;">\paragraph{例}
-设</p>
+<h3 style="text-indent:0;">例</h3>
+
+<p style="text-indent:2em;">设</p>
 
 
 
@@ -699,8 +703,9 @@ $$
 
 <p style="text-indent:2em;">追赶法的总运算量为 $8n-7$，时间复杂度和空间复杂度都是 $O(n)$。</p>
 
-<p style="text-indent:2em;">\paragraph{例}
-解三对角方程组</p>
+<h3 style="text-indent:0;">例</h3>
+
+<p style="text-indent:2em;">解三对角方程组</p>
 
 
 
@@ -980,7 +985,7 @@ $$
 会同时放大校正方程右端的舍入误差，因此通常需要更高精度的残差计算。</p>
 
 <hr>
-<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
 
 </div>
 

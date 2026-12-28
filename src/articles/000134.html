@@ -2,11 +2,13 @@
 
 <h1 style="text-indent:0;">计算方法与优化学习笔记（五）：矩阵特征值与特征向量计算</h1>
 
-<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 5 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 5 章（对齐 chap 5.pdf） · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+
+<p style="text-indent:2em;"><strong>官方课件考核提示</strong>：官方课件 <code>chap 5.pdf</code> 末页明确指出：<strong>本章涉及考题 1 个：幂法、反幂法及加速技术法</strong>。复习时务必熟练掌握规范化幂法迭代、原点移位法（含最优移位 $p_{\mathrm{opt}}=\frac{\lambda_2+\lambda_n}{2}$）、Aitken $\Delta^2$ 加速、Rayleigh 商加速，以及带原点平移反幂法的 LU 分解求解步骤。</p>
 
 <h2 style="text-indent:0;">Gershgorin 圆盘定理与特征值定位</h2>
 
-<p style="text-indent:2em;">求 $n$ 阶矩阵 $\mathbf{A}=(a_{ij})$ 的全部特征值等价于求 $n$ 次特征多项式 $\det(\lambda\mathbf{I}-\mathbf{A})=0$ 的根。当 $n\ge 5$ 时无一般求根公式，且特征多项式系数对扰动极其敏感（如著名的 Wilkinson 多项式），因此实际算法均通过<strong>相似变换</strong>迭代求谱。</p>
+<p style="text-indent:2em;">求 $n$ 阶矩阵 $\mathbf{A}=(a_{ij})$ 的全部特征值等价于求 $n$ 次特征多项式 $\det(\lambda\mathbf{I}-\mathbf{A})=0$ 的根。当 $n\ge 5$ 时无一般求根公式，且特征多项式系数对扰动极其敏感（如著名的 Wilkinson 多项式），因此实际算法均通过<strong>相似变换</strong>或<strong>向量迭代</strong>求谱。</p>
 
 
 
@@ -26,9 +28,25 @@ $$
 
 <p style="text-indent:2em;">因为 $\mathbf{A}$ 与 $\mathbf{A}^\top$ 具有相同特征值，也可对列作圆盘估计。圆盘定理常在考试中用于<strong>快速判断特征值符号、可逆性或严格对角占优矩阵的非奇异性</strong>。</p>
 
-<h2 style="text-indent:0;">幂法与规范化幂法</h2>
 
-<p style="text-indent:2em;">设 $\mathbf{A}$ 可对角化，特征值按模长降序排列且存在唯一主特征值：</p>
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（课件作业圆盘定位）</strong></p><p style="text-indent:2em;">对 $\mathbf{A}=\begin{bmatrix}4&1&0\\1&0&-1\\-1&1&4\end{bmatrix}$，三个行圆盘为</p>
+
+
+
+$$
+D_1:\ |z-4|\le 1,\qquad D_2:\ |z|\le 2,\qquad D_3:\ |z-4|\le 2.
+$$
+
+
+
+<p style="text-indent:2em;">于是全部特征值满足 $\lambda(\mathbf{A})\subseteq D_1\cup D_2\cup D_3$（实部位于 $[-2,6]$，虚部绝对值不超过 $2$）。精确谱约为 $\{0.0646,\ 3.4626,\ 4.4728\}$，其中 $0.0646\in D_2$，$3.4626\in D_1\cap D_3$，$4.4728\in D_1\cap D_3$，完全落在圆盘并集内。</p></blockquote>
+
+
+
+<h2 style="text-indent:0;">幂法、失效情形与三大加速技术</h2>
+
+<p style="text-indent:2em;">设 $\mathbf{A}$ 可对角化，特征值按模长降序排列且存在唯一按模最大（主）特征值：</p>
 
 
 
@@ -43,7 +61,7 @@ $$
 
 
 $$
-m_k = \max_j |(\mathbf{y}_k)_j|\quad(\text{带符号取绝对值最大分量}),\qquad
+m_k = (\mathbf{y}_k)_{r}\ \text{（其中 }r=\arg\max_j |(\mathbf{y}_k)_j|\text{，保留符号）},\qquad
     \mathbf{u}_k = \frac{\mathbf{y}_k}{m_k}.
 $$
 
@@ -59,50 +77,258 @@ $$
 
 
 
-<p style="text-indent:2em;">因此 $m_k \to \lambda_1$，$\mathbf{u}_k \to \mathbf{v}_1/\|\mathbf{v}_1\|_\infty$。收敛速度为线性，收敛比取决于<strong>优势比</strong> $|\lambda_2/\lambda_1|$；比值越接近 1，收敛越慢。</p>
+<p style="text-indent:2em;">因此 $m_k \to \lambda_1$，$\mathbf{u}_k \to \mathbf{v}_1/\|\mathbf{v}_1\|_\infty$。收敛速度为线性，收敛比取决于<strong>优势比</strong> $|\lambda_2/\lambda_1|$；比值越接近 $1$，收敛越慢。若迭代中前后两向量 $\mathbf{y}_k$ 与 $\mathbf{u}_{k-1}$ 成比例，则已获得精确特征对，可立即终止。</p>
 
-<p style="text-indent:2em;">对于实对称矩阵，可用<strong>Rayleigh 商</strong>把特征值估计精度从 $O(|\lambda_2/\lambda_1|^k)$ 提升至平方级 $O(|\lambda_2/\lambda_1|^{2k})$：</p>
+<p style="text-indent:2em;"><strong>特殊情形与失效判据</strong>（对齐 <code>chap 5.pdf</code>）：</p>
+
+
+
+<ul>
+<li><strong>初值分量 $c_1=0$</strong>：理论上迭代不会收敛到 $\mathbf{v}_1$，但实际浮点计算中的<strong>舍入误差</strong>会重新引入微小的 $\mathbf{v}_1$ 分量，经多次放大后往往仍收敛到主特征值（工程习惯上仍应避免使 $\mathbf{u}_0$ 的首分量为零）。</li>
+<li><strong>主特征值为重根（可对角化）</strong>：若 $\lambda_1=\lambda_2=\cdots=\lambda_m$ 且 $|\lambda_m|>|\lambda_{m+1}|$，幂法<strong>依然有效</strong>，收敛到主特征子空间 $\mathrm{span}\{\mathbf{v}_1,\dots,\mathbf{v}_m\}$ 中的某个特征向量。</li>
+<li><strong>失效情形</strong>：(1) $|\lambda_1|=|\lambda_2|$ 且 $\lambda_1=-\lambda_2$（直接幂法在两符号间震荡，可用<strong>原点移位</strong>打破）；(2) 实矩阵按模最大的特征值为共轭复根对；(3) 主特征值唯一但亏损（几何重数小于代数重数）。</li>
+</ul>
+
+
+
+<p style="text-indent:2em;">当优势比 $|\lambda_2/\lambda_1|$ 接近 $1$ 时，课件给出以下<strong>三大加速技术</strong>：</p>
+
+<h3 style="text-indent:0;">1. 原点移位法（Origin Shift）</h3>
+
+<p style="text-indent:2em;">对移位矩阵 $\mathbf{A}-p\mathbf{I}$ 执行幂法，其特征值为 $\lambda_i-p$、特征向量不变。若选取 $p$ 使得 $|\lambda_1-p| > |\lambda_i-p|$（$i=2,\dots,n$）且比值显著变小，则收敛速度大幅提升。特别地，当特征值全为正（$\lambda_1>\lambda_2\ge\cdots\ge\lambda_n>0$）或全为负时，<strong>最优移位</strong>为</p>
 
 
 
 $$
-R(\mathbf{u}_k) = \frac{\mathbf{u}_k^\top \mathbf{A}\mathbf{u}_k}{\mathbf{u}_k^\top \mathbf{u}_k}.
+p_{\mathrm{opt}} = \frac{\lambda_2+\lambda_n}{2},
 $$
 
 
 
-<h2 style="text-indent:0;">反幂法、原点位移与 Rayleigh 商迭代</h2>
-
-<p style="text-indent:2em;">若需要求按模<strong>最小</strong>的特征值或靠近给定估计值 $\mu$ 的特征值，可对 $(\mathbf{A}-\mu\mathbf{I})^{-1}$ 应用幂法。因为 $\mathbf{A}-\mu\mathbf{I}$ 的特征值为 $\lambda_i-\mu$，逆矩阵的主特征值就是 $1/(\lambda_p-\mu)$，其中 $\lambda_p$ 是最接近 $\mu$ 的特征值。</p>
-
-<p style="text-indent:2em;">实际计算<strong>绝不显式求逆</strong>，而是先对 $\mathbf{A}-\mu\mathbf{I}$ 做一次 LU 分解，再在每步迭代中求解线性方程组：</p>
+<p style="text-indent:2em;">此时最大次要特征值模长 $|\lambda_2-p|=|\lambda_n-p|=\frac{\lambda_2-\lambda_n}{2}$，新收敛比满足</p>
 
 
 
 $$
-(\mathbf{A}-\mu\mathbf{I})\mathbf{y}_k = \mathbf{u}_{k-1},\qquad \mathbf{u}_k = \frac{\mathbf{y}_k}{\|\mathbf{y}_k\|},
+\left|\frac{\lambda_2-p_{\mathrm{opt}}}{\lambda_1-p_{\mathrm{opt}}}\right|
+    = \frac{\lambda_2-\lambda_n}{2\lambda_1-\lambda_2-\lambda_n}
+    < \frac{\lambda_2}{\lambda_1}.
 $$
 
 
 
-<p style="text-indent:2em;">最终特征值为 $\lambda_p \approx \mu + \frac{1}{m_k}$（或直接用 $\mathbf{u}_k^\top \mathbf{A}\mathbf{u}_k / \mathbf{u}_k^\top \mathbf{u}_k$）。
-若每一步把位移动态更新为当前 Rayleigh 商 $\mu_k = R(\mathbf{u}_k)$，即得到<strong>Rayleigh 商迭代（RQI）</strong>；对实对称矩阵具有局部<strong>三次收敛</strong>速度。</p>
+<p style="text-indent:2em;">更一般地，适当选取 $p$ 使 $\lambda_k$ 远离 $p$ 而其余特征值靠近 $p$，还可用原点移位幂法求出指定的某一个特征值。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（原点移位法加速算例，chap 5.pdf 原例）</strong></p><p style="text-indent:2em;">设 $\mathbf{A}=\begin{bmatrix}-4&14&0\\-5&13&0\\-1&0&2.8\end{bmatrix}$，精确特征值为 $\lambda_1=6,\ \lambda_2=3,\ \lambda_3=2.8$。直接幂法收敛比为 $|\lambda_2/\lambda_1|=1/2$。取最优移位 $p=\frac{3+2.8}{2}=2.9$，移位矩阵为</p>
+
+
+
+$$
+\mathbf{A}-2.9\mathbf{I}=\begin{bmatrix}-6.9&14&0\\-5&10.1&0\\-1&0&-0.1\end{bmatrix},
+$$
+
+
+
+<p style="text-indent:2em;">新收敛比骤降至 $|(3-2.9)/(6-2.9)|=\mathbf{1/31}\approx 0.0323$！取初值 $\mathbf{u}_0=(1,1,1)^\top$ 进行规范化幂法迭代：</p>
+
+
+
+
+
+<div style="overflow-x:auto;">
+<table>
+<thead><tr>
+<th>$k$</th>
+<th>$1$</th>
+<th>$2$</th>
+<th>$3$</th>
+<th>$4$</th>
+<th>$5$</th>
+</tr></thead>
+<tbody>
+<tr><td>$m_k$</td><td>$7.100000$</td><td>$3.156338$</td><td>$3.101785$</td><td>$3.100058$</td><td>$3.100002$</td></tr>
+<tr><td>$\lambda_1^{(k)}=m_k+2.9$</td><td>$10.000000$</td><td>$6.056338$</td><td>$6.001785$</td><td>$6.000058$</td><td>$\mathbf{6.000002}$</td></tr>
+<tr><td>$|\lambda_1^{(k)}-6|$</td><td>$4.00\times 10^0$</td><td>$5.63\times 10^{-2}$</td><td>$1.78\times 10^{-3}$</td><td>$5.75\times 10^{-5}$</td><td>$1.86\times 10^{-6}$</td></tr>
+</tbody>
+</table></div>
+
+
+
+
+
+<p style="text-indent:2em;">第 5 步特征向量逼近 $(1,\ 0.714286,\ -0.312500)^\top$，误差已降至 $1.86\times 10^{-6}<10^{-4}$（注：课件按 6 位有效数字中间舍入得 $5.9999984$）。相比之下，不移位时第 5 步估计值仍为 $6.111111$。</p></blockquote>
+
+
+
+<h3 style="text-indent:0;">2. Aitken $\Delta^2$ 加速法</h3>
+
+<p style="text-indent:2em;">若幂法生成的标量估计序列 $\{a_k\}$ 线性收敛到 $\lambda_1$，即 $\frac{a_{k+1}-\lambda_1}{a_k-\lambda_1}\approx c$（$|c|<1$），则与第 4 章 Steffensen 加速思想完全同源，可构造更快收敛的新序列：</p>
+
+
+
+$$
+\hat{a}_k = a_k - \frac{(a_{k+1}-a_k)^2}{a_{k+2}-2a_{k+1}+a_k}.
+$$
+
+
+
+<p style="text-indent:2em;">对上例不移位时的原始序列 $m_1,\dots,m_5 = 10.0,\ 7.2,\ 6.5,\ 6.230769,\ 6.111111$，套用 Aitken 加速立即得</p>
+
+
+
+$$
+\hat{a}_1 = 6.266667,\qquad \hat{a}_2 = 6.062500,\qquad \hat{a}_3 = \mathbf{6.015385},
+$$
+
+
+
+<p style="text-indent:2em;">仅用 5 步原始数据就比第 5 步未加速值（$6.111111$）精度高出一个量级。</p>
+
+<h3 style="text-indent:0;">3. Rayleigh 商加速（实对称矩阵）</h3>
+
+<p style="text-indent:2em;">对于非零向量 $\mathbf{x}\in\mathbb{R}^n$，定义 <strong>Rayleigh 商</strong>为</p>
+
+
+
+$$
+R(\mathbf{x}) = \frac{\mathbf{x}^\top \mathbf{A}\mathbf{x}}{\mathbf{x}^\top \mathbf{x}}.
+$$
+
+
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（Rayleigh 商极值性质）</strong></p><p style="text-indent:2em;">设 $\mathbf{A}\in\mathbb{R}^{n\times n}$ 为实对称矩阵，特征值为 $\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_n$，则对任意非零向量 $\mathbf{x}\in\mathbb{R}^n$ 有</p>
+
+
+
+$$
+\lambda_n \le R(\mathbf{x}) \le \lambda_1,\qquad
+    \lambda_1 = \max_{\mathbf{x}\neq\mathbf{0}} R(\mathbf{x}),\qquad
+    \lambda_n = \min_{\mathbf{x}\neq\mathbf{0}} R(\mathbf{x}).
+$$
+
+</blockquote>
+
+
+
+<p style="text-indent:2em;">利用正交展开即可证明：将幂法迭代向量 $\mathbf{u}_k$ 代入 $R(\mathbf{u}_k)$，特征值估计精度由线性 $O(|\lambda_2/\lambda_1|^k)$ 跃升至<strong>平方级</strong> $O(|\lambda_2/\lambda_1|^{2k})$。</p>
+
+<h2 style="text-indent:0;">反幂法与带原点平移反幂法</h2>
+
+<p style="text-indent:2em;">若需要求按模<strong>最小</strong>的特征值或靠近给定近似值 $\mu$ 的特征值，可对 $(\mathbf{A}-\mu\mathbf{I})^{-1}$ 应用幂法。因为 $\mathbf{A}-\mu\mathbf{I}$ 的特征值为 $\lambda_i-\mu$，逆矩阵的主特征值就是 $1/(\lambda_p-\mu)$，其中 $\lambda_p$ 是最接近 $\mu$ 的特征值。</p>
+
+<p style="text-indent:2em;">实际计算<strong>绝不显式求逆</strong>，而是先对 $\mathbf{A}-\mu\mathbf{I}$ 做一次带主元的三角分解 $\mathbf{P}(\mathbf{A}-\mu\mathbf{I})=\mathbf{L}\mathbf{U}$，再在每步迭代中用前代、回代求解线性方程组：</p>
+
+
+
+$$
+(\mathbf{A}-\mu\mathbf{I})\mathbf{y}_k = \mathbf{u}_{k-1},\qquad \beta_k = (\mathbf{y}_k)_r,\qquad \mathbf{u}_k = \frac{\mathbf{y}_k}{\beta_k},
+$$
+
+
+
+<p style="text-indent:2em;">最终特征值为 $\lambda_p \approx \mu + \frac{1}{\beta_k}$（若用对称阵 Rayleigh 商，精度更高）。由于当 $\mu$ 接近 $\lambda_p$ 时收敛比 $|\lambda_p-\mu|/|\lambda_j-\mu|$ 极小，通常只需 <strong>2–3 步</strong>即可达到极高精度。</p>
+
+<p style="text-indent:2em;">若每一步把位移动态更新为当前 Rayleigh 商 $\mu_k = R(\mathbf{u}_k)$，即得到<strong>Rayleigh 商迭代（RQI）</strong>；对实对称矩阵具有局部<strong>三次收敛</strong>速度。</p>
+
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>例（带原点平移反幂法修正特征值，chap 5.pdf 原例）</strong></p><p style="text-indent:2em;">设 $\mathbf{A}=\begin{bmatrix}2&-1&0\\0&2&-1\\0&-1&2\end{bmatrix}$（精确谱 $\{3,2,1\}$），已知近似值 $\mu=2.93$，取 $\mathbf{u}_0=(0,0,1)^\top$。构造</p>
+
+
+
+$$
+\mathbf{A}-2.93\mathbf{I}=\begin{bmatrix}-0.93&-1&0\\0&-0.93&-1\\0&-1&-0.93\end{bmatrix}
+    =\begin{bmatrix}1&0&0\\0&1&0\\0&1/0.93&1\end{bmatrix}
+     \begin{bmatrix}-0.93&-1&0\\0&-0.93&-1\\0&0&-0.93+1/0.93\end{bmatrix}.
+$$
+
+
+
+<p style="text-indent:2em;">每步仅需一次前代和回代，收敛比约为 $|3-2.93|/|2-2.93|=0.07/0.93\approx 0.0753$：</p>
+
+
+
+<ul>
+<li>$k=1$：$\beta_1=7.959059$，$\lambda^{(1)}\approx 3.055643$；</li>
+<li>$k=2$：$\beta_2=12.837580$，$\lambda^{(2)}\approx 3.007896$；</li>
+<li>$k=3$：$\beta_3=14.278433$，$\lambda^{(3)}\approx \mathbf{3.000036}$，$\mathbf{u}_3\approx (1,\ -0.999243,\ 0.999148)^\top$（精确特征向量为 $(1,-1,1)^\top$，误差已小于 $10^{-3}$）。</li>
+</ul>
+
+</blockquote>
+
+
+
+<h2 style="text-indent:0;">正交三角化：Householder 变换与 Givens 旋转</h2>
+
+<p style="text-indent:2em;">类似高斯消元用消去矩阵左乘 $\mathbf{A}$，<strong>正交三角化</strong>使用正交矩阵左乘 $\mathbf{A}$ 完成消元，既保持 2-范数与数值稳定性，又可用于 QR 分解与特征值化简。工程中最核心的两种正交工具如下：</p>
+
+<h3 style="text-indent:0;">1. Householder（豪斯霍尔德）反射变换</h3>
+
+<p style="text-indent:2em;">给定单位向量 $\mathbf{w}\in\mathbb{R}^n$（$\|\mathbf{w}\|_2=1$），定义初等反射矩阵</p>
+
+
+
+$$
+\mathbf{H}(\mathbf{w}) = \mathbf{I} - 2\mathbf{w}\mathbf{w}^\top.
+$$
+
+
+
+<p style="text-indent:2em;">其五大基本性质为：<strong>对称</strong>（$\mathbf{H}^\top=\mathbf{H}$）、<strong>正交</strong>（$\mathbf{H}^\top\mathbf{H}=\mathbf{I}$）、<strong>对合</strong>（$\mathbf{H}^2=\mathbf{I}$）、<strong>行列式为 $-1$</strong>（$\det\mathbf{H}=-1$），以及<strong>保 2-范数</strong>（$\|\mathbf{H}\mathbf{x}\|_2=\|\mathbf{x}\|_2$）。</p>
+
+<p style="text-indent:2em;">为将任意非零向量 $\mathbf{x}=(x_1,\dots,x_n)^\top$ 反射到第一坐标轴 $\mathbf{H}\mathbf{x}=-\sigmama\mathbf{e}_1$，取</p>
+
+
+
+$$
+\sigmama = \mathrm{sign}(x_1)\|\mathbf{x}\|_2,\qquad
+    \mathbf{v} = \mathbf{x} + \sigmama\mathbf{e}_1,\qquad
+    \mathbf{w} = \frac{\mathbf{v}}{\|\mathbf{v}\|_2}.
+$$
+
+
+
+<p style="text-indent:2em;">此处取 $\sigmama$ 与 $x_1$ <strong>同号</strong>（即计算 $x_1+\sigmama$ 时<strong>同号相加</strong>），是为了彻底避免相近数相减造成有效数字丢失。Householder 变换作用于稠密向量时极为高效：执行 $n-1$ 步左乘可将 $\mathbf{A}$ 化为上三角阵（完成 QR 分解）；执行 $n-2$ 步正交相似变换 $\mathbf{H}_k\mathbf{A}\mathbf{H}_k$ 可将一般矩阵化为<strong>上 Hessenberg 阵</strong>（实对称阵则化为对称三对角阵）。</p>
+
+<h3 style="text-indent:0;">2. Givens（吉文斯）平面旋转变换</h3>
+
+<p style="text-indent:2em;">平面旋转矩阵 $\mathbf{G}(k,l;\theta)$ 仅在 $(k,k),(k,l),(l,k),(l,l)$ 四个位置与单位阵不同，子块为 $\begin{bmatrix}c&s\\-s&c\end{bmatrix}$（$c=\cos\theta,\ s=\sin\theta,\ c^2+s^2=1$）。左乘 $\mathbf{G}(k,l;\theta)$ 只改变矩阵的第 $k,l$ 两行；适当选定 $(c,s)$ 可将指定单个元素消为零。</p>
+
+<p style="text-indent:2em;"><strong>选型对比</strong>：消除一整段<strong>稠密向量</strong>的下部分量时，Householder 反射计算量更省；仅消除<strong>少量特定非零元</strong>（如稀疏矩阵或上 Hessenberg 阵的次对角元）时，Givens 旋转更为经济。</p>
 
 <h2 style="text-indent:0;">实对称矩阵的 Jacobi 旋转法</h2>
 
-<p style="text-indent:2em;">Jacobi 法通过一系列平面正交相似变换 $\mathbf{A}_{k+1} = \mathbf{J}(p,q,\theta)^\top \mathbf{A}_k \mathbf{J}(p,q,\theta)$ 逐步压低非对角元素的平方和，最终把实对称矩阵化为近似对角阵。</p>
+<p style="text-indent:2em;">Jacobi 法通过一系列平面正交相似变换 $\mathbf{A}_{k+1} = \mathbf{G}(p,q;\theta)^\top \mathbf{A}_k \mathbf{G}(p,q;\theta)$ 逐步压低非对角元素的平方和，最终把实对称矩阵化为近似对角阵。</p>
 
-<p style="text-indent:2em;">设旋转矩阵 $\mathbf{J}(p,q,\theta)$ 只在 $(p,p),(p,q),(q,p),(q,q)$ 四个位置与单位阵不同（取 $\cos\theta,\ -\sin\theta;\ \sin\theta,\ \cos\theta$）。令变换后 $(p,q)$ 元为零，得</p>
+<p style="text-indent:2em;">每次选取当前绝对值最大的非对角元 $a_{pq}$（$p<q$），令变换后 $(p,q)$ 元为零，得 $\cot 2\theta = \frac{a_{qq}-a_{pp}}{2a_{pq}}$。按 <code>chap 5.pdf</code> 的稳定计算形式，定义</p>
 
 
 
 $$
-\cot 2\theta = \frac{a_{qq}-a_{pp}}{2a_{pq}} \quad(a_{pq}\neq 0).
+\eta = \frac{a_{qq}-a_{pp}}{2a_{pq}}\quad(a_{pq}\neq 0),
 $$
 
 
 
-<p style="text-indent:2em;">每次消元保持 Frobenius 范数不变，并严格把非对角平方和减少 $2a_{pq}^2$：</p>
+<p style="text-indent:2em;">求二次方程 $t^2 + 2\eta t - 1 = 0$（其中 $t=\tan\theta$）的<strong>绝对值较小根</strong>（保证 $|\theta|\le\pi/4$ 以防止大角度舍入放大）：</p>
+
+
+
+$$
+t = \begin{cases}
+        \dfrac{\mathrm{sign}(\eta)}{|\eta|+\sqrt{1+\eta^2}}, & \eta\neq 0,\\[6pt]
+        1, & \eta=0,
+    \end{cases}
+    \qquad c = \frac{1}{\sqrt{1+t^2}},\qquad s = tc.
+$$
+
+
+
+<p style="text-indent:2em;">每次旋转保持 Frobenius 范数不变，并使<strong>对角元平方和严格增加 $2a_{pq}^2$、非对角元平方和严格减少 $2a_{pq}^2$</strong>：</p>
 
 
 
@@ -112,17 +338,23 @@ $$
 
 
 
-<p style="text-indent:2em;">累积所有正交旋转矩阵 $\mathbf{Q} = \mathbf{J}_1\mathbf{J}_2\cdots\mathbf{J}_m$，其列向量即对应特征向量。Jacobi 法代码极短、天然正交、高精度，缺点是计算量约为 QR 法的两倍，多用于中小规模对称阵。</p>
+<p style="text-indent:2em;">累积所有正交旋转矩阵 $\mathbf{Q} = \mathbf{G}_1\mathbf{G}_2\cdots\mathbf{G}_m$，其列向量即对应特征向量。Jacobi 法代码极短、天然正交、高精度，缺点是计算量约为 QR 法的两倍，多用于中小规模实对称阵。</p>
 
-<h2 style="text-indent:0;">Householder 三对角化与带位移 QR 算法</h2>
+<h2 style="text-indent:0;">实 Schur 分解、Hessenberg 化与带位移 QR 算法</h2>
 
-<p style="text-indent:2em;">现代特征值库（LAPACK 等）对密集实对称矩阵采用两阶段策略：</p>
+
+
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（实 Schur 分解）</strong></p><p style="text-indent:2em;">对任意实矩阵 $\mathbf{A}\in\mathbb{R}^{n\times n}$，存在正交矩阵 $\mathbf{Q}\in\mathbb{R}^{n\times n}$ 使得 $\mathbf{Q}^\top\mathbf{A}\mathbf{Q}=\mathbf{R}$ 为<strong>准上三角矩阵</strong>（实 Schur 型），其对角块由 $1\times 1$ 实块（对应实特征值）和 $2\times 2$ 实块（对应共轭复特征值对）组成。</p></blockquote>
+
+
+
+<p style="text-indent:2em;">实 Schur 分解是 QR 算法求解一般实矩阵全部特征值的理论基石。现代特征值库（LAPACK 等）采用两阶段策略：</p>
 
 
 
 <ol>
-<li><strong>有限步化简</strong>：用 $n-2$ 次 Householder 反射正交相似变换 $\mathbf{H}=\mathbf{I}-2\mathbf{w}\mathbf{w}^\top$（$\|\mathbf{w}\|_2=1$）把对称阵 $\mathbf{A}$ 精确化为对称三对角阵 $\mathbf{T}$；对非对称阵则化为上 Hessenberg 阵 $\mathbf{H}$。</li>
-<li><strong>隐式 QR 迭代</strong>：基本 QR 迭代写为
+<li><strong>有限步化简</strong>：用 $n-2$ 次 Householder 正交相似变换 $\mathbf{H}_{n-2}\cdots\mathbf{H}_1\mathbf{A}\mathbf{H}_1\cdots\mathbf{H}_{n-2}$ 把一般矩阵 $\mathbf{A}$ 精确化为<strong>上 Hessenberg 阵</strong>（对实对称阵则化为对称三对角阵 $\mathbf{T}$），代价为一次性的 $O(n^3)$。</li>
+<li><strong>Hessenberg–Givens 带位移 QR 迭代</strong>：基本带位移 QR 迭代写为
 
 
 $$
@@ -130,7 +362,7 @@ $$
 $$
 
 
-它严格保持特征值不变（正交相似变换），而次对角元快速衰减为零。对于三对角阵，采用 <strong>Wilkinson 位移</strong>（取右下角 $2\times 2$ 子块两个特征值中更靠近 $t_{nn}$ 的那个），具有全局收敛且局部<strong>三次收敛</strong>的优异性质。</li>
+对上 Hessenberg 阵而言，每步只需 $n-1$ 个 <strong>Givens 旋转</strong>即可完成 QR 分解，把单步迭代代价从 $O(n^3)$ 骤降至 <strong>$O(n^2)$</strong>（对称三对角阵更降至 $O(n)$），且逆乘 $\mathbf{R}_k\mathbf{Q}_k+\mu_k\mathbf{I}$ <strong>严格保持上 Hessenberg（或三对角）结构不变</strong>！迭代同时保持正交相似与特征值不变，最终收敛到实 Schur 型。对于对称三对角阵，采用 <strong>Wilkinson 位移</strong>（取右下角 $2\times 2$ 子块两个特征值中更靠近 $t_{nn}$ 的那个），具有全局收敛且局部<strong>三次收敛</strong>的优异性质。</li>
 </ol>
 
 
@@ -139,7 +371,7 @@ $$
 
 
 
-<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（Bauer–Fike 定理）</strong></p><p style="text-indent:2em;">设 $\mathbf{A}=\mathbf{V}\mathbf{\Lambda}\mathbf{V}^{-1}$ 可对角化，则扰动矩阵 $\mathbf{A}+\Delta\mathbf{A}$ 的任意特征值 $\tilde\lambda$ 必满足</p>
+<blockquote style="border-left:4px solid var(--accent-color, #4a7c9b);padding:8px 14px;margin:14px 0;background:rgba(125,125,125,0.06);border-radius:0 6px 6px 0;"><p style="text-indent:0;margin:0 0 6px 0;"><strong>定理（Bauer-Fike 定理）</strong></p><p style="text-indent:2em;">设 $\mathbf{A}=\mathbf{V}\bm{\Lambda}\mathbf{V}^{-1}$ 可对角化，则扰动矩阵 $\mathbf{A}+\Delta\mathbf{A}$ 的任意特征值 $\tilde\lambda$ 必满足</p>
 
 
 
@@ -159,12 +391,12 @@ $$
 
 <ul>
 <li>双精度下正交相似算法（Jacobi / QR）产生的特征值误差是<strong>绝对量</strong> $\approx u\|\mathbf{A}\|_2$。因此<strong>相对误差</strong>满足 $\approx u\|\mathbf{A}\|_2 / |\lambda_i|$：小特征值必然损失有效数字。例如 $H_{12}$ 的 $\lambda_{\min}\approx 1.07\times 10^{-16} < u\|H_{12}\|_2$，最小特征值在双精度下已不可分辨。</li>
-<li><strong>残差小</strong> $\neq$ <strong>特征向量准</strong>：即使 $\|\mathbf{A}\hat{\ve v}-\hat\lambda\hat{\ve v}\|_2 \sim 10^{-16}$ 且正交性达 $10^{-15}$，当相邻特征值间距（gap）很小时，特征向量方向的扰动误差仍为 $O(u\|\mathbf{A}\|/\mathrm{gap})$。</li>
+<li><strong>残差小</strong> $\neq$ <strong>特征向量准</strong>：即使 $\|\mathbf{A}\hat{\mathbf{v}}-\hat\lambda\hat{\mathbf{v}}\|_2 \sim 10^{-16}$ 且正交性达 $10^{-15}$，当相邻特征值间距（gap）很小时，特征向量方向的扰动误差仍为 $O(u\|\mathbf{A}\|/\mathrm{gap})$。</li>
 </ul>
 
 
 
 <hr>
-<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
 
 </div>

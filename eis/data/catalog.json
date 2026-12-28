@@ -1720,7 +1720,7 @@
         {
           "id": "000134",
           "title": "计算方法与优化学习笔记（五）：矩阵特征值与特征向量计算",
-          "summary": "Gershgorin 圆盘定理、幂法、原点平移反幂法、Rayleigh 商加速、Jacobi 旋转法与 QR 算法思想",
+          "summary": "Gershgorin 圆盘、幂法失效情形与三大加速（原点移位/Aitken/Rayleigh 商）、带平移反幂法、Householder/Givens、Jacobi 与实 Schur/QR",
           "date": "2026-12-27",
           "url": "../articles/000134.html"
         },
@@ -1754,9 +1754,9 @@
           "title": "计算方法与优化 · 闭卷考前速查与 12 大手算母题",
           "tag": "闭卷冲刺",
           "key": "eis/opt/opt-sprint.pdf",
-          "url": "https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227",
-          "sizeBytes": 232784,
-          "sizeText": "227 KB"
+          "url": "https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228",
+          "sizeBytes": 243729,
+          "sizeText": "238 KB"
         }
       ],
       "notesPdf": [
@@ -1767,9 +1767,9 @@
           "title": "计算方法与优化完整讲义（全 8 章 LaTeX 总册）",
           "tag": "讲义总册",
           "key": "eis/opt/opt-master.pdf",
-          "url": "https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227",
-          "sizeBytes": 631946,
-          "sizeText": "617 KB"
+          "url": "https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228",
+          "sizeBytes": 659838,
+          "sizeText": "644 KB"
         }
       ],
       "pastExams": [],

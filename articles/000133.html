@@ -121,7 +121,7 @@
 
 <h1 style="text-indent:0;">计算方法与优化学习笔记（四）：非线性方程与方程组求解</h1>
 
-<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 4 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+<p style="text-align:center;font-size:14.5px;color:var(--text-muted);">计算方法与优化 · 第 4 章 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
 
 <h2 style="text-indent:0;">问题的提出</h2>
 
@@ -319,13 +319,15 @@ $f''(x)=\sin x$、$f''(0)=0$，$f^{(3)}(x)=\cos x$、$f^{(3)}(0)=1$。
 $[a,b]$ 为 $f(x)=0$ 的<strong>隔根区间</strong>。在近似方法求根时，需要知道
 方程的根所在区间。确定有根区间、隔根区间的方法有描图法、搜索法、分析法。</p>
 
-<p style="text-indent:2em;">\paragraph{描图法}
-画出 $y=f(x)$ 的草图，求出曲线与 $x$ 轴交点的大致位置。也可将
+<h3 style="text-indent:0;">描图法</h3>
+
+<p style="text-indent:2em;">画出 $y=f(x)$ 的草图，求出曲线与 $x$ 轴交点的大致位置。也可将
 $f(x)=0$ 等价变形为 $g_1(x)=g_2(x)$ 的形式，则 $y=g_1(x)$ 与 $y=g_2(x)$
 两条曲线交点的横坐标所在的子区间即为含根区间。</p>
 
-<p style="text-indent:2em;">\paragraph{逐步搜索法}
-运用零点定理可以得到逐步搜索法。先确定方程 $f(x)=0$ 的所有实根所在的
+<h3 style="text-indent:0;">逐步搜索法</h3>
+
+<p style="text-indent:2em;">运用零点定理可以得到逐步搜索法。先确定方程 $f(x)=0$ 的所有实根所在的
 区间为 $[a,b]$，从 $x_0=a$ 出发，以步长 $h=(b-a)/n$ 逐步搜索，其中 $n$
 是正整数，在 $[a,b]$ 取定节点</p>
 
@@ -340,8 +342,9 @@ $$
 <p style="text-indent:2em;">计算 $f(x_i)$ 的值，依据函数值异号及实根的个数确定隔根区间。通过调整
 步长，总可找到所有隔根区间。</p>
 
-<p style="text-indent:2em;">\paragraph{分析法}
-运用微积分等基础理论分析方程之有根区间、隔根区间。特别地，对于 $m$ 次
+<h3 style="text-indent:0;">分析法</h3>
+
+<p style="text-indent:2em;">运用微积分等基础理论分析方程之有根区间、隔根区间。特别地，对于 $m$ 次
 代数方程 $f(x)=x^m+a_{m-1}x^{m-1}+\cdots+a_1x+a_0=0$，其根的模的上下界
 有如下结论：</p>
 
@@ -530,8 +533,9 @@ $x$ 的精度。因此实际算法同时给出三种出口：</p>
 
 <p style="text-indent:2em;">算法描述如下。</p>
 
-<p style="text-indent:2em;">\paragraph{算法（二分法）}
-输入 $a$，$b$，$N_0$，$\varepsilon_1$，$\varepsilon_2$；
+<h3 style="text-indent:0;">算法（二分法）</h3>
+
+<p style="text-indent:2em;">输入 $a$，$b$，$N_0$，$\varepsilon_1$，$\varepsilon_2$；
 对 $k=1,2,\ldots,N_0$：计算 $x_k=(a_k+b_k)/2$、$f(x_k)$、
 $h=(b_k-a_k)/2$；若 $|f(x_k)|<\varepsilon_1$ 或 $h<\varepsilon_2$，输出
 $x_k,f(x_k),k$ 并停；若 $f(a_k)f(x_k)<0$，置 $b_k\leftarrow x_k$，
@@ -1026,8 +1030,9 @@ $x_2^*\approx x_{12}=-1.841405660$，且有 $|f(x_{12})|\approx0.2\times10^{-8}$
 
 
 
-<p style="text-indent:2em;">\paragraph{算法（一般迭代法）}
-(1) 选取解的初始估计 $x_0$、给定精度要求 $\varepsilon$ 和最大迭代次数
+<h3 style="text-indent:0;">算法（一般迭代法）</h3>
+
+<p style="text-indent:2em;">(1) 选取解的初始估计 $x_0$、给定精度要求 $\varepsilon$ 和最大迭代次数
 $N_0$；(2) 对于 $k=1,2,\ldots,N_0$ 计算 $x_{k+1}=g(x_k)$，当
 $|x_{k+1}-x_k|<\varepsilon$ 时迭代终止。</p>
 
@@ -1552,8 +1557,9 @@ $|x_{k+1}-x_k|\leq\varepsilon$ 作为迭代终止条件。</p>
 
 <h2 style="text-indent:0;">弦截法与单点弦法</h2>
 
-<p style="text-indent:2em;">\paragraph{方法学思考}
-应用在牛顿法求非线性方程的根时，需要计算函数的导数，这往往会付出计算代价
+<h3 style="text-indent:0;">方法学思考</h3>
+
+<p style="text-indent:2em;">应用在牛顿法求非线性方程的根时，需要计算函数的导数，这往往会付出计算代价
 或使我们的计算进行不下去。当函数 $y=f(x)$ 的导数不存在时，牛顿法将失效。
 又若函数导数计算复杂时，牛顿法的计算量将很大。在实际计算中，当然不能要求
 函数 $y=f(x)$ 满足导数存在的条件。为此，我们要寻求一种新的求非线性方程根
@@ -1585,8 +1591,9 @@ $$
 
 <p style="text-indent:2em;">初始需两个初值 $x_0,x_1$。上式就是<strong>弦截法迭代公式</strong>。</p>
 
-<p style="text-indent:2em;">\paragraph{几何意义}
-用割线代替曲线，用线性函数的零点作为 $f(x)$ 的零点的近似值。如果已经选择
+<h3 style="text-indent:0;">几何意义</h3>
+
+<p style="text-indent:2em;">用割线代替曲线，用线性函数的零点作为 $f(x)$ 的零点的近似值。如果已经选择
 了方程的两个近似根，那么连接这两个根（$x$ 轴上的点）对应的函数 $y=f(x)$
 上的两点的线（割线）就会与 $x$ 轴相交，其交点的横坐标就可以作为方程
 $f(x)=0$ 的新近似根。上述割线法的迭代公式也可以通过确定割线方程，计算
@@ -1604,8 +1611,9 @@ $$
 <p style="text-indent:2em;">令 $P(x)=0$，求得
 $x=x_k-\dfrac{f(x_k)}{f(x_k)-f(x_{k-1})}(x_k-x_{k-1})\Leftrightarrow x_{k+1}$。</p>
 
-<p style="text-indent:2em;">\paragraph{收敛阶}
-<strong>定理（弦截法收敛性）</strong>假设 $f(x)$ 在 $x^*$ 的邻域 $B_\delta(x^*)$ 内
+<h3 style="text-indent:0;">收敛阶</h3>
+
+<p style="text-indent:2em;"><strong>定理（弦截法收敛性）</strong>假设 $f(x)$ 在 $x^*$ 的邻域 $B_\delta(x^*)$ 内
 有 2 阶连续导数，且对任意 $x\in B_\delta(x^*)$ 有 $f'(x)\neq0$；如果初始
 近似解 $x_0$、$x_1\in B_\delta(x^*)$ 并充分接近 $x^*$，则弦截法按
 $\dfrac{1+\sqrt5}{2}\approx1.618$ 收敛到 $x^*$。</p>
@@ -2360,7 +2368,9 @@ $$
 =F'(x^{(k)})$ 即为 $F(x)$ 的 Jacobi 矩阵。所以，解上述 $n$ 个变元的非线性
 方程组 $F(x)=0$ 的关键是计算 Jacobi 矩阵。</p>
 
-<p style="text-indent:2em;">\paragraph{Jacobi 矩阵的计算} (1) 解析法：直接计算出 Jacobi 矩阵；
+<h3 style="text-indent:0;">Jacobi 矩阵的计算</h3>
+
+<p style="text-indent:2em;">(1) 解析法：直接计算出 Jacobi 矩阵；
 (2) 数值法：</p>
 
 
@@ -2610,8 +2620,9 @@ $$
 <p style="text-indent:2em;">求 $x^*$ 使 $F(x^*)=0\Leftrightarrow$ 求 $x^*$ 使
 $\varphi(x^*)=\min_{x\in D}\varphi(x)$。</p>
 
-<p style="text-indent:2em;">\paragraph{Gauss–Newton（高斯–牛顿）法}
-对于目标函数 $\varphi(x)=\frac12(F(x))^TF(x)$，根据取极值的必要条件，若
+<h3 style="text-indent:0;">Gauss–Newton（高斯–牛顿）法</h3>
+
+<p style="text-indent:2em;">对于目标函数 $\varphi(x)=\frac12(F(x))^TF(x)$，根据取极值的必要条件，若
 $x^*$ 是 $\min_{x\in D}\varphi(x)$ 的解，必满足方程组 $\nabla\varphi(x)=0$，
 即</p>
 
@@ -2652,8 +2663,9 @@ $$
 
 <p style="text-indent:2em;">得 <strong>高斯–牛顿迭代法</strong>。</p>
 
-<p style="text-indent:2em;">\paragraph{搜索法}
-对非线性方程组 $F(x)=0$，构造目标函数
+<h3 style="text-indent:0;">搜索法</h3>
+
+<p style="text-indent:2em;">对非线性方程组 $F(x)=0$，构造目标函数
 $\varphi(x)=\frac12(F(x))^TF(x)=\frac12\sum_{i=1}^m(f_i(x))^2$，求 $x^*$ 使
 $F(x^*)=0\Leftrightarrow$ 求 $x^*$ 使 $\varphi(x^*)=\min\varphi(x)$。</p>
 
@@ -2735,7 +2747,7 @@ $p^{(k)}=-B_k\nabla\varphi(x^{(k)})$，$B_k$ 可用递推形式计算。</p>
 
 
 <hr>
-<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261227" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261227" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
+<p style="text-align:center;font-size:13.5px;color:var(--text-muted);">本文由本地 LaTeX 精排讲义同步生成 · <a href="../eis/#/course/opt">返回课程专区</a> · <a href="https://img.soyorin.work/eis/opt/opt-master.pdf?v=20261228" target="_blank" rel="noopener">完整讲义 PDF（66 页）</a> · <a href="https://img.soyorin.work/eis/opt/opt-sprint.pdf?v=20261228" target="_blank" rel="noopener">闭卷速查与 12 大手算母题 PDF</a></p>
 
 </div>
 

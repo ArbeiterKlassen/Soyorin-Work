@@ -167,7 +167,7 @@
       "author": "AKlassen",
       "name": "计算方法与优化学习笔记（五）：矩阵特征值与特征向量计算",
       "headpic": "https://img.soyorin.work/article-img/anon1.png",
-      "detail": "Gershgorin 圆盘定理、幂法、原点平移反幂法、Rayleigh 商加速、Jacobi 旋转法与 QR 算法思想",
+      "detail": "Gershgorin 圆盘、幂法失效情形与三大加速（原点移位/Aitken/Rayleigh 商）、带平移反幂法、Householder/Givens、Jacobi 与实 Schur/QR",
       "hasToc": true
     },
     {
